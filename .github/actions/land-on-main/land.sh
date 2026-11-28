@@ -24,12 +24,18 @@ for attempt in 1 2 3; do
   done
   # tsx is the server workspace's; its bin is linked there, not at the root.
   (cd server && npx tsx scripts/check-site-data.ts HEAD) | tee -a "$summary"
-  if git diff --quiet -- $FILES; then
+  # The files there: one new to main is there only once a run has built it.
+  present=()
+  for path in $FILES; do
+    if [ -e "$path" ]; then present+=("$path"); fi
+  done
+  # Status, not diff: a file new to main is untracked, which diff leaves out.
+  if [ ${#present[@]} -eq 0 ] || [ -z "$(git status --porcelain -- "${present[@]}")" ]; then
     echo 'Main has this data already.' | tee -a "$summary"
     exit 0
   fi
   (cd server && npm run build-runtime-db && npm run validate:data && npm test)
-  git add -- $FILES
+  git add -- "${present[@]}"
   git commit -m "$MESSAGE ($(date -u +%F))" -m "$(grep '^Done' "$aside/report.txt" || true)"
   if git push origin main; then
     echo "Pushed to main: $MESSAGE" | tee -a "$summary"

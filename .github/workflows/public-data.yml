@@ -217,7 +217,8 @@ jobs:
         with:
           files: >-
             server/data/recalls-canada.json server/data/complaints.json
-            server/data/investigations.json server/data/nhtsa-ratings.json
-            server/data/canadian-specs.json server/src/config/pump-prices.ts
+            server/data/investigations.json server/data/bulletins.json
+            server/data/nhtsa-ratings.json server/data/canadian-specs.json
+            server/src/config/pump-prices.ts
           message: Public data
           report: public-data-report.txt
