@@ -60,6 +60,7 @@ export const SITE_FILES: { path: string; shape: (text: string) => Shape }[] = [
     path: 'server/data/investigations.json',
     shape: jsonShape('builtAt', ['investigations', 'byLine']),
   },
+  { path: 'server/data/bulletins.json', shape: jsonShape('builtAt', ['bulletins', 'byLine']) },
   { path: 'server/data/nhtsa-ratings.json', shape: jsonShape('fetchedAt', ['tests']) },
   { path: 'server/data/canadian-specs.json', shape: jsonShape('fetchedAt', ['vehicles']) },
   { path: 'server/src/config/pump-prices.ts', shape: pumpPricesShape },

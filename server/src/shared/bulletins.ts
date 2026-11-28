@@ -11,7 +11,7 @@ const WARRANTY =
   /\b(?:WARRANTY\s+(?:EXTENSION|ENHANCEMENT|ADJUSTMENT)|EXTENDED\s+(?:LIMITED\s+)?(?:WARRANTY|COVERAGE)|SPECIAL\s+COVERAGE|EXTEND(?:S|ED|ING)?\s+(?:THE\s+)?(?:[A-Z]+\s+){0,2}(?:WARRANTY|COVERAGE)|(?:WARRANTY|COVERAGE)\s+(?:[A-Z]+\s+){0,6}(?:HAS\s+BEEN|IS\s+BEING|WILL\s+BE)\s+EXTENDED)\b/i;
 /** A repair the maker does for free, outside any recall: "CUSTOMER SATISFACTION PROGRAM". */
 const PROGRAM =
-  /\b(?:CUSTOMER\s+SATISFACTION\s+(?:PROGRAM|CAMPAIGN)|PRODUCT\s+IMPROVEMENT\s+(?:CAMPAIGN|PROGRAM)|(?:LIMITED|VOLUNTARY)\s+SERVICE\s+CAMPAIGN|SERVICE\s+CAMPAIGN|SERVICE\s+ACTION)\b/i;
+  /\bCUSTOMER\s+SATISFACTION\s*:|\b(?:CUSTOMER\s+SATISFACTION\s+(?:PROGRAM|CAMPAIGN)|PRODUCT\s+IMPROVEMENT\s+(?:CAMPAIGN|PROGRAM)|(?:LIMITED|VOLUNTARY)\s+SERVICE\s+CAMPAIGN|SERVICE\s+CAMPAIGN|SERVICE\s+ACTION)\b/i;
 /** "This bulletin is not a warranty extension": said, not done. */
 const DENIED =
   /\b(?:NOT|NO)\s+(?:AN?\s+)?(?:[A-Z]+\s+){0,2}(?:WARRANTY\s+EXTENSION|EXTENDED\s+WARRANTY|SPECIAL\s+COVERAGE|CAMPAIGN)\b/i;
@@ -40,7 +40,7 @@ const DOCUMENT_LABEL =
   /^(?:(?:technical\s+service\s+bulletin|service\s*bulletin|tsb|technical\s+instructions|service\s*news\s+article|tech\s*line\s+summary\s+article|dealer\s+message|tech(?:nical)?\s+tip|engineering\s+information|preliminary\s+information)\s*[:\-–]?\s+|(?:tt|ti)\s*:\s*)/i;
 /** A question to the technician before the point: "Got a vehicle in your shop for any of these issues?" */
 const OPENER =
-  /^(?:(?:got|do you have|have you (?:seen|got))\s+an?\s+(?:vehicle|customer)[^?]{0,80}\?\s*-?\s*|here'?s the (?:lowdown|deal):?\s*|this preliminary information communicates the following to the (?:dealer|technician)\.?\s*)/i;
+  /^(?:(?:got|do you have|have you (?:seen|got))\s+an?\s+(?:vehicle|customer)[^?]{0,80}\?\s*-?\s*|here'?s the (?:lowdown|deal):?\s*|this preliminary information communicates the following to the (?:dealer|technician)\.?\s*|this (?:bulletin|tsb) supersedes [^.]*\.\s*)/i;
 
 /**
  * A summary as NHTSA's file has it, cleaned for reading: its typists'
@@ -53,6 +53,10 @@ export function bulletinClean(text: string): string {
   let clean = text
     .replace(/\s+\*[A-Z]{1,3}\b.*$/s, '')
     .replace(/\bSEE DOCUMENT SEARCH BUTTON FOR (?:THE\s+)?(?:OWNER\s+)?LETTER\.?/gi, '')
+    // Nissan's "This bulletin has been amended." after the title.
+    .replace(/\s*This bulletin has been (?:amended|revised)\b[^.]*\.?/gi, ' ')
+    .replace(/\s*See AMENDMENT HISTORY on the last page\.?/gi, ' ')
+    .replace(/\s*Please discard (?:all )?previous versions? of this bulletin\.?/gi, ' ')
     // "Update 4/9/2019: Note added on p. 5." before the bulletin's own words.
     .replace(/^\s*update \d{1,2}\/\d{1,2}\/\d{2,4}:[^.]*\.(?:\s*\d+\.)?\s*/i, '')
     .replace(/(\d{4})\s?\?\s?(\d{4})/g, '$1–$2')
@@ -101,9 +105,21 @@ export function bulletinSplit(text: string): { headline: string; rest: string } 
     return { headline: text.slice(0, gap.index).trim(), rest: text.slice(gap.index).trim() };
   }
   // GM's: "Rear Brake Squeak Type Noise Condition Some customers may comment…".
-  const marker = /\s(?:Condition|Involved Region or Country|Some customers may)\b/.exec(text);
+  const marker =
+    /\s(?:Condition|Involved Region or Country|Some customers may|(?:The customer|Customers) may (?:describe|experience|notice|comment)|This bulletin involves)\b/.exec(
+      text,
+    );
   if (marker && marker.index >= 10 && marker.index <= 200) {
     return { headline: text.slice(0, marker.index).trim(), rest: text.slice(marker.index).trim() };
+  }
+  // Nissan's and others': a title in capitals, then the text in sentence case
+  // ("REMOTE ENGINE START NOT WORKING Because of a software…").
+  const capsTitle =
+    /^((?:[A-Z0-9][A-Z0-9&/()'.,:-]*\s+){2,}[A-Z0-9][A-Z0-9&/()'.,:-]*)\s+(?=[A-Z][a-z])/.exec(
+      text,
+    );
+  if (capsTitle && capsTitle[1].length >= 12 && capsTitle[1].length <= 200) {
+    return { headline: capsTitle[1].trim(), rest: text.slice(capsTitle[0].length).trim() };
   }
   const dash = text.indexOf(' - ');
   if (dash >= 10 && dash <= 200) {
@@ -122,7 +138,7 @@ export function bulletinSplit(text: string): { headline: string; rest: string } 
 const SAYS_NOTHING =
   /^(?:service\s*bulletin|dealer\s+message|service\s*news\s+article|(?:honda\s+)?job\s+aid|tech(?:nical)?\s+tip|technical\s+information|service\s+information|bulletin|information|tsb)\.?$/i;
 const GONE =
-  /\bobsolete\b|\bsuperseded\b|\bexpired\b|has been (?:cancelled|canceled|withdrawn|replaced)/i;
+  /\bobsolete\b|\bsuperseded\b|\bexpired\b|no longer active|has been (?:cancelled|canceled|withdrawn|replaced)|\bis replaced by\b/i;
 /**
  * The paperwork around a program, filed beside the bulletin that says what it
  * is (owner letters, reimbursement forms, questions and answers, Toyota's
@@ -131,7 +147,7 @@ const GONE =
  * covers, or a U.S. class action settlement.
  */
 const PAPERWORK =
-  /\b(?:owner\s+(?:re)?notification|reimbursement\s+(?:request\s+)?form|owner\s+letter|dealer\s+(?:letter|notification|notice)|interim\s+notice|q\s*&\s*a|recalls?|settlement|revision\s+notice|dealer\s+packet|region\s+letter|data\s+collection|dealer\s+e-?mail)\b|summary to be provided|^(?:dl|ol|rl|re|dd)\s*:/i;
+  /\b(?:owner\s+\(?re\)?\s*notification|owner\s+notification|reimbursement\s+(?:request\s+)?form|owner\s+letter|dealer\s+(?:letter|notification|notice)|interim\s+notice|q\s*&\s*a|recalls?|settlement|revision\s+notice|dealer\s+packet|region\s+letter|data\s+collection|dealer\s+e-?mail|settled|class\s+action|reason\s+for\s+update|dealer\s+inventory|(?:is|are)\s+(?:searching\s+for|looking\s+for|investigating))\b|summary to be provided|^(?:dl|ol|rl|re|dd)\s*:/i;
 
 /** Whether a summary says what the problem or fix is: not "Service Bulletin", nor an obsolete notice. */
 export function bulletinSaysSomething(text: string): boolean {
@@ -140,7 +156,13 @@ export function bulletinSaysSomething(text: string): boolean {
   const { headline } = bulletinSplit(clean);
   // Its opening says what it is about: "…notified NHTSA of a stop sale and safety recall".
   if (PAPERWORK.test(clean.slice(0, 200))) return false;
-  return !SAYS_NOTHING.test(headline) && headline.split(/\s+/).length >= 3;
+  if (SAYS_NOTHING.test(headline)) return false;
+  // "This bulletin supersedes TSB 25-2301." and nothing else.
+  if (clean.length < 80 && /\bsupersedes?\b/i.test(clean)) return false;
+  // A short title says enough only where it names a program: "CVT Warranty
+  // Extension", not "018-2024 F-150/F-Super Duty".
+  const words = headline.split(/\s+/).length;
+  return words >= 4 || (words >= 2 && (WARRANTY.test(headline) || PROGRAM.test(headline)));
 }
 
 /**
@@ -151,16 +173,20 @@ export function bulletinSaysSomething(text: string): boolean {
  */
 const PART_WORDS: Array<[string[], RegExp]> = [
   [
+    ['HEATER, AIR CONDITIONER, ANTIFREEZE'],
+    /\b(?:a\/c|air condition(?:er|ing)|hvac|heater core|blower motor|condenser|refrigerant|evaporator)\b/i,
+  ],
+  [
     ['ELECTRICAL SYSTEM'],
     /\b(?:battery|batteries|electrical|wiring|harness|fuses?|alternator|starter motor|radio|audio|infotainment|touch ?screen|display|bluetooth|navigation|usb|key ?fob|instrument (?:panel|cluster)|ipc|bcm|body control module|12[- ]?v(?:olt)?)\b/i,
   ],
   [
     ['POWER TRAIN'],
-    /\b(?:transmissions?|transaxle|cvt|gearbox|shift(?:s|ing|er)?|clutch|torque converter|drive ?shaft|propeller shaft|axles?|differential|transfer case|cv joint|driveline)\b/i,
+    /\b(?:transmissions?|transaxle|cvt|tcm|gearbox|power transfer unit|ptu|rear drive module|shift(?:s|ing|er)?|clutch|torque converter|drive ?shaft|propeller shaft|axles?|differential|transfer case|cv joint|driveline)\b/i,
   ],
   [
     ['ENGINE', 'ENGINE AND ENGINE COOLING'],
-    /\b(?:engines?|oil consumption|oil leak|misfires?|timing (?:chain|belt)|turbo(?:charger)?s?|pistons?|cylinders?|camshaft|crankshaft|valve cover|head gasket|coolant|radiator|water pump|thermostat|overheat(?:s|ing)?)\b/i,
+    /\b(?:engines?|ecm|pcm|engine control module|oil consumption|oil leak|misfires?|timing (?:chain|belt)|turbo(?:charger)?s?|pistons?|cylinders?|camshaft|crankshaft|valve cover|head gasket|coolant|radiator|water pump|thermostat|overheat(?:s|ing)?)\b/i,
   ],
   [['AIR BAGS'], /\b(?:air ?bags?|srs|occupant (?:classification|detection)|inflators?)\b/i],
   [['STEERING'], /\b(?:steering|tie rods?)\b/i],
@@ -330,6 +356,10 @@ export function bulletinText(text: string, names: string[] = []): string {
     const name = spelled.get(bare);
     if (name) return name + tail;
     if (/\d/.test(bare) || ABBREVIATIONS.has(bare)) return word;
+    // "CVT/TCM": each piece the shop's abbreviation.
+    if (bare.includes('/') && bare.split('/').every((piece) => ABBREVIATIONS.has(piece))) {
+      return word;
+    }
     return word.toLowerCase();
   });
   return words

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { canadianRecallsFor, complaintRankFor, complaintsFor } from './safety-records.service.js';
+import {
+  bulletinsFor,
+  canadianRecallsFor,
+  complaintRankFor,
+  complaintsFor,
+} from './safety-records.service.js';
 import { getCarDashboard, getCarRecords } from './dashboard.service.js';
 import { searchCars } from './car.service.js';
 
@@ -37,10 +42,23 @@ describe('safety records', () => {
     expect(getCarRecords('no-such-car')).toBeNull();
   });
 
+  it('gives the makers’ service bulletins for a model year, warranty extensions among them', () => {
+    // The 2016 Rogue's CVT warranty extension.
+    const rogue = bulletinsFor('nissan|rogue', 2016)!;
+    expect(rogue.total).toBeGreaterThan(100);
+    expect(rogue.shown.some((b) => b.kind === 'warranty' && /\bCVT\b/.test(b.summary))).toBe(true);
+    expect(rogue.shown.length).toBeLessThanOrEqual(12);
+    // Each says something: no bare "Service Bulletin", no recall paperwork.
+    expect(rogue.shown.every((b) => !/^service bulletin\.?$/i.test(b.summary))).toBe(true);
+    expect(bulletinsFor('nobody|nothing', 2018)).toBeUndefined();
+  });
+
   it('reaches the car’s page', () => {
     const [camry] = searchCars({ query: '2018 toyota camry', limit: 1 }).results;
     const dashboard = getCarDashboard(camry.id)!;
     expect(dashboard.recalls?.length).toBeGreaterThan(0);
     expect(dashboard.complaints?.complaints).toBeGreaterThan(0);
+    expect(dashboard.bulletins?.total).toBeGreaterThan(0);
+    expect(dashboard.recordDates?.bulletins).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 });

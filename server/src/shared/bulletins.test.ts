@@ -28,6 +28,12 @@ describe('bulletinText', () => {
     ).toBe('2016-2018 Civic 2.0L: MIL on with DTC P0420. See bulletin 19-001.');
   });
 
+  it('keeps abbreviations joined by a slash', () => {
+    expect(bulletinText('CVT/TCM CALIBRATION DATA WRITE PROCEDURE')).toBe(
+      'CVT/TCM calibration data write procedure',
+    );
+  });
+
   it('leaves text that already has lowercase alone', () => {
     expect(bulletinText('  Rattle from the  dash at 40 km/h ')).toBe(
       'Rattle from the dash at 40 km/h',
@@ -106,6 +112,21 @@ describe('reading NHTSA’s manufacturer-communication summaries', () => {
         'Rear Brake Squeak Type Noise Condition Some customers may comment on a squeak.',
       ).headline,
     ).toBe('Rear Brake Squeak Type Noise');
+    // A title in capitals, then the text: Nissan's; Chrysler's before "The customer may".
+    expect(
+      bulletinSplit(
+        'REMOTE ENGINE START NOT WORKING Because of a software issue, it may not start.',
+      ),
+    ).toEqual({
+      headline: 'REMOTE ENGINE START NOT WORKING',
+      rest: 'Because of a software issue, it may not start.',
+    });
+    expect(
+      bulletinSplit(
+        '2.4L Excessive Oil Consumption XB1 Warranty Extension The customer may describe a lamp.',
+      ).headline,
+    ).toBe('2.4L Excessive Oil Consumption XB1 Warranty Extension');
+    expect(bulletinSplit('CVT Warranty Extension').headline).toBe('CVT Warranty Extension');
     // "Co." and "Inc." end no sentence.
     expect(
       bulletinSplit(
@@ -159,6 +180,9 @@ describe('reading NHTSA’s manufacturer-communication summaries', () => {
       'ENGINE AND ENGINE COOLING',
     ]);
     expect(bulletinPartsNamed('Front license plate bracket installation')).toEqual([]);
+    expect(bulletinPartsNamed('Extending the warranty on the A/C condenser')[0]).toBe(
+      'HEATER, AIR CONDITIONER, ANTIFREEZE',
+    );
   });
 
   it('finds the programs the newer summaries announce', () => {

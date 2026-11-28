@@ -383,11 +383,12 @@ function bulletins(index: ReturnType<typeof govModelIndex>) {
       summary: stored,
       ...(kind ? { kind } : {}),
       says: bulletinSaysSomething(raw),
-      // For telling copies apart: a title of four words or more alone ("Rear
-      // brake squeak type noise", filed twice), a shorter one with the start
-      // of the rest ("Special coverage" is many programs).
-      text: (headline.split(/\s+/).length >= 4 ? headline : `${headline} ${rest.slice(0, 60)}`)
+      // For telling copies apart: the title alone ("Rear brake squeak type
+      // noise" filed twice, "CVT Warranty Extension" for two ranges of
+      // years), whether it opens "Some" or "Certain".
+      text: headline
         .toLowerCase()
+        .replace(/^(?:some|certain)\s+/, '')
         .replace(/[^a-z0-9]+/g, ' '),
     };
     records.set(id, made);
