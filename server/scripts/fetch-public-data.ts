@@ -13,7 +13,7 @@
  *   recalls <FLAT_RCL.txt> <RCL.txt>    NHTSA recall campaigns, by make, model and year
  *   complaints <FLAT_CMPL.txt> <CMPL.txt>  NHTSA owner complaints, counted by make, model, year and part
  *   investigations <FLAT_INV.txt> <INV.txt>  NHTSA defect investigations, by make, model and year
- *   bulletins <FLAT_TSBS.txt> <TSBS.txt>  the makers' service bulletins NHTSA files, by make, model and year
+ *   bulletins <MFR_COMMS.txt> <MfrComms.txt>  the makers' service bulletins NHTSA files, by make, model and year
  *   canada-recalls                      Transport Canada's recall database, from open.canada.ca
  *   fuel-prices                         Statistics Canada's monthly pump prices, by city
  *   nrcan                               NRCan's fuel consumption ratings files: the cars sold in Canada
@@ -410,41 +410,99 @@ async function headLines(path: string, n = 8): Promise<string[]> {
 }
 
 /**
- * The makers' technical service bulletins NHTSA files: their repair
- * instructions to dealers for known problems, warranty extensions among
- * them, by make, model and year since 1995. Fields are picked by name from
- * NHTSA's layout notes, which this had not seen before its first run: the
- * probes show what came, the head before any field is picked. Written
- * gzipped, since the summaries run to tens of megabytes.
+ * Field names in order from a layout note whose names are words ("1  NHTSA
+ * ID Number  NUMBER(9)  ..."), as NHTSA's manufacturer-communication layout
+ * has them since May 2024; its older layouts' names ("BULNO") read too.
+ */
+function layoutWords(layoutPath: string, least = 6): string[] {
+  const all = readFileSync(layoutPath, 'latin1');
+  // From the field table on: a numbered change log above it is not a field.
+  const at = all.search(/^\s*Field\s*#/im);
+  const text = at >= 0 ? all.slice(at) : all;
+  const fields: string[] = [];
+  // The name runs to the first gap of two spaces or more: the layout's
+  // columns are spaced, a name's words are not ("Mfr Communication Date").
+  const line = /^\s*(\d{1,3})[.)]?[ \t]+(\S(?:.*?\S)?)(?: {2,}|\t)\S/gm;
+  for (const match of text.matchAll(line)) {
+    const n = Number(match[1]);
+    if (n === fields.length + 1) fields.push(match[2].replace(/\s+/g, ' ').trim());
+  }
+  if (fields.length < least) return layoutFields(layoutPath, least);
+  return fields;
+}
+
+/** A field's name for matching: "NHTSA ID Number" → "nhtsa id number", "BULDTE" → "buldte". */
+const fieldKey = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+/**
+ * The makers' communications to their dealers that NHTSA files: service
+ * bulletins (repair instructions for known problems), warranty extensions,
+ * customer satisfaction programs, by make, model and year since 1995. NHTSA
+ * renamed its file and every field in May 2024 (TSBS.txt became MfrComms.txt),
+ * so fields are picked by what their names say, and the probes keep the
+ * layout, the fields picked and the first lines, the head before any field is
+ * picked. Written gzipped, since the summaries run to tens of megabytes.
  */
 async function bulletins(flatPath: string, layoutPath: string): Promise<void> {
-  probe('bulletins-head.json', await headLines(flatPath));
-  const fields = layoutFields(layoutPath, 6);
+  const head = await headLines(flatPath);
+  probe('bulletins-head.json', head);
+  const fields = layoutWords(layoutPath);
   probe('bulletins-layout.json', fields);
-  const pick = (re: RegExp) => fields.find((name) => re.test(name));
+  const keys = fields.map(fieldKey);
+  const pick = (re: RegExp, not?: RegExp) => {
+    const i = keys.findIndex((key) => re.test(key) && !(not && not.test(key)));
+    return i >= 0 ? fields[i] : undefined;
+  };
   const f = {
-    id: pick(/^(?:ID|NHTSA_?ID|ITEM_?(?:NO|NUM))$/),
-    number: pick(/^BUL(?:LETIN)?_?NO$|^BUL.*NUM/),
-    date: pick(/^BUL.*(?:DTE|DATE)$/),
-    added: pick(/^DATEA$/),
-    component: pick(/COMP/),
-    make: pick(/^MAKE/),
-    model: pick(/^MODEL/),
-    year: pick(/^YEAR/),
-    summary: pick(/SUMM|DESC/),
+    id: pick(/^nhtsa id|^id$|nhtsa item/),
+    number: pick(
+      /(?:mfr|manufacturer|tsb|bulletin|communication|document).*(?:number|no|id)$|^bulno$/,
+      /^nhtsa/,
+    ),
+    date: pick(
+      /(?:mfr|manufacturer)? ?communication date|bulletin date|document date|^buldte$/,
+      /added/,
+    ),
+    added: pick(/date added|^datea$/),
+    component: pick(/nhtsa component|^compname$/) ?? pick(/component/),
+    make: pick(/^make|maketxt/),
+    model: pick(/^model(?! ?year)|modeltxt/),
+    year: pick(/model ?year|^year|yeartxt/),
+    summary: pick(/summary/) ?? pick(/subject|description|comment/),
+    type: pick(/communication type|document type|^type/),
   };
   probe('bulletins-fields.json', f);
   const missing = (['make', 'model', 'year', 'summary'] as const).filter((k) => !f[k]);
   if (missing.length) throw new Error(`No ${missing.join(', ')} field in ${fields.join(', ')}`);
-  const get = (row: Record<string, string>, name?: string) => (name ? row[name] : '') ?? '';
+  const get = (row: Record<string, string>, name?: string) => (name ? (row[name] ?? '') : '');
+  // A first line that names the fields is the file's header, not a bulletin.
+  const header = head[0]?.split('\t').map(fieldKey) ?? [];
+  const hasHeader = header.filter((cell) => keys.includes(cell)).length >= 3;
 
   const notes: Record<
     string,
-    { number?: string; date?: string; added?: string; components: string[]; summary: string }
+    {
+      number?: string;
+      date?: string;
+      added?: string;
+      type?: string;
+      components: string[];
+      summary: string;
+    }
   > = {};
   const vehicles: Record<string, string[]> = {};
   let rows = 0;
+  let first = true;
   for await (const row of tabRows(flatPath, fields, 'bulletins-rows.json')) {
+    if (first && hasHeader) {
+      first = false;
+      continue;
+    }
+    first = false;
     const y = year(get(row, f.year));
     if (!y) continue;
     const id = get(row, f.id) || `${get(row, f.number)}|${get(row, f.date)}`;
@@ -454,31 +512,38 @@ async function bulletins(flatPath: string, layoutPath: string): Promise<void> {
       ...(get(row, f.number) ? { number: get(row, f.number) } : {}),
       ...(get(row, f.date) ? { date: get(row, f.date) } : {}),
       ...(get(row, f.added) ? { added: get(row, f.added) } : {}),
+      ...(get(row, f.type) ? { type: get(row, f.type) } : {}),
       components: [],
       summary: get(row, f.summary).slice(0, 1500),
     });
-    const component = get(row, f.component);
-    if (component && !note.components.includes(component)) note.components.push(component);
+    // Up to five components a row, comma-separated; a name's own comma has a
+    // space after it ("SERVICE BRAKES, HYDRAULIC").
+    for (const component of get(row, f.component).split(/,(?=\S)|\|/)) {
+      const name = component.trim();
+      if (name && !note.components.includes(name)) note.components.push(name);
+    }
     const key = `${get(row, f.make)}|${get(row, f.model)}|${y}`;
     const list = (vehicles[key] ??= []);
     if (!list.includes(id)) list.push(id);
   }
 
-  // How current the file is, for the report: bulletins by the year they were
-  // issued, and the newest dates on file.
+  // How current the file is, for the report: communications by the year they
+  // were issued, their kinds, and the newest dates on file.
   const byYear = new Map<string, number>();
+  const types = new Map<string, number>();
   let newest = '';
   let newestAdded = '';
   for (const note of Object.values(notes)) {
     const issued = note.date?.slice(0, 4) ?? '????';
     byYear.set(issued, (byYear.get(issued) ?? 0) + 1);
+    if (note.type) types.set(note.type, (types.get(note.type) ?? 0) + 1);
     if ((note.date ?? '') > newest) newest = note.date!;
     if ((note.added ?? '') > newestAdded) newestAdded = note.added!;
   }
   const pack = () =>
     gzipSync(
       JSON.stringify({
-        source: 'https://static.nhtsa.gov/odi/ffdd/tsbs/FLAT_TSBS.zip',
+        source: 'https://static.nhtsa.gov/odi/ffdd/tsbs/',
         fetchedAt: new Date().toISOString(),
         fields,
         picked: f,
@@ -503,9 +568,18 @@ async function bulletins(flatPath: string, layoutPath: string): Promise<void> {
       .map(([y, n]) => `${y} ${n}`)
       .join(', ')}`,
   );
-  console.log(`  Newest bulletin ${newest || 'unknown'}, newest added ${newestAdded || 'unknown'}`);
   console.log(
-    `Done: ${Object.keys(notes).length} service bulletins (${rows} rows) over ${Object.keys(vehicles).length} make, model and year listings, ${(body.length / 1e6).toFixed(1)} MB gzipped`,
+    `  Kinds: ${
+      [...types]
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 12)
+        .map(([type, n]) => `${type} ${n}`)
+        .join(', ') || 'none named'
+    }`,
+  );
+  console.log(`  Newest issued ${newest || 'unknown'}, newest added ${newestAdded || 'unknown'}`);
+  console.log(
+    `Done: ${Object.keys(notes).length} manufacturer communications (${rows} rows) over ${Object.keys(vehicles).length} make, model and year listings, ${(body.length / 1e6).toFixed(1)} MB gzipped`,
   );
 }
 

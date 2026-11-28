@@ -113,24 +113,37 @@ jobs:
           mkdir -p data/public/probe && cp /tmp/inv/INV.txt data/public/probe/INV.txt
           $FETCH investigations /tmp/inv/all.txt /tmp/inv/INV.txt 2>&1 | tee -a ../public-data-report.txt
 
-      # The makers' service bulletins. The report also lists the bulletin and
-      # manufacturer-communication files NHTSA's datasets page links to.
+      # The makers' communications to their dealers (service bulletins,
+      # warranty extensions), in NHTSA's five-year files since 1995
+      # (MFR_COMMS_RECEIVED_2020-2024.zip), the newest ending this year. NHTSA
+      # replaced FLAT_TSBS.zip with these in May 2024; MfrComms.txt is the layout.
       - name: NHTSA service bulletins
         if: env.PARTS == 'all' || contains(format(' {0} ', env.PARTS), ' bulletins ')
         continue-on-error: true
         run: |
-          mkdir -p /tmp/tsbs && cd /tmp/tsbs
-          if curl -fsSL --retry 2 -A 'Mozilla/5.0' -o datasets.html https://www.nhtsa.gov/nhtsa-datasets-and-apis; then
-            grep -oE 'href="[^"]+"' datasets.html | grep -iE 'tsb|comm|mfr' | sort -u | tee -a "$GITHUB_WORKSPACE/public-data-report.txt" || true
-          fi
-          curl -fsSL --retry 3 -o FLAT_TSBS.zip https://static.nhtsa.gov/odi/ffdd/tsbs/FLAT_TSBS.zip
-          curl -fsSL --retry 3 -o TSBS.txt https://static.nhtsa.gov/odi/ffdd/tsbs/TSBS.txt
-          unzip -l FLAT_TSBS.zip | tee -a "$GITHUB_WORKSPACE/public-data-report.txt"
-          unzip -o -q -d flat FLAT_TSBS.zip && rm FLAT_TSBS.zip
-          find flat -type f -exec cat {} + > all.txt && rm -r flat
+          mkdir -p /tmp/tsbs/flat && cd /tmp/tsbs
+          base=https://static.nhtsa.gov/odi/ffdd/tsbs
+          for layout in "$base/MfrComms.txt" https://static.nhtsa.gov/nhtsa/downloads/Temp/MfrComms.txt "$base/TSBS.txt"; do
+            if curl -fsSL --retry 2 -o layout.txt "$layout"; then
+              echo "Layout: $layout" | tee -a "$GITHUB_WORKSPACE/public-data-report.txt"
+              break
+            fi
+          done
+          this_year=$(date -u +%Y)
+          for start in $(seq 1995 5 "$this_year"); do
+            for end in $((start + 4)) "$this_year" $((this_year - 1)); do
+              name="MFR_COMMS_RECEIVED_${start}-${end}.zip"
+              if curl -fsSL --retry 2 -o "$name" "$base/$name"; then
+                unzip -l "$name" | tee -a "$GITHUB_WORKSPACE/public-data-report.txt"
+                unzip -o -q -d flat "$name" && rm "$name"
+                break
+              fi
+            done
+          done
+          find flat -type f | sort | xargs cat > all.txt && rm -r flat
           cd "$GITHUB_WORKSPACE/server"
-          mkdir -p data/public/probe && cp /tmp/tsbs/TSBS.txt data/public/probe/TSBS.txt
-          $FETCH bulletins /tmp/tsbs/all.txt /tmp/tsbs/TSBS.txt 2>&1 | tee -a ../public-data-report.txt
+          mkdir -p data/public/probe && cp /tmp/tsbs/layout.txt data/public/probe/MfrComms.txt
+          $FETCH bulletins /tmp/tsbs/all.txt /tmp/tsbs/layout.txt 2>&1 | tee -a ../public-data-report.txt
 
       - name: Transport Canada recalls
         if: env.PARTS == 'all' || contains(format(' {0} ', env.PARTS), ' canada-recalls ')
@@ -161,9 +174,9 @@ jobs:
         timeout-minutes: 220
         run: $FETCH nhtsa-ratings 2>&1 | tee -a ../public-data-report.txt
 
-      # The site's own files from them: recalls, complaints and investigations
-      # by model line and year (scripts/build-safety-records.ts), NHTSA's ratings
-      # (scripts/build-nhtsa-ratings.ts) and the pump prices
+      # The site's own files from them: recalls, complaints, investigations and
+      # service bulletins by model line and year (scripts/build-safety-records.ts),
+      # NHTSA's ratings (scripts/build-nhtsa-ratings.ts) and the pump prices
       # (scripts/build-pump-prices.ts), for review against main's.
       - name: Build the site's recall, complaint, rating and price records
         continue-on-error: true
@@ -190,8 +203,9 @@ jobs:
           git read-tree --empty
           # A build that failed leaves its file out, not the push.
           for path in public-data-report.txt server/data/public server/data/recalls-canada.json \
-            server/data/complaints.json server/data/investigations.json server/data/nhtsa-ratings.json \
-            server/data/canadian-specs.json server/src/config/pump-prices.ts; do
+            server/data/complaints.json server/data/investigations.json server/data/bulletins.json \
+            server/data/nhtsa-ratings.json server/data/canadian-specs.json \
+            server/src/config/pump-prices.ts; do
             if [ -e "$path" ]; then git add -f "$path"; fi
           done
           git commit -m "Public data ($(date -u +%F))" -m "$(grep '^Done' public-data-report.txt || true)"
