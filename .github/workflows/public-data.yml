@@ -114,9 +114,9 @@ jobs:
           $FETCH investigations /tmp/inv/all.txt /tmp/inv/INV.txt 2>&1 | tee -a ../public-data-report.txt
 
       # The makers' communications to their dealers (service bulletins,
-      # warranty extensions), in NHTSA's five-year files since 1995
+      # warranty extensions), in NHTSA's five-year CSV files since 1995
       # (MFR_COMMS_RECEIVED_2020-2024.zip), the newest ending this year. NHTSA
-      # replaced FLAT_TSBS.zip with these in May 2024; MfrComms.txt is the layout.
+      # replaced FLAT_TSBS.zip with these in May 2024; each has a header line.
       - name: NHTSA service bulletins
         if: env.PARTS == 'all' || contains(format(' {0} ', env.PARTS), ' bulletins ')
         continue-on-error: true
@@ -140,10 +140,8 @@ jobs:
               fi
             done
           done
-          find flat -type f | sort | xargs cat > all.txt && rm -r flat
           cd "$GITHUB_WORKSPACE/server"
-          mkdir -p data/public/probe && cp /tmp/tsbs/layout.txt data/public/probe/MfrComms.txt
-          $FETCH bulletins /tmp/tsbs/all.txt /tmp/tsbs/layout.txt 2>&1 | tee -a ../public-data-report.txt
+          $FETCH bulletins /tmp/tsbs/flat /tmp/tsbs/layout.txt 2>&1 | tee -a ../public-data-report.txt
 
       - name: Transport Canada recalls
         if: env.PARTS == 'all' || contains(format(' {0} ', env.PARTS), ' canada-recalls ')

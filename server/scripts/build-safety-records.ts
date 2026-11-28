@@ -298,6 +298,17 @@ export interface BulletinYearRecord {
   ids: string[];
 }
 
+/**
+ * NHTSA's kinds of manufacturer communication that a buyer can act on:
+ * "WPE" a warranty program or extension, "SCA" a service campaign (a free
+ * repair outside any recall). Service bulletins ("SBR"), over-the-air
+ * updates, emissions and other notices are read by their words instead.
+ */
+const BULLETIN_TYPES: Record<string, BulletinKind | undefined> = {
+  WPE: 'warranty',
+  SCA: 'program',
+};
+
 /** Bulletins kept on each of a year's most complained-about parts. */
 const BULLETINS_PER_PART = 3;
 /** The parts owners complain about most whose bulletins are kept. */
@@ -322,7 +333,7 @@ function bulletins(index: ReturnType<typeof govModelIndex>) {
   ) as {
     bulletins: Record<
       string,
-      { number?: string; date?: string; components: string[]; summary: string }
+      { number?: string; date?: string; type?: string; components: string[]; summary: string }
     >;
     vehicles: Record<string, string[]>;
   };
@@ -338,7 +349,8 @@ function bulletins(index: ReturnType<typeof govModelIndex>) {
     const summary = note?.summary.replace(/\s+/g, ' ').trim();
     if (!note || !summary) return undefined;
     const date = isoDay(note.date);
-    const kind = bulletinKind(summary);
+    // NHTSA's own kind where the file gives it; else the bulletin's words.
+    const kind = BULLETIN_TYPES[note.type?.trim().toUpperCase() ?? ''] ?? bulletinKind(summary);
     const made: ServiceBulletinRecord = {
       ...(note.number?.trim() ? { number: note.number.trim() } : {}),
       ...(date ? { date } : {}),
