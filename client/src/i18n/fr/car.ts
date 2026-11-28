@@ -792,13 +792,15 @@ const fr: Record<string, string> = {
   'On the parts owners complain about most':
     'Sur les pièces dont les propriétaires se plaignent le plus',
   'On the parts with the most bulletins': 'Sur les pièces qui ont le plus de bulletins',
-  '{count} bulletin': '{count} bulletin',
-  '{count} bulletins': '{count} bulletins',
+  '{count} bulletin mentions it': '{count} bulletin en parle',
+  '{count} bulletins mention it': '{count} bulletins en parlent',
+  'NHTSA’s summary says no more; a dealer has the full bulletin.':
+    'Le résumé de la NHTSA n’en dit pas plus ; un concessionnaire a le bulletin complet.',
   ' · warranty extended': ' · garantie prolongée',
   ' · free repair': ' · réparation gratuite',
   'bulletin {number}': 'bulletin {number}',
   'NHTSA item {id}': 'Élément {id} de la NHTSA',
-  'Also on file: {parts}.': 'Aussi au dossier : {parts}.',
+  'Bulletins also mention: {parts}.': 'Des bulletins mentionnent aussi : {parts}.',
   'A defect the maker won’t fix? The Canadian Motor Vehicle Arbitration Plan (CAMVAP) settles it for free, for a car in its current model year or the four before, with under 160,000 km.':
     'Un défaut que le constructeur refuse de réparer ? Le Programme d’arbitrage pour les véhicules automobiles du Canada (PAVAC) le règle gratuitement, pour un véhicule de l’année-modèle en cours ou des quatre précédentes, ayant moins de 160 000 km.',
   'Check if it qualifies': 'Vérifier s’il est admissible',
@@ -819,9 +821,10 @@ const fr: Record<string, string> = {
     'Pour : {parts}, aux États-Unis. Demandez à un concessionnaire si cela s’applique au Canada.',
   'In the U.S. Ask a dealer if it applies in Canada.':
     'Aux États-Unis. Demandez à un concessionnaire si cela s’applique au Canada.',
-  'The makers’ bulletins on file with': 'Les bulletins des constructeurs déposés auprès de la',
-  '(U.S.). Its file is not complete and leaves out recall bulletins. A dealer can look one up by its number':
-    '(É.-U.). Son fichier n’est pas complet et exclut les bulletins de rappel. Un concessionnaire peut en retrouver un par son numéro',
+  'The makers’ communications on file with':
+    'Les communications des constructeurs déposées auprès de la',
+  '(U.S.), a short summary each, matched to the parts by their words. Look one up there by its item number':
+    '(É.-U.), un court résumé chacune, reliées aux pièces par leurs mots. Retrouvez-en une sur son site par son numéro',
   '{count} death': '{count} décès',
   '{count} deaths': '{count} décès',
   'Fuel / energy per km: {value}': 'Carburant / énergie au km : {value}',

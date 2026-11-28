@@ -61,7 +61,9 @@ describe('KnownFixes', () => {
     expect(row).toHaveTextContent('Warranty extension: CVT judder.');
     // The headline says it already: no flag repeats it.
     expect(row).not.toHaveTextContent('· warranty extended');
-    expect(row).toHaveTextContent('Jun 1, 2021 · bulletin 19-120');
+    expect(row).toHaveTextContent(
+      'Transmission and drivetrain · Jun 1, 2021 · bulletin 19-120 · NHTSA item 10190001',
+    );
     expect(within(programs).getByText(/the maker’s U.S. programs/)).toBeVisible();
   });
 
@@ -115,10 +117,10 @@ describe('KnownFixes', () => {
     // The shudder bulletin is filed under both: it is listed under the first.
     expect(screen.getAllByText(/Shudder at low speed on the Civic\./)).toHaveLength(1);
     expect(screen.getByText('Transmission and drivetrain').parentElement).toHaveTextContent(
-      '12 bulletins',
+      '12 bulletins mention it',
     );
     expect(
-      screen.getByText(/Also on file: engine and cooling \(6\), body and frame \(3\)\./),
+      screen.getByText(/Bulletins also mention: engine and cooling \(6\), body and frame \(3\)\./),
     ).toBeVisible();
   });
 

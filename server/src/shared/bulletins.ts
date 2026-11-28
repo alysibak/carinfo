@@ -8,20 +8,231 @@ export type BulletinKind = 'warranty' | 'program';
 
 /** Coverage made longer than the car's own warranty: "WARRANTY EXTENSION", "SPECIAL COVERAGE". */
 const WARRANTY =
-  /\b(?:WARRANTY\s+(?:EXTENSION|ENHANCEMENT|ADJUSTMENT)|EXTENDED\s+(?:LIMITED\s+)?(?:WARRANTY|COVERAGE)|SPECIAL\s+COVERAGE|EXTENDS?\s+(?:THE\s+)?(?:[A-Z]+\s+)?(?:WARRANTY|COVERAGE))\b/i;
+  /\b(?:WARRANTY\s+(?:EXTENSION|ENHANCEMENT|ADJUSTMENT)|EXTENDED\s+(?:LIMITED\s+)?(?:WARRANTY|COVERAGE)|SPECIAL\s+COVERAGE|EXTEND(?:S|ED|ING)?\s+(?:THE\s+)?(?:[A-Z]+\s+){0,2}(?:WARRANTY|COVERAGE)|(?:WARRANTY|COVERAGE)\s+(?:[A-Z]+\s+){0,6}(?:HAS\s+BEEN|IS\s+BEING|WILL\s+BE)\s+EXTENDED)\b/i;
 /** A repair the maker does for free, outside any recall: "CUSTOMER SATISFACTION PROGRAM". */
 const PROGRAM =
-  /\b(?:CUSTOMER\s+SATISFACTION\s+(?:PROGRAM|CAMPAIGN)|PRODUCT\s+IMPROVEMENT\s+(?:CAMPAIGN|PROGRAM)|LIMITED\s+SERVICE\s+CAMPAIGN|SERVICE\s+CAMPAIGN)\b/i;
+  /\b(?:CUSTOMER\s+SATISFACTION\s+(?:PROGRAM|CAMPAIGN)|PRODUCT\s+IMPROVEMENT\s+(?:CAMPAIGN|PROGRAM)|(?:LIMITED|VOLUNTARY)\s+SERVICE\s+CAMPAIGN|SERVICE\s+CAMPAIGN|SERVICE\s+ACTION)\b/i;
 /** "This bulletin is not a warranty extension": said, not done. */
 const DENIED =
   /\b(?:NOT|NO)\s+(?:AN?\s+)?(?:[A-Z]+\s+){0,2}(?:WARRANTY\s+EXTENSION|EXTENDED\s+WARRANTY|SPECIAL\s+COVERAGE|CAMPAIGN)\b/i;
+/**
+ * A program announced in the body rather than the title: "A LIMITED SERVICE
+ * CAMPAIGN HAS BEEN ISSUED", "Hyundai is conducting a Service Campaign".
+ * A bare mention ("after the campaign was performed") is not one.
+ */
+const ANNOUNCED =
+  /\b(?:IS\s+(?:CONDUCTING|LAUNCHING|OFFERING|EXTENDING|PROVIDING)|(?:HAS|HAVE)\s+(?:BEEN\s+)?(?:ISSUED|ESTABLISHED|ANNOUNCED|LAUNCHED|EXTENDED))\b/i;
 
 /** A warranty extension or free repair program, from the bulletin's own words; none for the rest. */
 export function bulletinKind(summary: string): BulletinKind | undefined {
   if (DENIED.test(summary)) return undefined;
+  const { headline } = bulletinSplit(bulletinClean(summary));
+  if (WARRANTY.test(headline)) return 'warranty';
+  if (PROGRAM.test(headline)) return 'program';
+  if (!ANNOUNCED.test(summary)) return undefined;
   if (WARRANTY.test(summary)) return 'warranty';
   if (PROGRAM.test(summary)) return 'program';
   return undefined;
+}
+
+/** A label that only says what kind of document it is: "Technical Service Bulletin: ". */
+const DOCUMENT_LABEL =
+  /^(?:(?:technical\s+service\s+bulletin|service\s*bulletin|tsb|technical\s+instructions|service\s*news\s+article|tech\s*line\s+summary\s+article|dealer\s+message|tech(?:nical)?\s+tip|engineering\s+information|preliminary\s+information)\s*[:\-–]?\s+|(?:tt|ti)\s*:\s*)/i;
+/** A question to the technician before the point: "Got a vehicle in your shop for any of these issues?" */
+const OPENER =
+  /^(?:(?:got|do you have|have you (?:seen|got))\s+an?\s+(?:vehicle|customer)[^?]{0,80}\?\s*-?\s*|here'?s the (?:lowdown|deal):?\s*|this preliminary information communicates the following to the (?:dealer|technician)\.?\s*)/i;
+
+/**
+ * A summary as NHTSA's file has it, cleaned for reading: its typists'
+ * initials and update notes ("*PE  UPDATED 02/27/15*LJ"), the maker's name
+ * before the text ("TOYOTA:  "), pointers to buttons on NHTSA's site, a label
+ * that only names the kind of document, stray quotes, and the dashes NHTSA's
+ * export turned into "?" ("2018 ? 2020").
+ */
+export function bulletinClean(text: string): string {
+  let clean = text
+    .replace(/\s+\*[A-Z]{1,3}\b.*$/s, '')
+    .replace(/\bSEE DOCUMENT SEARCH BUTTON FOR (?:THE\s+)?(?:OWNER\s+)?LETTER\.?/gi, '')
+    // "Update 4/9/2019: Note added on p. 5." before the bulletin's own words.
+    .replace(/^\s*update \d{1,2}\/\d{1,2}\/\d{2,4}:[^.]*\.(?:\s*\d+\.)?\s*/i, '')
+    .replace(/(\d{4})\s?\?\s?(\d{4})/g, '$1–$2')
+    // Bullets the export turned into "?" (" ? The screen won't dim").
+    .replace(/ \?(?= )/g, '')
+    .replace(/^["\s]+|["\s]+$/g, '')
+    .replace(/\s+([.,;:])/g, '$1')
+    // Two spaces read as one; three or more mark where a title ends.
+    .replace(/(?<! ) {2}(?! )/g, ' ');
+  // The maker's name and two spaces, as NHTSA's typists wrote it; a heading
+  // that says what the document is ("SPECIAL COVERAGE:") stays.
+  const maker = /^([A-Z][A-Z0-9\-/\\&. ()]{1,40}):\s{2,}/.exec(clean);
+  if (maker && !WARRANTY.test(maker[1]) && !PROGRAM.test(maker[1])) {
+    clean = clean.slice(maker[0].length);
+  }
+  for (let i = 0; i < 3 && (DOCUMENT_LABEL.test(clean) || OPENER.test(clean)); i++) {
+    const rest = clean.replace(DOCUMENT_LABEL, '').replace(OPENER, '');
+    // "Technical instructions for limited service campaign H0T" keeps its words.
+    if (rest.length < 12 || /^for\b/i.test(rest)) break;
+    clean = rest;
+  }
+  return clean.replace(/[:\s]+$/, '').trim();
+}
+
+/** Words whose full stop ends no sentence: "American Honda Motor Co., Inc. notified". */
+const ABBREVIATED =
+  /\b(?:co|inc|corp|ltd|llc|mr|mrs|ms|dr|no|nos|approx|vs|etc|e\.g|i\.e|u\.s|st)\.$/i;
+
+/** Where the first sentence ends (after its stop), or -1. */
+function sentenceEnd(text: string): number {
+  for (const match of text.matchAll(/[.!?](?=\s+\S)/g)) {
+    const end = match.index + 1;
+    if (!ABBREVIATED.test(text.slice(Math.max(0, end - 6), end))) return end;
+  }
+  return -1;
+}
+
+/**
+ * A summary's title and the rest. Newer summaries run a title into the text
+ * after a wide gap ("Front Lower Ball Joint Inspection    Some customers
+ * may…") or " - "; older ones are sentences, the first taken as the title.
+ */
+export function bulletinSplit(text: string): { headline: string; rest: string } {
+  const gap = /\s{3,}/.exec(text);
+  if (gap && gap.index >= 10 && gap.index <= 200) {
+    return { headline: text.slice(0, gap.index).trim(), rest: text.slice(gap.index).trim() };
+  }
+  // GM's: "Rear Brake Squeak Type Noise Condition Some customers may comment…".
+  const marker = /\s(?:Condition|Involved Region or Country|Some customers may)\b/.exec(text);
+  if (marker && marker.index >= 10 && marker.index <= 200) {
+    return { headline: text.slice(0, marker.index).trim(), rest: text.slice(marker.index).trim() };
+  }
+  const dash = text.indexOf(' - ');
+  if (dash >= 10 && dash <= 200) {
+    return { headline: text.slice(0, dash).trim(), rest: text.slice(dash + 3).trim() };
+  }
+  const end = sentenceEnd(text);
+  if (end >= 12 && end <= 160) {
+    return { headline: text.slice(0, end).trim(), rest: text.slice(end).trim() };
+  }
+  if (text.length <= 160) return { headline: text, rest: '' };
+  const cut = text.slice(0, 150);
+  return { headline: `${cut.slice(0, cut.lastIndexOf(' '))}…`, rest: text };
+}
+
+/** Titles that name only the kind of document, and notices that a bulletin is gone. */
+const SAYS_NOTHING =
+  /^(?:service\s*bulletin|dealer\s+message|service\s*news\s+article|(?:honda\s+)?job\s+aid|tech(?:nical)?\s+tip|technical\s+information|service\s+information|bulletin|information|tsb)\.?$/i;
+const GONE =
+  /\bobsolete\b|\bsuperseded\b|\bexpired\b|has been (?:cancelled|canceled|withdrawn|replaced)/i;
+/**
+ * The paperwork around a program, filed beside the bulletin that says what it
+ * is (owner letters, reimbursement forms, questions and answers, Toyota's
+ * dealer, owner and remedy letters, "DL:", "OL:", "RL:"); a summary yet to
+ * come; a revision notice; anything about a recall, which the recall section
+ * covers, or a U.S. class action settlement.
+ */
+const PAPERWORK =
+  /\b(?:owner\s+(?:re)?notification|reimbursement\s+(?:request\s+)?form|owner\s+letter|dealer\s+(?:letter|notification|notice)|interim\s+notice|q\s*&\s*a|recalls?|settlement|revision\s+notice|dealer\s+packet|region\s+letter|data\s+collection|dealer\s+e-?mail)\b|summary to be provided|^(?:dl|ol|rl|re|dd)\s*:/i;
+
+/** Whether a summary says what the problem or fix is: not "Service Bulletin", nor an obsolete notice. */
+export function bulletinSaysSomething(text: string): boolean {
+  const clean = bulletinClean(text);
+  if (GONE.test(clean)) return false;
+  const { headline } = bulletinSplit(clean);
+  // Its opening says what it is about: "…notified NHTSA of a stop sale and safety recall".
+  if (PAPERWORK.test(clean.slice(0, 200))) return false;
+  return !SAYS_NOTHING.test(headline) && headline.split(/\s+/).length >= 3;
+}
+
+/**
+ * The words shops use for the parts NHTSA's complaints are filed under, to
+ * tell which parts a bulletin is about: NHTSA's bulletin file names no
+ * component. Words that also mean something else ("lock" in "anti-lock",
+ * "rack" for a roof rack) are left out or narrowed.
+ */
+const PART_WORDS: Array<[string[], RegExp]> = [
+  [
+    ['ELECTRICAL SYSTEM'],
+    /\b(?:battery|batteries|electrical|wiring|harness|fuses?|alternator|starter motor|radio|audio|infotainment|touch ?screen|display|bluetooth|navigation|usb|key ?fob|instrument (?:panel|cluster)|ipc|bcm|body control module|12[- ]?v(?:olt)?)\b/i,
+  ],
+  [
+    ['POWER TRAIN'],
+    /\b(?:transmissions?|transaxle|cvt|gearbox|shift(?:s|ing|er)?|clutch|torque converter|drive ?shaft|propeller shaft|axles?|differential|transfer case|cv joint|driveline)\b/i,
+  ],
+  [
+    ['ENGINE', 'ENGINE AND ENGINE COOLING'],
+    /\b(?:engines?|oil consumption|oil leak|misfires?|timing (?:chain|belt)|turbo(?:charger)?s?|pistons?|cylinders?|camshaft|crankshaft|valve cover|head gasket|coolant|radiator|water pump|thermostat|overheat(?:s|ing)?)\b/i,
+  ],
+  [['AIR BAGS'], /\b(?:air ?bags?|srs|occupant (?:classification|detection)|inflators?)\b/i],
+  [['STEERING'], /\b(?:steering|tie rods?)\b/i],
+  [
+    ['STRUCTURE'],
+    /\b(?:frame|doors?|hood|tailgate|liftgate|trunk lid|sunroof|moonroof|bumpers?|fenders?|rust|corrosion|paint|water leaks?|wind noise)\b/i,
+  ],
+  [
+    ['SERVICE BRAKES', 'SERVICE BRAKES, HYDRAULIC', 'SERVICE BRAKES, ELECTRIC'],
+    /\b(?:brakes?(?! ?(?:lights?|lamps?))|braking|abs|rotors?|calipers?|brake pads?|master cylinder|brake booster)\b/i,
+  ],
+  [['PARKING BRAKE'], /\b(?:parking brake|electric park(?:ing)? brake|epb)\b/i],
+  [
+    ['SUSPENSION'],
+    /\b(?:suspension|struts?|shock absorbers?|control arms?|ball joints?|sway bar|stabilizer|springs?|knuckles?|wheel bearings?|hub bearings?|alignment)\b/i,
+  ],
+  [
+    ['VEHICLE SPEED CONTROL'],
+    /\b(?:cruise control|accelerat(?:or|ion)|throttle|accelerator pedal)\b/i,
+  ],
+  [
+    [
+      'FUEL/PROPULSION SYSTEM',
+      'FUEL SYSTEM, GASOLINE',
+      'FUEL SYSTEM, DIESEL',
+      'FUEL SYSTEM, OTHER',
+    ],
+    /\b(?:fuel|injectors?|evap|gas cap|def|diesel exhaust fluid|dpf)\b/i,
+  ],
+  [
+    ['FUEL/PROPULSION SYSTEM', 'HYBRID PROPULSION SYSTEM'],
+    /\b(?:high[- ]voltage|traction battery|hybrid (?:battery|system)|on-?board charger|charging (?:port|system)|inverter|drive motor)\b/i,
+  ],
+  [
+    ['EXTERIOR LIGHTING'],
+    /\b(?:head ?(?:lamps?|lights?)|tail ?(?:lamps?|lights?)|brake (?:lamps?|lights?)|stop (?:lamps?|lights?)|turn signals?|fog (?:lamps?|lights?)|daytime running)\b/i,
+  ],
+  [
+    ['VISIBILITY', 'VISIBILITY/WIPER'],
+    /\b(?:wipers?|windshield|washer|defrost(?:er)?|mirrors?)\b/i,
+  ],
+  [
+    ['FORWARD COLLISION AVOIDANCE'],
+    /\b(?:forward collision|collision (?:mitigation|warning|avoidance)|automatic emergency braking|aeb|pre-?collision|front radar|radar sensor)\b/i,
+  ],
+  [['LANE DEPARTURE'], /\b(?:lane (?:departure|keep(?:ing)?|assist|centering)|lka|ldw)\b/i],
+  [['TIRES'], /\b(?:tires?|tpms|tire pressure)\b/i],
+  [['WHEELS'], /\b(?:lug nuts?|wheel (?:nuts?|covers?|rims?))\b/i],
+  [['SEATS'], /\b(?:seats?(?! ?belt)|headrests?|head restraints?)\b/i],
+  [['SEAT BELTS'], /\b(?:seat ?belts?|pretensioners?)\b/i],
+  [
+    ['ELECTRONIC STABILITY CONTROL (ESC)', 'ELECTRONIC STABILITY CONTROL'],
+    /\b(?:stability control|esc|vsc|vsa|traction control)\b/i,
+  ],
+  [
+    ['LATCHES/LOCKS/LINKAGES'],
+    /\b(?:latch(?:es)?|door locks?|lock actuators?|door handles?|child locks?)\b/i,
+  ],
+  [
+    ['BACK OVER PREVENTION'],
+    /\b(?:rear ?view camera|back-?up camera|rear camera|reversing camera|parking sensors?)\b/i,
+  ],
+];
+
+/** NHTSA's complaint systems a bulletin's words name ("ENGINE", "POWER TRAIN"), in the map's order. */
+export function bulletinPartsNamed(text: string): string[] {
+  const parts: string[] = [];
+  for (const [systems, words] of PART_WORDS) {
+    if (!words.test(text)) continue;
+    for (const system of systems) if (!parts.includes(system)) parts.push(system);
+  }
+  return parts;
 }
 
 /** The system a bulletin's component belongs to: "POWER TRAIN" of "POWER TRAIN:AUTOMATIC TRANSMISSION". */

@@ -1,21 +1,18 @@
 import type { BulletinSummary, ServiceBulletin } from '../types/car.types';
-import { bulletinText } from '@carinfo/shared/bulletins';
+import { bulletinSplit, bulletinText } from '@carinfo/shared/bulletins';
 
 /**
- * A bulletin as read on the page: its first sentence as the line to scan,
- * the rest a tap away. NHTSA's capitals are put in sentence case, with the
- * car's own names (make, model) spelled as the site spells them.
+ * A bulletin as read on the page: its title (or first sentence) as the line
+ * to scan, the rest a tap away. NHTSA's capitals are put in sentence case,
+ * with the car's own names (make, model) spelled as the site spells them.
  */
 export function bulletinReading(
   bulletin: Pick<ServiceBulletin, 'summary'>,
   names: string[] = [],
 ): { headline: string; rest: string } {
-  const text = bulletinText(bulletin.summary, names);
-  const first = /^(.{12,}?[.!?])\s+(\S.*)$/.exec(text);
-  if (first && first[1].length <= 140) return { headline: first[1], rest: first[2] };
-  if (text.length <= 140) return { headline: text, rest: '' };
-  const cut = text.slice(0, 130);
-  return { headline: `${cut.slice(0, cut.lastIndexOf(' '))}…`, rest: text };
+  // Split before the spacing is tidied: a wide gap marks where a title ends.
+  const { headline, rest } = bulletinSplit(bulletin.summary);
+  return { headline: bulletinText(headline, names), rest: bulletinText(rest, names) };
 }
 
 export interface BulletinGroups {

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { bulletinKind, bulletinSystem, bulletinText } from './bulletins';
+import {
+  bulletinClean,
+  bulletinKind,
+  bulletinPartsNamed,
+  bulletinSaysSomething,
+  bulletinSplit,
+  bulletinSystem,
+  bulletinText,
+} from './bulletins';
 
 describe('bulletinText', () => {
   it('puts NHTSA’s capitals in sentence case, keeping the shop’s abbreviations', () => {
@@ -60,5 +68,113 @@ describe('bulletinSystem', () => {
     expect(bulletinSystem('POWER TRAIN:AUTOMATIC TRANSMISSION')).toBe('POWER TRAIN');
     expect(bulletinSystem('ELECTRICAL SYSTEM')).toBe('ELECTRICAL SYSTEM');
     expect(bulletinSystem('')).toBe('UNKNOWN OR OTHER');
+  });
+});
+
+describe('reading NHTSA’s manufacturer-communication summaries', () => {
+  it('cleans the typists’ marks, the maker’s name, buttons and broken dashes', () => {
+    expect(
+      bulletinClean(
+        'TOYOTA:   SEE DOCUMENT SEARCH BUTTON FOR OWNER LETTER.  DUE TO SIGNIFICANT RUST PERFORATION, A LIMITED SERVICE CAMPAIGN HAS BEEN ISSUED.       *PE',
+      ),
+    ).toBe('DUE TO SIGNIFICANT RUST PERFORATION, A LIMITED SERVICE CAMPAIGN HAS BEEN ISSUED.');
+    expect(bulletinClean('Some 2018 ? 2020 model year Toyota vehicles')).toBe(
+      'Some 2018–2020 model year Toyota vehicles',
+    );
+    expect(bulletinClean('TT: NOTE: This document only applies to certain audio packages.')).toBe(
+      'NOTE: This document only applies to certain audio packages.',
+    );
+    // A heading that says what the document is stays; a model named TT stays.
+    expect(bulletinClean('GMC/BUICK/CHEVROLET SPECIAL COVERAGE:  FUEL PUMP.')).toBe(
+      'GMC/BUICK/CHEVROLET SPECIAL COVERAGE: FUEL PUMP.',
+    );
+    expect(bulletinClean('TT RS engine noise at idle.')).toBe('TT RS engine noise at idle.');
+  });
+
+  it('takes the title where the summary gives one, else the first sentence', () => {
+    expect(
+      bulletinSplit(
+        'Front Lower Ball Joint Inspection    Some customers may comment on a ticking noise.',
+      ).headline,
+    ).toBe('Front Lower Ball Joint Inspection');
+    expect(
+      bulletinSplit('SERVICE ACTION: INHIBITOR SWITCH (SA317A) - This bulletin has been revised.')
+        .headline,
+    ).toBe('SERVICE ACTION: INHIBITOR SWITCH (SA317A)');
+    expect(
+      bulletinSplit(
+        'Rear Brake Squeak Type Noise Condition Some customers may comment on a squeak.',
+      ).headline,
+    ).toBe('Rear Brake Squeak Type Noise');
+    // "Co." and "Inc." end no sentence.
+    expect(
+      bulletinSplit(
+        'American Honda Motor Co., Inc. is investigating an oil leak. Replace the cover.',
+      ),
+    ).toEqual({
+      headline: 'American Honda Motor Co., Inc. is investigating an oil leak.',
+      rest: 'Replace the cover.',
+    });
+  });
+
+  it('leaves out what says nothing: a bare label, paperwork, recalls, obsolete notices', () => {
+    expect(bulletinSaysSomething('Service Bulletin')).toBe(false);
+    expect(bulletinSaysSomething('"ServiceNews Article')).toBe(false);
+    expect(
+      bulletinSaysSomething('OBSOLETE NOTICE  July 09, 2021: This bulletin is now obsolete.'),
+    ).toBe(false);
+    expect(
+      bulletinSaysSomething('DL: The subject vehicles are equipped with a low-pressure fuel pump.'),
+    ).toBe(false);
+    expect(
+      bulletinSaysSomething(
+        'PRODUCT IMPROVEMENT CAMPAIGN: OWNER RENOTIFICATION (PI2106) - This document is the owner letter.',
+      ),
+    ).toBe(false);
+    expect(
+      bulletinSaysSomething(
+        'On Friday, January 29, 2016, American Honda Motor Co., Inc. notified NHTSA of a stop sale and safety recall.',
+      ),
+    ).toBe(false);
+    expect(
+      bulletinSaysSomething(
+        'Some 2018 F-150 vehicles equipped with a 5.0L engine may exhibit excessive oil consumption.',
+      ),
+    ).toBe(true);
+  });
+
+  it('names the parts a bulletin’s words are about', () => {
+    expect(bulletinPartsNamed('Rear brake squeak type noise')).toEqual([
+      'SERVICE BRAKES',
+      'SERVICE BRAKES, HYDRAULIC',
+      'SERVICE BRAKES, ELECTRIC',
+    ]);
+    // A brake light is lighting, not brakes.
+    expect(bulletinPartsNamed('Is the high mount brake light detached?')).toEqual([
+      'EXTERIOR LIGHTING',
+    ]);
+    expect(bulletinPartsNamed('CVT judder at low speed; reprogram the engine computer')).toEqual([
+      'POWER TRAIN',
+      'ENGINE',
+      'ENGINE AND ENGINE COOLING',
+    ]);
+    expect(bulletinPartsNamed('Front license plate bracket installation')).toEqual([]);
+  });
+
+  it('finds the programs the newer summaries announce', () => {
+    expect(
+      bulletinKind(
+        'The warranty coverage for the engine long block has been extended to 10 years or 120,000 miles.',
+      ),
+    ).toBe('warranty');
+    expect(
+      bulletinKind('SERVICE ACTION: INHIBITOR SWITCH - REPLACEMENT (SA317A) - This bulletin…'),
+    ).toBe('program');
+    expect(
+      bulletinKind('Hyundai Motor America is conducting a Service Campaign to update the TCM.'),
+    ).toBe('program');
+    expect(
+      bulletinKind('Check the gasket. If the service campaign was performed, replace the seal.'),
+    ).toBeUndefined();
   });
 });

@@ -185,6 +185,7 @@ export function checklistSections(dashboard: CarDashboard): ChecklistSection[] {
               : '',
           b.number ? t('bulletin {number}', { number: b.number }) : '',
           b.date ? recallDate(b.date) : '',
+          /^\d+$/.test(b.id) ? t('NHTSA item {id}', { id: b.id }) : '',
         ]
           .filter(Boolean)
           .join(' · '),

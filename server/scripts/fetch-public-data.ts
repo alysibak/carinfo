@@ -459,6 +459,8 @@ async function bulletins(folder: string, layoutPath?: string): Promise<void> {
     string,
     {
       number?: string;
+      /** The file it came in, by the years NHTSA received it: "2020-2024". */
+      received?: string;
       date?: string;
       added?: string;
       type?: string;
@@ -493,17 +495,29 @@ async function bulletins(folder: string, layoutPath?: string): Promise<void> {
       }
       if (samples[file].rows.length < 4) samples[file].rows.push(record);
       const cell = (i: number) => (i >= 0 ? (record[i] ?? '').trim() : '');
-      const y = year(cell(c.year));
-      if (!y) continue;
+      // One row can list several years: "2014,2015,2016".
+      const years = [
+        ...new Set(
+          cell(c.year)
+            .split(/[,;\s]+/)
+            .map(year)
+            .filter((y): y is number => !!y),
+        ),
+      ];
+      if (!years.length) continue;
       const make = cell(c.make);
-      // Without NHTSA's number, a document is the maker's: two makers can
-      // number theirs alike ("19-001").
-      const id = cell(c.id) || `${make}|${cell(c.number)}`;
-      if (!cell(c.id) && !cell(c.number)) continue;
+      // The files' "TSB/Document ID" holds NHTSA's own number for each
+      // communication; a maker's number ("19-001") is keyed by its make, as
+      // two makers can number theirs alike.
+      const document = cell(c.number);
+      const nhtsaNumber = cell(c.id) || (/^\d{5,}$/.test(document) ? document : '');
+      const id = nhtsaNumber || `${make}|${document}`;
+      if (!nhtsaNumber && !document) continue;
       rows++;
       count++;
       const note = (notes[id] ??= {
-        ...(cell(c.number) ? { number: cell(c.number) } : {}),
+        ...(document && document !== nhtsaNumber ? { number: document } : {}),
+        received: /(\d{4}-\d{4})/.exec(file)?.[1],
         ...(cell(c.date) ? { date: cell(c.date) } : {}),
         ...(cell(c.added) ? { added: cell(c.added) } : {}),
         ...(cell(c.type) ? { type: cell(c.type) } : {}),
@@ -518,9 +532,11 @@ async function bulletins(folder: string, layoutPath?: string): Promise<void> {
         const name = component.trim();
         if (name && !note.components.includes(name)) note.components.push(name);
       }
-      const key = `${make}|${cell(c.model)}|${y}`;
-      const list = (vehicles[key] ??= []);
-      if (!list.includes(id)) list.push(id);
+      for (const y of years) {
+        const key = `${make}|${cell(c.model)}|${y}`;
+        const list = (vehicles[key] ??= []);
+        if (!list.includes(id)) list.push(id);
+      }
     }
     console.log(
       `  ${file}: ${count} rows; columns ${(c

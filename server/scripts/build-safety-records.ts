@@ -21,7 +21,15 @@ import { fileURLToPath } from 'url';
 import { parse } from 'csv-parse';
 import { getAllCars, modelLineKey } from '../src/services/car.service.js';
 import { govModelIndex } from '../src/utils/gov-models.js';
-import { bulletinKind, bulletinSystem, type BulletinKind } from '../src/shared/bulletins.js';
+import {
+  bulletinClean,
+  bulletinKind,
+  bulletinPartsNamed,
+  bulletinSaysSomething,
+  bulletinSplit,
+  bulletinSystem,
+  type BulletinKind,
+} from '../src/shared/bulletins.js';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const DATA = resolve(scriptDir, '..', 'data');
@@ -274,22 +282,22 @@ function investigations(index: ReturnType<typeof govModelIndex>) {
 }
 
 export interface ServiceBulletinRecord {
-  /** The maker's own number, which a dealer looks it up by: "19-001". */
+  /** The maker's own number, where the file gives one: "19-001". */
   number?: string;
-  /** When the maker issued it: "2019-03-01". */
+  /** When the maker issued it, where the file gives it: "2019-03-01". */
   date?: string;
-  /** NHTSA's systems it is filed under: "POWER TRAIN". */
+  /** NHTSA's complaint systems its words name: "POWER TRAIN". */
   parts: string[];
-  /** NHTSA's summary, cut to about two sentences. */
+  /** NHTSA's summary, cleaned (shared/bulletins.ts) and cut to about two sentences. */
   summary: string;
   /** A warranty extension or a free repair program, by its own words. */
   kind?: BulletinKind;
 }
 
 export interface BulletinYearRecord {
-  /** Every bulletin on file for the model year. */
+  /** Every communication on file for the model year. */
   total: number;
-  /** How many name each system, most first. */
+  /** How many name each of NHTSA's complaint systems, most first. */
   parts: Array<[string, number]>;
   /**
    * Those worth reading, newest first: every warranty extension and free
@@ -299,10 +307,10 @@ export interface BulletinYearRecord {
 }
 
 /**
- * NHTSA's kinds of manufacturer communication that a buyer can act on:
- * "WPE" a warranty program or extension, "SCA" a service campaign (a free
- * repair outside any recall). Service bulletins ("SBR"), over-the-air
- * updates, emissions and other notices are read by their words instead.
+ * NHTSA's kinds of manufacturer communication that a buyer can act on, where
+ * a file names them: "WPE" a warranty program or extension, "SCA" a service
+ * campaign (a free repair outside any recall). The rest are read by their
+ * words; the files NHTSA publishes now name no kind.
  */
 const BULLETIN_TYPES: Record<string, BulletinKind | undefined> = {
   WPE: 'warranty',
@@ -310,22 +318,25 @@ const BULLETIN_TYPES: Record<string, BulletinKind | undefined> = {
 };
 
 /** Bulletins kept on each of a year's most complained-about parts. */
-const BULLETINS_PER_PART = 3;
+const BULLETINS_PER_PART = 2;
 /** The parts owners complain about most whose bulletins are kept. */
 const BULLETIN_PARTS = 3;
 /** Warranty extensions and free repair programs kept for a year. */
-const BULLETIN_PROGRAMS = 6;
-const SUMMARY_CHARACTERS = 320;
+const BULLETIN_PROGRAMS = 4;
+const SUMMARY_CHARACTERS = 240;
 
 /** A summary cut at its last full sentence within the limit, or at a word with "…". */
 function shortSummary(text: string, max = SUMMARY_CHARACTERS): string {
-  const clean = text.replace(/\s+/g, ' ').trim();
+  const clean = text.trim();
   if (clean.length <= max) return clean;
   const cut = clean.slice(0, max);
   const sentence = cut.lastIndexOf('. ');
   if (sentence > max * 0.5) return cut.slice(0, sentence + 1);
   return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:]$/, '')}…`;
 }
+
+/** NHTSA's number for a communication, for ordering: they rise with time ("10074305"). */
+const nhtsaOrder = (id: string) => Number(/(\d{5,})$/.exec(id)?.[1] ?? 0);
 
 function bulletins(index: ReturnType<typeof govModelIndex>) {
   const file = JSON.parse(
@@ -342,21 +353,42 @@ function bulletins(index: ReturnType<typeof govModelIndex>) {
     byLine: Record<string, { parts: Array<[string, number]> }>;
   };
 
-  const records = new Map<string, ServiceBulletinRecord>();
-  const record = (id: string): ServiceBulletinRecord | undefined => {
-    if (records.has(id)) return records.get(id);
+  // Each communication once: whether it says anything, and what.
+  const records = new Map<
+    string,
+    (ServiceBulletinRecord & { says: boolean; text: string }) | null
+  >();
+  const record = (id: string) => {
+    if (records.has(id)) return records.get(id)!;
     const note = file.bulletins[id];
-    const summary = note?.summary.replace(/\s+/g, ' ').trim();
-    if (!note || !summary) return undefined;
+    const raw = note?.summary.trim();
+    if (!note || !raw) {
+      records.set(id, null);
+      return null;
+    }
+    const clean = bulletinClean(raw);
+    // Stored as its title and the rest, three spaces apart, which the page
+    // splits on (shared/bulletins.ts): the rest's own spacing is not kept.
+    const { headline, rest } = bulletinSplit(clean);
+    const one = (words: string) => words.replace(/\s+/g, ' ').trim();
+    const stored = rest ? `${one(headline)}   ${one(rest)}` : one(headline);
     const date = isoDay(note.date);
     // NHTSA's own kind where the file gives it; else the bulletin's words.
-    const kind = BULLETIN_TYPES[note.type?.trim().toUpperCase() ?? ''] ?? bulletinKind(summary);
-    const made: ServiceBulletinRecord = {
+    const kind = BULLETIN_TYPES[note.type?.trim().toUpperCase() ?? ''] ?? bulletinKind(raw);
+    const components = [...new Set(note.components.map(bulletinSystem))];
+    const made = {
       ...(note.number?.trim() ? { number: note.number.trim() } : {}),
       ...(date ? { date } : {}),
-      parts: [...new Set(note.components.map(bulletinSystem))],
-      summary,
+      parts: components.length ? components : bulletinPartsNamed(clean),
+      summary: stored,
       ...(kind ? { kind } : {}),
+      says: bulletinSaysSomething(raw),
+      // For telling copies apart: a title of four words or more alone ("Rear
+      // brake squeak type noise", filed twice), a shorter one with the start
+      // of the rest ("Special coverage" is many programs).
+      text: (headline.split(/\s+/).length >= 4 ? headline : `${headline} ${rest.slice(0, 60)}`)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' '),
     };
     records.set(id, made);
     return made;
@@ -382,23 +414,27 @@ function bulletins(index: ReturnType<typeof govModelIndex>) {
   }
 
   const newestFirst = (a: string, b: string) =>
-    (records.get(b)!.date ?? '').localeCompare(records.get(a)!.date ?? '');
+    (records.get(b)!.date ?? '').localeCompare(records.get(a)!.date ?? '') ||
+    nhtsaOrder(b) - nhtsaOrder(a);
   const kept = new Set<string>();
   const byLine: Record<string, BulletinYearRecord> = {};
   for (const [key, set] of byYear) {
-    // A bulletin reissued under the same number is one bulletin: its newest issue.
-    const latest = new Map<string, string>();
-    for (const id of [...set].sort(newestFirst)) {
-      const number = records.get(id)!.number ?? id;
-      if (!latest.has(number)) latest.set(number, id);
-    }
-    const ids = [...latest.values()].sort(newestFirst);
-    if (!ids.length) continue;
+    const all = [...set].sort(newestFirst);
+    if (!all.length) continue;
+    // Those that say something, each once: a bulletin reissued, or filed
+    // under several of its numbers, is one.
+    const seen = new Set<string>();
+    const readable = all.filter((id) => {
+      const r = records.get(id)!;
+      if (!r.says || seen.has(r.text)) return false;
+      seen.add(r.text);
+      return true;
+    });
     const counts = new Map<string, number>();
-    for (const id of ids)
+    for (const id of readable)
       for (const part of records.get(id)!.parts) counts.set(part, (counts.get(part) ?? 0) + 1);
-    const parts = [...counts].sort((a, b) => b[1] - a[1]);
-    // The parts owners complain about most that have bulletins; else the parts with most.
+    const parts = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 6);
+    // The parts owners complain about most that bulletins name; else those named most.
     const complainedOf = (complained.byLine[key]?.parts ?? [])
       .map(([part]) => part)
       .filter((part) => counts.has(part));
@@ -406,28 +442,28 @@ function bulletins(index: ReturnType<typeof govModelIndex>) {
       0,
       BULLETIN_PARTS,
     );
-    const chosen = ids.filter((id) => records.get(id)!.kind).slice(0, BULLETIN_PROGRAMS);
+    const chosen = readable.filter((id) => records.get(id)!.kind).slice(0, BULLETIN_PROGRAMS);
     for (const part of focus) {
       chosen.push(
-        ...ids
+        ...readable
           .filter((id) => !chosen.includes(id) && records.get(id)!.parts.includes(part))
           .slice(0, BULLETINS_PER_PART),
       );
     }
     chosen.sort(newestFirst);
     for (const id of chosen) kept.add(id);
-    byLine[key] = { total: ids.length, parts, ids: chosen };
+    byLine[key] = { total: all.length, parts, ids: chosen };
   }
 
   const out: Record<string, ServiceBulletinRecord> = {};
   let newest = '';
   for (const id of kept) {
-    const made = records.get(id)!;
+    const { says: _says, text: _text, ...made } = records.get(id)!;
     out[id] = { ...made, summary: shortSummary(made.summary) };
     if ((made.date ?? '') > newest) newest = made.date!;
   }
   const body = JSON.stringify({
-    source: 'https://static.nhtsa.gov/odi/ffdd/tsbs/FLAT_TSBS.zip',
+    source: 'https://static.nhtsa.gov/odi/ffdd/tsbs/',
     builtAt: new Date().toISOString(),
     ...(newest ? { newest } : {}),
     bulletins: out,
@@ -436,7 +472,7 @@ function bulletins(index: ReturnType<typeof govModelIndex>) {
   writeFileSync(join(DATA, 'bulletins.json'), body);
   const programs = Object.values(out).filter((b) => b.kind).length;
   console.log(
-    `NHTSA service bulletins: ${kept.size} kept of ${records.size} over ${Object.keys(byLine).length} model years, ${programs} warranty extensions or programs, newest ${newest || 'unknown'}, ${(body.length / 1e6).toFixed(1)} MB (${matched} of ${listings} make, model and year listings matched)`,
+    `NHTSA service bulletins: ${kept.size} kept of ${records.size} over ${Object.keys(byLine).length} model years, ${programs} warranty extensions or programs, ${(body.length / 1e6).toFixed(1)} MB (${matched} of ${listings} make, model and year listings matched)`,
   );
   console.log(`  Most often unmatched: ${top(unmatched)}`);
 }

@@ -24,18 +24,22 @@ function BulletinItem({ bulletin, names }: { bulletin: ServiceBulletin; names: s
           </span>
         ) : null
       }
-      meta={
-        <>
-          {bulletin.kind ? `${complaintPart(bulletin.parts[0] ?? 'UNKNOWN OR OTHER')} · ` : ''}
-          {bulletin.date ? recallDate(bulletin.date) : ''}
-          {bulletin.number
-            ? `${bulletin.date ? ' · ' : ''}${t('bulletin {number}', { number: bulletin.number })}`
-            : ''}
-        </>
-      }
+      meta={[
+        bulletin.kind && bulletin.parts[0] ? complaintPart(bulletin.parts[0]) : null,
+        bulletin.date ? recallDate(bulletin.date) : null,
+        bulletin.number ? t('bulletin {number}', { number: bulletin.number }) : null,
+        /^\d+$/.test(bulletin.id) ? t('NHTSA item {id}', { id: bulletin.id }) : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')}
     >
-      {rest && <p>{rest}</p>}
-      <p className="text-xs text-zinc-500">{t('NHTSA item {id}', { id: bulletin.id })}</p>
+      {rest ? (
+        <p>{rest}</p>
+      ) : (
+        <p className="text-xs text-zinc-500">
+          {t('NHTSA’s summary says no more; a dealer has the full bulletin.')}
+        </p>
+      )}
     </RecordRow>
   );
 }
@@ -44,8 +48,9 @@ function BulletinItem({ bulletin, names }: { bulletin: ServiceBulletin; names: s
  * The makers' service bulletins for the model year: their repair
  * instructions to dealers for problems they know about. Any warranty
  * extension or free repair program comes first, then the newest bulletins on
- * the parts owners complain about most. A bulletin is not a recall, which is
- * said; neither is the file complete, which is said too.
+ * the parts owners complain about most, matched by their words: NHTSA's
+ * file gives a short summary each, and names no part or date. A bulletin is
+ * not a recall, which is said.
  */
 export default function KnownFixes({ dashboard }: { dashboard: CarDashboard }) {
   const { bulletins, car, complaints } = dashboard;
@@ -100,7 +105,7 @@ export default function KnownFixes({ dashboard }: { dashboard: CarDashboard }) {
                     <p className="flex items-baseline justify-between gap-3 text-sm py-1">
                       <span className="text-zinc-300">{complaintPart(part)}</span>
                       <span className="text-xs text-zinc-500 tabular-nums shrink-0">
-                        {tp(count, '{count} bulletin', '{count} bulletins', {
+                        {tp(count, '{count} bulletin mentions it', '{count} bulletins mention it', {
                           count: fmtNumber(count),
                         })}
                       </span>
@@ -119,7 +124,7 @@ export default function KnownFixes({ dashboard }: { dashboard: CarDashboard }) {
 
         {otherParts.length > 0 && (
           <p className="text-[13px] text-zinc-400 mt-5 leading-relaxed">
-            {t('Also on file: {parts}.', {
+            {t('Bulletins also mention: {parts}.', {
               parts: otherParts
                 .slice(0, 6)
                 .map(
@@ -142,12 +147,12 @@ export default function KnownFixes({ dashboard }: { dashboard: CarDashboard }) {
         )}
 
         <p className="text-xs text-zinc-500 mt-5 leading-relaxed">
-          {t('The makers’ bulletins on file with')}{' '}
+          {t('The makers’ communications on file with')}{' '}
           <a href={NHTSA_LOOKUP} target="_blank" rel="noreferrer" className={linkClass}>
             NHTSA
           </a>{' '}
           {t(
-            '(U.S.). Its file is not complete and leaves out recall bulletins. A dealer can look one up by its number',
+            '(U.S.), a short summary each, matched to the parts by their words. Look one up there by its item number',
           )}
           {dashboard.recordDates?.bulletins
             ? t('; as of {date}.', { date: recallDate(dashboard.recordDates.bulletins) })

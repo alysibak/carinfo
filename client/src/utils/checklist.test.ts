@@ -151,12 +151,12 @@ describe('checklistSections', () => {
     expect(fixes.items).toEqual([
       {
         text: 'Transmission and drivetrain: Warranty extension: CVT.',
-        detail: 'Warranty extended (U.S.) · bulletin ZE3 · Jul 15, 2020',
+        detail: 'Warranty extended (U.S.) · bulletin ZE3 · Jul 15, 2020 · NHTSA item 1',
         tick: true,
       },
       {
         text: 'Engine: Engine oil leak at the front cover.',
-        detail: 'bulletin 21-004 · Feb 1, 2021',
+        detail: 'bulletin 21-004 · Feb 1, 2021 · NHTSA item 2',
         tick: true,
       },
     ]);
