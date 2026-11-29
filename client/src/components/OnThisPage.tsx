@@ -32,7 +32,7 @@ export function SectionChips({
           href={`#${id}`}
           aria-current={current === id ? 'location' : undefined}
           className={`chip shrink-0 whitespace-nowrap ${current === id ? 'chip-on' : ''} ${
-            small ? 'min-h-[32px]! py-1! text-xs!' : ''
+            small ? 'tap-target min-h-[32px]! py-1! text-xs!' : ''
           }`}
         >
           {label}

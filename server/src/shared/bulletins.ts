@@ -182,7 +182,8 @@ const PART_WORDS: Array<[string[], RegExp]> = [
   ],
   [
     ['POWER TRAIN'],
-    /\b(?:transmissions?|transaxle|cvt|tcm|gearbox|power transfer unit|ptu|rear drive module|shift(?:s|ing|er)?|clutch|torque converter|drive ?shaft|propeller shaft|axles?|differential|transfer case|cv joint|driveline)\b/i,
+    // Not a steering gearbox, nor the A/C compressor's clutch.
+    /\b(?:transmissions?|transaxle|cvt|tcm|(?<!(?:steering|\(?eps\)?)\s+)gearbox|power transfer unit|ptu|rear drive module|shift(?:s|ing|er)?|(?<!compressor\s+)clutch|torque converter|drive ?shaft|propeller shaft|axles?|differential|transfer case|cv joint|driveline)\b/i,
   ],
   [
     ['ENGINE', 'ENGINE AND ENGINE COOLING'],
@@ -250,6 +251,15 @@ const PART_WORDS: Array<[string[], RegExp]> = [
     /\b(?:rear ?view camera|back-?up camera|rear camera|reversing camera|parking sensors?)\b/i,
   ],
 ];
+
+/**
+ * The one system behind NHTSA's names for it over the years: "ENGINE AND
+ * ENGINE COOLING" became "ENGINE", "VISIBILITY" is also "VISIBILITY/WIPER".
+ * A bulletin is filed under each, so a page counts the family once.
+ */
+export function bulletinPartFamily(part: string): string {
+  return PART_WORDS.find(([systems]) => systems.includes(part))?.[0][0] ?? part;
+}
 
 /** NHTSA's complaint systems a bulletin's words name ("ENGINE", "POWER TRAIN"), in the map's order. */
 export function bulletinPartsNamed(text: string): string[] {

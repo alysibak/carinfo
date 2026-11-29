@@ -44,7 +44,10 @@ export default function PinnedCarBar({
   const slot = document.getElementById(HEADER_SLOT_ID);
   const top = (
     <div
-      className={`${slot ? '' : 'fixed inset-x-0 z-40'} tabbar-shown:hidden border-b border-zinc-800 bg-black/90 backdrop-blur-md animate-pin-in [@media(max-height:500px)]:hidden`}
+      // Opaque in the header: the header's own blur walls this bar off from
+      // the page (a blur sees only what its nearest blurred ancestor drew), so
+      // a see-through bar showed the text under it, sharp, behind its own.
+      className={`${slot ? 'bg-black' : 'fixed inset-x-0 z-40 bg-black/90 backdrop-blur-md'} tabbar-shown:hidden border-b border-zinc-800 animate-pin-in [@media(max-height:500px)]:hidden`}
       style={slot ? undefined : { top: 'var(--header-height)' }}
     >
       <div className="page-wrap-wide py-2 flex items-center gap-3 min-h-[52px]">

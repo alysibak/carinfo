@@ -177,6 +177,7 @@ export default function ModelYearPage() {
             <li key={car.id}>
               <CarCard
                 car={car}
+                withEngine
                 notes={
                   diff?.byCarId[car.id]?.edge ? (
                     <p className="text-sm text-zinc-200 leading-snug">
@@ -192,7 +193,7 @@ export default function ModelYearPage() {
         <p className="mt-8 text-sm text-zinc-500">
           <Link
             to={overview.modelPath}
-            className="underline underline-offset-4 decoration-zinc-700 hover:text-white hover:decoration-zinc-400"
+            className="tap-target underline underline-offset-4 decoration-zinc-700 hover:text-white hover:decoration-zinc-400"
           >
             {t('Every year of the {make} {model}', {
               make: overview.make,

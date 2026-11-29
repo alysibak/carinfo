@@ -8,7 +8,7 @@ import {
   displayVehicleTitle,
   formatTransmissionLabel,
 } from '../utils/trimLabel';
-import { formatPriceShort } from '../utils/dataValue';
+import { formatEngineDetailForCard, formatPriceShort } from '../utils/dataValue';
 import { efficiencyOf, rangeKm } from '../utils/efficiency';
 import { formatCarFuelLabel } from '../utils/fuelDisplay';
 import VehiclePlaceholder from './VehiclePlaceholder';
@@ -53,6 +53,11 @@ interface CarCardProps {
    * theft note: inside the card, so a note of any length moves nothing else.
    */
   notes?: ReactNode;
+  /**
+   * The engine in the line under the name: on a model year's page, where the
+   * versions share a name and the engine is most often what tells them apart.
+   */
+  withEngine?: boolean;
 }
 
 /** A results grid whose cards share row heights; pair with <CarCard aligned />. */
@@ -205,6 +210,7 @@ export default function CarCard({
   modelPath,
   aligned = false,
   notes,
+  withEngine = false,
 }: CarCardProps) {
   const [toast, setToast] = useState<string | null>(null);
 
@@ -230,8 +236,13 @@ export default function CarCard({
     : car.transmission?.type
       ? formatTransmissionLabel(car.transmission)
       : null;
+  const engine =
+    withEngine && car.engine.displacement && !['electric', 'hydrogen'].includes(car.engine.fuelType)
+      ? formatEngineDetailForCard(car.engine)
+      : null;
   const subtitle = [
     car.bodyStyle ? bodyStyleLabel(car.bodyStyle) : null,
+    engine,
     config ?? transmission,
     car.driveType,
     car.engine.fuelType && car.engine.fuelType !== 'gasoline' ? formatCarFuelLabel(car) : null,
@@ -311,7 +322,13 @@ export default function CarCard({
               </p>
             )}
           </div>
-          {subtitle && <p className="text-xs text-zinc-400 mt-0.5 line-clamp-1">{subtitle}</p>}
+          {subtitle && (
+            <p
+              className={`text-xs text-zinc-400 mt-0.5 ${withEngine ? 'line-clamp-2' : 'line-clamp-1'}`}
+            >
+              {subtitle}
+            </p>
+          )}
           <p className="text-[13px] text-zinc-300 tabular-nums mt-1">
             {/* On a phone the efficiency moves here, so the title keeps its width. */}
             {figures[0].value !== '—' && (
@@ -356,7 +373,13 @@ export default function CarCard({
           <h3 className="text-[15px] font-semibold text-white leading-snug line-clamp-2">
             {titleLink}
           </h3>
-          {subtitle && <p className="text-xs text-zinc-400 mt-0.5 line-clamp-1">{subtitle}</p>}
+          {subtitle && (
+            <p
+              className={`text-xs text-zinc-400 mt-0.5 ${withEngine ? 'line-clamp-2' : 'line-clamp-1'}`}
+            >
+              {subtitle}
+            </p>
+          )}
         </div>
       </div>
 

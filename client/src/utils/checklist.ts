@@ -8,7 +8,7 @@ import {
   openFirst,
 } from './investigations';
 import { complaintPart, recallDate, recallNotice } from './recalls';
-import { bulletinReading } from './bulletins';
+import { bulletinGroups, bulletinReading } from './bulletins';
 import { powertrainNames, splitInvestigations, splitRecalls } from '@carinfo/shared/recall-scope';
 import { formatFeet, formatKg, formatMetres } from './size';
 import { formatTransmissionLabel } from './trimLabel';
@@ -159,12 +159,19 @@ export function checklistSections(dashboard: CarDashboard): ChecklistSection[] {
     });
   }
 
-  // The maker's known fixes to ask about: any warranty extension first.
-  const fixes = bulletins
-    ? [...bulletins.shown.filter((b) => b.kind), ...bulletins.shown.filter((b) => !b.kind)].slice(
-        0,
-        8,
+  // The maker's known fixes to ask about, as the car's page lists them: any
+  // warranty extension first, then each under the part owners complain of.
+  const groups = bulletins
+    ? bulletinGroups(
+        bulletins,
+        complaints?.parts.map(([part]) => part),
       )
+    : null;
+  const fixes = groups
+    ? [
+        ...groups.programs.map((b) => ({ b, part: b.parts[0] })),
+        ...groups.byPart.flatMap(({ part, items }) => items.map((b) => ({ b, part }))),
+      ].slice(0, 8)
     : [];
   if (fixes.length) {
     const names = [car.make, dashboard.modelPage?.label.replace(car.make, '').trim() ?? car.model];
@@ -175,8 +182,8 @@ export function checklistSections(dashboard: CarDashboard): ChecklistSection[] {
         'The maker’s service bulletins for the {name}: warranty extensions, and the newest on the parts owners complain about most. Ask whether the work was done; a dealer can look each up by its number.',
         { name },
       ),
-      items: fixes.map((b) => ({
-        text: `${complaintPart(b.parts[0] ?? 'UNKNOWN OR OTHER')}: ${bulletinReading(b, names).headline}`,
+      items: fixes.map(({ b, part }) => ({
+        text: `${complaintPart(part ?? 'UNKNOWN OR OTHER')}: ${bulletinReading(b, names).headline}`,
         detail: [
           b.kind === 'warranty'
             ? t('Warranty extended (U.S.)')

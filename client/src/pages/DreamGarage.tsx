@@ -282,13 +282,14 @@ export default function DreamGarage() {
       />
 
       <div className="pt-8 pb-16 page-wrap-wide">
-        <div className="mb-8 space-y-3">
+        <div className="mb-8 space-y-3 empty:hidden">
           {lastSyncError && (
             <p className="text-sm text-amber-200/90 border border-zinc-800 bg-zinc-950 px-4 py-3">
               {lastSyncError}
             </p>
           )}
-          {plan === 'free' && (
+          {/* The count against the limit once there is something to count. */}
+          {plan === 'free' && garage.length > 0 && (
             <div className="border border-zinc-800 bg-zinc-950 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <p className="text-sm text-zinc-400">
                 {billingConfigured ? t('Free plan · ') : ''}

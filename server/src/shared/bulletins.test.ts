@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   bulletinClean,
   bulletinKind,
+  bulletinPartFamily,
   bulletinPartsNamed,
   bulletinSaysSomething,
   bulletinSplit,
@@ -180,9 +181,31 @@ describe('reading NHTSA’s manufacturer-communication summaries', () => {
       'ENGINE AND ENGINE COOLING',
     ]);
     expect(bulletinPartsNamed('Front license plate bracket installation')).toEqual([]);
+    // A steering gearbox is steering; the A/C compressor's clutch is the A/C.
+    expect(
+      bulletinPartsNamed(
+        'Certain service part electric power steering (EPS) gearbox assemblies were not made to specification.',
+      ),
+    ).toEqual(['STEERING']);
+    expect(bulletinPartsNamed('Steering gearbox noise when turning')).toEqual(['STEERING']);
+    expect(bulletinPartsNamed('A/C compressor clutch does not engage')).toEqual([
+      'HEATER, AIR CONDITIONER, ANTIFREEZE',
+    ]);
+    expect(bulletinPartsNamed('Clutch pedal sticks; gearbox whine in 3rd')).toEqual([
+      'POWER TRAIN',
+    ]);
     expect(bulletinPartsNamed('Extending the warranty on the A/C condenser')[0]).toBe(
       'HEATER, AIR CONDITIONER, ANTIFREEZE',
     );
+  });
+
+  it('counts NHTSA’s old and new names for one system as one', () => {
+    expect(bulletinPartFamily('ENGINE AND ENGINE COOLING')).toBe('ENGINE');
+    expect(bulletinPartFamily('ENGINE')).toBe('ENGINE');
+    expect(bulletinPartFamily('VISIBILITY/WIPER')).toBe('VISIBILITY');
+    expect(bulletinPartFamily('SERVICE BRAKES, HYDRAULIC')).toBe('SERVICE BRAKES');
+    expect(bulletinPartFamily('SEATS')).toBe('SEATS');
+    expect(bulletinPartFamily('WHEEL HUB')).toBe('WHEEL HUB');
   });
 
   it('finds the programs the newer summaries announce', () => {

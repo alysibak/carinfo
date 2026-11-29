@@ -24,6 +24,7 @@ import { govModelIndex } from '../src/utils/gov-models.js';
 import {
   bulletinClean,
   bulletinKind,
+  bulletinPartFamily,
   bulletinPartsNamed,
   bulletinSaysSomething,
   bulletinSplit,
@@ -434,15 +435,33 @@ function bulletins(index: ReturnType<typeof govModelIndex>) {
     const counts = new Map<string, number>();
     for (const id of readable)
       for (const part of records.get(id)!.parts) counts.set(part, (counts.get(part) ?? 0) + 1);
-    const parts = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 6);
-    // The parts owners complain about most that bulletins name; else those named most.
+    // The six systems named most, each under all its names: a bulletin about
+    // the engine counts for "ENGINE" and "ENGINE AND ENGINE COOLING", which
+    // the year's complaints may use either of.
+    const families: string[] = [];
+    const parts = [...counts]
+      .sort((a, b) => b[1] - a[1])
+      .filter(([part]) => {
+        const family = bulletinPartFamily(part);
+        if (families.includes(family)) return true;
+        if (families.length === 6) return false;
+        families.push(family);
+        return true;
+      });
+    // The parts owners complain about most that bulletins name; else those
+    // named most. One system once, whatever NHTSA called it that year.
     const complainedOf = (complained.byLine[key]?.parts ?? [])
       .map(([part]) => part)
       .filter((part) => counts.has(part));
-    const focus = (complainedOf.length ? complainedOf : parts.map(([part]) => part)).slice(
-      0,
-      BULLETIN_PARTS,
-    );
+    const focused = new Set<string>();
+    const focus = (complainedOf.length ? complainedOf : parts.map(([part]) => part))
+      .filter((part) => {
+        const family = bulletinPartFamily(part);
+        if (focused.has(family)) return false;
+        focused.add(family);
+        return true;
+      })
+      .slice(0, BULLETIN_PARTS);
     const chosen = readable.filter((id) => records.get(id)!.kind).slice(0, BULLETIN_PROGRAMS);
     for (const part of focus) {
       chosen.push(

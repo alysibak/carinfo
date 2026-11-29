@@ -322,6 +322,22 @@
   @apply absolute left-4 top-4 z-100 -translate-y-16 px-4 py-2 bg-accent text-accent-ink text-sm font-semibold transition-transform focus:translate-y-0 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/60;
 }
 
+/*
+ * A small control a finger can still hit: a link in a line of small type, a
+ * "?" or a source tag. Its look and its place stay as they are; the space
+ * round it answers a tap, out to 44px each way where it is smaller.
+ */
+@utility tap-target {
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: min(0px, calc((100% - 44px) / 2));
+    inset-inline: min(0px, calc((100% - 44px) / 2));
+  }
+}
+
 /* A hairline of light along a card's top edge: depth on black, not a shadow. */
 @utility card-sheen {
   /* Tailwind's inset shadow, which composes with focus rings rather than replacing them. */

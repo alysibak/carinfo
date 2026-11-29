@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useCarStore } from '../stores/carStore';
 import { displayModelLabel } from '../utils/trimLabel';
@@ -10,13 +11,32 @@ export default function CompareTray() {
   const removeCarFromComparison = useCarStore((s) => s.removeCarFromComparison);
   const clearComparison = useCarStore((s) => s.clearComparison);
 
-  if (comparedCars.length === 0) return null;
-  if (location.pathname === '/compare') return null;
+  const shown = comparedCars.length > 0 && location.pathname !== '/compare';
+  const tray = useRef<HTMLDivElement>(null);
+
+  // Its height, for a bar that stands on it (the finder's answer): 0 where
+  // the tab bar shows instead.
+  useEffect(() => {
+    const el = tray.current;
+    if (!shown || !el) return;
+    const root = document.documentElement;
+    const measure = () => root.style.setProperty('--tray-height', `${el.offsetHeight}px`);
+    measure();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(el);
+    return () => {
+      observer?.disconnect();
+      root.style.removeProperty('--tray-height');
+    };
+  }, [shown]);
+
+  if (!shown) return null;
 
   const compareHref = `/compare?cars=${formatCompareIds(comparedCars.map((c) => c.id))}`;
 
   return (
     <div
+      ref={tray}
       // Where the tab bar shows, its Compare tab carries the count instead.
       className="tabbar-shown:hidden fixed bottom-0 inset-x-0 z-40 border-t border-zinc-700 bg-black pb-[env(safe-area-inset-bottom)]"
       role="region"

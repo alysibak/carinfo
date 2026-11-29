@@ -165,6 +165,42 @@ describe('checklistSections', () => {
     );
   });
 
+  it('files each known fix under the part owners complain of, as the car page does', () => {
+    const sections = checklistSections(
+      dashboard({
+        complaints: {
+          complaints: 90,
+          crashes: 0,
+          fires: 0,
+          injuries: 0,
+          deaths: 0,
+          parts: [
+            ['STEERING', 60],
+            ['ELECTRICAL SYSTEM', 30],
+          ],
+        },
+        bulletins: {
+          total: 9,
+          parts: [
+            ['STEERING', 2],
+            ['POWER TRAIN', 1],
+          ],
+          shown: [
+            {
+              id: '11011795',
+              parts: ['POWER TRAIN', 'STEERING'],
+              summary: 'CERTAIN SERVICE PART STEERING GEARBOX ASSEMBLIES WERE NOT MADE TO SPEC.',
+            },
+          ],
+        },
+      }),
+    );
+    const fixes = sections.find((s) => s.id === 'fixes')!;
+    expect(fixes.items.map((item) => item.text)).toEqual([
+      'Steering: Certain service part steering gearbox assemblies were not made to spec.',
+    ]);
+  });
+
   it('says a matched model year has no recalls, rather than leaving it out', () => {
     const [, recalls] = checklistSections(dashboard({ recalls: [] }));
     expect(recalls.intro).toBe('Transport Canada lists no recalls for the 2020 Toyota Corolla.');

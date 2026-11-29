@@ -111,7 +111,7 @@ export default function ProvenanceChip({
         aria-expanded={!!at}
         aria-controls={at ? panelId : undefined}
         onClick={toggle}
-        className={`${chip} -m-2 p-2 underline decoration-dotted underline-offset-[3px] decoration-zinc-600 hover:text-white`}
+        className={`${chip} tap-target -m-2 p-2 underline decoration-dotted underline-offset-[3px] decoration-zinc-600 hover:text-white`}
       >
         {LABELS[source]}
       </button>

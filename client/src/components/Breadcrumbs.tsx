@@ -25,7 +25,7 @@ export default function Breadcrumbs({
               {item.to ? (
                 <Link
                   to={item.to}
-                  className="inline-flex items-center min-h-[32px] hover:text-white hover:underline underline-offset-4"
+                  className="tap-target inline-flex items-center min-h-[32px] hover:text-white hover:underline underline-offset-4"
                 >
                   {item.label}
                 </Link>

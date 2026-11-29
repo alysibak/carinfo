@@ -156,4 +156,38 @@ describe('bulletin helpers', () => {
     expect(groups.programs.map((b) => b.id)).toEqual(['10190001']);
     expect(groups.byPart.map((g) => g.part)).toEqual(['POWER TRAIN', 'ELECTRICAL SYSTEM']);
   });
+
+  it('names a system once, whatever NHTSA called it that year', () => {
+    const groups = bulletinGroups(
+      {
+        total: 20,
+        parts: [
+          ['ENGINE', 5],
+          ['ENGINE AND ENGINE COOLING', 5],
+          ['STEERING', 4],
+          ['VISIBILITY', 2],
+          ['VISIBILITY/WIPER', 2],
+        ],
+        shown: [
+          {
+            id: '1',
+            parts: ['ENGINE', 'ENGINE AND ENGINE COOLING'],
+            summary: 'OIL CONSUMPTION. REPLACE THE PISTON RINGS.',
+          },
+          {
+            id: '2',
+            parts: ['STEERING'],
+            summary: 'STEERING WHEEL OFF CENTER. ALIGN THE FRONT WHEELS.',
+          },
+        ],
+      },
+      // The year's complaints use the old name and the new.
+      ['ENGINE AND ENGINE COOLING', 'ENGINE', 'STEERING'],
+    );
+    expect(groups.byPart.map((g) => [g.part, g.count])).toEqual([
+      ['ENGINE AND ENGINE COOLING', 5],
+      ['STEERING', 4],
+    ]);
+    expect(groups.otherParts).toEqual([['VISIBILITY', 2]]);
+  });
 });

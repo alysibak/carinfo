@@ -1,5 +1,5 @@
 import type { BulletinSummary, ServiceBulletin } from '../types/car.types';
-import { bulletinSplit, bulletinText } from '@carinfo/shared/bulletins';
+import { bulletinPartFamily, bulletinSplit, bulletinText } from '@carinfo/shared/bulletins';
 
 /**
  * A bulletin as read on the page: its title (or first sentence) as the line
@@ -29,7 +29,8 @@ export interface BulletinGroups {
 /**
  * A year's bulletins as the page lists them: the programs first, then the
  * parts owners complain about most (in their order), each bulletin once,
- * under the first of its parts listed.
+ * under the first of its parts listed. A system NHTSA has had two names for
+ * ("ENGINE", "ENGINE AND ENGINE COOLING") is one part here.
  */
 export function bulletinGroups(
   bulletins: BulletinSummary,
@@ -41,16 +42,23 @@ export function bulletinGroups(
   const fromComplaints = complainedParts.some((part) => rest.some((b) => b.parts.includes(part)));
   const order = fromComplaints ? complainedParts : bulletins.parts.map(([part]) => part);
   const placed = new Set<string>();
+  const named = new Set<string>();
   const byPart: BulletinGroups['byPart'] = [];
   for (const part of order) {
+    const family = bulletinPartFamily(part);
+    if (named.has(family)) continue;
     const items = rest.filter((b) => !placed.has(b.id) && b.parts.includes(part));
     if (!items.length) continue;
+    named.add(family);
     for (const b of items) placed.add(b.id);
     byPart.push({ part, count: counts.get(part) ?? items.length, items });
   }
-  const listed = new Set(byPart.map((g) => g.part));
-  const otherParts = bulletins.parts.filter(
-    ([part]) => !listed.has(part) && !/^UNKNOWN/i.test(part),
-  );
+  // Most first, so each system keeps the count of its name used most.
+  const otherParts = bulletins.parts.filter(([part]) => {
+    const family = bulletinPartFamily(part);
+    if (named.has(family) || /^UNKNOWN/i.test(part)) return false;
+    named.add(family);
+    return true;
+  });
   return { programs, fromComplaints, byPart, otherParts };
 }

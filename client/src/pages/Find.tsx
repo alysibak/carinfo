@@ -110,7 +110,7 @@ export default function Find() {
     to ? t('{from} to {to}', { from, to }) : t('{year} or newer', { year: from });
 
   return (
-    <div className="bg-black text-white pb-36">
+    <div className="bg-black text-white">
       <div className="page-wrap pt-8 sm:pt-10 max-w-3xl">
         <PageHeader
           title={t('Find a car in 3 questions')}
@@ -185,8 +185,11 @@ export default function Find() {
         </div>
       </div>
 
-      {/* The answer, always in reach: how many models fit, and the way to them. */}
-      <div className="fixed inset-x-0 bottom-(--tabbar-height) z-30 border-t border-zinc-800 bg-black/95 backdrop-blur">
+      {/* The answer, always in reach: how many models fit, and the way to them.
+          Held at the foot of the screen while the questions run, then left
+          under them: fixed, it covered the end of the footer. Above the
+          compare tray where that shows. */}
+      <div className="sticky bottom-[calc(var(--tabbar-height)+var(--tray-height,0px))] z-30 mt-10 border-t border-zinc-800 bg-black/95 backdrop-blur">
         <div className="page-wrap max-w-3xl py-3 flex items-center justify-between gap-3">
           <p className="text-sm text-zinc-300" aria-live="polite">
             {count == null
