@@ -77,6 +77,61 @@ export default function SiteHeader({ trailing, transparentUntilScroll = false }:
     return () => observer.disconnect();
   }, []);
 
+  // On a phone the header slides away while the page is read downward, and
+  // back the moment it moves up or nears the top: the tab bar carries the
+  // way round, and the logo took a fifteenth of the screen. What hangs under
+  // it moves with it (.under-header in index.css). Never while a field is
+  // being typed in, the menu is open, or the keyboard is in the header.
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const phone = window.matchMedia('(max-width: 1023.98px) and (min-height: 501px)');
+    const root = document.documentElement;
+    const tuck = (on: boolean) => root.toggleAttribute('data-header-tucked', on);
+    const typing = () => {
+      const el = document.activeElement as HTMLElement | null;
+      return !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable);
+    };
+    let last = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      if (
+        !phone.matches ||
+        y < 160 ||
+        useMenuStore.getState().open ||
+        headerRef.current?.contains(document.activeElement)
+      ) {
+        tuck(false);
+        last = y;
+        return;
+      }
+      const moved = y - last;
+      if (Math.abs(moved) < 8) return;
+      if (!typing()) tuck(moved > 0);
+      last = y;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const reveal = () => tuck(false);
+    const header = headerRef.current;
+    window.addEventListener('scroll', onScroll, { passive: true });
+    phone.addEventListener('change', update);
+    header?.addEventListener('focusin', reveal);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      phone.removeEventListener('change', update);
+      header?.removeEventListener('focusin', reveal);
+      cancelAnimationFrame(frame);
+      tuck(false);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (menuOpen) document.documentElement.removeAttribute('data-header-tucked');
+  }, [menuOpen]);
+
   useEffect(() => {
     if (!transparentUntilScroll) return;
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -107,7 +162,7 @@ export default function SiteHeader({ trailing, transparentUntilScroll = false }:
     <header
       ref={headerRef}
       // On a short screen (a phone on its side) it scrolls away with the page.
-      className={`sticky top-0 [@media(max-height:500px)]:static z-50 transition-colors duration-150 ${
+      className={`site-header sticky top-0 [@media(max-height:500px)]:static z-50 ${
         showBorder
           ? 'border-b border-zinc-800/80 bg-black/85 backdrop-blur-md'
           : 'border-b border-transparent bg-transparent'

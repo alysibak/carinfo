@@ -33,10 +33,13 @@ export default function CompareNamesBar({
     const box = scrollRef.current;
     if (!head || !box) return;
     const place = () => {
-      const header =
-        parseFloat(
-          getComputedStyle(document.documentElement).getPropertyValue('--header-height'),
-        ) || 0;
+      // Where the header ends: at the top of the screen while a phone has it
+      // tucked away (components/SiteHeader.tsx).
+      const header = document.documentElement.hasAttribute('data-header-tucked')
+        ? 0
+        : parseFloat(
+            getComputedStyle(document.documentElement).getPropertyValue('--header-height'),
+          ) || 0;
       const table = box.getBoundingClientRect();
       // Past the heading row, and still over the table.
       setShown(head.getBoundingClientRect().bottom < header && table.bottom > header + 80);
@@ -65,7 +68,11 @@ export default function CompareNamesBar({
 
   return (
     // No height of its own, so the table below does not move when it shows.
-    <div className="sticky z-20 h-0" style={{ top: 'var(--header-height, 64px)' }} aria-hidden>
+    <div
+      className="under-header sticky z-20 h-0"
+      style={{ top: 'var(--header-height, 64px)' }}
+      aria-hidden
+    >
       <div
         ref={barRef}
         className={`overflow-hidden -mx-4 sm:mx-0 bg-black/90 backdrop-blur-md border-b border-zinc-800 transition-opacity duration-150 motion-reduce:transition-none ${

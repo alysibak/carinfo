@@ -112,7 +112,7 @@ export default function PinnedCarBar({
   const strip = jump && (
     <nav
       aria-label={t('On this page')}
-      className="hidden tabbar-shown:flex fixed inset-x-0 z-40 border-b border-zinc-800 bg-black/90 backdrop-blur-md animate-pin-in px-4 py-1.5 gap-1.5 overflow-x-auto scrollbar-none overscroll-x-contain [@media(max-height:500px)]:hidden"
+      className="under-header hidden tabbar-shown:flex fixed inset-x-0 z-40 border-b border-zinc-800 bg-black/90 backdrop-blur-md animate-pin-in px-4 py-1.5 gap-1.5 overflow-x-auto scrollbar-none overscroll-x-contain [@media(max-height:500px)]:hidden"
       style={{ top: 'var(--header-height)' }}
     >
       <SectionChips sections={sections} small current={current} />

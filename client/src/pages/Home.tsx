@@ -446,7 +446,7 @@ export default function Home() {
       />
       <div
         ref={searchBoxRef}
-        className="sticky top-(--header-height) [@media(max-height:500px)]:static z-20 bg-black border-b border-zinc-900"
+        className="under-header sticky top-(--header-height) [@media(max-height:500px)]:static z-20 bg-black border-b border-zinc-900"
       >
         {/* A gap, not space-y: the chip row is hidden on desktop when it has
             nothing to show, and space-y's margin would stay under the box. */}
@@ -838,19 +838,55 @@ export default function Home() {
                 )}
 
                 {isSearching ? (
-                  view === 'list' ? (
-                    <div className="border-t border-zinc-900 opacity-50 pointer-events-none">
-                      {[0, 1, 2, 3, 4, 5].map((i) => (
-                        <div key={i} className="h-24 border-b border-zinc-900" />
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 opacity-50 pointer-events-none">
-                      {[0, 1, 2, 3, 4, 5].map((i) => (
-                        <div key={i} className="surface-card h-52" />
-                      ))}
-                    </div>
-                  )
+                  // The shape of the results on their way, softly pulsing: six
+                  // empty lines read as a blank page on a slow connection.
+                  <div
+                    aria-hidden
+                    className="pointer-events-none animate-pulse motion-reduce:animate-none"
+                  >
+                    {view === 'list' ? (
+                      <div className="border-t border-zinc-900 -mx-3 sm:mx-0">
+                        {[0, 1, 2, 3, 4, 5].map((i) => (
+                          <div key={i} className="flex gap-3 px-3 py-3 border-b border-zinc-900">
+                            <div className="hidden sm:block w-20 h-12 shrink-0 mt-0.5 bg-zinc-900" />
+                            <div className="min-w-0 flex-1 py-0.5">
+                              <div className="h-4 w-40 max-w-[70%] bg-zinc-900" />
+                              <div className="h-3 w-28 max-w-[50%] mt-2 bg-zinc-900" />
+                              <div className="h-3 w-60 max-w-[90%] mt-3 bg-zinc-900" />
+                              <div className="h-3 w-24 mt-3 bg-zinc-900" />
+                            </div>
+                            <div className="w-16 h-[52px] shrink-0 self-center border border-zinc-900" />
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className={CARD_GRID}>
+                        {[0, 1, 2, 3, 4, 5].map((i) => (
+                          <div key={i} className="surface-card h-52 flex flex-col">
+                            <div className="flex items-center gap-3 p-3 pb-2.5">
+                              <div className="w-16 h-10 shrink-0 bg-zinc-900" />
+                              <div className="min-w-0 flex-1">
+                                <div className="h-4 w-2/3 bg-zinc-900" />
+                                <div className="h-3 w-1/3 mt-2 bg-zinc-900" />
+                              </div>
+                            </div>
+                            <div className="grid grid-cols-3 border-y border-zinc-900 divide-x divide-zinc-900">
+                              {[0, 1, 2].map((j) => (
+                                <div key={j} className="px-3 py-2.5">
+                                  <div className="h-3 w-12 bg-zinc-900" />
+                                  <div className="h-5 w-10 mt-2 bg-zinc-900" />
+                                </div>
+                              ))}
+                            </div>
+                            <div className="mt-auto flex items-center justify-between p-3">
+                              <div className="h-3 w-16 bg-zinc-900" />
+                              <div className="h-9 w-24 border border-zinc-900" />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 ) : searchError ? (
                   <div className="empty-panel" role="alert">
                     <p className="text-base text-zinc-300 mb-2">

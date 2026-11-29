@@ -971,6 +971,34 @@ a[aria-disabled='true']:is(.btn-primary, .bg-accent) {
   }
 }
 
+/*
+ * A phone's header tucked away while the page is read downward
+ * (components/SiteHeader.tsx), and what hangs under it moving up with it.
+ * Moved with translate, not laid out again, so nothing counts as a layout
+ * shift, and apart from the slide-in animations, which move transform.
+ */
+.site-header {
+  transition:
+    translate 0.2s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+.under-header {
+  transition: translate 0.2s ease;
+}
+:root[data-header-tucked] .site-header {
+  translate: 0 -100%;
+}
+:root[data-header-tucked] .under-header {
+  translate: 0 calc(-1 * var(--header-height));
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .under-header {
+    transition: none;
+  }
+}
+
 /* The tab bar's height where it shows, for whatever must stay clear of it. */
 :root {
   --tabbar-height: 0px;

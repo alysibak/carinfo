@@ -45,13 +45,15 @@ export default function SimilarCars({ car }: { car: CarSpecs }) {
         <p className="text-xs text-zinc-500 mb-3">{t('How each differs from this one.')}</p>
 
         {cars == null ? (
-          <div className="space-y-0 border-t border-zinc-900">
-            {[0, 1, 2].map((i) => (
+          <div className="border-t border-zinc-900 lg:grid lg:grid-cols-2 lg:gap-x-10">
+            {[0, 1, 2, 3].map((i) => (
               <div key={i} className="h-16 border-b border-zinc-900 opacity-40" />
             ))}
           </div>
         ) : (
-          <ul className="border-t border-zinc-800">
+          // Two columns on a wide screen: one ran the width of the page, the
+          // name at one edge and its button at the other.
+          <ul className="border-t border-zinc-800 lg:grid lg:grid-cols-2 lg:gap-x-10">
             {cars.map((alt) => {
               const efficiency = efficiencyOf(alt);
               const inCompare = comparedCars.some((c) => c.id === alt.id);

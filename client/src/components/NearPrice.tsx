@@ -3,6 +3,7 @@ import { searchCars } from '../services/api';
 import type { CarSpecs } from '../types/car.types';
 import CarCard, { CARD_GRID } from './CarCard';
 import { modelFamily } from '../utils/nearPrice';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { msg, t } from '../i18n';
 
 /** "Other sedans", not "Other sedan". */
@@ -24,6 +25,9 @@ const BODY_PLURALS: Record<string, string> = {
  */
 export default function NearPrice({ car }: { car: CarSpecs }) {
   const [cars, setCars] = useState<CarSpecs[] | null>(null);
+  // On a phone, rows as search results show them: three cards stacked took
+  // most of two screens after the alternatives' rows.
+  const wide = useMediaQuery('(min-width: 768px)');
   const price = car.price?.msrp;
   useEffect(() => {
     setCars(null);
@@ -66,13 +70,23 @@ export default function NearPrice({ car }: { car: CarSpecs }) {
           to: car.year + 1,
         })}
       </p>
-      <ul className={CARD_GRID}>
-        {cars.map((other) => (
-          <li key={other.id}>
-            <CarCard car={other} aligned />
-          </li>
-        ))}
-      </ul>
+      {wide ? (
+        <ul className={CARD_GRID}>
+          {cars.map((other) => (
+            <li key={other.id}>
+              <CarCard car={other} aligned />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul className="border-t border-zinc-900 -mx-3">
+          {cars.map((other) => (
+            <li key={other.id}>
+              <CarCard car={other} layout="list" />
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

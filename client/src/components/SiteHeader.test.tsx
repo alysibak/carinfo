@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import SiteHeader from './SiteHeader';
 import { useMenuStore } from '../stores/menuStore';
 
@@ -58,5 +58,56 @@ describe('SiteHeader mobile menu', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(document.querySelector('nav.page-wrap')).toBeNull();
     expect(document.body.style.overflow).toBe('');
+  });
+});
+
+describe('SiteHeader on a phone', () => {
+  const tucked = () => document.documentElement.hasAttribute('data-header-tucked');
+  const scrollTo = async (y: number) => {
+    Object.defineProperty(window, 'scrollY', { value: y, configurable: true });
+    window.dispatchEvent(new Event('scroll'));
+    await new Promise((done) => requestAnimationFrame(() => done(null)));
+  };
+
+  beforeEach(() => {
+    useMenuStore.setState({ open: false });
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+    window.matchMedia = ((query: string) => ({
+      matches: true,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    })) as unknown as typeof window.matchMedia;
+  });
+  afterEach(() => {
+    delete (window as { matchMedia?: unknown }).matchMedia;
+  });
+
+  it('tucks away while the page is read downward and comes back on the way up', async () => {
+    renderHeader();
+    await scrollTo(400);
+    expect(tucked()).toBe(true);
+    await scrollTo(380);
+    expect(tucked()).toBe(false);
+    await scrollTo(900);
+    expect(tucked()).toBe(true);
+    // Near the top it always shows.
+    await scrollTo(100);
+    expect(tucked()).toBe(false);
+  });
+
+  it('stays while a field is being typed in, and shows for the keyboard in it', async () => {
+    renderHeader();
+    const field = document.createElement('input');
+    document.body.appendChild(field);
+    field.focus();
+    await scrollTo(600);
+    expect(tucked()).toBe(false);
+    field.remove();
+
+    await scrollTo(1200);
+    expect(tucked()).toBe(true);
+    fireEvent.focusIn(screen.getByRole('link', { name: /carinfo/i }));
+    expect(tucked()).toBe(false);
   });
 });
