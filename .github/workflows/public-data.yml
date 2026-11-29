@@ -18,6 +18,9 @@ on:
     paths:
       - .github/workflows/public-data.yml
       - server/scripts/fetch-public-data.ts
+      # How the records are built from the downloads: a change rebuilds them.
+      - server/scripts/build-safety-records.ts
+      - server/src/shared/bulletins.ts
   schedule:
     - cron: '41 8 * * 2' # Tuesdays: recalls and complaints arrive daily
   workflow_dispatch:
