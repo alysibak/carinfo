@@ -50,6 +50,9 @@ export default function BestSellers({
   const region = useRegionStore((state) => state.region);
   const ownKm = useRegionStore((state) => state.annualKm);
   const [failed, setFailed] = useState(false);
+  // Photos that would not load (a network that blocks Wikimedia): the card
+  // shows its rank as a card without a photo does, and credits no one.
+  const [noPhoto, setNoPhoto] = useState<ReadonlySet<string>>(new Set());
 
   useEffect(() => {
     let active = true;
@@ -104,16 +107,14 @@ export default function BestSellers({
                 >
                   {/* The car itself across the top, its credit on it (the photos
                       are CC BY-SA), the rank over the corner: a podium. */}
-                  {carPhotoSources(model.photo).length > 0 ? (
+                  {carPhotoSources(model.photo).length > 0 && !noPhoto.has(model.path) ? (
                     <span className="theme-dark relative block aspect-[16/10] bg-zinc-900 overflow-hidden">
                       <img
                         src={carPhotoSources(model.photo).at(-1)}
                         alt=""
                         loading="lazy"
                         decoding="async"
-                        onError={(e) => {
-                          e.currentTarget.style.display = 'none';
-                        }}
+                        onError={() => setNoPhoto((paths) => new Set(paths).add(model.path))}
                         className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
                       />
                       <span

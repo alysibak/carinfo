@@ -6,7 +6,7 @@ import type { BodyStyle, MakeModel, MakeOverview } from '../types/car.types';
 import Breadcrumbs from '../components/Breadcrumbs';
 import { ErrorState } from '../components/ui';
 import { LoadingScreen } from '../components/LoadingScreen';
-import { carPhotoSources } from '../utils/carImages';
+import { carPhotoSources, getBodyTypeImage } from '../utils/carImages';
 import { bodyStyleLabel } from '../utils/bodyStyleLabel';
 import { FUEL_TYPES } from '../config/browseTaxonomy';
 import { usePageMeta, useNoIndex } from '../utils/pageMeta';
@@ -56,6 +56,10 @@ function kinds(model: MakeModel): string {
 
 function ModelCard({ make, model }: { make: string; model: MakeModel }) {
   const photo = carPhotoSources(model.photo);
+  // A photo that will not load (a network that blocks Wikimedia) shows the
+  // body's outline instead of an empty box, as a model without one does.
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const outline = model.bodyStyles[0] ? getBodyTypeImage(model.bodyStyles[0]) : undefined;
   return (
     <li>
       <Link
@@ -64,17 +68,24 @@ function ModelCard({ make, model }: { make: string; model: MakeModel }) {
       >
         {/* Every card keeps the photo's place, so a row lines up with or without one. */}
         <span className="relative block aspect-[16/10] bg-zinc-900 overflow-hidden">
-          {photo.length > 0 && (
+          {photo.length > 0 && !photoFailed ? (
             <img
               src={photo.at(-1)}
               alt=""
               loading="lazy"
               decoding="async"
-              onError={(e) => {
-                e.currentTarget.style.visibility = 'hidden';
-              }}
+              onError={() => setPhotoFailed(true)}
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
             />
+          ) : (
+            outline && (
+              <img
+                src={outline}
+                alt=""
+                aria-hidden
+                className="absolute inset-x-[12%] top-[14%] h-[72%] w-[76%] object-contain opacity-50"
+              />
+            )
           )}
         </span>
         <span className="flex flex-1 flex-col p-3.5">
