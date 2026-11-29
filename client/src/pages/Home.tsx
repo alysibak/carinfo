@@ -659,7 +659,14 @@ export default function Home() {
                 {/* An error says so below, with nothing above it to sort or count. */}
                 {!searchError && (
                   <div className="flex items-center justify-between flex-wrap gap-3 mb-5 pb-3 border-b border-zinc-900">
-                    <div className="min-w-0">
+                    {/* The last search's count and links, faded while the next
+                        one loads: they said "33 model years of the Civic" over
+                        a search for a RAV4. */}
+                    <div
+                      className={`min-w-0 transition-opacity duration-150 motion-reduce:transition-none ${
+                        isSearching ? 'opacity-30' : ''
+                      }`}
+                    >
                       {searchResults && !searchError && (
                         // A heading between the page's and the cards' (h3), so the
                         // outline does not skip a level.
