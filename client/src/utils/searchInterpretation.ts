@@ -318,7 +318,7 @@ export function describeSearchInterpretation(
     );
   }
   if (interpretation.twoSeater) {
-    lines.push(t("Two-seaters: EPA's two-seater class."));
+    lines.push(t('Two-seaters: EPA’s two-seater class.'));
   }
   if (interpretation.enginePosition) {
     lines.push(

@@ -230,9 +230,9 @@ export function OrDivider() {
 export function AccountsUnavailable() {
   return (
     <AuthCard
-      title={t("Accounts aren't available")}
+      title={t('Accounts aren’t available')}
       intro={t(
-        "Sign-in isn't set up on this site right now. Every page and tool is open to you meanwhile.",
+        'Sign-in isn’t set up on this site right now. Every page and tool is open to you meanwhile.',
       )}
     >
       {import.meta.env.DEV && (

@@ -159,7 +159,7 @@ export default function SignUp() {
             {codes && (
               <>
                 <p className="text-xs text-zinc-500">
-                  {t("We'll email you a link to confirm the address.")}
+                  {t('We’ll email you a link to confirm the address.')}
                 </p>
                 <button
                   type="button"

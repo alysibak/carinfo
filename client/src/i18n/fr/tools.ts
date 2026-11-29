@@ -211,7 +211,7 @@ const fr: Record<string, string> = {
     'Chiffres tirés des plaintes de la NHTSA et de la base de rappels de Transports Canada, non ajustés selon le nombre vendu chaque année.',
   'Counts from NHTSA’s complaint records and Transport Canada’s recall database, not adjusted for how many of each year were sold. Newer years have had less time for owners to report.':
     'Chiffres tirés des plaintes de la NHTSA et de la base de rappels de Transports Canada, non ajustés selon le nombre vendu chaque année. Les années plus récentes ont eu moins de temps pour que les propriétaires signalent.',
-  "Custom filters: I'll choose everything myself":
+  'Custom filters: I’ll choose everything myself':
     'Filtres personnalisés : je choisirai tout moi-même',
   'Daily driver, family hauler, first car': 'Quotidien, familial, première voiture',
   'Daily drivers': 'Véhicules du quotidien',
@@ -495,7 +495,7 @@ const fr: Record<string, string> = {
     'Ce navigateur ne peut pas allumer la lampe depuis une page Web. « Appareil photo » ci-dessous ouvre votre caméra, où son flash fonctionne.',
   'This picture could not be read. Try again, or read a photo instead.':
     'Cette image n’a pas pu être lue. Réessayez, ou lisez une photo plutôt.',
-  "This removes every saved vehicle from your garage. You can't undo this.":
+  'This removes every saved vehicle from your garage. You can’t undo this.':
     'Cela retire tous les véhicules enregistrés de votre garage. Vous ne pourrez pas annuler.',
   'This shared garage link holds no cars.': 'Ce lien de garage partagé ne contient aucun véhicule.',
   'This shared garage link is empty or invalid.':

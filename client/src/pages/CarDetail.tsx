@@ -347,7 +347,7 @@ export default function CarDetail() {
     const fromMonth = monthLabel(from);
     const throughMonth = monthLabel(through);
     const pump = (price: number, kind: string) =>
-      t("${price}/L {kind}, {city}'s average from {from} to {through} (Statistics Canada)", {
+      t('${price}/L {kind}, {city}’s average from {from} to {through} (Statistics Canada)', {
         price: price.toFixed(2),
         kind,
         city,
@@ -356,24 +356,24 @@ export default function CarDetail() {
       });
     const fuel = car.engine.fuelType;
     if (fuel === 'hydrogen' && hydrogenPrice != null) {
-      return t("From EPA's rating, at ${price}/kg of hydrogen and {distance}.", {
+      return t('From EPA’s rating, at ${price}/kg of hydrogen and {distance}.', {
         price: hydrogenPrice.toFixed(2),
         distance,
       });
     }
     if (fuel === 'natural gas') {
-      return t("From EPA's yearly fuel cost, in Canadian dollars, for {distance}.", {
+      return t('From EPA’s yearly fuel cost, in Canadian dollars, for {distance}.', {
         distance,
       });
     }
     if (fuel === 'electric') {
-      return t("From EPA's rating, at ${rate}/kWh charged at home and {distance}.", {
+      return t('From EPA’s rating, at ${rate}/kWh charged at home and {distance}.', {
         rate: regional.electricityRateCadPerKwh.toFixed(3),
         distance,
       });
     }
     if (fuel === 'diesel')
-      return t("From EPA's rating, at {pump}, and {distance}.", {
+      return t('From EPA’s rating, at {pump}, and {distance}.', {
         pump: pump(regional.dieselPriceCadPerL, t('diesel')),
         distance,
       });
@@ -385,7 +385,7 @@ export default function CarDetail() {
             rate: regional.electricityRateCadPerKwh.toFixed(3),
           })
         : '';
-    return t("From EPA's rating, at {pump}{plug}, and {distance}.", {
+    return t('From EPA’s rating, at {pump}{plug}, and {distance}.', {
       pump: pump(price, premium ? t('premium') : t('regular')),
       plug,
       distance,
@@ -562,7 +562,7 @@ export default function CarDetail() {
             {t('EPA’s MPGe reads as miles per kilogram of hydrogen.')}{' '}
             {hydrogenPrice != null
               ? t(
-                  "Fuel cost uses {region}'s posted pump price, about ${price}/kg; public stations are few, so check the one you would use.",
+                  'Fuel cost uses {region}’s posted pump price, about ${price}/kg; public stations are few, so check the one you would use.',
                   { region: regionName(region), price: hydrogenPrice.toFixed(2) },
                 )
               : region === 'ontario'

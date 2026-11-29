@@ -420,7 +420,7 @@ export default function ValueMatrix() {
                 }}
                 className="w-full py-4 border border-zinc-600 text-sm text-zinc-300 hover:text-white hover:border-zinc-400 transition-colors"
               >
-                {t("Custom filters: I'll choose everything myself")}
+                {t('Custom filters: I’ll choose everything myself')}
               </button>
             </div>
           ) : (

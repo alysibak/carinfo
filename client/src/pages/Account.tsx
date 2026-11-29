@@ -531,7 +531,7 @@ function DeleteSection({
             <div className="flex flex-col gap-3">
               <FormMessage>
                 {t(
-                  "To confirm it's you, sign in again, then come back here to delete the account.",
+                  'To confirm it’s you, sign in again, then come back here to delete the account.',
                 )}
               </FormMessage>
               <button

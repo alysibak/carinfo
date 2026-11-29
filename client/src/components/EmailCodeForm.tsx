@@ -92,7 +92,7 @@ export default function EmailCodeForm({
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            hint={t("We'll email you a code to sign in with. New here? This makes your account.")}
+            hint={t('We’ll email you a code to sign in with. New here? This makes your account.')}
           />
           <SubmitButton busy={busy !== null}>
             {busy === 'send' ? t('Sending…') : t('Email me a code')}

@@ -346,14 +346,14 @@ export const SPEC_GLOSSARY: Record<SpecGlossaryKey, SpecGlossaryEntry> = {
   competitiveClass: {
     plain: msg('The rivals it is shopped against'),
     what: msg(
-      "The class shoppers compare it within, by model: a Camry is a midsize car beside an Accord and a Sonata, whatever EPA's interior-volume class says. A second class qualifies the first: a G-Class is a full-size luxury SUV and an off-roader.",
+      'The class shoppers compare it within, by model: a Camry is a midsize car beside an Accord and a Sonata, whatever EPA’s interior-volume class says. A second class qualifies the first: a G-Class is a full-size luxury SUV and an off-roader.',
     ),
     why: msg('Similar vehicles are drawn from it first.'),
   },
   generation: {
     plain: msg('Which version of the model'),
     what: msg(
-      "The model's generation, by the maker's chassis code and count, in North American model years. EPA files years, not generations, so this comes from a table of the best-known lines.",
+      'The model’s generation, by the maker’s chassis code and count, in North American model years. EPA files years, not generations, so this comes from a table of the best-known lines.',
     ),
     why: msg(
       'Parts, known problems and how a car drives follow the generation more than the year: a 2006 3 Series may be an E46 or an E90.',

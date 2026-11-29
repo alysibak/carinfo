@@ -36,10 +36,10 @@ export default function ForgotPassword() {
         <p className="text-sm text-zinc-300 leading-relaxed">
           {providers.length
             ? t(
-                "Password reset by email isn't available on this site yet. If you signed up with {providers}, sign in with it instead.",
+                'Password reset by email isn’t available on this site yet. If you signed up with {providers}, sign in with it instead.',
                 { providers: providerNames },
               )
-            : t("Password reset by email isn't available on this site yet.")}
+            : t('Password reset by email isn’t available on this site yet.')}
         </p>
       </AuthCard>
     );
@@ -60,7 +60,7 @@ export default function ForgotPassword() {
   return (
     <AuthCard
       title={t('Reset your password')}
-      intro={t("Enter the email you signed up with. We'll send a link to choose a new password.")}
+      intro={t('Enter the email you signed up with. We’ll send a link to choose a new password.')}
       footer={
         <>
           <p>

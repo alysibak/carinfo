@@ -31,8 +31,8 @@ const fr: Record<string, string> = {
   'Opening {name}…': 'Ouverture de {name}…',
   'Continue with {name}': 'Continuer avec {name}',
   'Last used': 'Dernière utilisation',
-  "Accounts aren't available": 'Les comptes ne sont pas disponibles',
-  "Sign-in isn't set up on this site right now. Every page and tool is open to you meanwhile.":
+  'Accounts aren’t available': 'Les comptes ne sont pas disponibles',
+  'Sign-in isn’t set up on this site right now. Every page and tool is open to you meanwhile.':
     'La connexion n’est pas configurée sur ce site pour le moment. Toutes les pages et tous les outils restent ouverts entre-temps.',
   'Set <0>DATABASE_URL</0> and <1>BETTER_AUTH_SECRET</1> on the server to turn them on.':
     'Définissez <0>DATABASE_URL</0> et <1>BETTER_AUTH_SECRET</1> sur le serveur pour les activer.',
@@ -50,7 +50,7 @@ const fr: Record<string, string> = {
   'Use a password instead': 'Utiliser un mot de passe plutôt',
   'We emailed a {count}-digit code to {email}. It works for 10 minutes.':
     'Nous avons envoyé un code à {count} chiffres à {email}. Il est valide pendant 10 minutes.',
-  "We'll email you a code to sign in with. New here? This makes your account.":
+  'We’ll email you a code to sign in with. New here? This makes your account.':
     'Nous vous enverrons un code par courriel pour vous connecter. Nouveau ici\u00a0? Cela crée votre compte.',
   'Signed in, but this browser did not keep the sign-in. Allow cookies for this site.':
     'Connexion réussie, mais ce navigateur n’a pas conservé la session. Autorisez les témoins pour ce site.',
@@ -73,7 +73,7 @@ const fr: Record<string, string> = {
   'Already have an account? <0>Sign in</0>': 'Vous avez déjà un compte\u00a0? <0>Se connecter</0>',
   'Name (optional)': 'Nom (facultatif)',
   'At least 8 characters.': 'Au moins 8 caractères.',
-  "We'll email you a link to confirm the address.":
+  'We’ll email you a link to confirm the address.':
     'Nous vous enverrons un lien pour confirmer l’adresse.',
   'Rather not make a password? Email me a code':
     'Vous préférez ne pas créer de mot de passe\u00a0? M’envoyer un code par courriel',
@@ -87,11 +87,11 @@ const fr: Record<string, string> = {
   'Reset your password': 'Réinitialiser votre mot de passe',
   'Reset your CarInfo password.': 'Réinitialisez votre mot de passe CarInfo.',
   'Back to sign in': 'Retour à la connexion',
-  "Password reset by email isn't available on this site yet.":
+  'Password reset by email isn’t available on this site yet.':
     'La réinitialisation du mot de passe par courriel n’est pas encore offerte sur ce site.',
-  "Password reset by email isn't available on this site yet. If you signed up with {providers}, sign in with it instead.":
+  'Password reset by email isn’t available on this site yet. If you signed up with {providers}, sign in with it instead.':
     'La réinitialisation du mot de passe par courriel n’est pas encore offerte sur ce site. Si vous vous êtes inscrit avec {providers}, connectez-vous plutôt avec ce compte.',
-  "Enter the email you signed up with. We'll send a link to choose a new password.":
+  'Enter the email you signed up with. We’ll send a link to choose a new password.':
     'Entrez le courriel avec lequel vous vous êtes inscrit. Nous enverrons un lien pour choisir un nouveau mot de passe.',
   'Or skip the password: <0>sign in with a code by email</0>':
     'Ou sautez le mot de passe\u00a0: <0>connectez-vous avec un code par courriel</0>',
@@ -178,7 +178,7 @@ const fr: Record<string, string> = {
   'Delete my account…': 'Supprimer mon compte…',
   'This deletes your sign-in and your saved garage for good.':
     'Cela supprime définitivement votre connexion et votre garage enregistré.',
-  "To confirm it's you, sign in again, then come back here to delete the account.":
+  'To confirm it’s you, sign in again, then come back here to delete the account.':
     'Pour confirmer qu’il s’agit bien de vous, reconnectez-vous, puis revenez ici pour supprimer le compte.',
   'Sign in again': 'Se reconnecter',
   'Your password, to confirm': 'Votre mot de passe, pour confirmer',

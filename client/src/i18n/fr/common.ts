@@ -105,11 +105,11 @@ const fr: Record<string, string> = {
   'On this page': 'Sur cette page',
   Maker: 'Constructeur',
   'EPA verified via FuelEconomy.gov': 'Vérifié par l’EPA via FuelEconomy.gov',
-  "Natural Resources Canada's fuel consumption ratings (a car EPA never rated)":
+  'Natural Resources Canada’s fuel consumption ratings (a car EPA never rated)':
     'Cotes de consommation de Ressources naturelles Canada (un véhicule que l’EPA n’a pas coté)',
   'NHTSA verified': 'Vérifié par la NHTSA',
   'Estimated value': 'Valeur estimée',
-  "The manufacturer's published figure": 'Chiffre publié par le constructeur',
+  'The manufacturer’s published figure': 'Chiffre publié par le constructeur',
   'Curated data': 'Données sélectionnées',
   'Explain this spec': 'Expliquer cette caractéristique',
   'Loading every year': 'Chargement de chaque année',
@@ -195,7 +195,7 @@ const fr: Record<string, string> = {
     'Le couple et les temps 0-60 ne font pas partie des dossiers de consommation de l’EPA. La puissance est affichée lorsque l’EPA l’a cotée pour cette configuration ; pour bon nombre de VE, nous affichons plutôt la puissance du moteur cotée par le constructeur.',
   '{n} hp': '{n} ch',
   'Not in EPA dataset': 'Absent des données EPA',
-  "Estimates in CAD for {region}, from our cost model rather than quotes: your insurance, the car's condition and local demand will move them.":
+  'Estimates in CAD for {region}, from our cost model rather than quotes: your insurance, the car’s condition and local demand will move them.':
     'Estimations en dollars canadiens pour {region}, selon notre modèle de coûts plutôt que des soumissions : votre assurance, l’état du véhicule et la demande locale les feront varier.',
   'Cost and value estimates are built for {region} drivers in CAD, using EPA fuel-economy ratings with {region} energy prices, insurance baselines, and a CAD-adjusted depreciation model.':
     'Les estimations de coûts et de valeur sont établies pour les conducteurs de {region} en dollars canadiens, à partir des cotes de consommation de l’EPA avec les prix de l’énergie de {region}, des bases d’assurance et d’un modèle de dépréciation ajusté en dollars canadiens.',

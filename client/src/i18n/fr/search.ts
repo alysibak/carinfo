@@ -432,7 +432,7 @@ const fr: Record<string, string> = {
   'Two rows of seats: models sold with a third row are left out, by model, as EPA records no seating.':
     'Deux rangées de sièges : les modèles vendus avec une troisième rangée sont exclus, par modèle, car l’EPA n’enregistre pas les places.',
   'Two seats': 'Deux places',
-  "Two-seaters: EPA's two-seater class.": 'Deux places : la classe deux places de l’EPA.',
+  'Two-seaters: EPA’s two-seater class.': 'Deux places : la classe deux places de l’EPA.',
   'Type above, or jump to a common search.': 'Tapez ci-dessus, ou allez à une recherche courante.',
   'Under $${amount}k': 'Moins de {amount} 000 $',
   'Under $15k': 'Moins de 15 000 $',

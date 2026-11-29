@@ -463,7 +463,7 @@ const fr: Record<string, string> = {
   'The VIN': 'Le NIV',
   'The car’s weight with fluids and a full tank, without passengers or cargo, as Transport Canada measured it.':
     'Le poids du véhicule avec les fluides et un plein, sans passagers ni cargo, tel que mesuré par Transports Canada.',
-  "The class shoppers compare it within, by model: a Camry is a midsize car beside an Accord and a Sonata, whatever EPA's interior-volume class says. A second class qualifies the first: a G-Class is a full-size luxury SUV and an off-roader.":
+  'The class shoppers compare it within, by model: a Camry is a midsize car beside an Accord and a Sonata, whatever EPA’s interior-volume class says. A second class qualifies the first: a G-Class is a full-size luxury SUV and an off-roader.':
     'La classe dans laquelle les acheteurs le comparent, par modèle : une Camry est une berline intermédiaire à côté d’une Accord et d’une Sonata, peu importe la classe de volume intérieur de l’EPA. Une deuxième classe précise la première : une Classe G est un VUS de luxe pleine grandeur et un tout-terrain.',
   'The fairest headline MPG when you’re comparing two gas cars.':
     'La consommation annoncée la plus juste pour comparer deux voitures à essence.',
@@ -471,7 +471,7 @@ const fr: Record<string, string> = {
     'La description complète du moteur : taille, architecture et type de carburant.',
   'The headline number for comparing running costs between models.':
     'Le chiffre principal pour comparer les coûts d’utilisation entre modèles.',
-  "The model's generation, by the maker's chassis code and count, in North American model years. EPA files years, not generations, so this comes from a table of the best-known lines.":
+  'The model’s generation, by the maker’s chassis code and count, in North American model years. EPA files years, not generations, so this comes from a table of the best-known lines.':
     'La génération du modèle, selon le code de châssis et le compte du fabricant, en années modèles nord-américaines. L’EPA consigne les années, pas les générations ; cela vient donc d’un tableau des gammes les mieux connues.',
   'The motor that powers the car': 'Le moteur qui propulse le véhicule',
   'The number of combustion chambers firing in the engine.':
@@ -960,18 +960,18 @@ const fr: Record<string, string> = {
   'The page did not load. Check your connection and try again.':
     'La page ne s’est pas chargée. Vérifiez votre connexion et réessayez.',
   '{km} km a year': '{km} km par année',
-  "${price}/L {kind}, {city}'s average from {from} to {through} (Statistics Canada)":
+  '${price}/L {kind}, {city}’s average from {from} to {through} (Statistics Canada)':
     '{price} $/L {kind}, moyenne de {city} de {from} à {through} (Statistique Canada)',
-  "From EPA's rating, at ${price}/kg of hydrogen and {distance}.":
+  'From EPA’s rating, at ${price}/kg of hydrogen and {distance}.':
     'Selon la cote de l’EPA, à {price} $/kg d’hydrogène et {distance}.',
-  "From EPA's yearly fuel cost, in Canadian dollars, for {distance}.":
+  'From EPA’s yearly fuel cost, in Canadian dollars, for {distance}.':
     'Selon le coût annuel de carburant de l’EPA, en dollars canadiens, pour {distance}.',
-  "From EPA's rating, at ${rate}/kWh charged at home and {distance}.":
+  'From EPA’s rating, at ${rate}/kWh charged at home and {distance}.':
     'Selon la cote de l’EPA, à {rate} $/kWh rechargé à domicile et {distance}.',
-  "From EPA's rating, at {pump}, and {distance}.":
+  'From EPA’s rating, at {pump}, and {distance}.':
     'Selon la cote de l’EPA, à {pump}, et {distance}.',
   ', partly charged at ${rate}/kWh': ', en partie rechargé à {rate} $/kWh',
-  "From EPA's rating, at {pump}{plug}, and {distance}.":
+  'From EPA’s rating, at {pump}{plug}, and {distance}.':
     'Selon la cote de l’EPA, à {pump}{plug}, et {distance}.',
   premium: 'super',
   regular: 'ordinaire',
@@ -989,7 +989,7 @@ const fr: Record<string, string> = {
   'Hydrogen fuel cell (FCEV).': 'Pile à combustible à hydrogène (FCEV).',
   'EPA’s MPGe reads as miles per kilogram of hydrogen.':
     'Le mi/gal éq de l’EPA se lit en milles par kilogramme d’hydrogène.',
-  "Fuel cost uses {region}'s posted pump price, about ${price}/kg; public stations are few, so check the one you would use.":
+  'Fuel cost uses {region}’s posted pump price, about ${price}/kg; public stations are few, so check the one you would use.':
     'Le coût du carburant utilise le prix à la pompe affiché de {region}, environ {price} $/kg ; les stations publiques sont rares, alors vérifiez celle que vous utiliseriez.',
   '{region} has no posted retail hydrogen price (its one public station is at Toronto Pearson), so fuel is left out of the yearly cost.':
     '{region} n’a pas de prix de détail affiché pour l’hydrogène (sa seule station publique est à Toronto Pearson), alors le carburant est omis du coût annuel.',

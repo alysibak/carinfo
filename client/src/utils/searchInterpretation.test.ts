@@ -97,7 +97,7 @@ describe('describeSearchInterpretation', () => {
   it('names seating and doors, which EPA does not record', () => {
     expect(describeSearchInterpretation({ twoRow: true, doors: 2, twoSeater: true })).toEqual([
       'Two rows of seats: models sold with a third row are left out, by model, as EPA records no seating.',
-      "Two-seaters: EPA's two-seater class.",
+      'Two-seaters: EPA’s two-seater class.',
       '2-door models: named so, or coupes and convertibles, as EPA records no doors.',
     ]);
   });

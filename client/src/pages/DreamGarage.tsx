@@ -257,7 +257,7 @@ export default function DreamGarage() {
         onClose={() => setShowClearConfirm(false)}
         onConfirm={clearGarage}
         title={t('Clear your garage?')}
-        message={t("This removes every saved vehicle from your garage. You can't undo this.")}
+        message={t('This removes every saved vehicle from your garage. You can’t undo this.')}
         confirmLabel={t('Clear all')}
         danger
       />
