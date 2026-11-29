@@ -194,6 +194,20 @@ describe('reading NHTSA’s manufacturer-communication summaries', () => {
     expect(bulletinPartsNamed('Clutch pedal sticks; gearbox whine in 3rd')).toEqual([
       'POWER TRAIN',
     ]);
+    // Backing up: the camera, park assist and the rear sensors.
+    expect(
+      bulletinPartsNamed(
+        'While conducting a hands free call the rear park assist chime may not work.',
+      ),
+    ).toEqual(['BACK OVER PREVENTION']);
+    expect(
+      bulletinPartsNamed(
+        'When reversing near a chain link fence, a back-up sensor system message may show.',
+      ),
+    ).toContain('BACK OVER PREVENTION');
+    expect(bulletinPartsNamed('Rear oxygen sensor replacement procedure')).not.toContain(
+      'BACK OVER PREVENTION',
+    );
     expect(bulletinPartsNamed('Extending the warranty on the A/C condenser')[0]).toBe(
       'HEATER, AIR CONDITIONER, ANTIFREEZE',
     );

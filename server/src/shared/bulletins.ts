@@ -248,7 +248,8 @@ const PART_WORDS: Array<[string[], RegExp]> = [
   ],
   [
     ['BACK OVER PREVENTION'],
-    /\b(?:rear ?view camera|back-?up camera|rear camera|reversing camera|parking sensors?)\b/i,
+    // The camera, and the sensors and sonar that warn while backing up.
+    /\b(?:rear ?view camera|back-?up camera|rear camera|reversing camera|reverse camera|park(?:ing)? (?:assist|aid|sensors?|sonar)|(?:back-?up|reversing|rear) sensors?|clearance sonar|rear cross[- ]traffic)\b/i,
   ],
 ];
 
