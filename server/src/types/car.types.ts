@@ -975,6 +975,22 @@ export interface ClassComparison {
   height?: { car: number; median: number; models: number };
   /** Curb weight, kilograms. */
   weight?: { car: number; median: number; models: number };
+  /**
+   * The class drawn out: each rival model line's own figure behind the
+   * medians above, so a page can show where the car sits among them.
+   */
+  spread?: ClassSpread;
+}
+
+/** The measures a class spread is drawn for. */
+export type ClassSpreadMetric =
+  'fuel' | 'annualCost' | 'value' | 'horsepower' | 'luggage' | 'passenger' | 'length' | 'weight';
+
+export interface ClassSpread {
+  /** The rival model lines: "Toyota Corolla", and the year's page nearest the car's. */
+  rivals: Array<{ name: string; path?: string }>;
+  /** By measure, [index into rivals, the line's figure], in the units of the medians. */
+  values: Partial<Record<ClassSpreadMetric, Array<[number, number]>>>;
 }
 
 export interface CarDashboard {

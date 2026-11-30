@@ -1,4 +1,4 @@
-import type { Car, ClassComparison } from '../types/car.types.js';
+import type { Car, ClassComparison, ClassSpread, ClassSpreadMetric } from '../types/car.types.js';
 import {
   COMPETITIVE_SET_LABELS,
   competitiveSets,
@@ -123,6 +123,8 @@ export function compareWithClass(
   corpus: readonly Car[],
   /** The model line a car belongs to; the search's one-per-model key. */
   lineOf: (car: Car) => string,
+  /** A model line's name and page ("Toyota Corolla", "/models/toyota/corolla"). */
+  nameOf: (car: Car) => { label: string; path: string } | undefined = () => undefined,
 ): ClassComparison | undefined {
   const set = primaryCompetitiveSet(car);
   if (!set) return undefined;
@@ -141,18 +143,54 @@ export function compareWithClass(
   }
   if (lines.size < MIN_MODELS) return undefined;
 
+  // Each rival line named once, for the spreads: its page for the year
+  // nearest the car's.
+  const spread: ClassSpread = { rivals: [], values: {} };
+  const rivalIndex = new Map<string, number>();
+  const indexOf = (line: string, configs: Car[]) => {
+    let index = rivalIndex.get(line);
+    if (index === undefined) {
+      const nearest = [...configs].sort(
+        (a, b) => Math.abs(a.year - car.year) - Math.abs(b.year - car.year) || b.year - a.year,
+      )[0];
+      const page = nameOf(nearest);
+      index = spread.rivals.length;
+      spread.rivals.push({
+        name: page?.label ?? `${nearest.make} ${nearest.model}`,
+        ...(page ? { path: `${page.path}/${nearest.year}` } : {}),
+      });
+      rivalIndex.set(line, index);
+    }
+    return index;
+  };
+
   const classMedian = (metric: Metric, keep: (rival: Car) => boolean = () => true) => {
-    const perLine: number[] = [];
-    for (const configs of lines.values()) {
+    const perLine: Array<[string, Car[], number]> = [];
+    for (const [line, configs] of lines) {
       const values = configs
         .filter(keep)
         .map((rival) => metricOf(rival, metric))
         .filter((v): v is number => v != null);
-      if (values.length) perLine.push(median(values));
+      if (values.length) perLine.push([line, configs, median(values)]);
     }
     return perLine.length >= MIN_MODELS
-      ? { median: median(perLine), models: perLine.length }
+      ? {
+          median: median(perLine.map(([, , value]) => value)),
+          models: perLine.length,
+          perLine,
+        }
       : undefined;
+  };
+  /** A measure's spread, in the units and rounding of its median. */
+  const keepSpread = (
+    metric: ClassSpreadMetric,
+    perLine: Array<[string, Car[], number]>,
+    scale: (value: number) => number,
+  ) => {
+    spread.values[metric] = perLine.map(([line, configs, value]) => [
+      indexOf(line, configs),
+      scale(value),
+    ]);
   };
 
   const comparison: ClassComparison = {
@@ -173,6 +211,7 @@ export function compareWithClass(
         median: round(fuel.median, 1),
         models: fuel.models,
       };
+      keepSpread('fuel', fuel.perLine, (v) => round(v, 1));
     }
   }
 
@@ -199,8 +238,12 @@ export function compareWithClass(
         median: Math.round(stat.median),
         models: stat.models,
       };
+      if (metric !== 'width' && metric !== 'height') {
+        keepSpread(metric, stat.perLine, Math.round);
+      }
     }
   }
 
+  if (spread.rivals.length) comparison.spread = spread;
   return comparison;
 }

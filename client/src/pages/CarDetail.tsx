@@ -45,6 +45,7 @@ import { bodyStyleLabel } from '../utils/bodyStyleLabel';
 import SafetyRecords from '../components/SafetyRecords';
 import CrashTests from '../components/CrashTests';
 import BeforeYouBuy from '../components/BeforeYouBuy';
+import AgainstRivals from '../components/AgainstRivals';
 import TheftRecord from '../components/TheftRecord';
 import SizeAndSpace from '../components/SizeAndSpace';
 import OnThisPage from '../components/OnThisPage';
@@ -745,6 +746,9 @@ export default function CarDetail() {
       )}
 
       <BeforeYouBuy dashboard={dashboard} />
+
+      {/* Where it stands among its rivals, measure by measure, before the detail. */}
+      <AgainstRivals dashboard={dashboard} />
 
       {/* The page's chapters, a tap away under the verdict. */}
       <div ref={setChaptersEl} className="page-wrap-wide pb-2">

@@ -106,7 +106,12 @@ export function getCarDashboard(
         })
       : [];
   const position = enginePosition(car);
-  const classComparison = compareWithClass(car, carService.getAllCars(), carService.modelLineKey);
+  const classComparison = compareWithClass(
+    car,
+    carService.getAllCars(),
+    carService.modelLineKey,
+    carService.modelPageOf,
+  );
   const dashboard: CarDashboard = {
     car: displayCar,
     ...(competitiveClass ? { competitiveClass } : {}),

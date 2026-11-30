@@ -135,6 +135,42 @@ describe('compareWithClass', () => {
     expect(compareWithClass(corpus[1], corpus, lineOf)?.luggage).toMatchObject({ median: 15 });
   });
 
+  it('keeps each rival line’s own figure, named, to draw the class with', () => {
+    const corpus = [
+      rav4,
+      suv('Honda', 'CR-V', { ...mpg(30), year: 2023 }),
+      suv('Honda', 'CR-V', { ...mpg(30), year: 2025 }),
+      suv('Mazda', 'CX-5', mpg(25)),
+      suv('Subaru', 'Forester', mpg(28)),
+    ];
+    const nameOf = (car: Car) => ({
+      label: `${car.make} ${car.model}`,
+      path: `/models/${car.make}/${car.model}`.toLowerCase(),
+    });
+    const result = compareWithClass(rav4, corpus, lineOf, nameOf);
+    const rivals = result?.spread?.rivals ?? [];
+    expect(rivals.map((rival) => rival.name).sort()).toEqual([
+      'Honda CR-V',
+      'Mazda CX-5',
+      'Subaru Forester',
+    ]);
+    // The page of the year nearest the car's (2024), the newer of two as near.
+    expect(rivals.find((rival) => rival.name === 'Honda CR-V')?.path).toBe(
+      '/models/honda/cr-v/2025',
+    );
+    // The figures behind the median, one a line, in its units.
+    const fuel = (result?.spread?.values.fuel ?? [])
+      .map(([index, value]) => [rivals[index].name, value])
+      .sort();
+    expect(fuel).toEqual([
+      ['Honda CR-V', 7.8],
+      ['Mazda CX-5', 9.4],
+      ['Subaru Forester', 8.4],
+    ]);
+    expect(result?.fuel?.median).toBe(8.4);
+    expect(result?.spread?.values.horsepower).toHaveLength(3);
+  });
+
   it('says nothing for a car with no class', () => {
     const oddity = suv('Nobody', 'Special', { bodyStyle: 'van' });
     expect(compareWithClass(oddity, [oddity, rav4], lineOf)).toBeUndefined();
