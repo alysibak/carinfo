@@ -608,6 +608,11 @@ const fr: Record<string, string> = {
   'Fuel economy and crash ratings come from EPA and NHTSA tests. Value and some performance figures are modeled. <0>Methodology</0>':
     'La consommation et les cotes de sécurité viennent des essais de l’EPA et de la NHTSA. La valeur et certains chiffres de performance sont modélisés. <0>Méthodologie</0>',
   'Save to garage': 'Enregistrer au garage',
+  '✓ In your garage': '✓ Dans votre garage',
+  '✓ Saved': '✓ Enregistré',
+  'Compare the {name} with': 'Comparer la {name} avec',
+  'Add the {name} to compare': 'Ajouter la {name} à Comparer',
+  'Another car…': 'Un autre véhicule…',
   'In compare': 'Dans Comparer',
   'Add to compare': 'Ajouter à Comparer',
   Save: 'Enregistrer',

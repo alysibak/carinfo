@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { t } from '../i18n';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
@@ -14,6 +15,7 @@ export default function PinnedCarBar({
   title,
   figures,
   inCompare = false,
+  inGarage = false,
   onCompare,
   onGarage,
   shareUrl,
@@ -24,6 +26,8 @@ export default function PinnedCarBar({
   title: string;
   figures: string | null;
   inCompare?: boolean;
+  /** Saved to the garage already: the button says so. */
+  inGarage?: boolean;
   /** Absent on a model's page, which compares and saves its versions instead. */
   onCompare?: () => void;
   onGarage?: () => void;
@@ -37,6 +41,22 @@ export default function PinnedCarBar({
   sections?: PageSection[];
 }) {
   const jump = sections.length >= 3;
+  // Its height, for what must clear it: a toast ("Added to garage") sat on
+  // its buttons. 0 where it is hidden, on a wide screen.
+  const bottomBar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = bottomBar.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const measure = () => root.style.setProperty('--bottom-bar-height', `${el.offsetHeight}px`);
+    measure();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(el);
+    return () => {
+      observer?.disconnect();
+      root.style.removeProperty('--bottom-bar-height');
+    };
+  }, []);
   const current = useCurrentSection(jump ? sections : []);
   // On a wide screen, hung from the site header, so header and bar move
   // together: fixed under it, a Mac's bounce at the end of a page moved the
@@ -74,9 +94,10 @@ export default function PinnedCarBar({
           <button
             type="button"
             onClick={onGarage}
-            className="hidden sm:inline-flex btn-secondary min-h-[36px]! py-1.5! px-3! text-[13px]"
+            aria-pressed={inGarage}
+            className={`hidden sm:inline-flex btn-secondary min-h-[36px]! py-1.5! px-3! text-[13px] ${inGarage ? 'text-accent!' : ''}`}
           >
-            {t('Save to garage')}
+            {inGarage ? t('✓ In your garage') : t('Save to garage')}
           </button>
         )}
         {onCompare && (
@@ -120,6 +141,7 @@ export default function PinnedCarBar({
   );
   const bottom = (
     <div
+      ref={bottomBar}
       className="hidden tabbar-shown:block fixed inset-x-0 z-40 border-t border-white/10 bg-black/95 backdrop-blur-xl animate-pin-up"
       style={{ bottom: 'var(--tabbar-height)' }}
     >
@@ -140,9 +162,10 @@ export default function PinnedCarBar({
           <button
             type="button"
             onClick={onGarage}
-            className="btn-secondary min-h-[44px]! py-2! px-3! text-[13px] shrink-0"
+            aria-pressed={inGarage}
+            className={`btn-secondary min-h-[44px]! py-2! px-3! text-[13px] shrink-0 ${inGarage ? 'text-accent!' : ''}`}
           >
-            {t('Save')}
+            {inGarage ? t('✓ Saved') : t('Save')}
           </button>
         )}
         {onCompare && (

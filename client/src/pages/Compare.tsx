@@ -25,6 +25,7 @@ import { differentiateCars } from '../utils/differentiateCars';
 import { regionName, useRegionStore } from '../stores/regionStore';
 import Matchups from '../components/Matchups';
 import AddCarSearch from '../components/AddCarSearch';
+import CompareSuggestions from '../components/CompareSuggestions';
 import RegionSelect from '../components/RegionSelect';
 import CompareNamesBar from '../components/CompareNamesBar';
 import RatingStars from '../components/RatingStars';
@@ -845,6 +846,16 @@ export default function Compare() {
           <LoadingScreen label={t('Loading comparison')} />
         ) : (
           <div className="max-w-7xl mx-auto min-w-0">
+            {comparedCars.length === 1 && (
+              <CompareSuggestions
+                car={comparedCars[0]}
+                onAdd={addFound}
+                onSearch={() => {
+                  setAdding(true);
+                  window.scrollTo({ top: 0 });
+                }}
+              />
+            )}
             {summary.length > 0 && (
               <section className="mb-6 sm:mb-8 pb-5 sm:pb-6 border-b border-zinc-800">
                 <h2 className="eyebrow mb-3">{t('In short')}</h2>

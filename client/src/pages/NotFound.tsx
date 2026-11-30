@@ -13,11 +13,21 @@ const WAYS_ON = [
   { to: '/vin', label: msg('Look up a VIN') },
 ] as const;
 
-export default function NotFound() {
-  usePageMeta(t('Page not found'), t('This CarInfo page does not exist.'));
+export default function NotFound({
+  title,
+  message,
+  query: guess = '',
+}: {
+  /** In place of "Page not found": "Car not found" on a car's page. */
+  title?: string;
+  message?: string;
+  /** A search to start from: the make, model and year the address names. */
+  query?: string;
+} = {}) {
+  usePageMeta(title ?? t('Page not found'), t('This CarInfo page does not exist.'));
   useNoIndex();
   const navigate = useNavigate();
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(guess);
 
   const search = (q: string) => {
     const trimmed = q.trim();
@@ -31,9 +41,10 @@ export default function NotFound() {
   return (
     <div className="min-h-[60vh] bg-black text-white flex items-center justify-center px-4 py-16">
       <div className="max-w-lg w-full">
-        <h1 className="page-title mb-3">{t('Page not found')}</h1>
+        <h1 className="page-title mb-3">{title ?? t('Page not found')}</h1>
         <p className="text-sm text-zinc-400 leading-relaxed mb-8">
-          {t('The address may be mistyped, or the page has moved. Search for the car instead.')}
+          {message ??
+            t('The address may be mistyped, or the page has moved. Search for the car instead.')}
         </p>
         <SearchBar
           value={query}

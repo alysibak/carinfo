@@ -2,6 +2,8 @@ import { useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import * as api from '../services/api';
 import { isHttpError } from '../services/http';
+import NotFound from './NotFound';
+import { searchFromCarId } from '../utils/carIdSearch';
 import type { CarDashboard, CarSpecs } from '../types/car.types';
 import { displayConfigSubtitle, displayModelLabel, displayVehicleTitle } from '../utils/trimLabel';
 import { hasNumericValue } from '../utils/dataValue';
@@ -227,6 +229,11 @@ export default function CarDetail() {
   const [chaptersEl, setChaptersEl] = useState<HTMLDivElement | null>(null);
   const { addOrReplaceOldestInComparison, comparedCars } = useCarStore();
   const addToGarage = useGarageStore((s) => s.add);
+  // Saved or not, as the compare button says whether it is in compare: the
+  // button read "Save to garage" after the save, and a second tap said
+  // "Already in garage".
+  const savedId = dashboard?.car.id ?? id;
+  const inGarage = useGarageStore((s) => !!savedId && s.cars.some((saved) => saved.id === savedId));
   const region = useRegionStore((s) => s.region);
   const ownKm = useRegionStore((s) => s.annualKm);
   // The page's sections as they appear, for the links under the figures and in the pinned bar.
@@ -306,13 +313,14 @@ export default function CarDetail() {
 
   if (!dashboard) {
     return error === 'not-found' ? (
-      <ErrorState
+      // The search there and then, started from the make, model and year the
+      // address names: the page offered a button to an empty search.
+      <NotFound
         title={t('Car not found')}
         message={t(
           'No car with that address is on file. It may have been renamed: search for it by make, model and year.',
         )}
-        backTo="/home"
-        backLabel={t('Search cars')}
+        query={searchFromCarId(id ?? '')}
       />
     ) : (
       <ErrorState
@@ -687,8 +695,13 @@ export default function CarDetail() {
                 >
                   {isInCompare ? t('In compare') : t('Add to compare')}
                 </button>
-                <button type="button" onClick={handleAddToGarage} className="btn-secondary">
-                  {t('Save to garage')}
+                <button
+                  type="button"
+                  onClick={handleAddToGarage}
+                  aria-pressed={inGarage}
+                  className={`btn-secondary ${inGarage ? 'text-accent!' : ''}`}
+                >
+                  {inGarage ? t('✓ In your garage') : t('Save to garage')}
                 </button>
               </div>
               <VersionPicker car={car} modelPath={dashboard.modelPage?.path} />
@@ -723,6 +736,7 @@ export default function CarDetail() {
               .join(' · ') || null
           }
           inCompare={isInCompare}
+          inGarage={inGarage}
           onCompare={handleAddToComparison}
           onGarage={handleAddToGarage}
           shareUrl={`${window.location.origin}/car/${encodeURIComponent(car.id)}`}

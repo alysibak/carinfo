@@ -266,9 +266,15 @@ export default function VinDecoder() {
     setSavedVin(v);
   };
 
-  const run = async (raw: string) => {
+  // What a lookup came to, brought into view: on a phone it landed under the
+  // help text, below the screen, and a tap on Decode seemed to do nothing.
+  const outcome = useRef<HTMLDivElement>(null);
+  const showOutcome = useRef(false);
+
+  const run = async (raw: string, show = true) => {
     const v = raw.trim().toUpperCase();
     if (!v) return;
+    showOutcome.current = show;
     setError(null);
     setResult(null);
     setSavedVin(null);
@@ -292,13 +298,28 @@ export default function VinDecoder() {
     }
   };
 
+  useEffect(() => {
+    const el = outcome.current;
+    if (!showOutcome.current || !el || !(result || error || savedVin)) return;
+    showOutcome.current = false;
+    const { top, bottom } = el.getBoundingClientRect();
+    // Only when it is not already in sight.
+    if (top < 0 || bottom > window.innerHeight) {
+      const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+    }
+    // And for a screen reader, the place the answer is.
+    el.focus({ preventScroll: true });
+  }, [result, error, savedVin]);
+
   // On opening, and when the connection comes back: the VIN on screen in full,
   // then each VIN saved meanwhile, quietly, one at a time.
   useEffect(() => {
     if (!online) return;
     let stopped = false;
     void (async () => {
-      if (savedVin) await run(savedVin);
+      // Quietly: the page has just opened, or the signal came back.
+      if (savedVin) await run(savedVin, false);
       for (const entry of useRecentVinStore.getState().vins) {
         if (stopped) return;
         if (!entry.pending || entry.vin === savedVin) continue;
@@ -501,187 +522,191 @@ export default function VinDecoder() {
           </ol>
         )}
 
-        {error && (
-          <div className="mt-8 max-w-2xl border border-zinc-800 bg-zinc-950 px-5 py-4 text-sm text-zinc-300">
-            {error}
-          </div>
-        )}
+        <div ref={outcome} tabIndex={-1} className="scroll-mt-24 focus:outline-hidden">
+          {error && (
+            <div className="mt-8 max-w-2xl border border-zinc-800 bg-zinc-950 px-5 py-4 text-sm text-zinc-300">
+              {error}
+            </div>
+          )}
 
-        {savedVin && (
-          <OfflineVinCard
-            vin={savedVin}
-            title={savedTitle}
-            online={online}
-            onRetry={() => run(savedVin)}
-          />
-        )}
+          {savedVin && (
+            <OfflineVinCard
+              vin={savedVin}
+              title={savedTitle}
+              online={online}
+              onRetry={() => run(savedVin)}
+            />
+          )}
 
-        {result && (
-          <div className="mt-10 max-w-2xl">
-            {result.make ? (
-              <>
-                <div className="border-b border-zinc-900 pb-5 mb-1">
-                  <p className="text-xs text-zinc-400 mb-1">{t('From the VIN')}</p>
-                  <h2 className="text-2xl md:text-3xl font-bold tracking-tight">
-                    {result.year} {result.make} {result.model}
-                  </h2>
-                  {(result.trim || result.series || result.bodyClass) && (
-                    <p className="text-sm text-zinc-400 mt-1">
-                      {[result.trim || result.series, result.bodyClass].filter(Boolean).join(' · ')}
+          {result && (
+            <div className="mt-10 max-w-2xl">
+              {result.make ? (
+                <>
+                  <div className="border-b border-zinc-900 pb-5 mb-1">
+                    <p className="text-xs text-zinc-400 mb-1">{t('From the VIN')}</p>
+                    <h2 className="text-2xl md:text-3xl font-bold tracking-tight">
+                      {result.year} {result.make} {result.model}
+                    </h2>
+                    {(result.trim || result.series || result.bodyClass) && (
+                      <p className="text-sm text-zinc-400 mt-1">
+                        {[result.trim || result.series, result.bodyClass]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                    )}
+                    <p className="font-mono text-xs text-zinc-400 mt-2">{result.vin}</p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <ShareResult
+                        vin={result.vin}
+                        title={`${result.year} ${result.make} ${result.model}`}
+                      />
+                      {/* A misread is one tap from a second try. */}
+                      <button
+                        type="button"
+                        onClick={() => setScanning(true)}
+                        className="btn-secondary text-sm"
+                      >
+                        {t('Scan again')}
+                      </button>
+                    </div>
+                  </div>
+
+                  {!result.decodedClean && (
+                    <p className="text-xs text-amber-300/80 leading-relaxed py-3">
+                      {t(
+                        'NHTSA flagged a checksum issue on this VIN ({error}). The decode below may be partial. Double-check the VIN for typos.',
+                        { error: result.errorText ?? '' },
+                      )}
                     </p>
                   )}
-                  <p className="font-mono text-xs text-zinc-400 mt-2">{result.vin}</p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <ShareResult
-                      vin={result.vin}
-                      title={`${result.year} ${result.make} ${result.model}`}
+
+                  <VinCatalogMatch decoded={result} />
+
+                  <PrivateSaleChecks />
+
+                  <details className="group">
+                    <summary className="cursor-pointer list-none flex items-center justify-between gap-3 text-xs text-zinc-400 pt-5 pb-2 border-b border-zinc-900">
+                      <span>{t('As built, by NHTSA’s decoder')}</span>
+                      <span className="text-zinc-500">
+                        <span className="group-open:hidden">{t('Show')}</span>
+                        <span className="hidden group-open:inline">{t('Hide')}</span>
+                      </span>
+                    </summary>
+                    <Row label={t('Engine')} value={engineSummary || undefined} />
+                    <Row
+                      label={t('Power')}
+                      value={
+                        eng?.hp != null
+                          ? t('{hp} hp{kw}{fromKw}', {
+                              hp: eng.hp,
+                              kw: eng.kw != null ? t(' ({kw} kW)', { kw: eng.kw }) : '',
+                              fromKw: eng.hpFromKw ? t(', from NHTSA’s kW figure') : '',
+                            })
+                          : undefined
+                      }
                     />
-                    {/* A misread is one tap from a second try. */}
-                    <button
-                      type="button"
-                      onClick={() => setScanning(true)}
-                      className="btn-secondary text-sm"
-                    >
-                      {t('Scan again')}
-                    </button>
-                  </div>
+                    <Row
+                      label={t('Turbo')}
+                      value={eng?.turbo == null ? undefined : eng.turbo ? t('Yes') : t('No')}
+                    />
+                    <Row label={t('Fuel')} value={fuelLabel} />
+                    <Row label={t('Engine model')} value={eng?.model} />
+                    <Row label={t('Drive type')} value={result.driveType} />
+                    <Row
+                      label={t('Transmission')}
+                      value={
+                        [
+                          result.transmission,
+                          result.transmissionSpeeds ? `${result.transmissionSpeeds}-spd` : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' ') || undefined
+                      }
+                    />
+
+                    <Row label={t('Body class')} value={result.bodyClass} />
+                    <Row label={t('Vehicle type')} value={result.vehicleType} />
+                    <Row label={t('Doors')} value={result.doors} />
+                    <Row label={t('Manufacturer')} value={result.manufacturer} />
+                    <Row
+                      label={t('Assembled in')}
+                      value={
+                        [result.plantCity, result.plantCountry].filter(Boolean).join(', ') ||
+                        undefined
+                      }
+                    />
+
+                    <p className="text-xs text-zinc-400 leading-relaxed pt-5 mt-2 border-t border-zinc-900">
+                      {t(
+                        'Source: NHTSA’s VIN decoder (vPIC), read live. A field is shown only where NHTSA has it on record.',
+                      )}
+                    </p>
+                  </details>
+                </>
+              ) : (
+                <div className="border border-zinc-800 bg-zinc-950 px-5 py-4 text-sm text-zinc-300 leading-relaxed">
+                  {result.errorText
+                    ? t(
+                        'NHTSA couldn’t identify a vehicle from that VIN ({error}). Double-check the 17 characters and try again.',
+                        { error: result.errorText },
+                      )
+                    : t(
+                        'NHTSA couldn’t identify a vehicle from that VIN. Double-check the 17 characters and try again.',
+                      )}
                 </div>
+              )}
 
-                {!result.decodedClean && (
-                  <p className="text-xs text-amber-300/80 leading-relaxed py-3">
-                    {t(
-                      'NHTSA flagged a checksum issue on this VIN ({error}). The decode below may be partial. Double-check the VIN for typos.',
-                      { error: result.errorText ?? '' },
-                    )}
+              {result.make && (
+                <div className="mt-6 border border-zinc-800 bg-zinc-950 px-5 py-4 space-y-3">
+                  <p className="text-sm text-zinc-300">
+                    {t('Not the version you expected? See them all.')}
                   </p>
-                )}
-
-                <VinCatalogMatch decoded={result} />
-
-                <PrivateSaleChecks />
-
-                <details className="group">
-                  <summary className="cursor-pointer list-none flex items-center justify-between gap-3 text-xs text-zinc-400 pt-5 pb-2 border-b border-zinc-900">
-                    <span>{t('As built, by NHTSA’s decoder')}</span>
-                    <span className="text-zinc-500">
-                      <span className="group-open:hidden">{t('Show')}</span>
-                      <span className="hidden group-open:inline">{t('Hide')}</span>
-                    </span>
-                  </summary>
-                  <Row label={t('Engine')} value={engineSummary || undefined} />
-                  <Row
-                    label={t('Power')}
-                    value={
-                      eng?.hp != null
-                        ? t('{hp} hp{kw}{fromKw}', {
-                            hp: eng.hp,
-                            kw: eng.kw != null ? t(' ({kw} kW)', { kw: eng.kw }) : '',
-                            fromKw: eng.hpFromKw ? t(', from NHTSA’s kW figure') : '',
-                          })
-                        : undefined
-                    }
-                  />
-                  <Row
-                    label={t('Turbo')}
-                    value={eng?.turbo == null ? undefined : eng.turbo ? t('Yes') : t('No')}
-                  />
-                  <Row label={t('Fuel')} value={fuelLabel} />
-                  <Row label={t('Engine model')} value={eng?.model} />
-                  <Row label={t('Drive type')} value={result.driveType} />
-                  <Row
-                    label={t('Transmission')}
-                    value={
-                      [
-                        result.transmission,
-                        result.transmissionSpeeds ? `${result.transmissionSpeeds}-spd` : '',
-                      ]
-                        .filter(Boolean)
-                        .join(' ') || undefined
-                    }
-                  />
-
-                  <Row label={t('Body class')} value={result.bodyClass} />
-                  <Row label={t('Vehicle type')} value={result.vehicleType} />
-                  <Row label={t('Doors')} value={result.doors} />
-                  <Row label={t('Manufacturer')} value={result.manufacturer} />
-                  <Row
-                    label={t('Assembled in')}
-                    value={
-                      [result.plantCity, result.plantCountry].filter(Boolean).join(', ') ||
-                      undefined
-                    }
-                  />
-
-                  <p className="text-xs text-zinc-400 leading-relaxed pt-5 mt-2 border-t border-zinc-900">
-                    {t(
-                      'Source: NHTSA’s VIN decoder (vPIC), read live. A field is shown only where NHTSA has it on record.',
-                    )}
-                  </p>
-                </details>
-              </>
-            ) : (
-              <div className="border border-zinc-800 bg-zinc-950 px-5 py-4 text-sm text-zinc-300 leading-relaxed">
-                {result.errorText
-                  ? t(
-                      'NHTSA couldn’t identify a vehicle from that VIN ({error}). Double-check the 17 characters and try again.',
-                      { error: result.errorText },
-                    )
-                  : t(
-                      'NHTSA couldn’t identify a vehicle from that VIN. Double-check the 17 characters and try again.',
-                    )}
-              </div>
-            )}
-
-            {result.make && (
-              <div className="mt-6 border border-zinc-800 bg-zinc-950 px-5 py-4 space-y-3">
-                <p className="text-sm text-zinc-300">
-                  {t('Not the version you expected? See them all.')}
-                </p>
-                <div className="flex flex-wrap gap-3">
-                  <Link
-                    to={`/home?${searchQueryToParams(
-                      {
-                        query: [result.year, result.make, result.model].filter(Boolean).join(' '),
-                        sort: { field: 'relevance', order: 'desc' },
-                      },
-                      1,
-                    ).toString()}`}
-                    className="px-4 py-2 bg-accent text-accent-ink text-xs font-semibold hover:bg-accent-hover"
-                  >
-                    {t('Search the {year} {model}', {
-                      year: result.year ?? '',
-                      model: result.model ?? '',
-                    })}
-                  </Link>
-                  {result.make && result.model && (
+                  <div className="flex flex-wrap gap-3">
                     <Link
                       to={`/home?${searchQueryToParams(
                         {
-                          filters: {
-                            make: [result.make],
-                            model: [result.model],
-                            ...(result.year
-                              ? { year: { min: result.year, max: result.year } }
-                              : {}),
-                          },
-                          sort: { field: 'year', order: 'desc' },
-                          collapseByModel: true,
+                          query: [result.year, result.make, result.model].filter(Boolean).join(' '),
+                          sort: { field: 'relevance', order: 'desc' },
                         },
                         1,
                       ).toString()}`}
-                      className="px-4 py-2 border border-zinc-600 text-xs font-semibold text-zinc-200 hover:border-zinc-400"
+                      className="px-4 py-2 bg-accent text-accent-ink text-xs font-semibold hover:bg-accent-hover"
                     >
-                      {t('Every year of the {make} {model}', {
-                        make: result.make,
-                        model: result.model,
+                      {t('Search the {year} {model}', {
+                        year: result.year ?? '',
+                        model: result.model ?? '',
                       })}
                     </Link>
-                  )}
+                    {result.make && result.model && (
+                      <Link
+                        to={`/home?${searchQueryToParams(
+                          {
+                            filters: {
+                              make: [result.make],
+                              model: [result.model],
+                              ...(result.year
+                                ? { year: { min: result.year, max: result.year } }
+                                : {}),
+                            },
+                            sort: { field: 'year', order: 'desc' },
+                            collapseByModel: true,
+                          },
+                          1,
+                        ).toString()}`}
+                        className="px-4 py-2 border border-zinc-600 text-xs font-semibold text-zinc-200 hover:border-zinc-400"
+                      >
+                        {t('Every year of the {make} {model}', {
+                          make: result.make,
+                          model: result.model,
+                        })}
+                      </Link>
+                    )}
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
-        )}
+              )}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

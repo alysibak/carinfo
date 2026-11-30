@@ -12,15 +12,17 @@ vi.mock('../services/api', () => ({
   compareCars: vi.fn(),
   getMatchups: vi.fn(async () => []),
   getVsPage: vi.fn(),
+  getSimilarCars: vi.fn(async () => []),
 }));
 
 function mockCompareStore(comparedCars: (typeof trustDashboard.car)[]) {
   const replaceComparison = vi.fn();
+  const addCarToComparison = vi.fn(() => ({ ok: true as const }));
   const store = {
     comparedCars,
     removeCarFromComparison: vi.fn(),
     clearComparison: vi.fn(),
-    addCarToComparison: vi.fn(),
+    addCarToComparison,
     replaceComparison,
     searchResults: [],
     searchQuery: {},
@@ -30,7 +32,7 @@ function mockCompareStore(comparedCars: (typeof trustDashboard.car)[]) {
     searchError: null,
   } as ReturnType<typeof useCarStore>;
   vi.mocked(useCarStore).mockReturnValue(store);
-  return { replaceComparison };
+  return { replaceComparison, addCarToComparison };
 }
 
 describe('Compare provenance', () => {
@@ -255,5 +257,22 @@ describe('Compare head to head', () => {
       ),
     );
     expect(screen.queryByRole('heading', { name: 'Toyota RAV4 vs Honda CR-V' })).toBeNull();
+  });
+});
+
+describe('Compare with one car', () => {
+  it('offers its rivals to set beside it, a tap each', async () => {
+    const { addCarToComparison } = mockCompareStore([trustDashboard.car]);
+    vi.mocked(api.getCarDashboard).mockResolvedValue(trustDashboard);
+    const rival = { ...trustDashboard.car, id: 'rival-2024', make: 'Toyota', model: 'Corolla' };
+    vi.mocked(api.getSimilarCars).mockResolvedValue([rival]);
+    render(
+      <MemoryRouter>
+        <Compare />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByRole('heading', { name: /^Compare the .* with$/ })).toBeVisible();
+    fireEvent.click(await screen.findByRole('button', { name: /Add the .*Corolla to compare/ }));
+    expect(addCarToComparison).toHaveBeenCalledWith(rival);
   });
 });
