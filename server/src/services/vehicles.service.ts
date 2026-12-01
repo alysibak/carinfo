@@ -397,6 +397,10 @@ function modelSummary(
     !model.complaints &&
     !extra?.models[path] &&
     !extra?.photos?.[path];
+  const article =
+    extra?.models[path] && !wrongKind(kind, extra.models[path]) ? extra.models[path] : undefined;
+  const photo = article?.photo ?? extra?.photos?.[path];
+  const cc = extra?.engines?.[path]?.cc;
   return {
     name: model.name,
     slug: model.slug,
@@ -407,6 +411,9 @@ function modelSummary(
     ...span(model),
     ...(latest ? { latest } : {}),
     ...(epaOnly ? { epaOnly: true } : {}),
+    ...(cc ? { cc } : {}),
+    // Commons' thumbnail at a list's size: its address names the width.
+    ...(photo ? { thumb: photo.src.replace(/\/\d+px-/, '/120px-') } : {}),
   };
 }
 

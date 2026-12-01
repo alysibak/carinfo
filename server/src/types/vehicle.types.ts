@@ -214,6 +214,10 @@ export interface VehicleModelSummary {
   latest?: string;
   /** Listed from EPA's records alone: no recall, complaint, article or photo on file. */
   epaOnly?: boolean;
+  /** Engine size, cubic centimetres, as EPA certified it: the smallest and largest. */
+  cc?: [number, number];
+  /** A small photo for the list, from Commons. */
+  thumb?: string;
 }
 
 export interface VehicleMakePage {

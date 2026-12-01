@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import type { VehicleKindSlug } from '@carinfo/shared/vehicle-kinds';
 import * as api from '../services/api';
@@ -28,6 +28,10 @@ const SORTS: Record<Order, (a: VehicleModelSummary, b: VehicleModelSummary) => n
 };
 
 const fold = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/** An engine's size as EPA certified it: "599 cc", or "649–675 cc" across versions. */
+const ccText = ([low, high]: [number, number]) =>
+  low === high ? `${fmtNumber(low)} cc` : `${fmtNumber(low)}–${fmtNumber(high)} cc`;
 
 function MissingMake({ kind }: { kind: VehicleKindSlug }) {
   useNoIndex();
@@ -89,6 +93,9 @@ export default function VehicleMake({ kind }: { kind: VehicleKindSlug }) {
     if (wanted || !main.length) return { shown: found, more: [] as VehicleModelSummary[] };
     return { shown: main, more: found.filter((model) => model.epaOnly) };
   }, [page, filter, order]);
+
+  // Photos where some models have one; a row of empty boxes where none has, not.
+  const withThumbs = shown.some((model) => model.thumb);
 
   if (status === 'loading') return <LoadingScreen label={t('Loading')} />;
   if (status === 'missing') return <MissingMake kind={kind} />;
@@ -174,14 +181,28 @@ export default function VehicleMake({ kind }: { kind: VehicleKindSlug }) {
               <li key={model.path} className="border-b border-zinc-900">
                 <Link
                   to={model.path}
-                  className="group flex items-center justify-between gap-4 py-3 min-h-[56px]"
+                  className="group flex items-center justify-between gap-3 py-3 min-h-[56px]"
                 >
-                  <span className="min-w-0">
+                  {withThumbs && (
+                    <span className="shrink-0 w-16 h-12 bg-zinc-900 overflow-hidden" aria-hidden>
+                      {model.thumb && (
+                        <img
+                          src={model.thumb}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className="w-full h-full object-cover"
+                        />
+                      )}
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1">
                     <span className="block text-[15px] text-zinc-100 group-hover:text-white">
                       {modelName(model.name)}
                     </span>
                     <span className="block text-xs text-zinc-500 tabular-nums mt-0.5">
                       {[
+                        model.cc ? <span className="text-zinc-300">{ccText(model.cc)}</span> : null,
                         model.complaints
                           ? tp(model.complaints, '{count} complaint', '{count} complaints', {
                               count: fmtNumber(model.complaints),
@@ -192,7 +213,12 @@ export default function VehicleMake({ kind }: { kind: VehicleKindSlug }) {
                           : null,
                       ]
                         .filter(Boolean)
-                        .join(' · ')}
+                        .map((part, i) => (
+                          <Fragment key={i}>
+                            {i > 0 && ' · '}
+                            {part}
+                          </Fragment>
+                        ))}
                     </span>
                   </span>
                   <span className="shrink-0 text-sm text-zinc-300 tabular-nums">
@@ -234,6 +260,7 @@ export default function VehicleMake({ kind }: { kind: VehicleKindSlug }) {
                   >
                     <span className="truncate">{modelName(model.name)}</span>
                     <span className="shrink-0 text-xs text-zinc-500 tabular-nums">
+                      {model.cc ? `${ccText(model.cc)} · ` : ''}
                       {yearSpan(model.first, model.last)}
                     </span>
                   </Link>
