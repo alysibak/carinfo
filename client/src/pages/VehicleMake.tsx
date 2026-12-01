@@ -94,8 +94,10 @@ export default function VehicleMake({ kind }: { kind: VehicleKindSlug }) {
     return { shown: main, more: found.filter((model) => model.epaOnly) };
   }, [page, filter, order]);
 
-  // Photos where some models have one; a row of empty boxes where none has, not.
-  const withThumbs = shown.some((model) => model.thumb);
+  // A photo column where many of the models have a photo (a third, and three at
+  // least); a few photos among many rows made the rest look like broken images.
+  const thumbs = shown.filter((model) => model.thumb).length;
+  const withThumbs = thumbs >= 3 && thumbs >= shown.length / 3;
 
   if (status === 'loading') return <LoadingScreen label={t('Loading')} />;
   if (status === 'missing') return <MissingMake kind={kind} />;
@@ -184,14 +186,14 @@ export default function VehicleMake({ kind }: { kind: VehicleKindSlug }) {
                   className="group flex items-center justify-between gap-3 py-3 min-h-[56px]"
                 >
                   {withThumbs && (
-                    <span className="shrink-0 w-16 h-12 bg-zinc-900 overflow-hidden" aria-hidden>
+                    <span className="shrink-0 w-16 h-12 overflow-hidden" aria-hidden>
                       {model.thumb && (
                         <img
                           src={model.thumb}
                           alt=""
                           loading="lazy"
                           decoding="async"
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover bg-zinc-900"
                         />
                       )}
                     </span>
