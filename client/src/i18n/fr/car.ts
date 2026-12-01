@@ -823,6 +823,9 @@ const fr: Record<string, string> = {
   '{count} injuries': '{count} blessures',
   // Known fixes: the makers' service bulletins.
   'Known fixes': 'Correctifs connus',
+  'Show {count} more bulletin': 'Afficher {count} autre bulletin',
+  'Show {count} more bulletins': 'Afficher {count} autres bulletins',
+  'Similar cars': 'Voitures semblables',
   'Service bulletins: the maker’s repair instructions to dealers, for problems it knows about. A bulletin is not a recall: the repair is free only under warranty, or in a program the maker runs.':
     'Bulletins de service : les instructions de réparation du constructeur aux concessionnaires, pour des problèmes qu’il connaît. Un bulletin n’est pas un rappel : la réparation n’est gratuite que sous garantie, ou dans un programme du constructeur.',
   'Warranty extensions and free repairs': 'Garanties prolongées et réparations gratuites',

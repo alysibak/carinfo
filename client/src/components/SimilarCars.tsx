@@ -41,7 +41,7 @@ export default function SimilarCars({ car }: { car: CarSpecs }) {
   return (
     <section id="similar" className="border-t border-zinc-900 scroll-mt-32">
       <div className="page-wrap-wide section-y-tight">
-        <h2 className="block-title mb-1">{t('Alternatives')}</h2>
+        <h2 className="block-title mb-1">{t('Similar cars')}</h2>
         <p className="text-xs text-zinc-500 mb-3">{t('How each differs from this one.')}</p>
 
         {cars == null ? (

@@ -173,9 +173,17 @@ function Complaints({
             </>
           )}
           {year == null && yearRows.length > 1 && (
-            <>
-              <h3 className="text-xs text-zinc-500 mb-1.5">{t('By model year')}</h3>
-              <ul className="space-y-0.5">
+            <details className="mt-4 group/years">
+              <summary className="inline-flex items-center gap-2 min-h-[40px] cursor-pointer text-[13px] text-zinc-300 hover:text-white">
+                {t('By model year')}
+                <span
+                  aria-hidden
+                  className="text-zinc-500 group-open/years:rotate-180 transition-transform"
+                >
+                  ▾
+                </span>
+              </summary>
+              <ul className="mt-1 space-y-0.5">
                 {yearRows.map(([y, n]) => (
                   <li key={y}>
                     <Link
@@ -194,7 +202,7 @@ function Complaints({
                   </li>
                 ))}
               </ul>
-            </>
+            </details>
           )}
         </>
       )}

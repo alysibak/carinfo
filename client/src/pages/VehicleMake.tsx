@@ -134,10 +134,6 @@ export default function VehicleMake({ kind }: { kind: VehicleKindSlug }) {
           ].join(' · ')}
         </p>
 
-        {page.maker && (
-          <MakerAbout maker={page.maker} make={page.name} className="mt-5 max-w-3xl" />
-        )}
-
         <div className="mt-6 flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-6">
           {page.models.length > 8 && (
             <div className="sm:w-72">
@@ -271,6 +267,11 @@ export default function VehicleMake({ kind }: { kind: VehicleKindSlug }) {
             </ul>
           </details>
         )}
+        {/* Who makes them, after the models: the list is what the page is for. */}
+        {page.maker && (
+          <MakerAbout maker={page.maker} make={page.name} className="mt-12 max-w-3xl" />
+        )}
+
         <VehicleSources complaints={kind !== 'car-seats' && kind !== 'tires'} className="mt-10" />
       </div>
     </div>

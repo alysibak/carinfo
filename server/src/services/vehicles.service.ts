@@ -5,6 +5,7 @@ import {
   isVehicleKind,
   vehiclePath,
   vehicleSlug,
+  shelfFor,
   type VehicleKindSlug,
 } from '../shared/vehicle-kinds.js';
 import type {
@@ -60,6 +61,9 @@ interface SearchEntry {
 }
 
 let loaded: Loaded | null | undefined;
+/** A model's page before it was moved to its own kind, by its page now: what was collected under it still finds it. */
+let movedFrom = new Map<string, string>();
+const infoPath = (path: string) => movedFrom.get(path) ?? path;
 let info: VehicleInfoFile | null | undefined;
 
 /** What each model is, from open sources (scripts/build-vehicle-info.ts), where collected. */
@@ -223,6 +227,52 @@ function foldCodes(
   return [...catalog.filter((entry) => !folded.has(entry)), ...added];
 }
 
+/**
+ * Trailers Transport Canada filed as motorhomes, and motorhomes as trailers,
+ * moved to their own kind by what their names say; a model already there
+ * takes their recalls.
+ */
+function reshelve(file: VehiclesFile): Map<string, string> {
+  const moved = new Map<string, string>();
+  const touched = new Set<VehicleKindSlug>();
+  for (const from of ['motorhomes', 'trailers'] as const) {
+    for (const make of file.kinds[from] ?? []) {
+      const stay: VehicleModelRecord[] = [];
+      for (const model of make.models) {
+        const to = shelfFor(from, model.name);
+        if (to === from) {
+          stay.push(model);
+          continue;
+        }
+        const makes = (file.kinds[to] ??= []);
+        let target = makes.find((m) => m.slug === make.slug);
+        if (!target) {
+          target = { name: make.name, slug: make.slug, models: [] };
+          makes.push(target);
+        }
+        const same = target.models.find((m) => m.slug === model.slug);
+        if (same) {
+          const known = new Set(same.recalls.map((r) => r.number));
+          same.recalls.push(...model.recalls.filter((r) => !known.has(r.number)));
+        } else {
+          target.models.push(model);
+          moved.set(
+            vehiclePath(to, make.slug, model.slug),
+            vehiclePath(from, make.slug, model.slug),
+          );
+        }
+        touched.add(to);
+      }
+      make.models = stay;
+    }
+    file.kinds[from] = (file.kinds[from] ?? []).filter((make) => make.models.length);
+  }
+  for (const kind of touched) {
+    file.kinds[kind]?.sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  }
+  return moved;
+}
+
 function addCatalog(
   file: VehiclesFile,
   catalog: VehicleInfoFile['catalog'],
@@ -264,6 +314,7 @@ function load(): Loaded | null {
     const article = extra?.models[vehiclePath(entry.kind, entry.makeSlug, entry.slug)];
     return !!article && !wrongKind(entry.kind, article);
   });
+  movedFrom = reshelve(file);
   const makes = new Map<VehicleKindSlug, Map<string, VehicleMakeRecord>>();
   const search: SearchEntry[] = [];
   for (const { slug: kind } of VEHICLE_KINDS) {
@@ -400,7 +451,7 @@ function modelSummary(
 ): VehicleModelSummary {
   const latest = model.recalls[0] ? recallDate(model.recalls[0].number) : undefined;
   const extra = vehicleInfo();
-  const path = vehiclePath(kind, make.slug, model.slug);
+  const path = infoPath(vehiclePath(kind, make.slug, model.slug));
   const epaOnly =
     !!model.years &&
     !model.recalls.length &&
@@ -501,7 +552,7 @@ export function getVehicleModel(
     ...(model.filedAs ? { filedAs: model.filedAs } : {}),
     ...(() => {
       const extra = vehicleInfo();
-      const path = vehiclePath(kind, make.slug, model.slug);
+      const path = infoPath(vehiclePath(kind, make.slug, model.slug));
       return {
         ...(extra?.models[path] && !wrongKind(kind, extra.models[path])
           ? { info: extra.models[path] }

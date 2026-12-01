@@ -51,6 +51,24 @@ export function isVehicleKind(slug: string): slug is VehicleKindSlug {
   return VEHICLE_KINDS.some((kind) => kind.slug === slug);
 }
 
+const TRAILER_NAME =
+  /\b(?:travel trailers?|fifth wheels?|5th wheels?|toy haulers?|camping trailers?|tent trailers?|trailers?)\b/i;
+const MOTORHOME_NAME = /\b(?:motor ?homes?|class [abc]|van campers?|camper vans?)\b/i;
+
+/**
+ * Transport Canada files some trailers as motorhomes ("Airstream Travel
+ * Trailer") and some motorhomes as trailers: the model's own name says which.
+ */
+export function shelfFor(kind: VehicleKindSlug, model: string): VehicleKindSlug {
+  if (kind === 'motorhomes' && TRAILER_NAME.test(model) && !MOTORHOME_NAME.test(model)) {
+    return 'trailers';
+  }
+  if (kind === 'trailers' && MOTORHOME_NAME.test(model) && !TRAILER_NAME.test(model)) {
+    return 'motorhomes';
+  }
+  return kind;
+}
+
 /** A name in an address: "Harley-Davidson" → "harley-davidson", "MX Z" → "mx-z". */
 export function vehicleSlug(name: string): string {
   return name

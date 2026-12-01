@@ -44,6 +44,40 @@ function BulletinItem({ bulletin, names }: { bulletin: ServiceBulletin; names: s
   );
 }
 
+/** The parts shown before "Show more": the two owners complain about most. */
+const FIRST_PARTS = 2;
+
+/** One part's bulletins, under its name and how many bulletins name it. */
+function PartBulletins({
+  part,
+  count,
+  items,
+  names,
+}: {
+  part: string;
+  count: number;
+  items: ServiceBulletin[];
+  names: string[];
+}) {
+  return (
+    <div className="min-w-0">
+      <p className="flex items-baseline justify-between gap-3 text-sm py-1">
+        <span className="text-zinc-300">{complaintPart(part)}</span>
+        <span className="text-xs text-zinc-500 tabular-nums shrink-0">
+          {tp(count, '{count} bulletin mentions it', '{count} bulletins mention it', {
+            count: fmtNumber(count),
+          })}
+        </span>
+      </p>
+      <ol>
+        {items.map((b) => (
+          <BulletinItem key={b.id} bulletin={b} names={names} />
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 /**
  * The makers' service bulletins for the model year: their repair
  * instructions to dealers for problems they know about. Any warranty
@@ -60,6 +94,9 @@ export default function KnownFixes({ dashboard }: { dashboard: CarDashboard }) {
     bulletins,
     complaints?.parts.map(([part]) => part),
   );
+  const firstParts = byPart.slice(0, FIRST_PARTS);
+  const moreParts = byPart.slice(FIRST_PARTS);
+  const moreCount = moreParts.reduce((n, group) => n + group.items.length, 0);
   // CAMVAP takes a car in its current model year or the four before.
   const recent = car.year >= new Date().getFullYear() - 4;
 
@@ -100,24 +137,25 @@ export default function KnownFixes({ dashboard }: { dashboard: CarDashboard }) {
                   : t('On the parts with the most bulletins')}
               </h3>
               <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-4">
-                {byPart.map(({ part, count, items }) => (
-                  <div key={part} className="min-w-0">
-                    <p className="flex items-baseline justify-between gap-3 text-sm py-1">
-                      <span className="text-zinc-300">{complaintPart(part)}</span>
-                      <span className="text-xs text-zinc-500 tabular-nums shrink-0">
-                        {tp(count, '{count} bulletin mentions it', '{count} bulletins mention it', {
-                          count: fmtNumber(count),
-                        })}
-                      </span>
-                    </p>
-                    <ol>
-                      {items.map((b) => (
-                        <BulletinItem key={b.id} bulletin={b} names={names} />
-                      ))}
-                    </ol>
-                  </div>
+                {firstParts.map((group) => (
+                  <PartBulletins key={group.part} {...group} names={names} />
                 ))}
               </div>
+              {/* The rest a tap away: a long list hid what the first parts say. */}
+              {moreParts.length > 0 && (
+                <details className="mt-4">
+                  <summary className="cursor-pointer select-none inline-flex items-center min-h-[44px] text-sm text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700">
+                    {tp(moreCount, 'Show {count} more bulletin', 'Show {count} more bulletins', {
+                      count: fmtNumber(moreCount),
+                    })}
+                  </summary>
+                  <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-4">
+                    {moreParts.map((group) => (
+                      <PartBulletins key={group.part} {...group} names={names} />
+                    ))}
+                  </div>
+                </details>
+              )}
             </div>
           )}
         </div>

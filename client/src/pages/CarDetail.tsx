@@ -1065,8 +1065,7 @@ export default function CarDetail() {
         <DataTrustPanel dashboard={dashboard} />
       </PageChapter>
 
-      {/* Its first heading says "Alternatives" already. */}
-      <PageChapter id="chapter-alternatives" label={t('Alternatives')} showLabel={false}>
+      <PageChapter id="chapter-alternatives" label={t('Alternatives')}>
         <SimilarCars car={car} />
         <NearPrice car={car} />
         <RivalFigures dashboard={dashboard} />

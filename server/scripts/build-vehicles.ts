@@ -20,7 +20,12 @@ import { fileURLToPath } from 'url';
 import { parse } from 'csv-parse';
 import { getAllCars, modelLineKey } from '../src/services/car.service.js';
 import { govModelIndex } from '../src/utils/gov-models.js';
-import { VEHICLE_KINDS, vehicleSlug, type VehicleKindSlug } from '../src/shared/vehicle-kinds.js';
+import {
+  VEHICLE_KINDS,
+  vehicleSlug,
+  type VehicleKindSlug,
+  shelfFor,
+} from '../src/shared/vehicle-kinds.js';
 import type {
   VehicleComplaintYear,
   VehicleMakeRecord,
@@ -171,6 +176,8 @@ async function main(): Promise<void> {
       }
     }
     if (!kind) continue;
+    // A trailer filed as a motorhome, or a motorhome as a trailer: its name says which.
+    kind = shelfFor(kind, model);
     rows++;
 
     // A tire is filed by its line and size: the line is the model, the sizes listed.
