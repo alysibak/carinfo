@@ -8,7 +8,9 @@ import {
   getVehicleKind,
   getVehicleMake,
   getVehicleModel,
+  newestVehicleRecalls,
   searchVehicles,
+  vehicleForVin,
   vehicleSitemapPages,
 } from './vehicles.service.js';
 
@@ -99,6 +101,37 @@ describe('other vehicles', () => {
     expect(searchVehicles('f-250')[0].path).toBe('/heavy-duty/ford/f-250');
     expect(searchVehicles('')).toEqual([]);
     expect(searchVehicles('zzzz qqqq')).toEqual([]);
+  });
+
+  it('gives the newest recalls, of every kind or of one, each to a year it takes in', () => {
+    const latest = newestVehicleRecalls(undefined, 8);
+    expect(latest).toHaveLength(8);
+    const dates = latest.map((r) => r.date);
+    expect(dates).toEqual([...dates].sort().reverse());
+    for (const recall of latest) {
+      expect(recall.models.length).toBeGreaterThan(0);
+      expect(recall.path).toMatch(/^\/[a-z-]+\/[a-z0-9-]+\/[a-z0-9-]+\/\d{4}$/);
+    }
+    const seats = newestVehicleRecalls('car-seats', 3);
+    expect(seats.every((r) => r.kind === 'car-seats')).toBe(true);
+    expect(newestVehicleRecalls('cars')).toEqual([]);
+  });
+
+  it('finds a motorcycle, trailer or heavy pickup a VIN decodes to, and leaves cars alone', () => {
+    expect(
+      vehicleForVin({
+        make: 'HARLEY-DAVIDSON',
+        model: 'FLHX',
+        year: 2014,
+        vehicleType: 'MOTORCYCLE',
+      }),
+    ).toMatchObject({ path: '/motorcycles/harley-davidson/street-glide/2014' });
+    expect(
+      vehicleForVin({ make: 'FORD', model: 'F-250', year: 2012, vehicleType: 'TRUCK ' })?.path,
+    ).toBe('/heavy-duty/ford/f-250/2012');
+    expect(
+      vehicleForVin({ make: 'HONDA', model: 'Civic', year: 2018, vehicleType: 'PASSENGER CAR' }),
+    ).toBeNull();
   });
 
   it('lists every kind, make and model for the sitemap', () => {

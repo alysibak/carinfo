@@ -5,6 +5,7 @@ import type { VehicleIndex, VehicleKindSummary } from '../types/vehicle.types';
 import { PageHeader } from '../components/PageHeader';
 import VehicleSearch from '../components/VehicleSearch';
 import VehicleSources from '../components/VehicleSources';
+import RecentRecalls from '../components/RecentRecalls';
 import { KIND_COPY, KIND_GROUPS } from '../utils/vehicleKinds';
 import { usePageMeta } from '../utils/pageMeta';
 import { fmtNumber } from '../i18n/format';
@@ -124,6 +125,8 @@ export default function Vehicles() {
               </section>
             );
           })}
+
+        {index?.latest && <RecentRecalls recalls={index.latest} showKind className="mt-12" />}
 
         <p className="mt-10 text-sm text-zinc-400 max-w-2xl">
           {t('Looking for a car, SUV, minivan or light pickup?')}{' '}

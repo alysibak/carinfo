@@ -15,6 +15,7 @@ import type {
   VehicleModelPage,
   VehicleModelRecord,
   VehicleModelSummary,
+  VehicleRecentRecall,
   VehicleSearchResult,
   VehiclesFile,
 } from '../types/vehicle.types.js';
@@ -30,6 +31,15 @@ interface Loaded {
   file: VehiclesFile;
   makes: Map<VehicleKindSlug, Map<string, VehicleMakeRecord>>;
   search: SearchEntry[];
+  /** Each recall's models, by its number: what the newest recalls take in. */
+  recallModels: Map<string, RecallModel[]>;
+}
+
+interface RecallModel {
+  kind: VehicleKindSlug;
+  make: VehicleMakeRecord;
+  model: VehicleModelRecord;
+  years: number[];
 }
 
 interface SearchEntry {
@@ -123,7 +133,19 @@ function load(): Loaded | null {
       }
     }
   }
-  loaded = { file, makes, search };
+  const recallModels = new Map<string, RecallModel[]>();
+  for (const [kind, kindMakes] of makes) {
+    for (const make of kindMakes.values()) {
+      for (const model of make.models) {
+        for (const recall of model.recalls) {
+          const list = recallModels.get(recall.number) ?? [];
+          list.push({ kind, make, model, years: recall.years });
+          recallModels.set(recall.number, list);
+        }
+      }
+    }
+  }
+  loaded = { file, makes, search, recallModels };
   return loaded;
 }
 
@@ -161,6 +183,7 @@ export function getVehicleIndex(): VehicleIndex | null {
         },
       ];
     }),
+    latest: newestVehicleRecalls(undefined, 8),
     ...(data.file.newest ? { newest: data.file.newest } : {}),
   };
 }
@@ -186,6 +209,7 @@ export function getVehicleKind(kind: string): VehicleKindPage | null {
       };
     }),
     recalls: uniqueRecalls(makes.flatMap((make) => make.models)),
+    latest: newestVehicleRecalls(kind, 6),
     ...(data.file.newest ? { newest: data.file.newest } : {}),
   };
 }
@@ -337,6 +361,53 @@ export function searchVehicles(
     )
     .slice(0, limit)
     .map(({ entry, exact }) => (exact ? { ...entry.result, exact } : entry.result));
+}
+
+/**
+ * The newest recalls on file, of one kind or every kind, each with the
+ * models it takes in (the first few) and a link to the first's year.
+ */
+export function newestVehicleRecalls(kind?: string, limit = 8): VehicleRecentRecall[] {
+  const data = load();
+  if (!data || (kind && !isVehicleKind(kind))) return [];
+  const numbers = [...data.recallModels.keys()]
+    .filter((number) => !kind || data.recallModels.get(number)!.some((m) => m.kind === kind))
+    .sort(
+      (a, b) =>
+        (data.file.recalls[b]?.date ?? '').localeCompare(data.file.recalls[a]?.date ?? '') ||
+        b.localeCompare(a),
+    )
+    .slice(0, limit);
+  return numbers.flatMap((number) => {
+    const record = data.file.recalls[number];
+    if (!record) return [];
+    const models = data.recallModels
+      .get(number)!
+      .filter((m) => !kind || m.kind === kind)
+      // The model with the most years first: the one the recall is mostly about.
+      .sort((a, b) => b.years.length - a.years.length || a.model.name.localeCompare(b.model.name));
+    const lead = models[0];
+    const year = lead.years[lead.years.length - 1];
+    return [
+      {
+        number,
+        date: record.date,
+        system: record.system,
+        summary: record.summary,
+        ...(record.units ? { units: record.units } : {}),
+        kind: lead.kind,
+        models: models.slice(0, 3).map((m) => ({
+          make: m.make.name,
+          name: m.model.name,
+          path: vehiclePath(m.kind, m.make.slug, m.model.slug),
+          first: m.years[0],
+          last: m.years[m.years.length - 1],
+        })),
+        more: Math.max(0, models.length - 3),
+        path: `${vehiclePath(lead.kind, lead.make.slug, lead.model.slug)}/${year}`,
+      },
+    ];
+  });
 }
 
 /**

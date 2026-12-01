@@ -9,5 +9,6 @@ export type {
   VehicleModelPage,
   VehicleModelSummary,
   VehicleRecall,
+  VehicleRecentRecall,
   VehicleSearchResult,
 } from '@carinfo/types/vehicle.types';

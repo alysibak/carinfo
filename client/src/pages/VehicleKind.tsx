@@ -4,6 +4,7 @@ import * as api from '../services/api';
 import Breadcrumbs from '../components/Breadcrumbs';
 import VehicleSearch from '../components/VehicleSearch';
 import VehicleSources from '../components/VehicleSources';
+import RecentRecalls from '../components/RecentRecalls';
 import { ErrorState } from '../components/ui';
 import { useFetched } from '../hooks/useFetched';
 import { KIND_COPY, yearSpan } from '../utils/vehicleKinds';
@@ -117,6 +118,8 @@ export default function VehicleKind({ kind }: { kind: VehicleKindSlug }) {
                 ))}
               </ul>
             </section>
+
+            {page.latest && <RecentRecalls recalls={page.latest} className="mt-10" />}
 
             <section className="mt-10" aria-labelledby="kind-all">
               <h2 id="kind-all" className="eyebrow mb-3">

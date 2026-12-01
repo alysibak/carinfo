@@ -77,6 +77,8 @@ export interface VehicleKindSummary {
 
 export interface VehicleIndex {
   kinds: VehicleKindSummary[];
+  /** The newest recalls of every kind. */
+  latest?: VehicleRecentRecall[];
   /** The newest recall on file: how far Transport Canada's file runs. */
   newest?: string;
 }
@@ -94,6 +96,8 @@ export interface VehicleMakeSummary {
 export interface VehicleKindPage {
   kind: VehicleKindSlug;
   makes: VehicleMakeSummary[];
+  /** The kind's newest recalls. */
+  latest?: VehicleRecentRecall[];
   recalls: number;
   newest?: string;
 }
@@ -146,6 +150,22 @@ export interface VehicleModelPage {
   /** When the records were built, and the newest recall on file. */
   builtAt?: string;
   newest?: string;
+}
+
+/** One of the newest recalls: when, what is wrong, and the models it takes in. */
+export interface VehicleRecentRecall {
+  number: string;
+  date: string;
+  system: string;
+  summary: string;
+  units?: number;
+  kind: VehicleKindSlug;
+  /** The first few models it takes in, the one with the most years first. */
+  models: Array<{ make: string; name: string; path: string; first: number; last: number }>;
+  /** How many more models it takes in. */
+  more: number;
+  /** The first model's newest year it takes in. */
+  path: string;
 }
 
 export interface VehicleSearchResult {

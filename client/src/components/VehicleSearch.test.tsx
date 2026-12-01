@@ -96,6 +96,26 @@ describe('Vehicles', () => {
   it('opens each kind from its group, with its counts', async () => {
     const index: VehicleIndex = {
       newest: '2026-10-22',
+      latest: [
+        {
+          number: '2026216',
+          date: '2026-04-30',
+          system: 'Engine',
+          summary: 'Issue: On certain motorcycles, the breather port may be blocked.',
+          kind: 'motorcycles',
+          models: [
+            {
+              make: 'Harley-Davidson',
+              name: 'Street Glide',
+              path: '/motorcycles/harley-davidson/street-glide',
+              first: 2024,
+              last: 2026,
+            },
+          ],
+          more: 4,
+          path: '/motorcycles/harley-davidson/street-glide/2026',
+        },
+      ],
       kinds: [
         {
           kind: 'motorcycles',
@@ -122,5 +142,10 @@ describe('Vehicles', () => {
     expect(screen.getByRole('heading', { name: 'For the family car' })).toBeVisible();
     // A group with none of its kinds on file is left out.
     expect(screen.queryByRole('heading', { name: 'Camping' })).toBeNull();
+    // The newest recalls, each to the year it takes in.
+    const latest = screen.getByRole('link', { name: /Harley-Davidson Street Glide 2024–2026/ });
+    expect(latest).toHaveAttribute('href', '/motorcycles/harley-davidson/street-glide/2026');
+    expect(latest).toHaveTextContent('+ 4 more');
+    expect(latest).toHaveTextContent('The breather port may be blocked.');
   });
 });

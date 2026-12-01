@@ -197,6 +197,10 @@ const fr: Record<string, string> = {
   'Not a car: its recalls in Canada and owner complaints':
     'Pas une voiture : ses rappels au Canada et les plaintes de propriétaires',
 
+  // The newest recalls (components/RecentRecalls.tsx)
+  'Recalled lately': 'Rappels récents',
+  '+ {count} more': '+ {count} de plus',
+
   // The recall row, shared with the car pages (components/RecallItem.tsx)
   ' · {maker}’s number {number}': ' · numéro de {maker} : {number}',
 };
