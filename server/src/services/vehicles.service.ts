@@ -4,10 +4,13 @@ import {
   VEHICLE_KINDS,
   isVehicleKind,
   vehiclePath,
+  vehicleSlug,
   type VehicleKindSlug,
 } from '../shared/vehicle-kinds.js';
 import type {
+  VehicleCatalogModel,
   VehicleComplaintYear,
+  VehicleEngineFacts,
   VehicleIndex,
   VehicleInfoFile,
   VehicleKindPage,
@@ -158,6 +161,68 @@ export function notAModel(name: string): boolean {
   );
 }
 
+/** A maker's code for one year's colours of a model ("CZD300LGY"): its stem ("CZD300"). */
+function codeStem(name: string): string | null {
+  if (!/^[A-Z0-9-]{5,}$/.test(name)) return null;
+  const m = /^(.*\d)[A-Z]{1,4}$/.exec(name);
+  return m && m[1].length >= 4 ? m[1] : null;
+}
+
+/**
+ * EPA lists some makers' models by a code a year ("CZD300LGY" in 2020,
+ * "CZD300ML" in 2021): three or more codes of one stem, each of a year or
+ * two, are one model, named by the stem, with their engines merged; or the
+ * model on file the stem begins ("FJR13…" is the FJR1300), and not listed again.
+ */
+function foldCodes(
+  catalog: VehicleCatalogModel[],
+  file: VehiclesFile,
+  engines: Record<string, VehicleEngineFacts> | undefined,
+): VehicleCatalogModel[] {
+  const groups = new Map<string, VehicleCatalogModel[]>();
+  for (const entry of catalog) {
+    const stem = codeStem(entry.name);
+    if (!stem) continue;
+    const key = `${entry.kind}|${entry.makeSlug}|${stem}`;
+    groups.set(key, [...(groups.get(key) ?? []), entry]);
+  }
+  const folded = new Set<VehicleCatalogModel>();
+  const added: VehicleCatalogModel[] = [];
+  for (const [key, list] of groups) {
+    if (list.length < 3) continue;
+    const short = list.filter((e) => e.years[1] - e.years[0] <= 1).length;
+    if (short < (list.length * 2) / 3) continue;
+    const [kind, makeSlug, stem] = key.split('|') as [VehicleKindSlug, string, string];
+    for (const entry of list) folded.add(entry);
+    const onFile = file.kinds[kind]
+      ?.find((make) => make.slug === makeSlug)
+      ?.models.some((model) => compact(model.name).startsWith(compact(stem)));
+    if (onFile) continue;
+    const years: [number, number] = [
+      Math.min(...list.map((e) => e.years[0])),
+      Math.max(...list.map((e) => e.years[1])),
+    ];
+    const slug = vehicleSlug(stem);
+    added.push({ kind, make: list[0].make, makeSlug, name: stem, slug, years });
+    const facts = list
+      .map((e) => engines?.[vehiclePath(kind, makeSlug, e.slug)])
+      .filter((f): f is VehicleEngineFacts => !!f);
+    if (engines && facts.length) {
+      const [first] = facts;
+      engines[vehiclePath(kind, makeSlug, slug)] = {
+        cc: [Math.min(...facts.map((f) => f.cc[0])), Math.max(...facts.map((f) => f.cc[1]))],
+        years,
+        ...(first.type ? { type: first.type } : {}),
+        ...(first.cylinders ? { cylinders: first.cylinders } : {}),
+        ...(first.cycle ? { cycle: first.cycle } : {}),
+        ...(first.fuelSystem ? { fuelSystem: first.fuelSystem } : {}),
+        certificates: facts.reduce((n, f) => n + f.certificates, 0),
+      };
+    }
+  }
+  return [...catalog.filter((entry) => !folded.has(entry)), ...added];
+}
+
 function addCatalog(file: VehiclesFile, catalog: VehicleInfoFile['catalog']): void {
   if (!catalog?.length) return;
   const touched = new Set<VehicleKindSlug>();
@@ -187,7 +252,8 @@ function load(): Loaded | null {
     return loaded;
   }
   const file = JSON.parse(readFileSync(path, 'utf8')) as VehiclesFile;
-  addCatalog(file, vehicleInfo()?.catalog);
+  const extra = vehicleInfo();
+  addCatalog(file, foldCodes(extra?.catalog ?? [], file, extra?.engines));
   const makes = new Map<VehicleKindSlug, Map<string, VehicleMakeRecord>>();
   const search: SearchEntry[] = [];
   for (const { slug: kind } of VEHICLE_KINDS) {
@@ -323,6 +389,14 @@ function modelSummary(
   recallDate: (number: string) => string | undefined,
 ): VehicleModelSummary {
   const latest = model.recalls[0] ? recallDate(model.recalls[0].number) : undefined;
+  const extra = vehicleInfo();
+  const path = vehiclePath(kind, make.slug, model.slug);
+  const epaOnly =
+    !!model.years &&
+    !model.recalls.length &&
+    !model.complaints &&
+    !extra?.models[path] &&
+    !extra?.photos?.[path];
   return {
     name: model.name,
     slug: model.slug,
@@ -332,6 +406,7 @@ function modelSummary(
     complaints: complaintTotal(model),
     ...span(model),
     ...(latest ? { latest } : {}),
+    ...(epaOnly ? { epaOnly: true } : {}),
   };
 }
 

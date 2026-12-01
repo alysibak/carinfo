@@ -352,6 +352,12 @@ const fr: Record<string, string> = {
   'Side-by-side': 'Côte à côte',
   ATV: 'VTT',
   'Off-road motorcycle': 'Moto hors route',
+
+  // EPA's listings folded on a make's page (pages/VehicleMake.tsx)
+  '{count} more model EPA certified': '{count} autre modèle homologué par l’EPA',
+  '{count} more models EPA certified': '{count} autres modèles homologués par l’EPA',
+  'Engine size and years only, as EPA lists them':
+    'Cylindrée et années seulement, comme l’EPA les inscrit',
 };
 
 export default fr;

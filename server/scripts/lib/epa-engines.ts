@@ -522,6 +522,13 @@ export function brandName(maker: string): string {
   return /[a-z]/.test(out) ? out : prettyMake(out);
 }
 
+/** A maker's code for one year's colours of a model ("CZD300LGY"): its stem ("CZD300"). */
+function codeStem(name: string): string | null {
+  if (!/^[A-Z0-9-]{5,}$/.test(name)) return null;
+  const m = /^(.*\d)[A-Z]{1,4}$/.exec(name);
+  return m && m[1].length >= 4 ? m[1] : null;
+}
+
 /** "HONDA CRF450R" under Honda → "CRF450R": the make's own name off the front. */
 function withoutMake(name: string, make: string): string {
   const key = compact(make);
@@ -605,6 +612,39 @@ export function buildCatalog(
       entry.hits.push(row);
       models.set(key, entry);
     }
+  }
+
+  // One model's codes a year ("CZD300LGY" in 2020, "CZD300ML" in 2021, their
+  // colours and year letters): three or more of a stem, each of a year or two,
+  // are the one model the stem names, or the model on file it begins.
+  const stems = new Map<string, string[]>();
+  for (const [key, entry] of models) {
+    const stem = codeStem(entry.name);
+    if (!stem) continue;
+    const at = `${entry.kind}|${entry.makeSlug}|${stem}`;
+    stems.set(at, [...(stems.get(at) ?? []), key]);
+  }
+  for (const [at, keys] of stems) {
+    if (keys.length < 3) continue;
+    const entries = keys.map((key) => models.get(key)!);
+    const short = entries.filter((entry) => {
+      const years = entry.hits.map((row) => row.year as number);
+      return Math.max(...years) - Math.min(...years) <= 1;
+    }).length;
+    if (short < (entries.length * 2) / 3) continue;
+    const [kind, makeSlug, stem] = at.split('|') as [VehicleKindSlug, string, string];
+    for (const key of keys) models.delete(key);
+    const onFile = makeRecord(kind, makeSlug)?.models.some((model) =>
+      compact(model.name).startsWith(compact(stem)),
+    );
+    if (onFile) continue;
+    models.set(`${kind}|${makeSlug}|${compact(stem)}`, {
+      kind,
+      make: entries[0].make,
+      makeSlug,
+      name: stem,
+      hits: entries.flatMap((entry) => entry.hits),
+    });
   }
 
   const out: VehicleCatalogModel[] = [];

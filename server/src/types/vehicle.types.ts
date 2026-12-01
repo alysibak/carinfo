@@ -212,6 +212,8 @@ export interface VehicleModelSummary {
   last: number;
   /** The newest recall's date. */
   latest?: string;
+  /** Listed from EPA's records alone: no recall, complaint, article or photo on file. */
+  epaOnly?: boolean;
 }
 
 export interface VehicleMakePage {
