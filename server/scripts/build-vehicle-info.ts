@@ -80,6 +80,32 @@ const WIKI_KINDS: VehicleKindSlug[] = [
   'motorhomes',
   'trailers',
 ];
+/** The infoboxes each kind's articles carry: a motorcycle's is a motorcycle's, never a car's. */
+const KIND_INFOBOXES: Partial<Record<VehicleKindSlug, string>> = {
+  motorcycles: 'motorcycle',
+  scooters: 'motorcycle',
+  'three-wheelers': 'motorcycle|automobile|vehicle',
+  'off-road': 'motorcycle|vehicle|automobile',
+  snowmobiles: 'vehicle|motorcycle|automobile',
+  'heavy-duty': 'automobile|car|truck',
+  'commercial-trucks': 'truck|automobile|vehicle',
+  buses: 'bus|automobile|vehicle',
+  motorhomes: 'automobile|vehicle|bus|truck',
+  trailers: 'automobile|vehicle|bus|truck',
+};
+/** Kinds that are not cars, and the words that give a car's article away on one of their pages. */
+const NOT_CARS = new Set<VehicleKindSlug>([
+  'motorcycles',
+  'scooters',
+  'three-wheelers',
+  'off-road',
+  'snowmobiles',
+]);
+const CAR_WORDS =
+  /\b(?:cars?|sedan|hatchback|automobile|kei|minivan|suv|crossover|coupe|coupé|station wagon|pickup truck)\b/i;
+const NOT_CAR_WORDS =
+  /\b(?:motorcycles?|scooters?|mopeds?|bikes?|motorbikes?|atvs?|quads?|all-terrain|snowmobiles?|side-by-sides?|utvs?|dirt|enduro|motocross|trikes?|three-wheel)/i;
+
 /** The kinds whose models are searched for where no title of theirs is an article. */
 const SEARCH_KINDS = new Set<VehicleKindSlug>([
   'motorcycles',
@@ -122,6 +148,8 @@ export async function wikipedia(
     for (const make of file.kinds[kind] ?? []) {
       for (const model of make.models) {
         if (model.name === UNNAMED) continue;
+        // A bare number ("600") is no title to look up: "Honda 600" is a car's article.
+        if (!/[a-z]/i.test(model.name.replace(/\([^)]*\)/g, ''))) continue;
         wanted.push({
           path: vehiclePath(kind, make.slug, model.slug),
           kind,
@@ -164,7 +192,8 @@ export async function wikipedia(
     const hit = found.get(w.path);
     const text = hit && texts.get(hit.title);
     if (!hit || !text) continue;
-    const [params] = infoboxes(text, VEHICLE_INFOBOXES);
+    // Only an article of the kind's own sort: a motorcycle's page takes no car's article.
+    const [params] = infoboxes(text, KIND_INFOBOXES[w.kind] ?? VEHICLE_INFOBOXES);
     if (!params) continue;
     // A search result is the model's only where its infobox or title names the make.
     if (!hit.checked && !namesMake(hit.title, params, w.make)) continue;
@@ -187,6 +216,13 @@ export async function wikipedia(
   for (const [path, k] of kept) {
     const photo = k.image ? photos.get(k.image) : undefined;
     const extract = extracts.get(k.title);
+    if (
+      NOT_CARS.has(path.split('/')[1] as VehicleKindSlug) &&
+      CAR_WORDS.test(extract ?? '') &&
+      !NOT_CAR_WORDS.test(extract ?? '')
+    ) {
+      continue;
+    }
     models[path] = {
       title: k.title,
       url: articleUrl(k.title),

@@ -13,6 +13,7 @@ import type {
   VehicleKindPage,
   VehicleMakePage,
   VehicleMakeRecord,
+  VehicleModelInfo,
   VehicleModelPage,
   VehicleModelRecord,
   VehicleModelSummary,
@@ -100,6 +101,42 @@ function span(model: VehicleModelRecord): { first: number; last: number } {
  * added to their makes, and a make of their own where it has none: the site
  * lists every model, not only those recalled.
  */
+/** A maker's name without its company's legal form: "Amstar Motors LLC" → "Amstar Motors". */
+function brandName(name: string): string {
+  let out = name.trim();
+  for (let i = 0; i < 4; i++) {
+    const next = out
+      .replace(
+        /[\s,]+(?:l\.?l\.?c\.?|inc\.?|ltd\.?|co\.?|corp\.?|corporation|company|limited|gmbh|s\.?p\.?a\.?|s\.?a\.?|ag|u\.?s\.?a\.?|usa)$/i,
+        '',
+      )
+      .trim();
+    if (next === out || !next) break;
+    out = next;
+  }
+  return out;
+}
+
+/** Kinds that are not cars: a car's article on one of their pages is a wrong match. */
+const NOT_CARS = new Set<VehicleKindSlug>([
+  'motorcycles',
+  'scooters',
+  'three-wheelers',
+  'off-road',
+  'snowmobiles',
+]);
+const CAR_WORDS =
+  /\b(?:cars?|sedan|hatchback|automobile|kei|minivan|suv|crossover|coupe|coupé|station wagon|pickup truck)\b/i;
+const NOT_CAR_WORDS =
+  /\b(?:motorcycles?|scooters?|mopeds?|bikes?|motorbikes?|atvs?|quads?|all-terrain|snowmobiles?|side-by-sides?|utvs?|dirt|enduro|motocross|trikes?|three-wheel)/i;
+
+/** An article about a car, matched to a motorcycle or the like by its name alone ("Honda 600"). */
+function wrongKind(kind: VehicleKindSlug, info: VehicleModelInfo): boolean {
+  if (!NOT_CARS.has(kind)) return false;
+  const text = `${info.extract ?? ''} ${info.facts.map(([, value]) => value).join(' ')}`;
+  return CAR_WORDS.test(text) && !NOT_CAR_WORDS.test(text);
+}
+
 /**
  * EPA's notes read as models by an earlier collection: "(CAL model)", "(see
  * note below)", "ABS)", half of a bracket. Not listed.
@@ -113,6 +150,8 @@ export function notAModel(name: string): boolean {
     open !== close ||
     /\b(?:see\s+note|note\s+below|cal(?:ifornia)?\.?\s*model)\b/i.test(text) ||
     text.replace(/[^a-z0-9]/gi, '').length < 3 ||
+    // A bare number ("600", "50") names no model: the make's EPA certificate, its size.
+    /^[\d\s.-]+$/.test(text) ||
     /^(?:abs|es|se|le|dx|basic|cafe|base|std|standard|special|limited|deluxe|touring|sport)$/i.test(
       text,
     )
@@ -128,7 +167,7 @@ function addCatalog(file: VehiclesFile, catalog: VehicleInfoFile['catalog']): vo
     const makes = (file.kinds[entry.kind] ??= []);
     let make = makes.find((m) => m.slug === entry.makeSlug);
     if (!make) {
-      make = { name: entry.make, slug: entry.makeSlug, models: [] };
+      make = { name: brandName(entry.make), slug: entry.makeSlug, models: [] };
       makes.push(make);
       touched.add(entry.kind);
     }
@@ -372,10 +411,13 @@ export function getVehicleModel(
       const extra = vehicleInfo();
       const path = vehiclePath(kind, make.slug, model.slug);
       return {
-        ...(extra?.models[path] ? { info: extra.models[path] } : {}),
+        ...(extra?.models[path] && !wrongKind(kind, extra.models[path])
+          ? { info: extra.models[path] }
+          : {}),
         ...(extra?.tires[path] ? { tireGrades: extra.tires[path] } : {}),
         ...(extra?.engines?.[path] ? { engine: extra.engines[path] } : {}),
-        ...(!extra?.models[path]?.photo && extra?.photos?.[path]
+        ...((!extra?.models[path]?.photo || wrongKind(kind, extra.models[path])) &&
+        extra?.photos?.[path]
           ? { photo: extra.photos[path] }
           : {}),
         ...(extra?.makes?.[make.slug] ? { maker: extra.makes[make.slug] } : {}),

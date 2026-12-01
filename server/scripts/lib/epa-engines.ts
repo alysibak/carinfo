@@ -503,7 +503,24 @@ export function matchEngines(
 }
 
 /** Names that are not a model's: "N/A", "All models", "See attached". */
-const NOT_A_MODEL = /^(?:n\/?a|none|all(?:\s+models?)?|various|tbd|same|models?|see\b.*|\d)$/i;
+const NOT_A_MODEL =
+  /^(?:n\/?a|none|all(?:\s+models?)?|various|tbd|same|models?|see\b.*|[\d\s.-]+|abs|es|se|le|dx|basic|cafe|base|std|standard|special|limited|deluxe|touring|sport)$/i;
+
+/** A maker's name without its company's legal form, whatever its case: "Amstar Motors LLC" → "Amstar Motors". */
+export function brandName(maker: string): string {
+  let out = maker.replace(/\s+/g, ' ').trim();
+  for (let i = 0; i < 4; i++) {
+    const next = out
+      .replace(
+        /[\s,]+(?:l\.?l\.?c\.?|inc\.?|ltd\.?|co\.?|corp\.?|corporation|company|limited|gmbh|s\.?p\.?a\.?|s\.?a\.?|ag|u\.?s\.?a\.?|usa)$/i,
+        '',
+      )
+      .trim();
+    if (next === out || !next) break;
+    out = next;
+  }
+  return /[a-z]/.test(out) ? out : prettyMake(out);
+}
 
 /** "HONDA CRF450R" under Honda → "CRF450R": the make's own name off the front. */
 function withoutMake(name: string, make: string): string {
@@ -569,7 +586,7 @@ export function buildCatalog(
       );
       const home = byName ?? candidates[0];
       const kind = home?.kind ?? DEFAULT_KIND[row.source];
-      const make = home?.name ?? prettyMake(row.maker);
+      const make = home?.name ?? brandName(row.maker);
       const makeSlug = home?.slug ?? vehicleSlug(make);
       if (!makeSlug) continue;
       const raw = withoutMake(written, make).replace(/^[\s\-–:]+|[\s\-–:]+$/g, '');
