@@ -35,7 +35,7 @@ export default function AccountPage() {
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="border border-zinc-800 bg-zinc-950 p-5 flex flex-col gap-3">
+    <section className="border border-zinc-800 bg-zinc-950 card-sheen p-5 flex flex-col gap-3">
       {/* A heading that reads as one: each box's name was 12px and grey. */}
       <h2 className="block-title">{title}</h2>
       {children}

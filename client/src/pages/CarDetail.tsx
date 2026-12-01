@@ -19,6 +19,7 @@ import { Chevron, ErrorState, StatusToast, foldSummaryClass } from '../component
 import ValuationLinks from '../components/ValuationLinks';
 import VehiclePlaceholder from '../components/VehiclePlaceholder';
 import CarPhotoFigure from '../components/CarPhotoFigure';
+import PhotoGlow from '../components/PhotoGlow';
 import { carPhotoSources } from '../utils/carImages';
 import CarScorecard from '../components/CarScorecard';
 import RegionSelect from '../components/RegionSelect';
@@ -589,6 +590,19 @@ export default function CarDetail() {
       <section
         className={`relative isolate border-b border-zinc-900 overflow-x-clip ${hasPhoto ? 'theme-dark bg-black text-white' : ''}`}
       >
+        {/* The car's colours flooding the head of its page: its own photo,
+            blurred to light, dark behind the name and fading to black below. */}
+        {hasPhoto && (
+          <div aria-hidden className="absolute inset-0 -z-10 pointer-events-none">
+            <PhotoGlow
+              photo={car.photo}
+              className="absolute inset-0 opacity-75"
+              imageClassName="scale-125 blur-[80px] saturate-150"
+            />
+            <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(12_12_14/0.85)_0%,rgb(12_12_14/0.45)_45%,rgb(12_12_14/0.15)_100%)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,#0c0c0e_100%)]" />
+          </div>
+        )}
         <div className="page-wrap-wide pt-3 pb-6 sm:pb-8">
           {fromVin && (
             <p className="mb-2 text-xs text-zinc-300 leading-relaxed max-w-2xl border-l-2 border-accent/60 pl-3">

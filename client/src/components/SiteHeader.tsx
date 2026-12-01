@@ -34,7 +34,7 @@ const NAV_LINKS: NavLinkItem[] = [
 function Badge({ count }: { count: number }) {
   if (count <= 0) return null;
   return (
-    <span className="ml-1.5 text-xs font-semibold tabular-nums text-black bg-white px-1.5 leading-5 rounded-none">
+    <span className="ml-1.5 text-xs font-semibold tabular-nums text-accent-ink bg-accent px-1.5 leading-5 rounded-none">
       {count}
     </span>
   );
@@ -189,7 +189,7 @@ export default function SiteHeader({ trailing, transparentUntilScroll = false }:
               className={({ isActive }) =>
                 `text-sm px-2.5 xl:px-3 min-h-[44px] inline-flex items-center transition-colors border-b-2 whitespace-nowrap ${
                   isActive
-                    ? 'text-white border-white'
+                    ? 'text-white border-accent'
                     : 'text-zinc-400 border-transparent hover:text-white'
                 }`
               }

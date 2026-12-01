@@ -379,36 +379,6 @@ const fr: Record<string, string> = {
     'Motos, VR, caravanes, VTT, motoneiges, sièges d’auto, pneus et plus, {count} modèles : leurs rappels au Canada, ce que signalent les propriétaires, et une alerte quand un nouveau rappel arrive.',
   'Motorcycles, RVs, trailers, ATVs, snowmobiles, car seats, tires and more: their recalls in Canada, what owners report, and an alert when a new recall comes.':
     'Motos, VR, caravanes, VTT, motoneiges, sièges d’auto, pneus et plus : leurs rappels au Canada, ce que signalent les propriétaires, et une alerte quand un nouveau rappel arrive.',
-  // The home page's redesign.
-  '{count} sold': '{count} vendus',
-  '{stars} of 5 stars': '{stars} étoiles sur 5',
-  'New vehicles sold in {year}, as counted by': 'Véhicules neufs vendus en {year}, selon',
-  'Scan or type it to see the exact car, its recalls and whether the work was done.':
-    'Numérisez-le ou tapez-le pour voir le véhicule exact, ses rappels et si les travaux ont été faits.',
-  'Three questions: what it carries, what it runs on, how new.':
-    'Trois questions : ce qu’il transporte, son énergie, son âge.',
-  'Recalls for motorcycles, RVs, trailers, ATVs, snowmobiles, car seats and tires.':
-    'Rappels de motos, VR, remorques, VTT, motoneiges, sièges d’auto et pneus.',
-  'Recalls issued in Canada': 'Les rappels émis au Canada',
-  'Crash tests, owner complaints, defect investigations and service bulletins':
-    'Essais de collision, plaintes de propriétaires, enquêtes sur les défauts et bulletins de service',
-  'Fuel use, electric range and emissions tests':
-    'Consommation, autonomie électrique et essais d’émissions',
-  'Pump prices by province, for running costs':
-    'Prix à la pompe par province, pour les coûts d’utilisation',
-  'The most stolen vehicles in Canada': 'Les véhicules les plus volés au Canada',
-  'Know the car before you buy it.': 'Connaissez la voiture avant de l’acheter.',
-  'Running costs, crash ratings, owner complaints and recalls for every car sold in Canada since 1995, from public records.':
-    'Coûts d’utilisation, cotes de sécurité, plaintes de propriétaires et rappels de chaque voiture vendue au Canada depuis 1995, tirés des registres publics.',
-  'Other ways in': 'Autres façons de commencer',
-  'Browse by body style': 'Parcourir par carrosserie',
-  'Every way to browse': 'Toutes les façons de parcourir',
-  'Where the numbers come from': 'D’où viennent les chiffres',
-  'Official records only. CarInfo sells no cars, and every figure says where it came from.':
-    'Des registres officiels seulement. CarInfo ne vend aucune voiture, et chaque chiffre indique sa source.',
-  'How the figures are made': 'Comment les chiffres sont établis',
-  'Canada’s no. {rank} seller': 'n° {rank} des ventes au Canada',
-  'Pictured: {model}': 'Sur la photo : {model}',
 };
 
 export default fr;

@@ -458,7 +458,7 @@ export default function ValueMatrix() {
                         }}
                         className={`px-4 py-2.5 text-xs font-bold transition-colors ${
                           axisMode === mode
-                            ? 'bg-white text-black'
+                            ? 'bg-accent text-accent-ink'
                             : 'border border-zinc-600 text-zinc-300 hover:border-zinc-400 hover:text-white'
                         }`}
                       >
@@ -581,7 +581,7 @@ export default function ValueMatrix() {
                     onClick={() => setViewMode('market')}
                     className={`px-3 py-1.5 text-xs font-medium transition-colors ${
                       viewMode === 'market'
-                        ? 'bg-white text-black'
+                        ? 'bg-accent text-accent-ink'
                         : 'text-zinc-400 hover:text-white'
                     }`}
                   >
@@ -592,7 +592,7 @@ export default function ValueMatrix() {
                     onClick={() => setViewMode('chart')}
                     className={`px-3 py-1.5 text-xs font-medium transition-colors ${
                       viewMode === 'chart'
-                        ? 'bg-white text-black'
+                        ? 'bg-accent text-accent-ink'
                         : 'text-zinc-400 hover:text-white'
                     }`}
                   >
@@ -603,7 +603,7 @@ export default function ValueMatrix() {
                     onClick={() => setViewMode('list')}
                     className={`px-3 py-1.5 text-xs font-medium transition-colors ${
                       viewMode === 'list'
-                        ? 'bg-white text-black'
+                        ? 'bg-accent text-accent-ink'
                         : 'text-zinc-400 hover:text-white'
                     }`}
                   >
@@ -646,7 +646,7 @@ export default function ValueMatrix() {
                     <button
                       type="button"
                       onClick={loadChartData}
-                      className="px-6 py-3 bg-white text-black text-xs font-bold"
+                      className="px-6 py-3 bg-accent text-accent-ink text-xs font-bold"
                     >
                       {t('Retry')}
                     </button>

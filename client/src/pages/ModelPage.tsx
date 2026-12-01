@@ -10,6 +10,7 @@ import PinnedCarBar from '../components/PinnedCarBar';
 import YearChooser from '../components/YearChooser';
 import PageShell, { PageBody } from '../components/PageShell';
 import CarPhotoFigure from '../components/CarPhotoFigure';
+import PhotoGlow from '../components/PhotoGlow';
 import { carPhotoSources } from '../utils/carImages';
 import VehiclePlaceholder from '../components/VehiclePlaceholder';
 import {
@@ -400,6 +401,17 @@ export default function ModelPage() {
       <div
         className={`relative isolate overflow-x-clip border-b border-zinc-900 ${hasPhoto ? 'theme-dark bg-black text-white' : ''}`}
       >
+        {hasPhoto && (
+          <div aria-hidden className="absolute inset-0 -z-10 pointer-events-none">
+            <PhotoGlow
+              photo={overview.lead.photo}
+              className="absolute inset-0 opacity-75"
+              imageClassName="scale-125 blur-[80px] saturate-150"
+            />
+            <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(12_12_14/0.85)_0%,rgb(12_12_14/0.45)_45%,rgb(12_12_14/0.15)_100%)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,transparent_45%,#0c0c0e_100%)]" />
+          </div>
+        )}
         <div className="page-wrap pt-2 pb-8 sm:pb-10">
           <BackLink to="/home" label={t('Search')} />
           <div

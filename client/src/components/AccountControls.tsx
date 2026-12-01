@@ -27,7 +27,7 @@ export default function AccountControls({ onNavigate }: { onNavigate?: () => voi
           to={`/sign-up${next}`}
           onClick={onNavigate}
           // On a phone's header, "Sign in" alone: its page offers signing up.
-          className="hidden sm:inline-flex items-center min-h-[36px] text-sm font-semibold bg-white text-black px-3.5 hover:bg-zinc-300 transition duration-150 active:scale-[0.97]"
+          className="hidden sm:inline-flex items-center min-h-[36px] text-sm font-semibold bg-accent text-accent-ink px-3.5 hover:bg-accent-hover transition duration-150 active:scale-[0.97]"
         >
           Sign up
         </Link>

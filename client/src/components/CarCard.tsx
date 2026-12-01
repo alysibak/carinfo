@@ -179,7 +179,7 @@ function CompareToggle({
       <span
         aria-hidden
         className={`inline-flex items-center justify-center w-4 h-4 border ${
-          isInComparison ? 'border-white bg-white text-black' : 'border-zinc-500'
+          isInComparison ? 'border-accent bg-accent text-accent-ink' : 'border-zinc-500'
         }`}
       >
         {isInComparison && (

@@ -15,8 +15,8 @@
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.4;
 
-  --color-black: #000000;
-  --color-white: #f5f5f7;
+  --color-black: #0c0c0e;
+  --color-white: #eaeaec;
 
   /* Greys 400 and 500 lighter than Tailwind's (here and in .theme-dark): small
      grey text on near-black was hard to read. */
@@ -48,11 +48,11 @@
   --color-primary-800: #1e40af;
   --color-primary-900: #1e3a8a;
 
-  --color-dark-bg: #000000;
+  --color-dark-bg: #0c0c0e;
   --color-dark-bg-secondary: #141416;
   --color-dark-bg-tertiary: #1a1a1d;
   --color-dark-border: #35353b;
-  --color-dark-text: #f5f5f7;
+  --color-dark-text: #eaeaec;
   --color-dark-text-secondary: #8f8f98;
 
   --text-color-zinc-500: #82828b;
@@ -321,7 +321,7 @@
 }
 
 @utility empty-panel {
-  @apply text-center py-12 sm:py-14 px-6 border border-zinc-800 bg-zinc-950;
+  @apply text-center py-12 sm:py-14 px-6 border border-zinc-800 bg-zinc-950 card-sheen;
 }
 
 @utility skip-link {
@@ -345,12 +345,17 @@
 }
 
 /* A hairline of light along a card's top edge: depth on black, not a shadow. */
+@utility card-sheen {
+  /* Tailwind's inset shadow, which composes with focus rings rather than replacing them. */
+  @apply inset-shadow-[0_1px_0_rgb(255_255_255/0.045)];
+}
+
 @utility surface-card {
-  @apply bg-black border border-zinc-800 rounded-none;
+  @apply bg-black border border-zinc-800 rounded-none card-sheen;
 }
 
 @utility surface-card-hover {
-  @apply bg-black border border-zinc-800 rounded-none transition-colors duration-200 hover:border-zinc-600 hover:bg-zinc-950;
+  @apply spotlight bg-black border border-zinc-800 rounded-none card-sheen transition-all duration-200 hover:border-zinc-600 hover:bg-zinc-950 hover:-translate-y-0.5;
 }
 
 @utility btn {
@@ -358,13 +363,13 @@
 }
 
 @utility btn-primary {
-  /* A white block with black type: the one main action on a screen. Green is
-     kept for what the records say is good, not for buttons. */
-  @apply inline-flex items-center justify-center gap-2 min-h-[48px] text-sm font-semibold transition-colors duration-150 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:ring-white px-6 py-3 bg-white text-black hover:bg-zinc-300 rounded-none;
+  /* Pressed in a touch on a tap: a phone has no hover to say it took. Lit from
+     beneath on hover, the one coloured light on a page. */
+  @apply inline-flex items-center justify-center gap-2 min-h-[44px] text-sm font-semibold transition duration-200 active:scale-[0.97] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:ring-accent px-5 py-2.5 bg-accent text-accent-ink hover:bg-accent-hover hover:shadow-[0_10px_34px_-12px_rgb(52_211_153/0.75)] rounded-none;
 }
 
 @utility btn-secondary {
-  @apply inline-flex items-center justify-center gap-2 min-h-[48px] text-sm font-medium transition-colors duration-150 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-white/70 px-6 py-3 border border-zinc-500 text-white hover:border-white bg-transparent rounded-none;
+  @apply inline-flex items-center justify-center gap-2 min-h-[44px] text-sm font-medium transition duration-150 active:scale-[0.97] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/60 px-5 py-2.5 border border-zinc-600 text-zinc-200 hover:border-zinc-300 hover:text-white bg-transparent rounded-none;
 }
 
 @utility btn-ghost {
@@ -373,7 +378,7 @@
 
 @utility choice-tile {
   /* A choice that reads as clickable: a bordered tile with a title and a line. */
-  @apply flex items-center justify-between gap-3 min-h-[56px] px-4 py-3 border border-zinc-800 bg-zinc-950 text-left transition-colors duration-150 hover:border-zinc-500 hover:bg-zinc-900 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-white/70;
+  @apply spotlight flex items-center justify-between gap-3 min-h-[56px] px-4 py-3 border border-zinc-800 bg-zinc-950 card-sheen text-left transition duration-150 hover:border-zinc-600 active:bg-zinc-900 active:scale-[0.99] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/60;
 }
 
 @utility animate-battle-slide-in-left {
@@ -419,8 +424,7 @@
 }
 
 @utility chip {
-  /* Square, like every control on the site; a quiet outline until in use. */
-  @apply inline-flex items-center min-h-[36px] px-3 py-1.5 text-[13px] text-zinc-200 border border-zinc-700 bg-transparent rounded-none transition-colors duration-150 hover:text-white hover:border-zinc-400 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-white/70;
+  @apply inline-flex items-center min-h-[36px] px-3 py-1.5 text-[13px] text-zinc-300 border border-zinc-700 rounded-none transition duration-150 hover:text-white hover:border-zinc-400 active:scale-[0.97] bg-transparent focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/60;
 }
 
 @utility scrollbar-none {
@@ -432,9 +436,8 @@
 }
 
 @utility chip-on {
-  /* A chip that is switched on (a filter in use, the view in use): filled
-     white, as unmistakable as a pressed key. */
-  @apply border-white bg-white text-black hover:bg-zinc-200 hover:border-zinc-200 hover:text-black;
+  /* A chip that is switched on (a filter in use, the view in use). */
+  @apply border-accent/70 text-accent bg-accent/10 hover:text-accent hover:border-accent;
 }
 
 @utility spec-chip {
@@ -446,8 +449,26 @@
 }
 
 @utility mesh-hero {
-  /* Retired: a grid and glow behind a hero. */
   @apply bg-black relative overflow-hidden;
+  background-image:
+    linear-gradient(to bottom, transparent 55%, var(--surface) 100%),
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    48px 48px,
+    48px 48px;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      radial-gradient(ellipse 90% 60% at 50% -10%, rgba(255, 255, 255, 0.055) 0%, transparent 55%),
+      radial-gradient(ellipse 50% 40% at 85% 20%, rgba(161, 161, 170, 0.05) 0%, transparent 50%);
+    pointer-events: none;
+  }
 }
 
 @utility hero-plane {
@@ -535,10 +556,10 @@
   :root {
     color-scheme: dark;
     /* Near-black charcoal — cool-neutral, not pure #000 glare */
-    --surface: #000000;
+    --surface: #0c0c0e;
     --surface-raised: #141416;
     /* Off-white hierarchy — readable, not pure #fff */
-    --text-primary: #f5f5f7;
+    --text-primary: #eaeaec;
     --text-secondary: #c4c4c9;
     --text-muted: #8f8f98;
     /* Muted dividers — lower contrast than zinc-700 white edges */
@@ -803,11 +824,54 @@ a[aria-disabled='true']:is(.btn-primary, .bg-accent) {
   }
 }
 
+/*
+ * Light under the pointer: a soft white glow that follows it across a card,
+ * and the card's edge catching it. The pointer's place comes from
+ * utils/spotlight.ts as --mx and --my. White, not the accent: the light of a
+ * showroom, not a sign. Touch screens and reduced motion see the card as it is.
+ */
 @utility spotlight {
-  /* Retired: a glow that followed the pointer. Still a positioning context,
-     which cards with a badge or credit over a corner rely on. */
   position: relative;
   isolation: isolate;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  /* The glow across the face, under the card's content. */
+  &::before {
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+      520px circle at var(--mx, 50%) var(--my, 50%),
+      rgb(255 255 255 / 0.065),
+      transparent 42%
+    );
+  }
+  /* The edge: a one-pixel ring lit nearest the pointer. */
+  &::after {
+    inset: -1px;
+    padding: 1px;
+    background: radial-gradient(
+      260px circle at var(--mx, 50%) var(--my, 50%),
+      rgb(255 255 255 / 0.5),
+      transparent 60%
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    &:hover::before,
+    &:hover::after {
+      opacity: 1;
+    }
+  }
 }
 
 /*
@@ -836,10 +900,29 @@ a[aria-disabled='true']:is(.btn-primary, .bg-accent) {
  * black, mostly white with a breath of the accent. Still for reduced motion.
  */
 @utility aurora {
-  /* Retired: two drifting pools of light over a hero. */
   position: relative;
   isolation: isolate;
   overflow: clip;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -30% -20% auto -20%;
+    height: 130%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(38% 46% at 22% 32%, rgb(255 255 255 / 0.085), transparent 70%),
+      radial-gradient(30% 40% at 78% 22%, rgb(52 211 153 / 0.07), transparent 70%),
+      radial-gradient(45% 50% at 60% 80%, rgb(148 163 184 / 0.06), transparent 70%);
+    filter: blur(8px);
+    animation: auroraDrift 26s ease-in-out infinite alternate;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::before {
+      animation: none;
+    }
+  }
 }
 
 @keyframes auroraDrift {
@@ -994,8 +1077,8 @@ html {
 /* What stays dark in either theme: the camera's picture and a photo's stage. */
 .theme-dark {
   color-scheme: dark;
-  --color-black: #000000;
-  --color-white: #f5f5f7;
+  --color-black: #0c0c0e;
+  --color-white: #eaeaec;
   --color-zinc-50: #fafafa;
   --color-zinc-100: #f4f4f5;
   --color-zinc-200: #e4e4e7;
@@ -1017,9 +1100,9 @@ html {
   --color-amber-400: #fbbf24;
   --color-red-300: #fca5a5;
   --color-red-400: #f87171;
-  --surface: #000000;
+  --surface: #0c0c0e;
   --surface-raised: #141416;
-  --text-primary: #f5f5f7;
+  --text-primary: #eaeaec;
   --text-secondary: #c4c4c9;
   --text-muted: #8f8f98;
   --border-default: #35353b;

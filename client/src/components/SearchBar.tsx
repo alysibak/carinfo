@@ -189,17 +189,17 @@ export default function SearchBar({
 
   const inputClass =
     size === 'hero'
-      ? 'w-full h-14 lg:h-16 pl-11 sm:pl-12 pr-4 bg-transparent border-0 text-white text-base placeholder-zinc-400 focus:outline-hidden rounded-none min-w-0'
+      ? 'w-full h-12 sm:h-14 lg:h-16 pl-11 sm:pl-12 pr-4 bg-zinc-950 border-0 text-white text-base placeholder-zinc-500 focus:outline-hidden rounded-none min-w-0'
       : size === 'large'
         ? 'w-full pl-12 pr-4 py-4 bg-zinc-950 border border-zinc-700 text-white text-base placeholder-zinc-500 focus:outline-hidden focus:border-zinc-400 rounded-none transition-colors'
         : 'w-full pl-11 pr-4 py-3 bg-zinc-950 border border-zinc-700 text-white text-sm placeholder-zinc-500 focus:outline-hidden focus:border-zinc-400 rounded-none transition-colors';
 
   const buttonClass =
     size === 'hero'
-      ? 'h-14 lg:h-16 px-5 sm:px-8 lg:px-10 bg-white text-black text-[15px] font-semibold rounded-none hover:bg-zinc-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:ring-white transition-colors disabled:opacity-50 border-0 w-full sm:w-auto'
+      ? 'h-12 sm:h-14 lg:h-16 px-5 sm:px-8 lg:px-10 bg-accent text-accent-ink text-[15px] font-semibold rounded-none hover:bg-accent-hover focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:ring-accent transition-colors disabled:opacity-50 border-0 w-full sm:w-auto'
       : size === 'large'
-        ? 'px-8 py-4 bg-white text-black text-[15px] font-semibold rounded-none hover:bg-zinc-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:ring-white transition-colors disabled:opacity-50'
-        : 'px-6 py-3 bg-white text-black text-[15px] font-semibold rounded-none hover:bg-zinc-300 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:ring-white transition-colors disabled:opacity-50';
+        ? 'px-8 py-4 bg-accent text-accent-ink text-[15px] font-semibold rounded-none hover:bg-accent-hover focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:ring-accent transition-colors disabled:opacity-50'
+        : 'px-6 py-3 bg-accent text-accent-ink text-[15px] font-semibold rounded-none hover:bg-accent-hover focus:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:ring-accent transition-colors disabled:opacity-50';
 
   const iconSize = size === 'default' ? 'w-4 h-4' : 'w-5 h-5';
 
@@ -311,10 +311,11 @@ export default function SearchBar({
     <div ref={rootRef} className="relative w-full">
       {size === 'hero' && showButton ? (
         // The input drops its own outline, so the frame shows where focus is.
-        // Solid enough to read over a photo.
-        <div className="flex flex-col sm:flex-row border border-zinc-600 bg-black/75 backdrop-blur-md focus-within:border-white transition-colors rounded-none min-w-0">
+        <div className="flex flex-col sm:flex-row border border-zinc-700 focus-within:border-zinc-300 transition-colors rounded-none min-w-0">
           {inputEl}
-          <div className="shrink-0">{buttonEl}</div>
+          <div className="border-t sm:border-t-0 sm:border-l border-zinc-700 shrink-0">
+            {buttonEl}
+          </div>
         </div>
       ) : (
         <div className={`flex gap-3 ${showButton ? 'flex-col sm:flex-row' : ''}`}>

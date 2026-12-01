@@ -4,6 +4,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import { prefetchForPath } from './utils/prefetch';
 import { installStaleBuildRecovery } from './utils/staleBuildRecovery';
+import { installSpotlight } from './utils/spotlight';
 import { installErrorReporting } from './utils/errorReporting';
 import LocaleRoot from './i18n/LocaleRoot';
 import { detectLocale, useLocaleStore } from './i18n/store';
@@ -22,6 +23,7 @@ import './index.css';
 
 installErrorReporting();
 installStaleBuildRecovery();
+installSpotlight();
 // The page's data starts on its way alongside the page's code.
 prefetchForPath(window.location.pathname);
 
