@@ -9,6 +9,9 @@
  *   with its author and licence.
  * - NHTSA's tire grades (UTQGS): treadwear, traction and temperature for each
  *   tire line, matched to the tire pages by brand and line.
+ * - EPA's certification records for motorcycles and recreational vehicles:
+ *   the engine size of each model, and the years EPA certified it
+ *   (lib/epa-engines.ts).
  *
  * GitHub's runners reach both (.github/workflows/vehicle-info.yml); a part
  * that fails leaves the other.
@@ -21,13 +24,23 @@ import { fileURLToPath } from 'url';
 import { parse } from 'csv-parse/sync';
 import { vehiclePath, type VehicleKindSlug } from '../src/shared/vehicle-kinds.js';
 import type {
+  VehicleEngineFacts,
   VehicleInfoFile,
   VehicleModelInfo,
   VehiclesFile,
   VehicleTireGrades,
 } from '../src/types/vehicle.types.js';
 import type { PhotoImage } from '../src/utils/car-photos.js';
-import { fetchText } from './lib/fetch.js';
+import { fetchBuffer, fetchText } from './lib/fetch.js';
+import {
+  EPA_CERT_PAGE,
+  certLinks,
+  engineRows,
+  matchEngines,
+  sheetRows,
+  type DataLink,
+  type EngineRow,
+} from './lib/epa-engines.js';
 import {
   fetchImages,
   fetchWikitext,
@@ -289,6 +302,49 @@ export function matchTireGrades(
   return out;
 }
 
+/**
+ * EPA's engine records for motorcycles and recreational vehicles, matched to
+ * the models on file: the page's files, and those of the pages it sends to.
+ */
+async function epaEngines(file: VehiclesFile): Promise<Record<string, VehicleEngineFacts>> {
+  const { files, pages } = certLinks(await fetchText(EPA_CERT_PAGE, 120_000));
+  for (const page of pages.slice(0, 8)) {
+    try {
+      const more = certLinks(await fetchText(page.url, 120_000), page.url);
+      for (const link of more.files) {
+        if (!files.some((f) => f.url === link.url)) files.push(link);
+      }
+    } catch (error) {
+      console.log(`EPA: ${page.url} would not load: ${(error as Error).message}`);
+    }
+  }
+  console.log(
+    `EPA: ${files.length} data files\n${files.map((f: DataLink) => `  ${f.group}: ${f.text} ${f.url}`).join('\n')}`,
+  );
+  const rows: EngineRow[] = [];
+  for (const link of files) {
+    if (/\.(?:xls|zip)(?:\?|$)/i.test(link.url)) {
+      console.log(`EPA: skipped ${link.url}: not a spreadsheet this reads`);
+      continue;
+    }
+    try {
+      const sheet = await sheetRows(await fetchBuffer(link.url, 300_000), link.url);
+      const read = engineRows(sheet);
+      console.log(
+        `EPA: ${link.url}: ${sheet.length} rows, ${read.length} engines; columns: ${Object.keys(sheet[0] ?? {}).join(' | ')}`,
+      );
+      rows.push(...read);
+    } catch (error) {
+      console.log(`EPA: ${link.url} failed: ${(error as Error).message}`);
+    }
+  }
+  const out = matchEngines(rows, file);
+  console.log(
+    `Done: EPA engine sizes for ${Object.keys(out).length} models, from ${rows.length} certificates`,
+  );
+  return out;
+}
+
 async function main(): Promise<void> {
   const file = JSON.parse(readFileSync(join(DATA, 'vehicles.json'), 'utf8')) as VehiclesFile;
   const out: VehicleInfoFile = {
@@ -309,7 +365,17 @@ async function main(): Promise<void> {
   } catch (error) {
     console.error('Tire grades part failed:', error);
   }
-  if (!Object.keys(out.models).length && !Object.keys(out.tires).length) {
+  try {
+    out.engines = await epaEngines(file);
+    out.engineSource = EPA_CERT_PAGE;
+  } catch (error) {
+    console.error('EPA engines part failed:', error);
+  }
+  if (
+    !Object.keys(out.models).length &&
+    !Object.keys(out.tires).length &&
+    !Object.keys(out.engines ?? {}).length
+  ) {
     throw new Error('Nothing collected: data/vehicle-info.json left as it was');
   }
   writeFileSync(join(DATA, 'vehicle-info.json'), JSON.stringify(out));

@@ -273,6 +273,12 @@ const fr: Record<string, string> = {
     'Trouvez celui que vous avez, ou celui que vous pensez acheter : {count} modèles au-delà des voitures, avec les plaintes des propriétaires et leurs rappels au Canada.',
   'Look up the one you have, or the one you are thinking of buying: what owners complain about and its recalls in Canada.':
     'Trouvez celui que vous avez, ou celui que vous pensez acheter : les plaintes des propriétaires et ses rappels au Canada.',
+
+  // EPA's engine records (components/VehicleAbout.tsx)
+  'Engine size': 'Cylindrée',
+  'Certified by EPA': 'Homologué par l’EPA',
+  'Engine size from': 'Cylindrée tirée des',
+  'EPA’s certification records': 'dossiers d’homologation de l’EPA',
 };
 
 export default fr;

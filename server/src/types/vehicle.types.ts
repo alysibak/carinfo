@@ -101,6 +101,18 @@ export interface VehicleTireGrades {
   sizes: number;
 }
 
+/** What EPA's certification records say of a model's engine: its size, and the years certified. */
+export interface VehicleEngineFacts {
+  /** Displacement, cubic centimetres: the smallest and largest certified for the model. */
+  cc: [number, number];
+  /** The model years EPA certified it for. */
+  years?: [number, number];
+  /** "ATV", "Snowmobile", "Class III"…, where EPA's file says. */
+  type?: string;
+  /** The certificates behind it. */
+  certificates: number;
+}
+
 export interface VehicleInfoFile {
   builtAt: string;
   source: string;
@@ -108,6 +120,9 @@ export interface VehicleInfoFile {
   /** By the model's page: "/motorcycles/honda/gl1800". */
   models: Record<string, VehicleModelInfo>;
   tires: Record<string, VehicleTireGrades>;
+  /** EPA's engine records, by the model's page, where collected. */
+  engines?: Record<string, VehicleEngineFacts>;
+  engineSource?: string;
 }
 
 // What the API serves (services/vehicles.service.ts).
@@ -195,6 +210,8 @@ export interface VehicleModelPage {
   info?: VehicleModelInfo;
   /** NHTSA's grades for a tire line. */
   tireGrades?: VehicleTireGrades;
+  /** EPA's records of its engine. */
+  engine?: VehicleEngineFacts;
   /** The make's other models, for a way on. */
   siblings: Array<{ name: string; path: string; recalls: number }>;
   /** When the records were built, and the newest recall on file. */

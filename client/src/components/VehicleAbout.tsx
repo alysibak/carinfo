@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { VehicleModelPage } from '../types/vehicle.types';
 import { modelName } from '../utils/vehicleKinds';
 import { msg, t } from '../i18n';
+import { fmtNumber } from '../i18n/format';
 
 /** The infobox facts' names, as build-vehicle-info.ts writes them, for translation. */
 const FACT_LABELS: Record<string, string> = {
@@ -35,9 +36,27 @@ const grades = (list: string[]) =>
  * NHTSA's grades for its line. Each with where it is from.
  */
 export default function VehicleAbout({ page }: { page: VehicleModelPage }) {
-  const { info, tireGrades } = page;
+  const { info, tireGrades, engine } = page;
   const [photoFailed, setPhotoFailed] = useState(false);
-  if (!info && !tireGrades) return null;
+  if (!info && !tireGrades && !engine) return null;
+  const span = ([low, high]: [number, number], unit = '') =>
+    low === high ? `${fmtNumber(low)}${unit}` : `${fmtNumber(low)}–${fmtNumber(high)}${unit}`;
+  // EPA's records of the engine: its size, and the years certified.
+  const engineFacts: Array<[string, string]> = engine
+    ? [
+        [t('Engine size'), span(engine.cc, ' cc')],
+        ...(engine.years
+          ? ([
+              [
+                t('Certified by EPA'),
+                engine.years[0] === engine.years[1]
+                  ? String(engine.years[0])
+                  : `${engine.years[0]}–${engine.years[1]}`,
+              ],
+            ] as Array<[string, string]>)
+          : []),
+      ]
+    : [];
   const photo = info?.photo && !photoFailed ? info.photo : undefined;
   const name = `${page.make.name} ${modelName(page.name)}`;
 
@@ -88,6 +107,33 @@ export default function VehicleAbout({ page }: { page: VehicleModelPage }) {
                 </div>
               ))}
             </dl>
+          )}
+          {engineFacts.length > 0 && (
+            <>
+              <dl className={`${info?.facts.length ? '' : 'mt-1'} border-t border-zinc-900`}>
+                {engineFacts.map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="grid grid-cols-[8.5rem_1fr] sm:grid-cols-[10rem_1fr] gap-3 py-2 border-b border-zinc-900"
+                  >
+                    <dt className="text-[13px] text-zinc-500">{label}</dt>
+                    <dd className="text-sm text-zinc-200 tabular-nums">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-2 text-xs text-zinc-500 leading-relaxed">
+                {t('Engine size from')}{' '}
+                <a
+                  href="https://www.epa.gov/compliance-and-fuel-economy-data/annual-certification-data-vehicles-engines-and-equipment"
+                  target="_blank"
+                  rel="noreferrer"
+                  className={linkClass}
+                >
+                  {t('EPA’s certification records')}
+                </a>
+                .
+              </p>
+            </>
           )}
           {tireGrades && (
             <div className="mt-1">

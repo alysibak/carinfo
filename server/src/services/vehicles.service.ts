@@ -329,6 +329,7 @@ export function getVehicleModel(
       return {
         ...(extra?.models[path] ? { info: extra.models[path] } : {}),
         ...(extra?.tires[path] ? { tireGrades: extra.tires[path] } : {}),
+        ...(extra?.engines?.[path] ? { engine: extra.engines[path] } : {}),
       };
     })(),
     siblings,

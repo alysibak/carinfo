@@ -2,7 +2,8 @@ name: Vehicle information
 
 # What each motorcycle, truck, bus and the rest past the cars is, from open
 # sources (server/scripts/build-vehicle-info.ts): its Wikipedia article's
-# first sentences, infobox facts and Commons photo, and NHTSA's tire grades.
+# first sentences, infobox facts and Commons photo, NHTSA's tire grades, and
+# EPA's engine records for motorcycles, ATVs and snowmobiles.
 # GitHub's runners reach both. When the file changes it goes to the
 # vehicle-info branch, for a look, and on main once it passes the data checks
 # (.github/actions/land-on-main).
@@ -14,6 +15,7 @@ on:
       - .github/workflows/vehicle-info.yml
       - server/scripts/build-vehicle-info.ts
       - server/scripts/lib/vehicle-wiki.ts
+      - server/scripts/lib/epa-engines.ts
   schedule:
     - cron: '23 11 16 * *' # Monthly: articles and grades change slowly
   workflow_dispatch:
