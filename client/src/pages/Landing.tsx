@@ -9,19 +9,29 @@ import { usePageMeta } from '../utils/pageMeta';
 import CompareTray from '../components/CompareTray';
 import MobileTabBar from '../components/MobileTabBar';
 import { useCarStore } from '../stores/carStore';
-import { t } from '../i18n';
-import VehicleTypeGrid from '../components/VehicleTypeGrid';
+import { msg, t } from '../i18n';
 import { useLastSearchStore } from '../stores/lastSearchStore';
 
 const VIN_PATTERN = /^[A-HJ-NPR-Z0-9]{17}$/i;
+
+/** The shapes and power most look for, each a search of every make. */
+const CAR_SHORTCUTS = [
+  { to: '/home?sort=relevance&body=suv', label: msg('SUVs') },
+  { to: '/home?sort=relevance&body=sedan', label: msg('Sedans') },
+  { to: '/home?sort=relevance&body=truck', label: msg('Pickups') },
+  { to: '/home?sort=relevance&body=hatchback', label: msg('Hatchbacks') },
+  { to: '/home?sort=relevance&body=minivan', label: msg('Minivans') },
+  { to: '/home?sort=relevance&fuel=electric', label: msg('Electric') },
+  { to: '/home?sort=relevance&fuel=hybrid', label: msg('Hybrids') },
+];
 
 export default function Landing() {
   const lastSearch = useLastSearchStore((state) => state.search);
   const lastSearchLabel = useLastSearchStore((state) => state.label);
   usePageMeta(
-    t('Look up any car, motorcycle or RV'),
+    t('Compare cars with facts you can check'),
     t(
-      'Cars since 1995, and motorcycles, RVs, trailers, ATVs and snowmobiles: what each is, what it costs to run, crash ratings, what owners report and recalls in Canada, each figure with its source.',
+      'Look up 35,000+ versions of cars since 1995: fuel use and range from official EPA tests, NHTSA crash ratings when on file, and rated power, in Canadian units, each marked with its source.',
     ),
   );
   const [heroQuery, setHeroQuery] = useState('');
@@ -79,11 +89,11 @@ export default function Landing() {
               </p>
               {/* The promise, not the brand: the header already says CarInfo. */}
               <h1 className="display-text text-[2.6rem] sm:text-6xl lg:text-[5rem] pb-2 mb-5 animate-hero-rise [animation-delay:30ms]">
-                {t('Look up any vehicle')}
+                {t('Compare cars with facts you can check')}
               </h1>
               <p className="text-base md:text-lg text-zinc-300 leading-relaxed mb-7 md:mb-9 max-w-2xl animate-hero-rise [animation-delay:60ms]">
                 {t(
-                  'Cars since 1995, and motorcycles, RVs, trailers, ATVs, snowmobiles and more: what each is, what it costs to run, what owners report and its recalls in Canada. Every figure says where it came from.',
+                  'Any car or truck since 1995: what it costs to run where you live, how it did in crash tests, what owners complain about and its recalls in Canada. Every figure says where it came from.',
                 )}
               </p>
 
@@ -115,13 +125,45 @@ export default function Landing() {
               </div>
             </div>
 
-            {/* Every kind of vehicle, a tap away: what the site covers, at a glance. */}
+            {/* Cars by shape and power, a tap from the box; and the one way to the rest. */}
             <nav
-              aria-label={t('Look up a kind of vehicle')}
-              className="mt-10 md:mt-14 animate-hero-rise [animation-delay:100ms]"
+              aria-label={t('Browse cars')}
+              className="mt-10 md:mt-12 animate-hero-rise [animation-delay:100ms]"
             >
-              <h2 className="eyebrow mb-3">{t('Or pick a kind of vehicle')}</h2>
-              <VehicleTypeGrid />
+              <h2 className="eyebrow mb-3">{t('Or browse cars')}</h2>
+              <ul className="flex flex-wrap gap-2">
+                {CAR_SHORTCUTS.map((shortcut) => (
+                  <li key={shortcut.to}>
+                    <Link to={shortcut.to} className="chip min-h-[44px] px-4">
+                      {t(shortcut.label)}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link
+                    to="/browse"
+                    className="chip min-h-[44px] px-4 text-white underline underline-offset-4 decoration-zinc-600"
+                  >
+                    {t('Every way to browse →')}
+                  </Link>
+                </li>
+              </ul>
+              <Link
+                to="/vehicles"
+                className="mt-6 flex items-center justify-between gap-4 p-4 border border-zinc-800 bg-zinc-950/70 hover:border-zinc-600 transition-colors max-w-2xl"
+              >
+                <span className="min-w-0">
+                  <span className="block text-[15px] font-semibold text-white">
+                    {t('Not a car? Check its recalls')}
+                  </span>
+                  <span className="block mt-0.5 text-[13px] text-zinc-400 leading-snug">
+                    {t('Motorcycles, RVs, trailers, ATVs, snowmobiles, car seats and tires')}
+                  </span>
+                </span>
+                <span aria-hidden className="text-zinc-500 shrink-0">
+                  →
+                </span>
+              </Link>
             </nav>
           </div>
         </section>

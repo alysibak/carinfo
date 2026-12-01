@@ -13,7 +13,7 @@ const FIND = [
   { to: '/browse', label: msg('Browse') },
   { to: '/compare', label: msg('Compare') },
   { to: '/vin', label: msg('VIN lookup') },
-  { to: '/vehicles', label: msg('Motorcycles, RVs and more') },
+  { to: '/vehicles', label: msg('Recall check') },
 ] as const;
 
 const ABOUT = [

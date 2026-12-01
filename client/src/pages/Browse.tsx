@@ -15,7 +15,6 @@ import ShortlistCards from '../components/ShortlistCards';
 import BodyTypeIllustration from '../components/BodyTypeIllustration';
 import { searchQueryToParams } from '../utils/searchParams';
 import { makePath } from '@carinfo/shared/make-path';
-import VehicleTypeGrid from '../components/VehicleTypeGrid';
 import type { CarFilter } from '../types/car.types';
 import { msg, t } from '../i18n';
 
@@ -58,17 +57,12 @@ export default function Browse() {
         <PageHeader
           title={t('Browse')}
           subtitle={t(
-            'Every kind of vehicle the site covers; then cars, by what you need one for, its shape, its record, a year or a make.',
+            'Start from what you need the car for, its shape, its record, a year or a make.',
           )}
         />
       </div>
 
-      <nav aria-label={t('Look up a kind of vehicle')} className="page-wrap pb-10 sm:pb-12">
-        <VehicleTypeGrid carsTo="#cars" />
-      </nav>
-
-      <section id="cars" className="page-wrap pb-8 scroll-mt-20 border-t border-zinc-900 pt-10">
-        <h2 className="section-title mb-4">{t('Cars & SUVs')}</h2>
+      <section className="page-wrap pb-8">
         <Link to="/find" className="choice-tile group border-accent/60">
           <span className="min-w-0">
             <span className="block text-[15px] font-semibold text-white">
@@ -219,6 +213,27 @@ export default function Browse() {
               ))}
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className="border-t border-zinc-900">
+        <div className="page-wrap section-y">
+          <Link
+            to="/vehicles"
+            className="flex items-center justify-between gap-4 p-4 border border-zinc-800 bg-zinc-950/70 hover:border-zinc-600 transition-colors max-w-2xl"
+          >
+            <span className="min-w-0">
+              <span className="block text-[15px] font-semibold text-white">
+                {t('Not a car? Check its recalls')}
+              </span>
+              <span className="block mt-0.5 text-[13px] text-zinc-400 leading-snug">
+                {t('Motorcycles, RVs, trailers, ATVs, snowmobiles, car seats and tires')}
+              </span>
+            </span>
+            <span aria-hidden className="text-zinc-500 shrink-0">
+              →
+            </span>
+          </Link>
         </div>
       </section>
 

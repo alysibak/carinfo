@@ -41,7 +41,7 @@ export default function VehicleKind({ kind }: { kind: VehicleKindSlug }) {
         message={t('Check your connection and try again.')}
         onRetry={retry}
         backTo="/vehicles"
-        backLabel={t('Motorcycles, RVs and more')}
+        backLabel={t('Recall check')}
       />
     );
   }
@@ -55,10 +55,7 @@ export default function VehicleKind({ kind }: { kind: VehicleKindSlug }) {
       <div className="page-wrap pt-6 sm:pt-8">
         <Breadcrumbs
           className="mb-2"
-          items={[
-            { label: t('Motorcycles, RVs and more'), to: '/vehicles' },
-            { label: t(copy.title) },
-          ]}
+          items={[{ label: t('Recall check'), to: '/vehicles' }, { label: t(copy.title) }]}
         />
         <h1 className="page-title">{t(copy.title)}</h1>
         <p className="mt-2 text-sm text-zinc-400 max-w-2xl">

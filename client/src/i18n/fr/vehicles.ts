@@ -358,6 +358,27 @@ const fr: Record<string, string> = {
   '{count} more models EPA certified': '{count} autres modèles homologués par l’EPA',
   'Engine size and years only, as EPA lists them':
     'Cylindrée et années seulement, comme l’EPA les inscrit',
+
+  // Cars first; the recall check for the rest (pages/Landing.tsx, pages/Vehicles.tsx)
+  'Recall check': 'Vérifier les rappels',
+  'Not a car? Check its recalls': 'Pas une voiture? Vérifiez ses rappels',
+  'Motorcycles, RVs, trailers, ATVs, snowmobiles, car seats and tires':
+    'Motos, VR, caravanes, VTT, motoneiges, sièges d’auto et pneus',
+  Sedans: 'Berlines',
+  Hatchbacks: 'Hayons',
+  Minivans: 'Fourgonnettes',
+  Hybrids: 'Hybrides',
+  'Browse cars': 'Parcourir les voitures',
+  'Or browse cars': 'Ou parcourez les voitures',
+  'Every way to browse →': 'Toutes les façons de parcourir →',
+  'Kept on this device: a new one shows on the Recall check page':
+    'Gardé sur cet appareil : un nouveau rappel s’affiche sur la page Vérifier les rappels',
+  'Recall check: motorcycles, RVs, trailers and more':
+    'Vérifier les rappels : motos, VR, caravanes et plus',
+  'Motorcycles, RVs, trailers, ATVs, snowmobiles, car seats, tires and more, {count} models: their recalls in Canada, what owners report, and an alert when a new recall comes.':
+    'Motos, VR, caravanes, VTT, motoneiges, sièges d’auto, pneus et plus, {count} modèles : leurs rappels au Canada, ce que signalent les propriétaires, et une alerte quand un nouveau rappel arrive.',
+  'Motorcycles, RVs, trailers, ATVs, snowmobiles, car seats, tires and more: their recalls in Canada, what owners report, and an alert when a new recall comes.':
+    'Motos, VR, caravanes, VTT, motoneiges, sièges d’auto, pneus et plus : leurs rappels au Canada, ce que signalent les propriétaires, et une alerte quand un nouveau rappel arrive.',
 };
 
 export default fr;

@@ -223,12 +223,17 @@ function foldCodes(
   return [...catalog.filter((entry) => !folded.has(entry)), ...added];
 }
 
-function addCatalog(file: VehiclesFile, catalog: VehicleInfoFile['catalog']): void {
+function addCatalog(
+  file: VehiclesFile,
+  catalog: VehicleInfoFile['catalog'],
+  /** Whether a model EPA listed has more to show than its engine: an article of its own. */
+  keep: (entry: VehicleCatalogModel) => boolean,
+): void {
   if (!catalog?.length) return;
   const touched = new Set<VehicleKindSlug>();
   for (const entry of catalog) {
     if (!isVehicleKind(entry.kind) || entry.years[0] > entry.years[1]) continue;
-    if (notAModel(entry.name)) continue;
+    if (notAModel(entry.name) || !keep(entry)) continue;
     const makes = (file.kinds[entry.kind] ??= []);
     let make = makes.find((m) => m.slug === entry.makeSlug);
     if (!make) {
@@ -253,7 +258,12 @@ function load(): Loaded | null {
   }
   const file = JSON.parse(readFileSync(path, 'utf8')) as VehiclesFile;
   const extra = vehicleInfo();
-  addCatalog(file, foldCodes(extra?.catalog ?? [], file, extra?.engines));
+  // A model EPA lists joins the list only with its own article: an engine size
+  // alone made thousands of pages with nothing else to say.
+  addCatalog(file, foldCodes(extra?.catalog ?? [], file, extra?.engines), (entry) => {
+    const article = extra?.models[vehiclePath(entry.kind, entry.makeSlug, entry.slug)];
+    return !!article && !wrongKind(entry.kind, article);
+  });
   const makes = new Map<VehicleKindSlug, Map<string, VehicleMakeRecord>>();
   const search: SearchEntry[] = [];
   for (const { slug: kind } of VEHICLE_KINDS) {

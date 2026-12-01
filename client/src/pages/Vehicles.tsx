@@ -47,7 +47,7 @@ export default function Vehicles() {
   const [index, setIndex] = useState<VehicleIndex | null>(null);
   const [failed, setFailed] = useState(false);
   usePageMeta(
-    t('Motorcycles, RVs, trailers and more'),
+    t('Recall check: motorcycles, RVs, trailers and more'),
     t(
       'Recalls in Canada and owner complaints for motorcycles, motorhomes, trailers, off-road vehicles, snowmobiles, heavy-duty pickups, trucks, buses, child car seats and tires.',
     ),
@@ -67,15 +67,15 @@ export default function Vehicles() {
     <div className="bg-black text-white pb-12">
       <div className="page-wrap pt-8 sm:pt-10">
         <PageHeader
-          title={t('Motorcycles, RVs, trailers and more')}
+          title={t('Recall check')}
           subtitle={
             index
               ? t(
-                  'Look up the one you have, or the one you are thinking of buying: {count} models past the cars, with what owners complain about and their recalls in Canada.',
+                  'Motorcycles, RVs, trailers, ATVs, snowmobiles, car seats, tires and more, {count} models: their recalls in Canada, what owners report, and an alert when a new recall comes.',
                   { count: fmtNumber(models) },
                 )
               : t(
-                  'Look up the one you have, or the one you are thinking of buying: what owners complain about and its recalls in Canada.',
+                  'Motorcycles, RVs, trailers, ATVs, snowmobiles, car seats, tires and more: their recalls in Canada, what owners report, and an alert when a new recall comes.',
                 )
           }
         />

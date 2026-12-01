@@ -119,7 +119,7 @@ export default function VehicleMake({ kind }: { kind: VehicleKindSlug }) {
         <Breadcrumbs
           className="mb-2"
           items={[
-            { label: t('Motorcycles, RVs and more'), to: '/vehicles' },
+            { label: t('Recall check'), to: '/vehicles' },
             { label: t(copy.title), to: `/${kind}` },
             { label: page.name },
           ]}

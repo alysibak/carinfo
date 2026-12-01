@@ -8,7 +8,6 @@ import AuthHeaderSlot from './AuthHeaderSlot';
 import { useSlashToSearch } from '../hooks/useSlashToSearch';
 import { useMenuStore } from '../stores/menuStore';
 import LanguageSwitch from './LanguageSwitch';
-import VehicleTypeGrid from './VehicleTypeGrid';
 import { msg, t } from '../i18n';
 
 interface NavLinkItem {
@@ -20,16 +19,15 @@ interface NavLinkItem {
 // The labels name the pages they open ("Guides" opened "Start from a
 // situation"). The value chart, which plots estimated values, is a secondary
 // link: the site leads with what EPA and NHTSA recorded.
-// Every kind of vehicle has its own way in, cars no more than motorcycles and
-// RVs; then the tools.
+// Cars, the site's own: finding, browsing, comparing, checking a VIN. Then the
+// recall check for what is not a car, and the garage.
 const NAV_LINKS: NavLinkItem[] = [
   { to: '/home', label: msg('Search') },
-  { to: '/browse#cars', label: msg('Cars') },
-  { to: '/motorcycles', label: msg('Motorcycles') },
-  { to: '/motorhomes', label: msg('RVs') },
-  { to: '/vehicles', label: msg('More vehicles') },
+  { to: '/browse', label: msg('Browse') },
+  { to: '/makes', label: msg('Makes') },
   { to: '/compare', label: msg('Compare') },
   { to: '/vin', label: msg('VIN check') },
+  { to: '/vehicles', label: msg('Recall check') },
   { to: '/garage', label: msg('Garage') },
 ];
 
@@ -271,13 +269,7 @@ export default function SiteHeader({ trailing, transparentUntilScroll = false }:
         }}
       >
         <nav className="page-wrap py-3 flex flex-col divide-y divide-zinc-800 border-t border-zinc-800">
-          <div className="py-4">
-            <p className="eyebrow mb-3">{t('Look up a kind of vehicle')}</p>
-            <VehicleTypeGrid onNavigate={() => setMenuOpen(false)} />
-          </div>
-          {NAV_LINKS.filter(
-            (item) => !['/browse#cars', '/motorcycles', '/motorhomes'].includes(item.to),
-          ).map((item) => (
+          {NAV_LINKS.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}

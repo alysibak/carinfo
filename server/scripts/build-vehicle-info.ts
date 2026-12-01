@@ -471,12 +471,30 @@ async function main(): Promise<void> {
   } catch (error) {
     console.error('EPA engines part failed:', error);
   }
-  const listed = withCatalog(file, out.catalog ?? []);
   try {
-    out.models = await wikipedia(listed);
+    out.models = await wikipedia(withCatalog(file, out.catalog ?? []));
   } catch (error) {
     console.error('Wikipedia part failed:', error);
   }
+  // A model EPA lists is kept only where it has an article of its own: an
+  // engine size alone is no page. Its engine goes with it.
+  out.catalog = (out.catalog ?? []).filter(
+    (entry) => out.models[vehiclePath(entry.kind, entry.makeSlug, entry.slug)],
+  );
+  const listed = withCatalog(file, out.catalog);
+  const paths = new Set(
+    Object.entries(listed.kinds).flatMap(([kind, makes]) =>
+      (makes ?? []).flatMap((make) =>
+        make.models.map((model) => vehiclePath(kind as VehicleKindSlug, make.slug, model.slug)),
+      ),
+    ),
+  );
+  out.engines = Object.fromEntries(
+    Object.entries(out.engines ?? {}).filter(([path]) => paths.has(path)),
+  );
+  console.log(
+    `Kept: ${out.catalog.length} of EPA's models, with an article; engines for ${Object.keys(out.engines).length} models listed`,
+  );
   // Where a model has no article: its maker's, and a photo from Commons.
   try {
     out.makes = await makerArticles(listed);

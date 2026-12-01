@@ -10,7 +10,6 @@ import VehicleSources from '../components/VehicleSources';
 import { ErrorState } from '../components/ui';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { useFetched } from '../hooks/useFetched';
-import VehicleGlance from '../components/VehicleGlance';
 import VehicleAbout from '../components/VehicleAbout';
 import { sumComplaints } from '../utils/vehicleRecords';
 import { KIND_COPY, modelName, yearSpan } from '../utils/vehicleKinds';
@@ -308,7 +307,7 @@ function WatchButton({
           to="/vehicles"
           className="text-xs text-zinc-400 hover:text-white underline underline-offset-4 decoration-zinc-700"
         >
-          {t('Kept on this device: a new one shows on Motorcycles, RVs and more')}
+          {t('Kept on this device: a new one shows on the Recall check page')}
         </Link>
       )}
     </div>
@@ -442,7 +441,7 @@ export default function VehicleModel({ kind }: { kind: VehicleKindSlug }) {
         <Breadcrumbs
           className="mb-2"
           items={[
-            { label: t('Motorcycles, RVs and more'), to: '/vehicles' },
+            { label: t('Recall check'), to: '/vehicles' },
             { label: t(copy.title), to: `/${kind}` },
             { label: page.make.name, to: page.make.path },
             ...(year
@@ -463,18 +462,14 @@ export default function VehicleModel({ kind }: { kind: VehicleKindSlug }) {
             .join(' · ')}
         </p>
 
-        {/* What it is, first; then its years, and what the records say of it. */}
-        <VehicleAbout page={page} />
-
+        {/* A recall check: its years, then its recalls and what owners report;
+            then what it is, where an open source says. */}
         <YearStrip page={page} year={year} made={!!copy.made} />
-
-        <VehicleGlance page={page} kind={kind} year={year} recalls={recalls} />
 
         <section
           id="recalls"
           className={`mt-8 grid grid-cols-1 gap-x-10 gap-y-10 ${complaints ? 'md:grid-cols-2' : 'max-w-3xl'}`}
         >
-          {complaints && <Complaints page={page} year={year} name={named} />}
           <div className="min-w-0">
             <CountHeading title={t('Recalls in Canada')} count={recalls.length} tone="warn" />
             <p className="text-[13px] text-zinc-400 mt-1 mb-3">
@@ -526,7 +521,10 @@ export default function VehicleModel({ kind }: { kind: VehicleKindSlug }) {
               </button>
             )}
           </div>
+          {complaints && <Complaints page={page} year={year} name={named} />}
         </section>
+
+        <VehicleAbout page={page} />
 
         <BeforeYouBuy kind={kind} make={page.make.name} />
 
