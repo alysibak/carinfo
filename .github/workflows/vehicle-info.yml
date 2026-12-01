@@ -47,7 +47,7 @@ jobs:
 
       # A few thousand requests to Wikipedia's API, one at a time, and one file from NHTSA.
       - name: Collect
-        run: npx tsx server/scripts/build-vehicle-info.ts 2>&1 | tee vehicle-info-report.txt
+        run: npm run build-vehicle-info --workspace=server 2>&1 | tee vehicle-info-report.txt
 
       - name: Push to the vehicle-info branch
         id: push

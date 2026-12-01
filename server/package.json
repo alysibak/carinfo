@@ -13,6 +13,7 @@
     "build-runtime-db": "tsx scripts/build-runtime-database.ts",
     "build-nhtsa-backfill": "tsx scripts/build-nhtsa-backfill.ts --",
     "build-car-photos": "tsx scripts/build-car-photos.ts",
+    "build-vehicle-info": "tsx scripts/build-vehicle-info.ts",
     "build-horsepower": "tsx scripts/build-horsepower-enrichment.ts",
     "reconcile-fuel-types": "tsx scripts/reconcile-fuel-types.ts",
     "backfill-epa-variants": "tsx scripts/backfill-epa-variants.ts",
