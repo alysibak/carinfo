@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { CarDashboard, ClassSpreadMetric } from '../types/car.types';
 import { displayVehicleTitle } from '../utils/trimLabel';
 import { fmtMoney, fmtNumber } from '../i18n/format';
 import { msg, t } from '../i18n';
-import { inSentence, lanes, standing } from '../utils/classSpread';
+import { inSentence, standing } from '../utils/classSpread';
 
 const CU_FT_TO_L = 28.3168;
 
@@ -97,40 +97,20 @@ interface Row {
   rivals: Array<{ name: string; path?: string; value: number }>;
 }
 
-/** Pixels between two dots' centres before one steps into another lane, and between lanes. */
-const DOT_GAP = 14;
-const LANE_STEP = 12;
-
-function Strip({ row, name }: { row: Row; name: string }) {
+/**
+ * One measure: every model of the class as a block, in order from the lowest
+ * figure to the highest, the car's lit; the lowest and highest figures at
+ * the ends; and where the car stands, in words. A rival's block, tapped,
+ * names it. Squares set at their values crowded and overlapped on a phone.
+ */
+function RankBar({ row, name }: { row: Row; name: string }) {
   const [picked, setPicked] = useState<number | null>(null);
-  // The line's width, so dots step aside only where they would really touch.
-  const line = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(340);
-  useEffect(() => {
-    const el = line.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => setWidth(el.clientWidth || 340));
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
   const { car, median, rivals, measure } = row;
-  const all = [car, ...rivals.map((r) => r.value)];
-  let lo = Math.min(...all);
-  let hi = Math.max(...all);
-  const pad = (hi - lo) * 0.08 || Math.abs(hi) * 0.05 || 1;
-  lo -= pad;
-  hi += pad;
-  const at = (v: number) => ((v - lo) / (hi - lo)) * 100;
-  const order = rivals
-    .map((rival, index) => ({ index, x: at(rival.value) }))
-    .sort((a, b) => a.x - b.x);
-  // The car keeps the middle lane: rivals beside it step aside.
-  const laneOf = new Map<number, number>();
-  lanes(
-    order.map((o) => o.x),
-    [[at(car), 0]],
-    (DOT_GAP / width) * 100,
-  ).forEach((lane, i) => laneOf.set(order[i].index, lane));
+  // The car before a rival with the same figure.
+  const blocks = [
+    { index: -1, value: car },
+    ...rivals.map((rival, index) => ({ index, value: rival.value })),
+  ].sort((a, b) => a.value - b.value || a.index - b.index);
   const { side, n } = standing(
     car,
     rivals.map((r) => r.value),
@@ -159,33 +139,35 @@ function Strip({ row, name }: { row: Row; name: string }) {
         <p className="text-sm font-semibold text-white tabular-nums">{measure.show(car)}</p>
       </div>
       {/* For the eye and the pointer; the same figures are listed in words below. */}
-      <div ref={line} aria-hidden className="relative h-14">
-        <div className="absolute inset-x-0 top-1/2 h-px bg-zinc-800" />
-        <div
-          className="absolute top-1/2 h-6 w-px -translate-x-1/2 -translate-y-1/2 bg-zinc-500"
-          style={{ left: `${at(median)}%` }}
-        />
-        {rivals.map((rival, index) => (
-          <span
-            key={rival.name}
-            title={`${rival.name}: ${measure.show(rival.value)}`}
-            onClick={() => setPicked(picked === index ? null : index)}
-            className={`absolute size-2.5 -translate-x-1/2 -translate-y-1/2 cursor-pointer after:absolute after:-inset-1.5 transition-colors duration-150 ${
-              picked === index ? 'bg-white' : 'bg-zinc-500 hover:bg-zinc-200'
-            }`}
-            style={{
-              left: `${at(rival.value)}%`,
-              top: `calc(50% + ${(laneOf.get(index) ?? 0) * LANE_STEP}px)`,
-            }}
-          />
-        ))}
-        <span
-          title={`${name}: ${measure.show(car)}`}
-          className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 bg-accent ring-2 ring-black"
-          style={{ left: `${at(car)}%` }}
-        />
+      <div aria-hidden className="mt-2.5">
+        <div className="flex gap-[3px]">
+          {blocks.map((block) =>
+            block.index === -1 ? (
+              <span
+                key="car"
+                title={`${name}: ${measure.show(car)}`}
+                className="h-3 flex-1 bg-accent shadow-[0_0_12px_rgb(52_211_153/0.45)]"
+              />
+            ) : (
+              <span
+                key={block.index}
+                title={`${rivals[block.index].name}: ${measure.show(block.value)}`}
+                onClick={() => setPicked(picked === block.index ? null : block.index)}
+                className={`relative h-3 flex-1 cursor-pointer after:absolute after:inset-x-0 after:-inset-y-2.5 transition-colors duration-150 ${
+                  picked === block.index ? 'bg-zinc-200' : 'bg-zinc-800 hover:bg-zinc-500'
+                }`}
+              />
+            ),
+          )}
+        </div>
+        <div className="mt-1 flex justify-between gap-3 text-[11px] text-zinc-500 tabular-nums">
+          <span>{measure.show(blocks[0].value)}</span>
+          <span>{measure.show(blocks[blocks.length - 1].value)}</span>
+        </div>
       </div>
-      <p className={`text-[13px] leading-snug min-h-[1.25rem] ${chosen ? 'text-zinc-200' : tone}`}>
+      <p
+        className={`mt-1.5 text-[13px] leading-snug min-h-[1.25rem] ${chosen ? 'text-zinc-200' : tone}`}
+      >
         {chosen ? (
           <>
             {chosen.path ? (
@@ -217,9 +199,9 @@ function Strip({ row, name }: { row: Row; name: string }) {
 
 /**
  * The car among its rivals, measure by measure: every other model of its
- * class in those years as a dot on a line, the car marked, the middle of the
- * class a tick. Where it stands is said in words under each, and every
- * rival's figure is listed, with a link to its page.
+ * class in those years lined up by its figure, the car lit among them. Where
+ * it stands is said in words under each, and every rival's figure is
+ * listed, with a link to its page.
  */
 export default function AgainstRivals({ dashboard }: { dashboard: CarDashboard }) {
   const comparison = dashboard.classComparison;
@@ -262,7 +244,7 @@ export default function AgainstRivals({ dashboard }: { dashboard: CarDashboard }
       </h2>
       <p className="text-sm text-zinc-400 max-w-2xl">
         {t(
-          'The {count} other {class} models from {from} to {to}, each at its typical version: one square each. The {name} is the green one; the tick marks the middle of the class.',
+          'Each bar lines up the {count} other {class} models from {from} to {to}, each at its typical version, from the lowest figure to the highest. The {name} is the green block.',
           {
             count,
             class: inSentence(comparison.className),
@@ -275,7 +257,7 @@ export default function AgainstRivals({ dashboard }: { dashboard: CarDashboard }
 
       <div className="mt-5 grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-5">
         {shown.map((row) => (
-          <Strip key={row.measure.id} row={row} name={name} />
+          <RankBar key={row.measure.id} row={row} name={name} />
         ))}
       </div>
 
@@ -285,7 +267,7 @@ export default function AgainstRivals({ dashboard }: { dashboard: CarDashboard }
             type="button"
             aria-expanded={all}
             onClick={() => setAll((open) => !open)}
-            className="btn-ghost min-h-[44px] -ml-2 text-sm"
+            className="btn-ghost min-h-[44px] -ml-3 text-sm"
           >
             {all
               ? t('Fewer measures')

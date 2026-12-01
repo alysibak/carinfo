@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inSentence, lanes, standing } from './classSpread';
+import { inSentence, standing } from './classSpread';
 
 describe('standing', () => {
   it('says the larger side: more than n, or less than n', () => {
@@ -15,16 +15,6 @@ describe('standing', () => {
 
   it('calls it the middle when as many rivals sit either side', () => {
     expect(standing(5, [4, 5, 6])).toEqual({ side: 'middle', n: 0 });
-  });
-});
-
-describe('lanes', () => {
-  it('lifts a dot that would cover another into the next free lane', () => {
-    expect(lanes([10, 11, 12, 50])).toEqual([0, 1, -1, 0]);
-  });
-
-  it('keeps clear of a dot already placed, such as the car', () => {
-    expect(lanes([20, 60], [[20, 0]])).toEqual([1, 0]);
   });
 });
 

@@ -639,8 +639,8 @@ const fr: Record<string, string> = {
   'typical {value}': 'typique {value}',
   'Against its rivals': 'Face à ses rivaux',
   'How it stacks up': 'Comment il se classe',
-  'The {count} other {class} models from {from} to {to}, each at its typical version: one square each. The {name} is the green one; the tick marks the middle of the class.':
-    'Les {count} autres modèles de la catégorie {class}, de {from} à {to}, chacun dans sa version typique : un carré chacun. La {name} est en vert; le trait marque le milieu de la catégorie.',
+  'Each bar lines up the {count} other {class} models from {from} to {to}, each at its typical version, from the lowest figure to the highest. The {name} is the green block.':
+    'Chaque barre aligne les {count} autres modèles de la catégorie {class}, de {from} à {to}, chacun dans sa version typique, du chiffre le plus bas au plus haut. La {name} est le bloc vert.',
   'Fewer measures': 'Moins de mesures',
   '{count} more: {measures}': '{count} de plus : {measures}',
   'Every rival’s figure': 'Les chiffres de chaque rival',
