@@ -440,6 +440,41 @@ export function vehicleSitemapPages(): Array<{ path: string; latest?: string; le
   return pages;
 }
 
+/** A suggestion for the search box: a make or model past the cars, to open its page. */
+export interface VehicleSuggestion {
+  id: string;
+  label: string;
+  query: string;
+  path: string;
+  vehicle: Pick<VehicleSearchResult, 'kind' | 'type' | 'count' | 'first' | 'last'>;
+}
+
+/**
+ * What the search box offers past the cars as it is typed: a model the query
+ * names whole ("street glide", "f-250"), or a make it begins ("harle" for
+ * Harley-Davidson), the kind with the most models first.
+ */
+export function vehicleSuggestions(query: string, limit = 2): VehicleSuggestion[] {
+  const whole = compact(query);
+  if (whole.length < 3) return [];
+  const found = searchVehicles(query, 12).filter(
+    (r) => r.exact || (r.type === 'make' && compact(r.make).startsWith(whole)),
+  );
+  return found.slice(0, limit).map((r) => ({
+    id: `vehicle:${r.path}`,
+    label: r.type === 'make' ? r.make : `${r.make} ${r.name}`,
+    query: query.trim(),
+    path: r.path,
+    vehicle: {
+      kind: r.kind,
+      type: r.type,
+      count: r.count,
+      ...(r.first != null ? { first: r.first } : {}),
+      ...(r.last != null ? { last: r.last } : {}),
+    },
+  }));
+}
+
 /**
  * The kinds a VIN's vehicle type (NHTSA's decoder: "MOTORCYCLE", "TRAILER",
  * "BUS", "INCOMPLETE VEHICLE") may be among. A car's, none: the car pages

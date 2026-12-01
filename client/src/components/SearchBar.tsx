@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import { LATEST_FULL_MODEL_YEAR } from '@carinfo/config/model-years';
 import * as api from '../services/api';
 import { SITE_SEARCH_ATTR } from '../hooks/useSlashToSearch';
 import type { SearchSuggestion } from '../services/api';
+import { KIND_COPY, modelName, yearSpan } from '../utils/vehicleKinds';
+import { t, tp } from '../i18n';
 
 interface SearchBarProps {
   value: string;
@@ -27,6 +30,29 @@ interface ListPosition {
   maxHeight: number;
 }
 
+/** A suggestion's name: a make past the cars reads "Harley-Davidson motorcycles". */
+function suggestionLabel(s: SearchSuggestion): string {
+  if (!s.vehicle) return s.label;
+  return s.vehicle.type === 'make'
+    ? t(KIND_COPY[s.vehicle.kind].ofMake, { make: s.label })
+    : modelName(s.label);
+}
+
+/** Under it: the kind, the years and the recalls, for a make or model past the cars. */
+function suggestionSublabel(s: SearchSuggestion): string | undefined {
+  const v = s.vehicle;
+  if (!v) return s.sublabel;
+  return [
+    v.type === 'model' ? t(KIND_COPY[v.kind].title) : null,
+    v.first != null && v.last != null ? yearSpan(v.first, v.last) : null,
+    v.type === 'make'
+      ? tp(v.count, '{count} model', '{count} models')
+      : tp(v.count, '{count} recall', '{count} recalls'),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
 const LIST_MAX_HEIGHT = 320;
 const LIST_GAP = 8;
 const VIEWPORT_MARGIN = 8;
@@ -44,6 +70,7 @@ export default function SearchBar({
   siteSearch = false,
 }: SearchBarProps) {
   const listId = useId();
+  const navigate = useNavigate();
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
@@ -123,10 +150,15 @@ export default function SearchBar({
   }, [open, listId, updateListPosition]);
 
   const pickSuggestion = (s: SearchSuggestion) => {
-    onChange(s.query);
-    onSubmit(s.query);
     setOpen(false);
     inputRef.current?.blur();
+    // A motorcycle, trailer or F-250: its own page, past the cars.
+    if (s.path) {
+      navigate(s.path);
+      return;
+    }
+    onChange(s.query);
+    onSubmit(s.query);
   };
 
   const handleSubmit = () => {
@@ -264,8 +296,10 @@ export default function SearchBar({
                 index === activeIndex ? 'bg-zinc-800' : 'hover:bg-zinc-900'
               }`}
             >
-              <p className="text-sm font-semibold text-white">{s.label}</p>
-              {s.sublabel && <p className="text-xs text-zinc-400 mt-0.5">{s.sublabel}</p>}
+              <p className="text-sm font-semibold text-white">{suggestionLabel(s)}</p>
+              {suggestionSublabel(s) && (
+                <p className="text-xs text-zinc-400 mt-0.5">{suggestionSublabel(s)}</p>
+              )}
             </button>
           </li>
         ))}

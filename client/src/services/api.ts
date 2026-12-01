@@ -162,6 +162,9 @@ export interface SearchSuggestion {
   label: string;
   sublabel?: string;
   query: string;
+  /** A make or model past the cars: picked, it opens this page. */
+  path?: string;
+  vehicle?: Pick<VehicleSearchResult, 'kind' | 'type' | 'count' | 'first' | 'last'>;
 }
 
 export async function getSearchSuggestions(

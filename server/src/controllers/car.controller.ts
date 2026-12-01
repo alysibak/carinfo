@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import { HttpError } from '../middleware/error-handler.js';
 import * as carService from '../services/car.service.js';
+import { vehicleSuggestions } from '../services/vehicles.service.js';
 import * as dashboardService from '../services/dashboard.service.js';
 import * as collectionsService from '../services/collections.service.js';
 import { parseRegionId } from '../config/regional-assumptions.js';
@@ -71,7 +72,14 @@ export function getSearchSuggestions(req: Request, res: Response, next: NextFunc
     const limitRaw = req.query.limit != null ? Number(req.query.limit) : 8;
     const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 20) : 8;
     const suggestions = carService.getSearchSuggestions(q, limit);
-    res.json({ success: true, data: suggestions });
+    // A motorcycle, trailer or F-250 the query names, after the first two
+    // car suggestions: its page, past the cars.
+    const others = vehicleSuggestions(q, 2);
+    const at = Math.min(2, suggestions.length);
+    res.json({
+      success: true,
+      data: [...suggestions.slice(0, at), ...others, ...suggestions.slice(at)],
+    });
   } catch (error) {
     next(error);
   }

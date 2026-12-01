@@ -11,6 +11,7 @@ import {
   newestVehicleRecalls,
   searchVehicles,
   vehicleForVin,
+  vehicleSuggestions,
   vehicleSitemapPages,
 } from './vehicles.service.js';
 
@@ -180,6 +181,20 @@ describe('other vehicles API', () => {
     expect(missing.status).toBe(404);
     expect(missing.body.success).toBe(false);
     expect((await request(app).get('/api/vehicles/cars')).status).toBe(404);
+  });
+
+  it('offers a make or model past the cars in the search box’s suggestions', async () => {
+    expect(vehicleSuggestions('harle')[0]).toMatchObject({
+      label: 'Harley-Davidson',
+      path: '/motorcycles/harley-davidson',
+      vehicle: { kind: 'motorcycles', type: 'make' },
+    });
+    expect(vehicleSuggestions('ci')).toEqual([]);
+    const res = await request(app).get('/api/cars/search/suggestions?q=street%20glide');
+    expect(res.status).toBe(200);
+    expect(res.body.data.map((s: { path?: string }) => s.path)).toContain(
+      '/motorcycles/harley-davidson/street-glide',
+    );
   });
 
   it('searches by name', async () => {
