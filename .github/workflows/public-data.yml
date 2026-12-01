@@ -29,7 +29,7 @@ on:
   workflow_dispatch:
     inputs:
       parts:
-        description: 'Parts to fetch, space-separated (all, recalls, complaints, investigations, bulletins, canada-recalls, fuel-prices, nrcan, canadian-specs, nhtsa-ratings); the rest keep their last files'
+        description: 'Parts to fetch, space-separated (all, recalls, complaints, investigations, bulletins, canada-recalls, consumer-recalls, fuel-prices, nrcan, canadian-specs, nhtsa-ratings); the rest keep their last files'
         default: all
 
 concurrency:
@@ -50,7 +50,7 @@ env:
   # The schedule fetches everything. A push, to try a change to the fetching,
   # skips NHTSA's star ratings, which take three hours; they keep the last
   # run's file.
-  PARTS: ${{ inputs.parts || (github.event_name == 'push' && 'recalls complaints investigations bulletins canada-recalls fuel-prices nrcan canadian-specs') || 'all' }}
+  PARTS: ${{ inputs.parts || (github.event_name == 'push' && 'recalls complaints investigations bulletins canada-recalls consumer-recalls fuel-prices nrcan canadian-specs') || 'all' }}
 
 jobs:
   fetch:
@@ -153,6 +153,13 @@ jobs:
         if: env.PARTS == 'all' || contains(format(' {0} ', env.PARTS), ' canada-recalls ')
         continue-on-error: true
         run: $FETCH canada-recalls 2>&1 | tee -a ../public-data-report.txt
+
+      # Health Canada's consumer product recalls (e-bikes, e-scooters and
+      # their batteries), with the government's other recalls and alerts.
+      - name: Recalls and safety alerts
+        if: env.PARTS == 'all' || contains(format(' {0} ', env.PARTS), ' consumer-recalls ')
+        continue-on-error: true
+        run: $FETCH consumer-recalls 2>&1 | tee -a ../public-data-report.txt
 
       - name: Statistics Canada pump prices
         if: env.PARTS == 'all' || contains(format(' {0} ', env.PARTS), ' fuel-prices ')

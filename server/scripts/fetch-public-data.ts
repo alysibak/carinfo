@@ -662,6 +662,58 @@ async function canadaRecalls(): Promise<void> {
   console.log('Done: Transport Canada recall files');
 }
 
+/**
+ * The Government of Canada's recalls and safety alerts, as open.canada.ca
+ * lists them: Health Canada's consumer products (e-bikes, e-scooters and
+ * their batteries among them) beside the food, health and vehicle recalls.
+ * Each English JSON or CSV file is kept gzipped, with its first lines in the
+ * probe for a look at its fields before anything is built from it.
+ */
+async function consumerRecalls(): Promise<void> {
+  const search = await getJson<{ result: { results: CkanPackage[] } }>(
+    `${CKAN}/package_search?q=${encodeURIComponent('recalls and safety alerts')}&rows=20`,
+  );
+  probe(
+    'consumer-recalls-search.json',
+    search.result.results.map((p) => ({
+      id: p.id,
+      title: p.title,
+      organization: p.organization?.title,
+      resources: p.resources.map((r) => ({
+        name: r.name,
+        format: r.format,
+        url: r.url,
+        size: r.size,
+        language: r.language,
+      })),
+    })),
+  );
+  const dataset =
+    search.result.results.find((p) => /^recalls and safety alerts/i.test(p.title)) ??
+    search.result.results.find((p) => /recalls? and safety alerts?/i.test(p.title));
+  if (!dataset) throw new Error('No recalls and safety alerts dataset found on open.canada.ca');
+  console.log(`Recalls and safety alerts: ${dataset.title} (${dataset.id})`);
+  const dir = join(OUT, 'consumer-recalls');
+  mkdirSync(dir, { recursive: true });
+  let files = 0;
+  for (const resource of dataset.resources) {
+    if (!/json|csv/i.test(resource.format ?? '')) continue;
+    if (resource.language?.length && !resource.language.includes('en')) continue;
+    const name = decodeURIComponent(basename(new URL(resource.url).pathname)) || 'recalls.json';
+    try {
+      const body = await fetchBuffer(resource.url, 600_000);
+      writeFileSync(join(dir, `${name}.gz`), gzipSync(body, { level: 9 }));
+      probe(`consumer-recalls-${name}.txt`, body.toString('utf8').slice(0, 6000));
+      console.log(`  ${name}: ${(body.length / 1e6).toFixed(1)} MB`);
+      files++;
+    } catch (err) {
+      console.log(`  ${name}: not fetched (${err instanceof Error ? err.message : String(err)})`);
+    }
+  }
+  if (!files) throw new Error('No recalls and safety alerts file fetched');
+  console.log(`Done: ${files} recalls and safety alerts files`);
+}
+
 /** Statistics Canada table 18-10-0001-01: monthly pump prices by city, cents a litre. */
 async function fuelPrices(): Promise<void> {
   const zipPath = join(OUT, 'statcan-18100001.zip');
@@ -720,6 +772,7 @@ const parts: Record<string, () => Promise<void>> = {
   investigations: () => investigations(files[0], files[1]),
   bulletins: () => bulletins(files[0], files[1]),
   'canada-recalls': canadaRecalls,
+  'consumer-recalls': consumerRecalls,
   'fuel-prices': fuelPrices,
   nrcan,
 };
