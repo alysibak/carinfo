@@ -25,6 +25,25 @@ const CAR_SHORTCUTS = [
   { to: '/home?sort=relevance&fuel=hybrid', label: msg('Hybrids') },
 ];
 
+/** The ways in beside the search box. */
+const WAYS_IN = [
+  {
+    to: '/vin',
+    title: msg('Check a VIN'),
+    note: msg('Scan or type it to see the exact car, its recalls and whether the work was done.'),
+  },
+  {
+    to: '/find',
+    title: msg('Help me choose a car'),
+    note: msg('Three questions: what it carries, what it runs on, how new.'),
+  },
+  {
+    to: '/vehicles',
+    title: msg('Not a car? Check its recalls'),
+    note: msg('Motorcycles, RVs, trailers, ATVs, snowmobiles, car seats and tires'),
+  },
+];
+
 export default function Landing() {
   const lastSearch = useLastSearchStore((state) => state.search);
   const lastSearchLabel = useLastSearchStore((state) => state.label);
@@ -106,29 +125,21 @@ export default function Landing() {
                   placeholder={t('Make, model, or VIN')}
                   siteSearch
                 />
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <Link to="/vin" className="btn-secondary min-h-[44px]">
-                    {t('Check a VIN')}
+                {lastSearch && lastSearchLabel && (
+                  <Link
+                    to={`/home${lastSearch}`}
+                    className="mt-2 text-sm text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-600 min-h-[44px] inline-flex items-center"
+                  >
+                    {t('Your last search: {label}', { label: lastSearchLabel })}
                   </Link>
-                  <Link to="/find" className="btn-secondary min-h-[44px]">
-                    {t('Help me choose a car')}
-                  </Link>
-                  {lastSearch && lastSearchLabel && (
-                    <Link
-                      to={`/home${lastSearch}`}
-                      className="text-sm text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-600 min-h-[44px] inline-flex items-center px-1"
-                    >
-                      {t('Your last search: {label}', { label: lastSearchLabel })}
-                    </Link>
-                  )}
-                </div>
+                )}
               </div>
             </div>
 
-            {/* Cars by shape and power, a tap from the box; and the one way to the rest. */}
+            {/* Cars by shape and power, a tap from the box. */}
             <nav
               aria-label={t('Browse cars')}
-              className="mt-10 md:mt-12 animate-hero-rise [animation-delay:100ms]"
+              className="mt-8 md:mt-10 animate-hero-rise [animation-delay:100ms]"
             >
               <h2 className="eyebrow mb-3">{t('Or browse cars')}</h2>
               <ul className="flex flex-wrap gap-2">
@@ -148,23 +159,29 @@ export default function Landing() {
                   </Link>
                 </li>
               </ul>
-              <Link
-                to="/vehicles"
-                className="mt-6 flex items-center justify-between gap-4 p-4 border border-zinc-800 bg-zinc-950/70 hover:border-zinc-600 transition-colors max-w-2xl"
-              >
-                <span className="min-w-0">
-                  <span className="block text-[15px] font-semibold text-white">
-                    {t('Not a car? Check its recalls')}
-                  </span>
-                  <span className="block mt-0.5 text-[13px] text-zinc-400 leading-snug">
-                    {t('Motorcycles, RVs, trailers, ATVs, snowmobiles, car seats and tires')}
-                  </span>
-                </span>
-                <span aria-hidden className="text-zinc-500 shrink-0">
-                  →
-                </span>
-              </Link>
             </nav>
+
+            {/* The other ways in, side by side and alike: they were two buttons
+                and a card, each its own shape. */}
+            <ul className="mt-10 md:mt-12 grid grid-cols-1 md:grid-cols-3 gap-2 animate-hero-rise [animation-delay:120ms]">
+              {WAYS_IN.map((way) => (
+                <li key={way.to} className="min-w-0">
+                  <Link to={way.to} className="choice-tile h-full">
+                    <span className="min-w-0">
+                      <span className="block text-[15px] font-semibold text-white">
+                        {t(way.title)}
+                      </span>
+                      <span className="block mt-0.5 text-[13px] text-zinc-400 leading-snug">
+                        {t(way.note)}
+                      </span>
+                    </span>
+                    <span aria-hidden className="text-zinc-500 shrink-0">
+                      →
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 

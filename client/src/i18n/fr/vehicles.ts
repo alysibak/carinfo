@@ -379,6 +379,10 @@ const fr: Record<string, string> = {
     'Motos, VR, caravanes, VTT, motoneiges, sièges d’auto, pneus et plus, {count} modèles : leurs rappels au Canada, ce que signalent les propriétaires, et une alerte quand un nouveau rappel arrive.',
   'Motorcycles, RVs, trailers, ATVs, snowmobiles, car seats, tires and more: their recalls in Canada, what owners report, and an alert when a new recall comes.':
     'Motos, VR, caravanes, VTT, motoneiges, sièges d’auto, pneus et plus : leurs rappels au Canada, ce que signalent les propriétaires, et une alerte quand un nouveau rappel arrive.',
+  'Scan or type it to see the exact car, its recalls and whether the work was done.':
+    'Numérisez-le ou tapez-le pour voir le véhicule exact, ses rappels et si les travaux ont été faits.',
+  'Three questions: what it carries, what it runs on, how new.':
+    'Trois questions : ce qu’il transporte, son énergie, son âge.',
 };
 
 export default fr;
