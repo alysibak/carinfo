@@ -24,6 +24,7 @@ import { fileURLToPath } from 'url';
 import { parse } from 'csv-parse/sync';
 import { vehiclePath, type VehicleKindSlug } from '../src/shared/vehicle-kinds.js';
 import type {
+  VehicleCatalogModel,
   VehicleEngineFacts,
   VehicleInfoFile,
   VehicleModelInfo,
@@ -34,10 +35,12 @@ import type { PhotoImage } from '../src/utils/car-photos.js';
 import { fetchBuffer, fetchText } from './lib/fetch.js';
 import {
   EPA_CERT_PAGE,
+  buildCatalog,
   certLinks,
   engineRows,
   matchEngines,
   sheetRows,
+  sourceOf,
   type DataLink,
   type EngineRow,
 } from './lib/epa-engines.js';
@@ -80,9 +83,15 @@ const SEARCH_KINDS = new Set<VehicleKindSlug>([
   'heavy-duty',
   'buses',
 ]);
-/** NHTSA's Uniform Tire Quality Grading on data.transportation.gov, as CSV. */
-const UTQGS_CSV =
-  'https://data.transportation.gov/api/views/rfqx-2vcg/rows.csv?accessType=DOWNLOAD';
+/**
+ * NHTSA's Uniform Tire Quality Grading on data.transportation.gov, as CSV:
+ * its two listings, by the export and the query routes, the first that
+ * answers with the grades.
+ */
+const UTQGS_CSVS = ['rfqx-2vcg', '7wch-zrff'].flatMap((id) => [
+  `https://data.transportation.gov/resource/${id}.csv?$limit=2000000`,
+  `https://data.transportation.gov/api/views/${id}/rows.csv?accessType=DOWNLOAD`,
+]);
 const UNNAMED = '(model not named)';
 
 const compact = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -220,15 +229,26 @@ function column(headers: string[], ...patterns: RegExp[]): string | undefined {
  * range across its sizes, and the traction and temperature grades it has.
  */
 async function tireGrades(file: VehiclesFile): Promise<Record<string, VehicleTireGrades>> {
-  const csv = await fetchText(UTQGS_CSV, 300_000);
-  const rows = parse(csv, { columns: true, skip_empty_lines: true, bom: true }) as Record<
-    string,
-    string
-  >[];
-  console.log(`UTQGS: ${rows.length} rows; columns: ${Object.keys(rows[0] ?? {}).join(', ')}`);
-  const out = matchTireGrades(rows, file);
-  console.log(`Done: NHTSA tire grades for ${Object.keys(out).length} tire lines on file`);
-  return out;
+  for (const url of UTQGS_CSVS) {
+    try {
+      const csv = await fetchText(url, 300_000);
+      const rows = parse(csv, {
+        columns: true,
+        skip_empty_lines: true,
+        bom: true,
+        relax_column_count: true,
+      }) as Record<string, string>[];
+      const columns = Object.keys(rows[0] ?? {});
+      console.log(`UTQGS: ${url}: ${rows.length} rows; columns: ${columns.join(', ')}`);
+      if (!columns.some((c) => /tread/i.test(c))) continue;
+      const out = matchTireGrades(rows, file);
+      console.log(`Done: NHTSA tire grades for ${Object.keys(out).length} tire lines on file`);
+      return out;
+    } catch (error) {
+      console.log(`UTQGS: ${url} failed: ${(error as Error).message}`);
+    }
+  }
+  throw new Error('UTQGS: no listing answered with the grades');
 }
 
 /** NHTSA's rows by tire line, matched to the tire lines on file by brand and line. */
@@ -306,7 +326,10 @@ export function matchTireGrades(
  * EPA's engine records for motorcycles and recreational vehicles, matched to
  * the models on file: the page's files, and those of the pages it sends to.
  */
-async function epaEngines(file: VehiclesFile): Promise<Record<string, VehicleEngineFacts>> {
+async function epaEngines(file: VehiclesFile): Promise<{
+  engines: Record<string, VehicleEngineFacts>;
+  catalog: VehicleCatalogModel[];
+}> {
   const { files, pages } = certLinks(await fetchText(EPA_CERT_PAGE, 120_000));
   for (const page of pages.slice(0, 8)) {
     try {
@@ -329,7 +352,7 @@ async function epaEngines(file: VehiclesFile): Promise<Record<string, VehicleEng
     }
     try {
       const sheet = await sheetRows(await fetchBuffer(link.url, 300_000), link.url);
-      const read = engineRows(sheet);
+      const read = engineRows(sheet, sourceOf(link));
       console.log(
         `EPA: ${link.url}: ${sheet.length} rows, ${read.length} engines; columns: ${Object.keys(sheet[0] ?? {}).join(' | ')}`,
       );
@@ -338,11 +361,18 @@ async function epaEngines(file: VehiclesFile): Promise<Record<string, VehicleEng
       console.log(`EPA: ${link.url} failed: ${(error as Error).message}`);
     }
   }
-  const out = matchEngines(rows, file);
+  const engines = matchEngines(rows, file);
   console.log(
-    `Done: EPA engine sizes for ${Object.keys(out).length} models, from ${rows.length} certificates`,
+    `Done: EPA engine sizes for ${Object.keys(engines).length} models, from ${rows.length} certificates`,
   );
-  return out;
+  // Every model EPA certified, recalled or not: those not on file join the list.
+  const catalog = buildCatalog(rows, file);
+  const byKind = new Map<string, number>();
+  for (const model of catalog.models) byKind.set(model.kind, (byKind.get(model.kind) ?? 0) + 1);
+  console.log(
+    `Done: EPA catalog, ${catalog.models.length} more models (${[...byKind].map(([kind, n]) => `${kind} ${n}`).join(', ')}), ${new Set(catalog.models.map((m) => `${m.kind}|${m.makeSlug}`)).size} makes`,
+  );
+  return { engines: { ...catalog.engines, ...engines }, catalog: catalog.models };
 }
 
 async function main(): Promise<void> {
@@ -366,7 +396,9 @@ async function main(): Promise<void> {
     console.error('Tire grades part failed:', error);
   }
   try {
-    out.engines = await epaEngines(file);
+    const epa = await epaEngines(file);
+    out.engines = epa.engines;
+    out.catalog = epa.catalog;
     out.engineSource = EPA_CERT_PAGE;
   } catch (error) {
     console.error('EPA engines part failed:', error);

@@ -1,16 +1,23 @@
 /**
  * EPA's certification records for highway motorcycles and recreational
  * vehicles (off-highway motorcycles, ATVs, utility vehicles, snowmobiles):
- * each engine a maker certified, by model year, with its displacement and
- * the models it goes in, as EPA's spreadsheets give them. Public domain.
- * Read for scripts/build-vehicle-info.ts: the engine size of each model on
- * file. The page and its files are found as EPA lays them out on the day,
- * and the columns by the words their headers use.
+ * each engine a maker certified, by model year, with its displacement, its
+ * cylinders and fuel system, and the models it goes in, as EPA's
+ * spreadsheets give them. Public domain. Read for
+ * scripts/build-vehicle-info.ts: the engine of each model on file, and the
+ * models EPA certified that have no recall on file, so the site lists every
+ * one. The page and its files are found as EPA lays them out on the day, and
+ * the columns by the words their headers use.
  */
 import ExcelJS from 'exceljs';
 import { parse } from 'csv-parse/sync';
-import { vehiclePath, type VehicleKindSlug } from '../../src/shared/vehicle-kinds.js';
-import type { VehicleEngineFacts, VehiclesFile } from '../../src/types/vehicle.types.js';
+import { vehiclePath, vehicleSlug, type VehicleKindSlug } from '../../src/shared/vehicle-kinds.js';
+import type {
+  VehicleCatalogModel,
+  VehicleEngineFacts,
+  VehiclesFile,
+} from '../../src/types/vehicle.types.js';
+import { prettyMake, prettyName } from './vehicle-names.js';
 
 export const EPA_CERT_PAGE =
   'https://www.epa.gov/compliance-and-fuel-economy-data/annual-certification-data-vehicles-engines-and-equipment';
@@ -28,6 +35,20 @@ export interface DataLink {
   url: string;
   text: string;
   group: 'motorcycles' | 'recreational';
+}
+
+/** Which of EPA's files a row is from: its kind of vehicle, before a maker's models say more. */
+export type EngineSource = 'highway' | 'offroad' | 'snowmobile';
+
+const DEFAULT_KIND: Record<EngineSource, VehicleKindSlug> = {
+  highway: 'motorcycles',
+  offroad: 'off-road',
+  snowmobile: 'snowmobiles',
+};
+
+export function sourceOf(link: DataLink): EngineSource {
+  if (/snowmobile/i.test(`${link.text} ${link.url}`)) return 'snowmobile';
+  return link.group === 'recreational' ? 'offroad' : 'highway';
 }
 
 const decode = (text: string) =>
@@ -102,7 +123,7 @@ function cellText(value: ExcelJS.CellValue): string {
   return String(value);
 }
 
-const HEADER_WORDS = /manufacturer|model|displacement|engine\s*family|make/i;
+const HEADER_WORDS = /manufacturer|model|displac|engine\s*family|make/i;
 
 /**
  * Every sheet's rows, keyed by its header: the first row of the first twenty
@@ -149,14 +170,20 @@ export async function sheetRows(buffer: Buffer, name: string): Promise<Record<st
 }
 
 export interface EngineRow {
+  source: EngineSource;
   maker: string;
   /** The models the row names, as EPA writes them. */
   models: string[];
   year: number | null;
-  /** Displacement, cubic centimetres. */
-  cc: number;
+  /** Displacements, cubic centimetres: an engine family may hold several. */
+  ccs: number[];
   /** "ATV", "Snowmobile", "Class III"…, where the file says. */
   type?: string;
+  cylinders?: number;
+  /** "4-Stroke", "2-Stroke". */
+  cycle?: string;
+  /** "Fuel Injection", "Carburetor". */
+  fuelSystem?: string;
 }
 
 function column(headers: string[], ...patterns: RegExp[]): string | undefined {
@@ -167,42 +194,71 @@ function column(headers: string[], ...patterns: RegExp[]): string | undefined {
   return undefined;
 }
 
-/** The rows of one file, read for their maker, models, year and displacement. */
-export function engineRows(rows: Record<string, string>[]): EngineRow[] {
+/** "1,746" and "649, 650" alike: every displacement in a cell, in cubic centimetres. */
+function displacements(text: string, litres: boolean): number[] {
+  const numbers = (text.replace(/(\d),(\d{3})(?!\d)/g, '$1$2').match(/\d+(?:\.\d+)?/g) ?? []).map(
+    Number,
+  );
+  return numbers
+    .map((n) => Math.round(litres || n < 15 ? n * 1000 : n))
+    .filter((cc) => cc >= 20 && cc <= 3000);
+}
+
+/** A value as a page writes it: "FUEL INJECTION" → "Fuel injection". */
+function plainWords(text: string | undefined): string | undefined {
+  const value = text?.replace(/\s+/g, ' ').trim();
+  if (!value || /^(?:n\/?a|none|-|0)$/i.test(value)) return undefined;
+  if (/[a-z]/.test(value)) return value;
+  return value.charAt(0) + value.slice(1).toLowerCase();
+}
+
+/** The rows of one file, read for their maker, models, year and engine. */
+export function engineRows(rows: Record<string, string>[], source: EngineSource): EngineRow[] {
   const headers = [...new Set(rows.slice(0, 50).flatMap((row) => Object.keys(row)))];
-  const makerCol = column(headers, /manufacturer/i, /^mfr/i, /company/i, /^make$/i);
+  const makerCol = column(headers, /manufacturer\s*name/i, /manufacturer/i, /^mfr/i, /company/i);
   const modelCol = column(
     headers,
+    /models?\s*certified/i,
     /model\s*name/i,
     /^models?$/i,
     /vehicle\s*models?/i,
-    /model(?!\s*year)/i,
+    /major\s*applications/i,
   );
   const yearCol = column(headers, /model\s*year/i, /^my$/i, /^year$/i);
-  const ccCol = column(headers, /displacement/i, /engine\s*size/i, /\bcc\b/i, /cubic/i);
-  const typeCol = column(headers, /vehicle\s*type/i, /equipment\s*type/i, /category/i, /class/i);
+  // EPA writes "Displacment(s)" for the engine family's; its test vehicle's says "cc".
+  const ccCol = column(headers, /^engine\s*displac/i, /displac/i, /engine\s*size/i, /\bcc\b/i);
+  const typeCol = column(headers, /^category$/i, /vehicle\s*type/i, /equipment\s*type/i, /class/i);
+  const cylCol = column(headers, /cylinders/i);
+  const cycleCol = column(headers, /combustion\s*cycle/i, /engine\s*cycle/i);
+  const fuelSystemCol = column(headers, /fuel\s*system/i);
   if (!makerCol || !ccCol) return [];
-  const litres = /lit(?:er|re)|\(l\)|\bl\b/i.test(ccCol) && !/\bcc\b|cubic\s*cent/i.test(ccCol);
+  const litres = /lit(?:er|re)|\(l\)/i.test(ccCol);
   const out: EngineRow[] = [];
   for (const row of rows) {
     const maker = row[makerCol]?.trim();
-    const raw = Number.parseFloat((row[ccCol] ?? '').replace(/,/g, ''));
-    if (!maker || !Number.isFinite(raw) || raw <= 0) continue;
-    const cc = Math.round(litres || raw < 15 ? raw * 1000 : raw);
-    if (cc < 20 || cc > 3000) continue;
+    const ccs = displacements(row[ccCol] ?? '', litres);
+    if (!maker || !ccs.length) continue;
     const year = yearCol ? Number.parseInt(row[yearCol] ?? '', 10) : Number.NaN;
     const models = modelCol
       ? (row[modelCol] ?? '')
           .split(/[,;\n/]|\s{2,}/)
-          .map((m) => m.trim())
+          .map((m) => m.replace(/\s+/g, ' ').trim())
           .filter((m) => m.length >= 2 && m.length <= 60)
       : [];
+    const cylinders = cylCol ? Number.parseInt(row[cylCol] ?? '', 10) : Number.NaN;
+    const type = typeCol ? plainWords(row[typeCol]) : undefined;
+    const cycle = cycleCol ? plainWords(row[cycleCol]) : undefined;
+    const fuelSystem = fuelSystemCol ? plainWords(row[fuelSystemCol]) : undefined;
     out.push({
+      source,
       maker,
       models,
       year: Number.isFinite(year) && year > 1990 && year < 2100 ? year : null,
-      cc,
-      ...(typeCol && row[typeCol]?.trim() ? { type: row[typeCol].trim() } : {}),
+      ccs,
+      ...(type ? { type } : {}),
+      ...(Number.isFinite(cylinders) && cylinders > 0 && cylinders <= 12 ? { cylinders } : {}),
+      ...(cycle ? { cycle } : {}),
+      ...(fuelSystem ? { fuelSystem } : {}),
     });
   }
   return out;
@@ -218,12 +274,9 @@ const MAKER_NAMES: Record<string, string[]> = {
   indianmotorcycle: ['polaris', 'indian'],
   indian: ['polaris', 'indian'],
   slingshot: ['polaris'],
-  ranger: ['polaris'],
-  rzr: ['polaris'],
   cfmoto: ['cfmoto', 'zhejiangcfmoto'],
   gasgas: ['ktm', 'gasgas'],
   husqvarna: ['ktm', 'husqvarna'],
-  textron: ['arcticcat', 'textron'],
   arcticcat: ['arcticcat', 'textron'],
 };
 
@@ -253,12 +306,40 @@ function modelMatches(names: string[], epaModels: string[]): boolean {
   });
 }
 
-/** Each model on file of the kinds EPA certifies, with the engine sizes and years EPA lists for it. */
-export function matchEngines(
-  rows: EngineRow[],
-  file: VehiclesFile,
-): Record<string, VehicleEngineFacts> {
-  const out: Record<string, VehicleEngineFacts> = {};
+const mostOf = <T>(values: T[]): T | undefined => {
+  const counts = new Map<T, number>();
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
+  return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0];
+};
+
+/** What a model's rows say of its engine. */
+function engineFacts(hits: EngineRow[]): VehicleEngineFacts {
+  const sizes = hits.flatMap((row) => row.ccs);
+  const years = hits.map((row) => row.year).filter((y): y is number => y != null);
+  const types = [...new Set(hits.map((row) => row.type).filter(Boolean))] as string[];
+  const cylinders = mostOf(hits.map((row) => row.cylinders).filter((c): c is number => c != null));
+  const cycle = mostOf(hits.map((row) => row.cycle).filter((c): c is string => !!c));
+  const fuelSystem = mostOf(hits.map((row) => row.fuelSystem).filter((f): f is string => !!f));
+  return {
+    cc: [Math.min(...sizes), Math.max(...sizes)],
+    ...(years.length ? { years: [Math.min(...years), Math.max(...years)] } : {}),
+    ...(types.length === 1 ? { type: types[0] } : {}),
+    ...(cylinders ? { cylinders } : {}),
+    ...(cycle ? { cycle } : {}),
+    ...(fuelSystem ? { fuelSystem } : {}),
+    certificates: hits.length,
+  };
+}
+
+interface Match {
+  kind: VehicleKindSlug;
+  make: { name: string; slug: string };
+  path: string;
+  hits: EngineRow[];
+}
+
+function matches(rows: EngineRow[], file: VehiclesFile): Match[] {
+  const out: Match[] = [];
   const named = rows.filter((row) => row.models.length);
   for (const kind of ENGINE_KINDS) {
     for (const make of file.kinds[kind] ?? []) {
@@ -268,18 +349,142 @@ export function matchEngines(
         const names = ourNames(model.name, model.aka);
         if (!names.length) continue;
         const hits = ofMake.filter((row) => modelMatches(names, row.models));
-        if (!hits.length) continue;
-        const sizes = hits.map((row) => row.cc);
-        const years = hits.map((row) => row.year).filter((y): y is number => y != null);
-        const types = [...new Set(hits.map((row) => row.type).filter(Boolean))] as string[];
-        out[vehiclePath(kind, make.slug, model.slug)] = {
-          cc: [Math.min(...sizes), Math.max(...sizes)],
-          ...(years.length ? { years: [Math.min(...years), Math.max(...years)] } : {}),
-          ...(types.length === 1 ? { type: types[0] } : {}),
-          certificates: hits.length,
-        };
+        if (hits.length) {
+          out.push({
+            kind,
+            make: { name: make.name, slug: make.slug },
+            path: vehiclePath(kind, make.slug, model.slug),
+            hits,
+          });
+        }
       }
     }
   }
   return out;
+}
+
+/** Each model on file of the kinds EPA certifies, with the engine EPA lists for it. */
+export function matchEngines(
+  rows: EngineRow[],
+  file: VehiclesFile,
+): Record<string, VehicleEngineFacts> {
+  const out: Record<string, VehicleEngineFacts> = {};
+  for (const match of matches(rows, file)) out[match.path] = engineFacts(match.hits);
+  return out;
+}
+
+/** Names that are not a model's: "N/A", "All models", "See attached". */
+const NOT_A_MODEL = /^(?:n\/?a|none|all(?:\s+models?)?|various|tbd|same|models?|see\b.*|\d)$/i;
+
+/** "HONDA CRF450R" under Honda → "CRF450R": the make's own name off the front. */
+function withoutMake(name: string, make: string): string {
+  const key = compact(make);
+  const words = name.split(/\s+/);
+  let acc = '';
+  for (let i = 0; i < words.length - 1; i += 1) {
+    acc += compact(words[i]);
+    if (acc === key) return words.slice(i + 1).join(' ');
+    if (!key.startsWith(acc)) break;
+  }
+  return name;
+}
+
+/**
+ * The models EPA certified that are not on file, each under the make and kind
+ * its maker's models on file are under ("BRP" snowmobiles under Ski-Doo, its
+ * ATVs under Can-Am; one whose name begins as a make's model does goes with
+ * that make), or else under the maker's own name and the kind its file is
+ * for; with the engine EPA lists for each.
+ */
+export function buildCatalog(
+  rows: EngineRow[],
+  file: VehiclesFile,
+): { models: VehicleCatalogModel[]; engines: Record<string, VehicleEngineFacts> } {
+  const found = matches(rows, file);
+  // Where each of EPA's makers' models on file are, by its file: the make and kind.
+  const homes = new Map<
+    string,
+    Map<string, { kind: VehicleKindSlug; name: string; slug: string; n: number }>
+  >();
+  for (const match of found) {
+    for (const row of match.hits) {
+      const key = `${row.source}|${compact(row.maker)}`;
+      const byHome = homes.get(key) ?? new Map();
+      homes.set(key, byHome);
+      const home = `${match.kind}|${match.make.slug}`;
+      const entry = byHome.get(home) ?? { kind: match.kind, ...match.make, n: 0 };
+      entry.n += 1;
+      byHome.set(home, entry);
+    }
+  }
+  const makeRecord = (kind: VehicleKindSlug, slug: string) =>
+    (file.kinds[kind] ?? []).find((make) => make.slug === slug);
+  const firstWord = (name: string) => compact(name.split(/\s+/)[0] ?? '');
+
+  const models = new Map<
+    string,
+    { kind: VehicleKindSlug; make: string; makeSlug: string; name: string; hits: EngineRow[] }
+  >();
+  for (const row of rows) {
+    if (row.year == null || !row.models.length) continue;
+    const candidates = [...(homes.get(`${row.source}|${compact(row.maker)}`)?.values() ?? [])].sort(
+      (a, b) => b.n - a.n,
+    );
+    for (const written of row.models) {
+      // The make whose models this one's name begins as, else the maker's usual one, else the maker.
+      const byName = candidates.find((home) =>
+        makeRecord(home.kind, home.slug)?.models.some(
+          (model) =>
+            firstWord(model.name).length >= 3 && firstWord(model.name) === firstWord(written),
+        ),
+      );
+      const home = byName ?? candidates[0];
+      const kind = home?.kind ?? DEFAULT_KIND[row.source];
+      const make = home?.name ?? prettyMake(row.maker);
+      const makeSlug = home?.slug ?? vehicleSlug(make);
+      if (!makeSlug) continue;
+      const raw = withoutMake(written, make).replace(/^[\s\-–:]+|[\s\-–:]+$/g, '');
+      if (raw.length < 2 || raw.length > 40 || NOT_A_MODEL.test(raw) || !/[a-z0-9]/i.test(raw))
+        continue;
+      // Already on file under this make: its engine was matched above.
+      const onFile = makeRecord(kind, makeSlug)?.models.some((model) =>
+        modelMatches(ourNames(model.name, model.aka), [raw]),
+      );
+      if (onFile) continue;
+      const name = prettyName(raw);
+      const slug = vehicleSlug(name);
+      if (!slug) continue;
+      const key = `${kind}|${makeSlug}|${compact(name)}`;
+      const entry = models.get(key) ?? { kind, make, makeSlug, name, hits: [] };
+      entry.hits.push(row);
+      models.set(key, entry);
+    }
+  }
+
+  const out: VehicleCatalogModel[] = [];
+  const engines: Record<string, VehicleEngineFacts> = {};
+  const slugs = new Set<string>();
+  for (const entry of models.values()) {
+    const years = entry.hits.map((row) => row.year as number);
+    const slug = vehicleSlug(entry.name);
+    // Two of EPA's names to one address ("CRF-450R", "CRF 450R"): the first keeps it.
+    if (slugs.has(`${entry.kind}|${entry.makeSlug}|${slug}`)) continue;
+    slugs.add(`${entry.kind}|${entry.makeSlug}|${slug}`);
+    out.push({
+      kind: entry.kind,
+      make: entry.make,
+      makeSlug: entry.makeSlug,
+      name: entry.name,
+      slug,
+      years: [Math.min(...years), Math.max(...years)],
+    });
+    engines[vehiclePath(entry.kind, entry.makeSlug, slug)] = engineFacts(entry.hits);
+  }
+  out.sort(
+    (a, b) =>
+      a.kind.localeCompare(b.kind) ||
+      a.make.localeCompare(b.make) ||
+      a.name.localeCompare(b.name, undefined, { numeric: true }),
+  );
+  return { models: out, engines };
 }

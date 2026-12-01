@@ -285,6 +285,11 @@ const fr: Record<string, string> = {
   '{title}: every model': '{title} : tous les modèles',
   '{count} models from {first} to {last}: what each is, what owners report and its recalls in Canada.':
     '{count} modèles de {first} à {last} : ce qu’est chacun, ce que signalent les propriétaires et ses rappels au Canada.',
+
+  // EPA's engine details (components/VehicleAbout.tsx)
+  'Engine type': 'Type de moteur',
+  '{count} cylinder': '{count} cylindre',
+  '{count} cylinders': '{count} cylindres',
 };
 
 export default fr;

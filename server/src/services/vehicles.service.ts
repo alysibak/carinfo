@@ -85,13 +85,39 @@ function complaintTotal(model: VehicleModelRecord): number {
   return Object.values(model.complaints ?? {}).reduce((sum, year) => sum + year.complaints, 0);
 }
 
-/** The first and last model years on file: those with a recall or a complaint. */
+/** The first and last model years on file: those with a recall or a complaint, or EPA certified. */
 function span(model: VehicleModelRecord): { first: number; last: number } {
   const years = [
     ...model.recalls.flatMap((recall) => recall.years),
     ...Object.keys(model.complaints ?? {}).map(Number),
+    ...(model.years ?? []),
   ];
   return { first: Math.min(...years), last: Math.max(...years) };
+}
+
+/**
+ * The models EPA certified with no recall on file (scripts/build-vehicle-info.ts),
+ * added to their makes, and a make of their own where it has none: the site
+ * lists every model, not only those recalled.
+ */
+function addCatalog(file: VehiclesFile, catalog: VehicleInfoFile['catalog']): void {
+  if (!catalog?.length) return;
+  const touched = new Set<VehicleKindSlug>();
+  for (const entry of catalog) {
+    if (!isVehicleKind(entry.kind) || entry.years[0] > entry.years[1]) continue;
+    const makes = (file.kinds[entry.kind] ??= []);
+    let make = makes.find((m) => m.slug === entry.makeSlug);
+    if (!make) {
+      make = { name: entry.make, slug: entry.makeSlug, models: [] };
+      makes.push(make);
+      touched.add(entry.kind);
+    }
+    if (make.models.some((m) => m.slug === entry.slug)) continue;
+    make.models.push({ name: entry.name, slug: entry.slug, recalls: [], years: entry.years });
+  }
+  for (const kind of touched) {
+    file.kinds[kind]?.sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  }
 }
 
 function load(): Loaded | null {
@@ -102,6 +128,7 @@ function load(): Loaded | null {
     return loaded;
   }
   const file = JSON.parse(readFileSync(path, 'utf8')) as VehiclesFile;
+  addCatalog(file, vehicleInfo()?.catalog);
   const makes = new Map<VehicleKindSlug, Map<string, VehicleMakeRecord>>();
   const search: SearchEntry[] = [];
   for (const { slug: kind } of VEHICLE_KINDS) {
@@ -193,10 +220,7 @@ export function getVehicleIndex(): VehicleIndex | null {
           models: models.length,
           recalls: uniqueRecalls(models),
           topMakes: [...makes]
-            .sort(
-              (a, b) =>
-                uniqueRecalls(b.models) - uniqueRecalls(a.models) || a.name.localeCompare(b.name),
-            )
+            .sort((a, b) => b.models.length - a.models.length || a.name.localeCompare(b.name))
             .slice(0, 6)
             .map((make) => ({ name: make.name, slug: make.slug })),
         },
@@ -300,10 +324,10 @@ export function getVehicleModel(
     const record = data.file.recalls[entry.number];
     return record ? [{ ...record, ...entry }] : [];
   });
-  // The make's models with the most recalls, then A to Z, for a way on.
+  // The make's newest models, then A to Z, for a way on.
   const siblings = make.models
     .filter((m) => m !== model)
-    .sort((a, b) => b.recalls.length - a.recalls.length || a.name.localeCompare(b.name))
+    .sort((a, b) => span(b).last - span(a).last || a.name.localeCompare(b.name))
     .slice(0, 8)
     .map((m) => ({
       name: m.name,

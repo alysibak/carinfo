@@ -44,6 +44,8 @@ export interface VehicleModelRecord {
   complaints?: Record<string, VehicleComplaintYear>;
   /** The names NHTSA files those complaints under: "FLHX", "STREET GLIDE". */
   filedAs?: string[];
+  /** The model years EPA certified it for, where it is on file from EPA's records alone. */
+  years?: [number, number];
 }
 
 export interface VehicleMakeRecord {
@@ -109,8 +111,24 @@ export interface VehicleEngineFacts {
   years?: [number, number];
   /** "ATV", "Snowmobile", "Class III"…, where EPA's file says. */
   type?: string;
+  cylinders?: number;
+  /** "4-Stroke", "2-Stroke". */
+  cycle?: string;
+  /** "Fuel injection", "Carburetor". */
+  fuelSystem?: string;
   /** The certificates behind it. */
   certificates: number;
+}
+
+/** A model EPA certified with no recall on file: listed all the same, with what EPA says of it. */
+export interface VehicleCatalogModel {
+  kind: VehicleKindSlug;
+  make: string;
+  makeSlug: string;
+  name: string;
+  slug: string;
+  /** The model years EPA certified it for. */
+  years: [number, number];
 }
 
 export interface VehicleInfoFile {
@@ -123,6 +141,8 @@ export interface VehicleInfoFile {
   /** EPA's engine records, by the model's page, where collected. */
   engines?: Record<string, VehicleEngineFacts>;
   engineSource?: string;
+  /** The models EPA certified that have no recall on file, listed with the rest. */
+  catalog?: VehicleCatalogModel[];
 }
 
 // What the API serves (services/vehicles.service.ts).

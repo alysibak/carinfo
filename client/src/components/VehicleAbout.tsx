@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { VehicleModelPage } from '../types/vehicle.types';
 import { modelName } from '../utils/vehicleKinds';
-import { msg, t } from '../i18n';
+import { msg, t, tp } from '../i18n';
 import { fmtNumber } from '../i18n/format';
 
 /** The infobox facts' names, as build-vehicle-info.ts writes them, for translation. */
@@ -42,9 +42,23 @@ export default function VehicleAbout({ page }: { page: VehicleModelPage }) {
   const span = ([low, high]: [number, number], unit = '') =>
     low === high ? `${fmtNumber(low)}${unit}` : `${fmtNumber(low)}–${fmtNumber(high)}${unit}`;
   // EPA's records of the engine: its size, and the years certified.
+  const engineKind = engine
+    ? [
+        engine.cylinders ? tp(engine.cylinders, '{count} cylinder', '{count} cylinders') : null,
+        engine.cycle?.toLowerCase(),
+        engine.fuelSystem?.toLowerCase(),
+      ]
+        .filter(Boolean)
+        .join(', ')
+    : '';
   const engineFacts: Array<[string, string]> = engine
     ? [
+        // An off-road vehicle's type ("ATV", "Utility vehicle"); not a highway motorcycle's class.
+        ...(engine.type && !/^class\b/i.test(engine.type)
+          ? ([[t('Type'), engine.type]] as Array<[string, string]>)
+          : []),
         [t('Engine size'), span(engine.cc, ' cc')],
+        ...(engineKind ? ([[t('Engine type'), engineKind]] as Array<[string, string]>) : []),
         ...(engine.years
           ? ([
               [
