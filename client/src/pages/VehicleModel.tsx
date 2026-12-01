@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import type { VehicleKindSlug } from '@carinfo/shared/vehicle-kinds';
 import * as api from '../services/api';
-import type { VehicleComplaintYear, VehicleModelPage } from '../types/vehicle.types';
+import type { VehicleModelPage } from '../types/vehicle.types';
 import Breadcrumbs from '../components/Breadcrumbs';
 import RecallItem from '../components/RecallItem';
 import { CountHeading } from '../components/RecordRow';
@@ -10,6 +10,8 @@ import VehicleSources from '../components/VehicleSources';
 import { ErrorState } from '../components/ui';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { useFetched } from '../hooks/useFetched';
+import VehicleGlance from '../components/VehicleGlance';
+import { sumComplaints } from '../utils/vehicleRecords';
 import { KIND_COPY, modelName, yearSpan } from '../utils/vehicleKinds';
 import { complaintPart } from '../utils/recalls';
 import { usePageMeta, useNoIndex } from '../utils/pageMeta';
@@ -111,20 +113,6 @@ function YearStrip({
       </div>
     </nav>
   );
-}
-
-function sumComplaints(years: VehicleComplaintYear[]): VehicleComplaintYear {
-  const parts = new Map<string, number>();
-  const total = { complaints: 0, crashes: 0, fires: 0, injuries: 0, deaths: 0 };
-  for (const year of years) {
-    total.complaints += year.complaints;
-    total.crashes += year.crashes;
-    total.fires += year.fires;
-    total.injuries += year.injuries;
-    total.deaths += year.deaths;
-    for (const [part, n] of year.parts) parts.set(part, (parts.get(part) ?? 0) + n);
-  }
-  return { ...total, parts: [...parts].sort((a, b) => b[1] - a[1]).slice(0, 5) };
 }
 
 function Complaints({
@@ -307,7 +295,6 @@ function WatchButton({
   const watched = useWatchedVehiclesStore((s) => s.items.some((i) => watchKey(i) === key));
   const watch = useWatchedVehiclesStore((s) => s.watch);
   const unwatch = useWatchedVehiclesStore((s) => s.unwatch);
-  const name = `${year ? `${year} ` : ''}${page.make.name} ${modelName(page.name)}`;
   return (
     <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1">
       <button
@@ -327,9 +314,7 @@ function WatchButton({
         }
         className={`chip min-h-[44px] px-4 ${watched ? 'chip-on' : ''}`}
       >
-        {watched
-          ? t('✓ Watching for new recalls')
-          : t('Watch the {name} for new recalls', { name })}
+        {watched ? t('✓ Watching for new recalls') : t('Watch for new recalls')}
       </button>
       {watched && (
         <Link
@@ -494,6 +479,8 @@ export default function VehicleModel({ kind }: { kind: VehicleKindSlug }) {
         <WatchButton page={page} kind={kind} year={year} />
 
         <YearStrip page={page} year={year} made={!!copy.made} />
+
+        <VehicleGlance page={page} kind={kind} year={year} recalls={recalls} />
 
         <section
           id="recalls"

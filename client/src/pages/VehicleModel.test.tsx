@@ -111,6 +111,19 @@ describe('VehicleModel', () => {
     );
   });
 
+  it('sums up the model at a glance: what it is, its recalls and its complaints', async () => {
+    renderAt('/motorcycles/harley-davidson/street-glide');
+    const glance = (await screen.findByRole('heading', { name: 'At a glance' })).parentElement!;
+    expect(glance).toHaveTextContent('What it isMotorcycle · Harley-Davidson');
+    expect(glance).toHaveTextContent('Model years on file2012–2015');
+    expect(glance).toHaveTextContent(
+      'Recalls in Canada3 recalls · the largest took in 4,759 in Canada',
+    );
+    expect(glance).toHaveTextContent('Recalled most forBrakes (3)');
+    expect(glance).toHaveTextContent('Owner complaints (U.S.)11 complaints · 1 crash · 1 injury');
+    expect(glance).toHaveTextContent('Most complaintsthe 2014 model, 8 complaints');
+  });
+
   it('narrows to one year, and a year with nothing on file says so', async () => {
     renderAt('/motorcycles/harley-davidson/street-glide/2014');
     expect(
@@ -243,11 +256,7 @@ describe('watching for recalls', () => {
 
   it('watches the year in view, noting its recalls on file as seen', async () => {
     renderAt('/motorcycles/harley-davidson/street-glide/2014');
-    fireEvent.click(
-      await screen.findByRole('button', {
-        name: 'Watch the 2014 Harley-Davidson Street Glide for new recalls',
-      }),
-    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Watch for new recalls' }));
     expect(screen.getByRole('button', { name: '✓ Watching for new recalls' })).toHaveAttribute(
       'aria-pressed',
       'true',

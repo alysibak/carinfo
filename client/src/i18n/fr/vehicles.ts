@@ -61,6 +61,37 @@ const fr: Record<string, string> = {
   'At work': 'Au travail',
   '(model not named)': '(modèle non nommé)',
 
+  // One of each kind
+  Motorcycle: 'Moto',
+  Motorhome: 'Autocaravane',
+  Trailer: 'Remorque',
+  'Off-road vehicle': 'Véhicule hors route',
+  Snowmobile: 'Motoneige',
+  'Three-wheeler': 'Trois-roues',
+  'Scooter or moped': 'Scooter ou cyclomoteur',
+  'Child car seat': 'Siège d’auto pour enfant',
+  Tire: 'Pneu',
+  'Heavy-duty pickup or van': 'Camionnette ou fourgon lourd',
+  'Commercial truck': 'Camion commercial',
+  Bus: 'Autobus',
+
+  // At a glance (components/VehicleGlance.tsx)
+  'What it is': 'Ce que c’est',
+  'Made, on file': 'Fabrication, au dossier',
+  'Model years on file': 'Années-modèles au dossier',
+  'showing {year}': 'affichage : {year}',
+  'Maker’s codes': 'Codes du fabricant',
+  'None on file': 'Aucun au dossier',
+  'the largest took in {count} in Canada': 'le plus vaste touchait {count} au Canada',
+  'Recalled most for': 'Rappelé surtout pour',
+  'Sizes recalled': 'Dimensions rappelées',
+  'Newest recall': 'Rappel le plus récent',
+  'Owner complaints (U.S.)': 'Plaintes de propriétaires (É.-U.)',
+  'Most about {parts}': 'Surtout : {parts}',
+  'Most complaints': 'Le plus de plaintes',
+  'the {year} model, {count} complaint': 'le modèle {year}, {count} plainte',
+  'the {year} model, {count} complaints': 'le modèle {year}, {count} plaintes',
+
   // Every kind (pages/Vehicles.tsx)
   'Motorcycles, RVs, trailers and more': 'Motos, VR, remorques et plus',
   'Motorcycles, RVs and more': 'Motos, VR et plus',
@@ -204,7 +235,7 @@ const fr: Record<string, string> = {
   '{count} new recalls': '{count} nouveaux rappels',
   'Stop watching the {name}': 'Ne plus suivre le {name}',
   '✓ Watching for new recalls': '✓ Suivi des nouveaux rappels',
-  'Watch the {name} for new recalls': 'Suivre les nouveaux rappels du {name}',
+  'Watch for new recalls': 'Suivre les nouveaux rappels',
   'Kept on this device: a new one shows on Motorcycles, RVs and more':
     'Gardé sur cet appareil : un nouveau rappel s’affiche dans Motos, VR et plus',
 
