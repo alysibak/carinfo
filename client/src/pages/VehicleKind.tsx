@@ -47,7 +47,7 @@ export default function VehicleKind({ kind }: { kind: VehicleKindSlug }) {
   }
 
   const leading = page
-    ? [...page.makes].sort((a, b) => b.recalls - a.recalls || a.name.localeCompare(b.name))
+    ? [...page.makes].sort((a, b) => b.models - a.models || a.name.localeCompare(b.name))
     : [];
 
   return (
@@ -97,7 +97,7 @@ export default function VehicleKind({ kind }: { kind: VehicleKindSlug }) {
           <>
             <section className="mt-10" aria-labelledby="kind-leading">
               <h2 id="kind-leading" className="eyebrow mb-3">
-                {t('Most recalls on file')}
+                {t('Most models on file')}
               </h2>
               <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
                 {leading.slice(0, LEADING).map((make) => (
@@ -107,10 +107,6 @@ export default function VehicleKind({ kind }: { kind: VehicleKindSlug }) {
                         <span className="block text-[15px] text-white">{make.name}</span>
                         <span className="block text-xs text-zinc-400 mt-0.5 tabular-nums">
                           {tp(make.models, '{count} model', '{count} models')}
-                          {' · '}
-                          <span className="text-zinc-400">
-                            {tp(make.recalls, '{count} recall', '{count} recalls')}
-                          </span>
                         </span>
                       </span>
                     </Link>
@@ -118,8 +114,6 @@ export default function VehicleKind({ kind }: { kind: VehicleKindSlug }) {
                 ))}
               </ul>
             </section>
-
-            {page.latest && <RecentRecalls recalls={page.latest} className="mt-10" />}
 
             <section className="mt-10" aria-labelledby="kind-all">
               <h2 id="kind-all" className="eyebrow mb-3">
@@ -136,13 +130,16 @@ export default function VehicleKind({ kind }: { kind: VehicleKindSlug }) {
                       <span className="text-xs text-zinc-500 tabular-nums shrink-0">
                         {yearSpan(make.first, make.last)}
                         {' · '}
-                        {tp(make.recalls, '{count} recall', '{count} recalls')}
+                        {tp(make.models, '{count} model', '{count} models')}
                       </span>
                     </Link>
                   </li>
                 ))}
               </ul>
             </section>
+
+            {page.latest && <RecentRecalls recalls={page.latest} className="mt-10" />}
+
             <VehicleSources
               newest={page.newest}
               complaints={kind !== 'car-seats' && kind !== 'tires'}

@@ -26,12 +26,6 @@ function KindTile({ summary }: { summary: VehicleKindSummary }) {
           {tp(summary.models, '{count} model', '{count} models', {
             count: fmtNumber(summary.models),
           })}
-          {' · '}
-          <span className="text-zinc-400">
-            {tp(summary.recalls, '{count} recall', '{count} recalls', {
-              count: fmtNumber(summary.recalls),
-            })}
-          </span>
         </span>
         <span className="text-xs text-zinc-500 truncate max-w-full">
           {summary.topMakes

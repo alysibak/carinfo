@@ -9,22 +9,21 @@ import { ErrorState } from '../components/ui';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { useFetched } from '../hooks/useFetched';
 import { KIND_COPY, modelName, yearSpan } from '../utils/vehicleKinds';
-import { recallDate } from '../utils/recalls';
 import { usePageMeta, useNoIndex } from '../utils/pageMeta';
 import { fmtNumber } from '../i18n/format';
 import { msg, t, tp } from '../i18n';
 
-type Order = 'az' | 'recalls' | 'latest';
+type Order = 'az' | 'newest' | 'recalls';
 const ORDERS: Array<{ id: Order; label: string }> = [
-  { id: 'recalls', label: msg('Most recalls') },
-  { id: 'latest', label: msg('Latest recall') },
   { id: 'az', label: msg('A to Z') },
+  { id: 'newest', label: msg('Newest first') },
+  { id: 'recalls', label: msg('Most recalls') },
 ];
 
 const SORTS: Record<Order, (a: VehicleModelSummary, b: VehicleModelSummary) => number> = {
   az: (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }),
+  newest: (a, b) => b.last - a.last || b.first - a.first || a.name.localeCompare(b.name),
   recalls: (a, b) => b.recalls - a.recalls || b.last - a.last || a.name.localeCompare(b.name),
-  latest: (a, b) => (b.latest ?? '').localeCompare(a.latest ?? '') || a.name.localeCompare(b.name),
 };
 
 const fold = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -53,21 +52,23 @@ export default function VehicleMake({ kind }: { kind: VehicleKindSlug }) {
     status,
     retry,
   } = useFetched(`${kind}/${make}`, () => api.getVehicleMake(kind, make));
-  const [order, setOrder] = useState<Order>('recalls');
+  const [order, setOrder] = useState<Order>('az');
   const [filter, setFilter] = useState('');
 
   const title = page ? t(copy.ofMake, { make: page.name }) : undefined;
   const first = page ? Math.min(...page.models.map((m) => m.first)) : 0;
   const last = page ? Math.max(...page.models.map((m) => m.last)) : 0;
   usePageMeta(
-    title ? t('{title}: recalls by model', { title }) : undefined,
+    title ? t('{title}: every model', { title }) : undefined,
     page
-      ? t('{count} models from {first} to {last}, with {recalls} recalls in Canada on file.', {
-          count: fmtNumber(page.models.length),
-          first,
-          last,
-          recalls: fmtNumber(page.recalls),
-        })
+      ? t(
+          '{count} models from {first} to {last}: what each is, what owners report and its recalls in Canada.',
+          {
+            count: fmtNumber(page.models.length),
+            first,
+            last,
+          },
+        )
       : undefined,
   );
 
@@ -115,9 +116,6 @@ export default function VehicleMake({ kind }: { kind: VehicleKindSlug }) {
               count: fmtNumber(page.models.length),
             }),
             yearSpan(first, last),
-            tp(page.recalls, '{count} recall in Canada', '{count} recalls in Canada', {
-              count: fmtNumber(page.recalls),
-            }),
           ].join(' · ')}
         </p>
 
@@ -174,24 +172,21 @@ export default function VehicleMake({ kind }: { kind: VehicleKindSlug }) {
                     </span>
                     <span className="block text-xs text-zinc-500 tabular-nums mt-0.5">
                       {[
-                        yearSpan(model.first, model.last),
-                        model.latest
-                          ? t('latest {date}', { date: recallDate(model.latest) })
-                          : null,
                         model.complaints
                           ? tp(model.complaints, '{count} complaint', '{count} complaints', {
                               count: fmtNumber(model.complaints),
                             })
+                          : null,
+                        model.recalls
+                          ? tp(model.recalls, '{count} recall', '{count} recalls')
                           : null,
                       ]
                         .filter(Boolean)
                         .join(' · ')}
                     </span>
                   </span>
-                  <span
-                    className={`shrink-0 text-sm font-semibold tabular-nums ${model.recalls ? 'text-zinc-300' : 'text-zinc-500'}`}
-                  >
-                    {tp(model.recalls, '{count} recall', '{count} recalls')}
+                  <span className="shrink-0 text-sm text-zinc-300 tabular-nums">
+                    {yearSpan(model.first, model.last)}
                   </span>
                 </Link>
               </li>

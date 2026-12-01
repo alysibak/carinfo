@@ -279,6 +279,12 @@ const fr: Record<string, string> = {
   'Certified by EPA': 'Homologué par l’EPA',
   'Engine size from': 'Cylindrée tirée des',
   'EPA’s certification records': 'dossiers d’homologation de l’EPA',
+
+  // Lists by name and years, not recalls (pages/VehicleKind.tsx, pages/VehicleMake.tsx)
+  'Most models on file': 'Le plus de modèles au dossier',
+  '{title}: every model': '{title} : tous les modèles',
+  '{count} models from {first} to {last}: what each is, what owners report and its recalls in Canada.':
+    '{count} modèles de {first} à {last} : ce qu’est chacun, ce que signalent les propriétaires et ses rappels au Canada.',
 };
 
 export default fr;

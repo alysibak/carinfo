@@ -540,9 +540,6 @@ export default function VehicleModel({ kind }: { kind: VehicleKindSlug }) {
                 <li key={sibling.path}>
                   <Link to={sibling.path} className="chip">
                     {modelName(sibling.name)}
-                    <span className="ml-2 text-xs text-zinc-500 tabular-nums">
-                      {fmtNumber(sibling.recalls)}
-                    </span>
                   </Link>
                 </li>
               ))}
