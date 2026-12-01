@@ -375,6 +375,28 @@ async function epaEngines(file: VehiclesFile): Promise<{
   return { engines: { ...catalog.engines, ...engines }, catalog: catalog.models };
 }
 
+/** The file with EPA's models added to their makes (as the API adds them), for looking them up. */
+function withCatalog(file: VehiclesFile, catalog: VehicleCatalogModel[]): VehiclesFile {
+  const kinds: VehiclesFile['kinds'] = {};
+  for (const [kind, makes] of Object.entries(file.kinds) as Array<
+    [VehicleKindSlug, NonNullable<VehiclesFile['kinds'][VehicleKindSlug]>]
+  >) {
+    kinds[kind] = makes.map((make) => ({ ...make, models: [...make.models] }));
+  }
+  for (const entry of catalog) {
+    const makes = (kinds[entry.kind] ??= []);
+    let make = makes.find((m) => m.slug === entry.makeSlug);
+    if (!make) {
+      make = { name: entry.make, slug: entry.makeSlug, models: [] };
+      makes.push(make);
+    }
+    if (!make.models.some((m) => m.slug === entry.slug)) {
+      make.models.push({ name: entry.name, slug: entry.slug, recalls: [], years: entry.years });
+    }
+  }
+  return { ...file, kinds };
+}
+
 async function main(): Promise<void> {
   const file = JSON.parse(readFileSync(join(DATA, 'vehicles.json'), 'utf8')) as VehiclesFile;
   const out: VehicleInfoFile = {
@@ -384,17 +406,8 @@ async function main(): Promise<void> {
     models: {},
     tires: {},
   };
-  // Each part on its own: one source being down leaves the other's.
-  try {
-    out.models = await wikipedia(file);
-  } catch (error) {
-    console.error('Wikipedia part failed:', error);
-  }
-  try {
-    out.tires = await tireGrades(file);
-  } catch (error) {
-    console.error('Tire grades part failed:', error);
-  }
+  // Each part on its own: one source being down leaves the others'. EPA's
+  // first, so the models it adds are looked up on Wikipedia with the rest.
   try {
     const epa = await epaEngines(file);
     out.engines = epa.engines;
@@ -402,6 +415,16 @@ async function main(): Promise<void> {
     out.engineSource = EPA_CERT_PAGE;
   } catch (error) {
     console.error('EPA engines part failed:', error);
+  }
+  try {
+    out.models = await wikipedia(withCatalog(file, out.catalog ?? []));
+  } catch (error) {
+    console.error('Wikipedia part failed:', error);
+  }
+  try {
+    out.tires = await tireGrades(file);
+  } catch (error) {
+    console.error('Tire grades part failed:', error);
   }
   if (
     !Object.keys(out.models).length &&

@@ -38,7 +38,7 @@ jobs:
   info:
     name: Collect vehicle information
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -47,7 +47,7 @@ jobs:
           cache: npm
       - run: npm ci
 
-      # A few thousand requests to Wikipedia's API, one at a time, and one file from NHTSA.
+      # EPA's files, then several thousand requests to Wikipedia's API, one at a time, and NHTSA's grades.
       - name: Collect
         run: npm run build-vehicle-info --workspace=server 2>&1 | tee vehicle-info-report.txt
 
