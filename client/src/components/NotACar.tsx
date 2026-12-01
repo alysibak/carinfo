@@ -41,7 +41,7 @@ export default function NotACar({ query, empty }: { query: string; empty: boolea
   return (
     <aside
       aria-label={t('Not a car')}
-      className={`border border-zinc-800 bg-zinc-950 p-4 ${empty ? 'mt-6 text-left' : 'mt-8'}`}
+      className={`border border-zinc-800 bg-zinc-950 p-4 ${empty ? 'mt-6 text-left' : 'mb-6'}`}
     >
       <p className="text-sm text-zinc-300 mb-1 text-left">
         {empty ? t('Not a car? These match “{query}”:', { query: found.query }) : t('Not a car?')}

@@ -909,6 +909,8 @@ export default function Home() {
                   </div>
                 ) : searchResults && searchResults.results.length > 0 ? (
                   <>
+                    {/* A motorcycle, RV or the like the search names outright, before the cars. */}
+                    {searchText.trim() && <NotACar query={searchText} empty={false} />}
                     {modelYears && (
                       <SearchModelYears model={modelYears} found={searchResults.models} />
                     )}
@@ -955,8 +957,6 @@ export default function Home() {
                         ))}
                       </div>
                     )}
-
-                    {searchText.trim() && <NotACar query={searchText} empty={false} />}
 
                     {totalPages > 1 && (
                       <div className="flex items-center justify-center gap-3 sm:gap-4 mt-8">
