@@ -9,6 +9,7 @@ import {
 import type {
   VehicleComplaintYear,
   VehicleIndex,
+  VehicleInfoFile,
   VehicleKindPage,
   VehicleMakePage,
   VehicleMakeRecord,
@@ -55,6 +56,23 @@ interface SearchEntry {
 }
 
 let loaded: Loaded | null | undefined;
+let info: VehicleInfoFile | null | undefined;
+
+/** What each model is, from open sources (scripts/build-vehicle-info.ts), where collected. */
+function vehicleInfo(): VehicleInfoFile | null {
+  if (info === undefined) {
+    const path = resolveDataFile('vehicle-info.json');
+    info = null;
+    if (path) {
+      try {
+        info = JSON.parse(readFileSync(path, 'utf8')) as VehicleInfoFile;
+      } catch (err) {
+        console.warn(`[vehicles] Failed to parse ${path}:`, (err as Error).message);
+      }
+    }
+  }
+  return info;
+}
 
 const words = (text: string) =>
   text
@@ -152,6 +170,7 @@ function load(): Loaded | null {
 /** For tests: forget the file read, so the next call reads it again. */
 export function __resetVehicles(): void {
   loaded = undefined;
+  info = undefined;
 }
 
 function uniqueRecalls(models: readonly VehicleModelRecord[]): number {
@@ -304,6 +323,14 @@ export function getVehicleModel(
     recalls,
     ...(model.complaints ? { complaints: model.complaints } : {}),
     ...(model.filedAs ? { filedAs: model.filedAs } : {}),
+    ...(() => {
+      const extra = vehicleInfo();
+      const path = vehiclePath(kind, make.slug, model.slug);
+      return {
+        ...(extra?.models[path] ? { info: extra.models[path] } : {}),
+        ...(extra?.tires[path] ? { tireGrades: extra.tires[path] } : {}),
+      };
+    })(),
     siblings,
     builtAt: data.file.builtAt,
     ...(data.file.newest ? { newest: data.file.newest } : {}),

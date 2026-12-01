@@ -245,6 +245,27 @@ const fr: Record<string, string> = {
 
   // The recall row, shared with the car pages (components/RecallItem.tsx)
   ' · {maker}’s number {number}': ' · numéro de {maker} : {number}',
+
+  // What it is, from Wikipedia and NHTSA (components/VehicleAbout.tsx)
+  'About the {name}': 'À propos du {name}',
+  Class: 'Catégorie',
+  Production: 'Production',
+  'Built in': 'Assemblé à',
+  'Top speed': 'Vitesse maximale',
+  'Fuel capacity': 'Réservoir',
+  'Dry weight': 'Poids à sec',
+  'Seat height': 'Hauteur de selle',
+  Capacity: 'Capacité',
+  'Sizes graded': 'Dimensions cotées',
+  Treadwear: 'Usure de la bande',
+  Traction: 'Adhérence',
+  Temperature: 'Température',
+  'NHTSA’s grades for the {line}, lowest to highest across its sizes: treadwear against a reference tire graded 100, traction from AA (best) to C, temperature from A (best) to C.':
+    'Les cotes de la NHTSA pour le {line}, de la plus basse à la plus haute selon ses dimensions : l’usure par rapport à un pneu de référence coté 100, l’adhérence de AA (meilleure) à C, la température de A (meilleure) à C.',
+  'About the grades': 'À propos des cotes',
+  'From Wikipedia’s article': 'De l’article de Wikipédia',
+  ', which may cover more than the {name}.': ', qui peut couvrir plus que le {name}.',
+  'Text under': 'Texte sous licence',
 };
 
 export default fr;

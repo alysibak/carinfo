@@ -1,0 +1,323 @@
+/**
+ * What each motorcycle, truck, bus and the rest past the cars is, from open
+ * sources, in data/vehicle-info.json by the model's page:
+ *
+ * - Wikipedia: the article on the model, found by its make and name (or a
+ *   code it is filed under) and its redirects, or else a search whose title
+ *   names both. From it, its first sentences, its infobox's facts (engine,
+ *   power, torque, weight…) and its photo, kept only where Commons holds it,
+ *   with its author and licence.
+ * - NHTSA's tire grades (UTQGS): treadwear, traction and temperature for each
+ *   tire line, matched to the tire pages by brand and line.
+ *
+ * GitHub's runners reach both (.github/workflows/vehicle-info.yml); a part
+ * that fails leaves the other.
+ *
+ * Usage: tsx scripts/build-vehicle-info.ts
+ */
+import { readFileSync, writeFileSync } from 'fs';
+import { dirname, join, resolve } from 'path';
+import { fileURLToPath } from 'url';
+import { parse } from 'csv-parse/sync';
+import { vehiclePath, type VehicleKindSlug } from '../src/shared/vehicle-kinds.js';
+import type {
+  VehicleInfoFile,
+  VehicleModelInfo,
+  VehiclesFile,
+  VehicleTireGrades,
+} from '../src/types/vehicle.types.js';
+import type { PhotoImage } from '../src/utils/car-photos.js';
+import { fetchText } from './lib/fetch.js';
+import {
+  fetchImages,
+  fetchWikitext,
+  imageName,
+  infoboxes,
+  namesMake,
+  resolveTitles,
+  searchTitles,
+  wikiClient,
+  type ApiGet,
+} from './lib/wiki-photos.js';
+import { VEHICLE_INFOBOXES, articleTitles, infoboxFacts, namesModel } from './lib/vehicle-wiki.js';
+
+const scriptDir = dirname(fileURLToPath(import.meta.url));
+const DATA = resolve(scriptDir, '..', 'data');
+
+/** The kinds with articles to find: seats and tires have none of their own. */
+const WIKI_KINDS: VehicleKindSlug[] = [
+  'motorcycles',
+  'three-wheelers',
+  'scooters',
+  'off-road',
+  'snowmobiles',
+  'heavy-duty',
+  'commercial-trucks',
+  'buses',
+  'motorhomes',
+  'trailers',
+];
+/** The kinds whose models are searched for where no title of theirs is an article. */
+const SEARCH_KINDS = new Set<VehicleKindSlug>([
+  'motorcycles',
+  'three-wheelers',
+  'scooters',
+  'off-road',
+  'snowmobiles',
+  'heavy-duty',
+  'buses',
+]);
+/** NHTSA's Uniform Tire Quality Grading on data.transportation.gov, as CSV. */
+const UTQGS_CSV =
+  'https://data.transportation.gov/api/views/rfqx-2vcg/rows.csv?accessType=DOWNLOAD';
+const UNNAMED = '(model not named)';
+
+const compact = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const articleUrl = (title: string) =>
+  `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
+
+interface Wanted {
+  path: string;
+  kind: VehicleKindSlug;
+  make: string;
+  model: string;
+  titles: string[];
+}
+
+/** The first two sentences of each article, plain, by its title. */
+async function fetchExtracts(get: ApiGet, titles: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  const unique = [...new Set(titles)];
+  for (let i = 0; i < unique.length; i += 20) {
+    const body = (await get({
+      action: 'query',
+      prop: 'extracts',
+      exintro: '1',
+      explaintext: '1',
+      exsentences: '2',
+      exlimit: '20',
+      redirects: '1',
+      titles: unique.slice(i, i + 20).join('|'),
+    })) as { query?: { pages?: Array<{ title: string; extract?: string }> } };
+    for (const page of body.query?.pages ?? []) {
+      const text = page.extract?.replace(/\s+/g, ' ').trim();
+      if (text) out.set(page.title, text.length > 420 ? `${text.slice(0, 417)}…` : text);
+    }
+  }
+  return out;
+}
+
+export async function wikipedia(
+  file: VehiclesFile,
+  get: ApiGet = wikiClient(),
+): Promise<Record<string, VehicleModelInfo>> {
+  const wanted: Wanted[] = [];
+  for (const kind of WIKI_KINDS) {
+    for (const make of file.kinds[kind] ?? []) {
+      for (const model of make.models) {
+        if (model.name === UNNAMED) continue;
+        wanted.push({
+          path: vehiclePath(kind, make.slug, model.slug),
+          kind,
+          make: make.name,
+          model: model.name,
+          titles: articleTitles(make.name, model.name, model.aka ?? []),
+        });
+      }
+    }
+  }
+  console.log(`Wikipedia: ${wanted.length} models to look up`);
+
+  // Titles of our own making, and where Wikipedia's redirects take them.
+  const resolved = await resolveTitles(
+    get,
+    wanted.flatMap((w) => w.titles),
+  );
+  const found = new Map<string, { title: string; checked: boolean }>();
+  let searched = 0;
+  for (const w of wanted) {
+    const hit = w.titles.map((t) => resolved.get(t)).find(Boolean);
+    if (hit) {
+      // A title made of the make and model, or a redirect editors made from it.
+      found.set(w.path, { title: hit.title, checked: true });
+      continue;
+    }
+    if (!SEARCH_KINDS.has(w.kind)) continue;
+    searched++;
+    const results = await searchTitles(get, `${w.make} ${w.model.replace(/\s*\([^)]*\)/g, '')}`);
+    const title = results.find(
+      (t) => compact(t).includes(compact(w.make.split(/\s+/)[0])) && namesModel(t, w.model),
+    );
+    if (title) found.set(w.path, { title, checked: false });
+  }
+  console.log(`  ${found.size} with an article to read (${searched} searched)`);
+
+  const texts = await fetchWikitext(get, [...new Set([...found.values()].map((f) => f.title))]);
+  const kept = new Map<string, { title: string; facts: Array<[string, string]>; image?: string }>();
+  for (const w of wanted) {
+    const hit = found.get(w.path);
+    const text = hit && texts.get(hit.title);
+    if (!hit || !text) continue;
+    const [params] = infoboxes(text, VEHICLE_INFOBOXES);
+    if (!params) continue;
+    // A search result is the model's only where its infobox or title names the make.
+    if (!hit.checked && !namesMake(hit.title, params, w.make)) continue;
+    const facts = infoboxFacts(params);
+    const image = imageName(params.image);
+    if (!facts.length && !image) continue;
+    kept.set(w.path, { title: hit.title, facts, ...(image ? { image } : {}) });
+  }
+
+  const photos: Map<string, PhotoImage> = await fetchImages(
+    get,
+    [...kept.values()].flatMap((k) => (k.image ? [k.image] : [])),
+  );
+  const extracts = await fetchExtracts(
+    get,
+    [...kept.values()].map((k) => k.title),
+  );
+
+  const models: Record<string, VehicleModelInfo> = {};
+  for (const [path, k] of kept) {
+    const photo = k.image ? photos.get(k.image) : undefined;
+    const extract = extracts.get(k.title);
+    models[path] = {
+      title: k.title,
+      url: articleUrl(k.title),
+      ...(extract ? { extract } : {}),
+      facts: k.facts,
+      ...(photo ? { photo } : {}),
+    };
+  }
+  const withPhoto = Object.values(models).filter((m) => m.photo).length;
+  const articles = new Set(Object.values(models).map((m) => m.title)).size;
+  console.log(
+    `Done: Wikipedia, ${Object.keys(models).length} models from ${articles} articles, ${withPhoto} with a photo`,
+  );
+  return models;
+}
+
+/** A column of NHTSA's file by the words its header uses. */
+function column(headers: string[], ...patterns: RegExp[]): string | undefined {
+  return headers.find((h) => patterns.some((p) => p.test(h)));
+}
+
+/**
+ * NHTSA's tire grades, matched to each tire line on file: the treadwear
+ * range across its sizes, and the traction and temperature grades it has.
+ */
+async function tireGrades(file: VehiclesFile): Promise<Record<string, VehicleTireGrades>> {
+  const csv = await fetchText(UTQGS_CSV, 300_000);
+  const rows = parse(csv, { columns: true, skip_empty_lines: true, bom: true }) as Record<
+    string,
+    string
+  >[];
+  console.log(`UTQGS: ${rows.length} rows; columns: ${Object.keys(rows[0] ?? {}).join(', ')}`);
+  const out = matchTireGrades(rows, file);
+  console.log(`Done: NHTSA tire grades for ${Object.keys(out).length} tire lines on file`);
+  return out;
+}
+
+/** NHTSA's rows by tire line, matched to the tire lines on file by brand and line. */
+export function matchTireGrades(
+  rows: Record<string, string>[],
+  file: VehiclesFile,
+): Record<string, VehicleTireGrades> {
+  const headers = Object.keys(rows[0] ?? {});
+  const brandCol = column(headers, /brand/i, /manufacturer/i);
+  const lineCol = column(headers, /tire\s*line/i, /line/i, /model/i, /tire\s*name/i);
+  const treadCol = column(headers, /tread/i);
+  const tractionCol = column(headers, /traction/i);
+  const tempCol = column(headers, /temp/i);
+  if (!brandCol || !lineCol || !treadCol) {
+    throw new Error(`UTQGS: no brand, line or treadwear column among ${headers.join(', ')}`);
+  }
+  const lines = new Map<
+    string,
+    { brand: string; line: string; tread: number[]; traction: Set<string>; temp: Set<string> }
+  >();
+  for (const row of rows) {
+    const brand = row[brandCol]?.trim();
+    const line = row[lineCol]?.trim();
+    if (!brand || !line) continue;
+    const key = `${compact(brand)}|${compact(line)}`;
+    const entry = lines.get(key) ?? {
+      brand,
+      line,
+      tread: [],
+      traction: new Set<string>(),
+      temp: new Set<string>(),
+    };
+    lines.set(key, entry);
+    const tread = Number.parseInt(row[treadCol] ?? '', 10);
+    if (Number.isFinite(tread) && tread > 0) entry.tread.push(tread);
+    const traction = tractionCol ? row[tractionCol]?.trim().toUpperCase() : '';
+    const temp = tempCol ? row[tempCol]?.trim().toUpperCase() : '';
+    if (traction && /^(?:AA|A|B|C)$/.test(traction)) entry.traction.add(traction);
+    if (temp && /^(?:A|B|C)$/.test(temp)) entry.temp.add(temp);
+  }
+
+  const order = (grades: Set<string>) => ['AA', 'A', 'B', 'C'].filter((g) => grades.has(g));
+  const out: Record<string, VehicleTireGrades> = {};
+  for (const make of file.kinds.tires ?? []) {
+    const brand = compact(make.name);
+    const ofBrand = [...lines.entries()].filter(([key]) => key.startsWith(`${brand}|`));
+    for (const model of make.models) {
+      const ours = compact(model.name);
+      if (ours.length < 3) continue;
+      // The line itself, else the longest of NHTSA's names that ours begins with or that begins with ours.
+      const match =
+        ofBrand.find(([key]) => key.endsWith(`|${ours}`)) ??
+        ofBrand
+          .filter(([key]) => {
+            const theirs = key.slice(brand.length + 1);
+            return theirs.length >= 4 && (ours.startsWith(theirs) || theirs.startsWith(ours));
+          })
+          .sort((a, b) => b[0].length - a[0].length)[0];
+      if (!match) continue;
+      const entry = match[1];
+      if (!entry.tread.length) continue;
+      out[vehiclePath('tires', make.slug, model.slug)] = {
+        line: `${entry.brand} ${entry.line}`,
+        treadwear: [Math.min(...entry.tread), Math.max(...entry.tread)],
+        traction: order(entry.traction),
+        temperature: order(entry.temp),
+        sizes: entry.tread.length,
+      };
+    }
+  }
+  return out;
+}
+
+async function main(): Promise<void> {
+  const file = JSON.parse(readFileSync(join(DATA, 'vehicles.json'), 'utf8')) as VehiclesFile;
+  const out: VehicleInfoFile = {
+    builtAt: new Date().toISOString(),
+    source: 'https://en.wikipedia.org',
+    tireSource: 'https://data.transportation.gov/d/rfqx-2vcg',
+    models: {},
+    tires: {},
+  };
+  // Each part on its own: one source being down leaves the other's.
+  try {
+    out.models = await wikipedia(file);
+  } catch (error) {
+    console.error('Wikipedia part failed:', error);
+  }
+  try {
+    out.tires = await tireGrades(file);
+  } catch (error) {
+    console.error('Tire grades part failed:', error);
+  }
+  if (!Object.keys(out.models).length && !Object.keys(out.tires).length) {
+    throw new Error('Nothing collected: data/vehicle-info.json left as it was');
+  }
+  writeFileSync(join(DATA, 'vehicle-info.json'), JSON.stringify(out));
+}
+
+if (process.argv[1]?.endsWith('build-vehicle-info.ts')) {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}

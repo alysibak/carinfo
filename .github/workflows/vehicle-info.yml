@@ -1,0 +1,76 @@
+name: Vehicle information
+
+# What each motorcycle, truck, bus and the rest past the cars is, from open
+# sources (server/scripts/build-vehicle-info.ts): its Wikipedia article's
+# first sentences, infobox facts and Commons photo, and NHTSA's tire grades.
+# GitHub's runners reach both. When the file changes it goes to the
+# vehicle-info branch, for a look, and on main once it passes the data checks
+# (.github/actions/land-on-main).
+on:
+  # A change to the collector collects again.
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/vehicle-info.yml
+      - server/scripts/build-vehicle-info.ts
+      - server/scripts/lib/vehicle-wiki.ts
+  schedule:
+    - cron: '23 11 16 * *' # Monthly: articles and grades change slowly
+  workflow_dispatch:
+
+concurrency:
+  group: vehicle-info
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  NODE_VERSION: '24'
+
+jobs:
+  info:
+    name: Collect vehicle information
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+
+      # A few thousand requests to Wikipedia's API, one at a time, and one file from NHTSA.
+      - name: Collect
+        run: npx tsx server/scripts/build-vehicle-info.ts 2>&1 | tee vehicle-info-report.txt
+
+      - name: Push to the vehicle-info branch
+        id: push
+        run: |
+          { echo '```'; cat vehicle-info-report.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          git add -N server/data/vehicle-info.json
+          if git diff --quiet -- server/data/vehicle-info.json; then
+            echo 'No change: no branch to push.'
+            exit 0
+          fi
+          echo 'changed=true' >> "$GITHUB_OUTPUT"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -B vehicle-info
+          git add server/data/vehicle-info.json vehicle-info-report.txt
+          git commit -m "Collect vehicle information ($(date -u +%F))" -m "$(grep 'Done:' vehicle-info-report.txt || true)"
+          git push -f origin vehicle-info
+
+      # The site reads main, so the file goes there, checked.
+      - name: Put the site's files on main
+        if: steps.push.outputs.changed == 'true'
+        uses: ./.github/actions/land-on-main
+        with:
+          files: server/data/vehicle-info.json
+          message: Collect vehicle information
+          report: vehicle-info-report.txt

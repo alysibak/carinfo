@@ -64,6 +64,52 @@ export interface VehiclesFile {
   kinds: Partial<Record<VehicleKindSlug, VehicleMakeRecord[]>>;
 }
 
+/** A photo on Wikimedia Commons, with whose it is and its licence. */
+export interface VehiclePhoto {
+  /** About 500 px wide, on Wikimedia's servers. */
+  src: string;
+  /** The file's page on Commons. */
+  page: string;
+  artist: string;
+  license: string;
+  licenseUrl?: string;
+}
+
+/** What a model is, from its Wikipedia article (scripts/build-vehicle-info.ts). */
+export interface VehicleModelInfo {
+  /** The article: "Honda Gold Wing", which may be the model's family. */
+  title: string;
+  url: string;
+  /** Its first sentences. */
+  extract?: string;
+  /** Its infobox's facts: [["Engine", "1833 cc flat-six"], …]. */
+  facts: Array<[string, string]>;
+  photo?: VehiclePhoto;
+}
+
+/** NHTSA's grades for a tire line (UTQGS). */
+export interface VehicleTireGrades {
+  /** The line as NHTSA names it. */
+  line: string;
+  /** The lowest and highest treadwear grades across its sizes. */
+  treadwear: [number, number];
+  /** The traction grades it has: "AA", "A", "B", "C". */
+  traction: string[];
+  /** The temperature grades it has: "A", "B", "C". */
+  temperature: string[];
+  /** How many of its sizes NHTSA lists. */
+  sizes: number;
+}
+
+export interface VehicleInfoFile {
+  builtAt: string;
+  source: string;
+  tireSource: string;
+  /** By the model's page: "/motorcycles/honda/gl1800". */
+  models: Record<string, VehicleModelInfo>;
+  tires: Record<string, VehicleTireGrades>;
+}
+
 // What the API serves (services/vehicles.service.ts).
 
 export interface VehicleKindSummary {
@@ -145,6 +191,10 @@ export interface VehicleModelPage {
   recalls: VehicleRecall[];
   complaints?: Record<string, VehicleComplaintYear>;
   filedAs?: string[];
+  /** What it is, from its Wikipedia article, where one was found. */
+  info?: VehicleModelInfo;
+  /** NHTSA's grades for a tire line. */
+  tireGrades?: VehicleTireGrades;
   /** The make's other models, for a way on. */
   siblings: Array<{ name: string; path: string; recalls: number }>;
   /** When the records were built, and the newest recall on file. */

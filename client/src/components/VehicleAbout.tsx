@@ -1,0 +1,156 @@
+import { useState } from 'react';
+import type { VehicleModelPage } from '../types/vehicle.types';
+import { modelName } from '../utils/vehicleKinds';
+import { msg, t } from '../i18n';
+
+/** The infobox facts' names, as build-vehicle-info.ts writes them, for translation. */
+const FACT_LABELS: Record<string, string> = {
+  Class: msg('Class'),
+  Production: msg('Production'),
+  'Built in': msg('Built in'),
+  Engine: msg('Engine'),
+  Power: msg('Power'),
+  Torque: msg('Torque'),
+  'Top speed': msg('Top speed'),
+  Transmission: msg('Transmission'),
+  'Fuel use': msg('Fuel use'),
+  'Fuel capacity': msg('Fuel capacity'),
+  Weight: msg('Weight'),
+  'Dry weight': msg('Dry weight'),
+  'Seat height': msg('Seat height'),
+  Wheelbase: msg('Wheelbase'),
+  Length: msg('Length'),
+  Capacity: msg('Capacity'),
+};
+
+const linkClass =
+  'text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-500';
+
+const grades = (list: string[]) =>
+  list.length > 1 ? `${list[0]}–${list[list.length - 1]}` : (list[0] ?? '–');
+
+/**
+ * What the model is, where an open source says: its Wikipedia article's
+ * photo (from Commons, credited), first sentences and facts; and for a tire,
+ * NHTSA's grades for its line. Each with where it is from.
+ */
+export default function VehicleAbout({ page }: { page: VehicleModelPage }) {
+  const { info, tireGrades } = page;
+  const [photoFailed, setPhotoFailed] = useState(false);
+  if (!info && !tireGrades) return null;
+  const photo = info?.photo && !photoFailed ? info.photo : undefined;
+  const name = `${page.make.name} ${modelName(page.name)}`;
+
+  return (
+    <section aria-labelledby="vehicle-about" className="mt-8">
+      <h2 id="vehicle-about" className="eyebrow mb-3">
+        {t('About the {name}', { name })}
+      </h2>
+      <div className={`grid gap-6 ${photo ? 'md:grid-cols-[minmax(0,24rem)_1fr]' : ''}`}>
+        {photo && (
+          <figure className="min-w-0">
+            <img
+              src={photo.src}
+              alt={info!.title}
+              loading="lazy"
+              decoding="async"
+              onError={() => setPhotoFailed(true)}
+              className="block w-full aspect-[4/3] object-cover bg-zinc-900"
+            />
+            <figcaption className="mt-1.5 text-[11px] text-zinc-500 leading-snug">
+              <a href={photo.page} target="_blank" rel="noreferrer" className={linkClass}>
+                {t('Photo: {credit}', { credit: photo.artist || 'Wikimedia Commons' })}
+              </a>
+              {' · '}
+              {photo.licenseUrl ? (
+                <a href={photo.licenseUrl} target="_blank" rel="noreferrer" className={linkClass}>
+                  {photo.license}
+                </a>
+              ) : (
+                photo.license
+              )}
+            </figcaption>
+          </figure>
+        )}
+        <div className="min-w-0 max-w-3xl">
+          {info?.extract && (
+            <p className="text-[15px] text-zinc-200 leading-relaxed">{info.extract}</p>
+          )}
+          {info && info.facts.length > 0 && (
+            <dl className="mt-4 border-t border-zinc-900">
+              {info.facts.map(([label, value]) => (
+                <div
+                  key={label}
+                  className="grid grid-cols-[8.5rem_1fr] sm:grid-cols-[10rem_1fr] gap-3 py-2 border-b border-zinc-900"
+                >
+                  <dt className="text-[13px] text-zinc-500">{t(FACT_LABELS[label] ?? label)}</dt>
+                  <dd className="text-sm text-zinc-200 min-w-0">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {tireGrades && (
+            <div className="mt-1">
+              <dl className="border-t border-zinc-900">
+                {[
+                  [
+                    t('Treadwear'),
+                    tireGrades.treadwear[0] === tireGrades.treadwear[1]
+                      ? String(tireGrades.treadwear[0])
+                      : `${tireGrades.treadwear[0]}–${tireGrades.treadwear[1]}`,
+                  ],
+                  [t('Traction'), grades(tireGrades.traction)],
+                  [t('Temperature'), grades(tireGrades.temperature)],
+                  [t('Sizes graded'), String(tireGrades.sizes)],
+                ].map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="grid grid-cols-[8.5rem_1fr] sm:grid-cols-[10rem_1fr] gap-3 py-2 border-b border-zinc-900"
+                  >
+                    <dt className="text-[13px] text-zinc-500">{label}</dt>
+                    <dd className="text-sm text-zinc-200 tabular-nums">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-2 text-xs text-zinc-500 leading-relaxed">
+                {t(
+                  'NHTSA’s grades for the {line}, lowest to highest across its sizes: treadwear against a reference tire graded 100, traction from AA (best) to C, temperature from A (best) to C.',
+                  { line: tireGrades.line },
+                )}{' '}
+                <a
+                  href="https://www.nhtsa.gov/vehicle-safety/tires"
+                  target="_blank"
+                  rel="noreferrer"
+                  className={linkClass}
+                >
+                  {t('About the grades')}
+                </a>
+              </p>
+            </div>
+          )}
+          {info && (
+            <p className="mt-3 text-xs text-zinc-500 leading-relaxed">
+              {t('From Wikipedia’s article')}{' '}
+              <a href={info.url} target="_blank" rel="noreferrer" className={linkClass}>
+                {info.title}
+              </a>
+              {info.title.toLowerCase() !== name.toLowerCase()
+                ? t(', which may cover more than the {name}.', { name })
+                : '.'}{' '}
+              {t('Text under')}{' '}
+              <a
+                href="https://creativecommons.org/licenses/by-sa/4.0/"
+                target="_blank"
+                rel="noreferrer"
+                className={linkClass}
+              >
+                CC BY-SA 4.0
+              </a>
+              .
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

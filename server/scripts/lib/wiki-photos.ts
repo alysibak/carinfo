@@ -299,10 +299,13 @@ export async function fetchImages(
 
 // --- Wikitext ---
 
-/** Every {{Infobox automobile}} (or {{Infobox car}}) in the text, as its parameters. */
-export function infoboxes(wikitext: string): Record<string, string>[] {
+/**
+ * Every {{Infobox automobile}} (or {{Infobox car}}) in the text, as its
+ * parameters; or the infoboxes of other kinds `names` gives ("motorcycle|bus").
+ */
+export function infoboxes(wikitext: string, names = 'automobile|car'): Record<string, string>[] {
   const out: Record<string, string>[] = [];
-  const opener = /\{\{\s*Infobox[ _](?:automobile|car)\s*(?=[\s|}<])/gi;
+  const opener = new RegExp(`\\{\\{\\s*Infobox[ _](?:${names})\\s*(?=[\\s|}<])`, 'gi');
   for (let m = opener.exec(wikitext); m; m = opener.exec(wikitext)) {
     let depth = 0;
     let end = -1;
@@ -357,7 +360,7 @@ function templateParams(body: string): Record<string, string> {
 }
 
 /** A parameter's value without comments and references. */
-function stripNotes(value: string): string {
+export function stripNotes(value: string): string {
   return value
     .replace(/<!--[\s\S]*?-->/g, ' ')
     .replace(/<ref[^>]*\/>/gi, ' ')

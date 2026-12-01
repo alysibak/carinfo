@@ -11,6 +11,7 @@ import { ErrorState } from '../components/ui';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { useFetched } from '../hooks/useFetched';
 import VehicleGlance from '../components/VehicleGlance';
+import VehicleAbout from '../components/VehicleAbout';
 import { sumComplaints } from '../utils/vehicleRecords';
 import { KIND_COPY, modelName, yearSpan } from '../utils/vehicleKinds';
 import { complaintPart } from '../utils/recalls';
@@ -479,6 +480,8 @@ export default function VehicleModel({ kind }: { kind: VehicleKindSlug }) {
         <WatchButton page={page} kind={kind} year={year} />
 
         <YearStrip page={page} year={year} made={!!copy.made} />
+
+        <VehicleAbout page={page} />
 
         <VehicleGlance page={page} kind={kind} year={year} recalls={recalls} />
 
