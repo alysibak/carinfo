@@ -6,9 +6,9 @@ import { msg, t } from '../i18n';
  * parts rather than fifteen sections (components/PageChapter.tsx).
  */
 const SECTIONS: Array<[id: string, label: string]> = [
-  ['chapter-safety', msg('Safety')],
-  ['chapter-problems', msg('Problems')],
   ['chapter-costs', msg('Costs')],
+  ['chapter-problems', msg('Problems')],
+  ['chapter-safety', msg('Safety')],
   ['chapter-specs', msg('Size and specs')],
   ['chapter-alternatives', msg('Alternatives')],
 ];

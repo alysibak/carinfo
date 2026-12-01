@@ -1063,6 +1063,32 @@ const fr: Record<string, string> = {
   '5-year total': 'Total sur cinq ans',
   'Work out my own costs': 'Calculer mes propres coûts',
   'Value and costs': 'Valeur et coûts',
-};
 
+  // The scorecard at the head of a car page (components/CarScorecard.tsx)
+  'Better than average': 'Mieux que la moyenne',
+  'Worse than average': 'Moins bien que la moyenne',
+  'About average': 'Dans la moyenne',
+  'Crash rating': 'Cote aux tests de collision',
+  'Top rating': 'Cote maximale',
+  'One star short of the top': 'Une étoile sous le maximum',
+  'Below most cars': 'Sous la plupart des véhicules',
+  'Its model’s worst year': 'La pire année de son modèle',
+  'Among its model’s worst years': 'Parmi les pires années de son modèle',
+  'Too soon to tell': 'Trop tôt pour le dire',
+  'Fewer than most years': 'Moins que la plupart des années',
+  'About average for the model': 'Dans la moyenne du modèle',
+  'Most about the {parts}': 'Surtout sur : {parts}',
+  'Bigger than average': 'Plus grand que la moyenne',
+  'Smaller than average': 'Plus petit que la moyenne',
+  'Check they were done': 'Vérifiez qu’ils ont été faits',
+  'Against {count} other {class} models, {min}–{max}':
+    'Par rapport à {count} autres modèles de la catégorie {class}, {min}–{max}',
+  'Worth checking': 'À vérifier',
+  'The {count} other {class} models from {from} to {to}, lowest to highest, each at its typical version.':
+    'Les {count} autres modèles de la catégorie {class} de {from} à {to}, du plus bas au plus haut, chacun dans sa version typique.',
+  'Scan or type its VIN: what it is, what it costs to run, its crash rating and its record':
+    'Balayez ou entrez son NIV : ce que c’est, ce qu’il coûte à utiliser, sa cote de sécurité et son dossier',
+  'Any car or truck since 1995: what it costs to run where you live, how it did in crash tests, what owners complain about and its recalls in Canada. Every figure says where it came from.':
+    'Toute voiture ou camionnette depuis 1995 : ce qu’elle coûte à utiliser chez vous, ses résultats aux tests de collision, les plaintes des propriétaires et ses rappels au Canada. Chaque chiffre indique sa source.',
+};
 export default fr;

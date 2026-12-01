@@ -75,14 +75,29 @@ function CarRecall({ recall, forOther }: { recall: CanadianRecall; forOther?: st
 export default function SafetyRecords({
   dashboard,
   name,
+  part,
 }: {
   dashboard: CarDashboard;
   /** "2018 Toyota Camry". */
   name: string;
+  /**
+   * What owners complain of (with NHTSA's investigations), under Problems; or
+   * the recalls, under Safety with the crash tests.
+   */
+  part?: 'complaints' | 'recalls';
 }) {
   const { car, recalls, complaints, investigations } = dashboard;
   const [showAll, setShowAll] = useState(false);
-  if (!recalls && !complaints && !investigations) return null;
+  // Both, one after the other, where a page has no chapters to put them in.
+  if (!part) {
+    return (
+      <>
+        <SafetyRecords dashboard={dashboard} name={name} part="recalls" />
+        <SafetyRecords dashboard={dashboard} name={name} part="complaints" />
+      </>
+    );
+  }
+  if (part === 'recalls' ? !recalls : !complaints && !investigations) return null;
   // The RAV4 Prime's recalls are filed under every 2021 RAV4: listed apart.
   const { applies, other: others } = splitRecalls(recalls ?? [], {
     fuelType: car.engine.fuelType,
@@ -91,11 +106,11 @@ export default function SafetyRecords({
   const shown = showAll ? applies : applies.slice(0, SHOWN);
   const mostParts = complaints?.parts[0]?.[1] ?? 0;
 
-  return (
-    <section id="recalls" className="border-b border-zinc-900 scroll-mt-32">
-      <div className="page-wrap-wide section-y-tight grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-10">
-        {recalls && (
-          <div className="min-w-0">
+  if (part === 'recalls') {
+    return (
+      <section id="recalls" className="border-b border-zinc-900 scroll-mt-32">
+        <div className="page-wrap-wide section-y-tight">
+          <div className="min-w-0 max-w-3xl">
             <CountHeading title={t('Recalls in Canada')} count={applies.length} tone="warn" />
             <p className="text-[13px] text-zinc-400 mt-1 mb-3">
               {applies.length > 0
@@ -153,8 +168,14 @@ export default function SafetyRecords({
               {t('. Contains information licensed under the Open Government Licence – Canada.')}
             </p>
           </div>
-        )}
+        </div>
+      </section>
+    );
+  }
 
+  return (
+    <section id="complaints" className="border-b border-zinc-900 scroll-mt-32">
+      <div className="page-wrap-wide section-y-tight grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-10">
         {complaints && (
           <div className="min-w-0">
             <CountHeading title={t('Owner complaints')} count={complaints.complaints} />

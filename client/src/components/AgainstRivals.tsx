@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import type { CarDashboard, ClassSpreadMetric } from '../types/car.types';
 import { displayVehicleTitle } from '../utils/trimLabel';
 import { fmtMoney, fmtNumber } from '../i18n/format';
 import { msg, t } from '../i18n';
-import { inSentence, standing } from '../utils/classSpread';
+import { inSentence } from '../utils/classSpread';
+import { Chevron, foldSummaryClass } from './ui';
 
 const CU_FT_TO_L = 28.3168;
 
@@ -98,114 +99,13 @@ interface Row {
 }
 
 /**
- * One measure: every model of the class as a block, in order from the lowest
- * figure to the highest, the car's lit; the lowest and highest figures at
- * the ends; and where the car stands, in words. A rival's block, tapped,
- * names it. Squares set at their values crowded and overlapped on a phone.
+ * Every rival's figure, measure by measure, lowest to highest with the car
+ * among them, folded under the alternatives: the scorecard at the top of the
+ * page says where the car stands, in words; this is for whoever wants the
+ * list behind it.
  */
-function RankBar({ row, name }: { row: Row; name: string }) {
-  const [picked, setPicked] = useState<number | null>(null);
-  const { car, median, rivals, measure } = row;
-  // The car before a rival with the same figure.
-  const blocks = [
-    { index: -1, value: car },
-    ...rivals.map((rival, index) => ({ index, value: rival.value })),
-  ].sort((a, b) => a.value - b.value || a.index - b.index);
-  const { side, n } = standing(
-    car,
-    rivals.map((r) => r.value),
-  );
-  const verdict =
-    side === 'middle'
-      ? t('In the middle of its {count} rivals', { count: rivals.length })
-      : t(side === 'more' ? measure.more : measure.less, {
-          share:
-            n === rivals.length
-              ? t('all {count} of its rivals', { count: n })
-              : t('{n} of its {count} rivals', { n, count: rivals.length }),
-        });
-  const tone =
-    measure.thrifty && side !== 'middle'
-      ? side === 'less'
-        ? 'text-accent'
-        : 'text-amber-300'
-      : 'text-zinc-400';
-  const chosen = picked == null ? null : rivals[picked];
-
-  return (
-    <div className="min-w-0">
-      <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-sm text-zinc-300">{t(measure.label)}</h3>
-        <p className="text-sm font-semibold text-white tabular-nums">{measure.show(car)}</p>
-      </div>
-      {/* For the eye and the pointer; the same figures are listed in words below. */}
-      <div aria-hidden className="mt-2.5">
-        <div className="flex gap-[3px]">
-          {blocks.map((block) =>
-            block.index === -1 ? (
-              <span
-                key="car"
-                title={`${name}: ${measure.show(car)}`}
-                className="h-3 flex-1 bg-accent shadow-[0_0_12px_rgb(52_211_153/0.45)]"
-              />
-            ) : (
-              <span
-                key={block.index}
-                title={`${rivals[block.index].name}: ${measure.show(block.value)}`}
-                onClick={() => setPicked(picked === block.index ? null : block.index)}
-                className={`relative h-3 flex-1 cursor-pointer after:absolute after:inset-x-0 after:-inset-y-2.5 transition-colors duration-150 ${
-                  picked === block.index ? 'bg-zinc-200' : 'bg-zinc-800 hover:bg-zinc-500'
-                }`}
-              />
-            ),
-          )}
-        </div>
-        <div className="mt-1 flex justify-between gap-3 text-[11px] text-zinc-500 tabular-nums">
-          <span>{measure.show(blocks[0].value)}</span>
-          <span>{measure.show(blocks[blocks.length - 1].value)}</span>
-        </div>
-      </div>
-      <p
-        className={`mt-1.5 text-[13px] leading-snug min-h-[1.25rem] ${chosen ? 'text-zinc-200' : tone}`}
-      >
-        {chosen ? (
-          <>
-            {chosen.path ? (
-              <Link
-                to={chosen.path}
-                className="underline underline-offset-4 decoration-zinc-600 hover:decoration-zinc-300"
-              >
-                {chosen.name}
-              </Link>
-            ) : (
-              chosen.name
-            )}
-            {': '}
-            <span className="tabular-nums">{measure.show(chosen.value)}</span>
-          </>
-        ) : (
-          <>
-            {verdict}
-            <span className="text-zinc-500">
-              {' · '}
-              {t('typical {value}', { value: measure.show(median) })}
-            </span>
-          </>
-        )}
-      </p>
-    </div>
-  );
-}
-
-/**
- * The car among its rivals, measure by measure: every other model of its
- * class in those years lined up by its figure, the car lit among them. Where
- * it stands is said in words under each, and every rival's figure is
- * listed, with a link to its page.
- */
-export default function AgainstRivals({ dashboard }: { dashboard: CarDashboard }) {
+export default function RivalFigures({ dashboard }: { dashboard: CarDashboard }) {
   const comparison = dashboard.classComparison;
-  const [all, setAll] = useState(false);
   const { car } = dashboard;
   const trunk =
     car.bodyStyle === 'sedan' || car.bodyStyle === 'coupe' || car.bodyStyle === 'convertible';
@@ -230,95 +130,69 @@ export default function AgainstRivals({ dashboard }: { dashboard: CarDashboard }
 
   if (!comparison || rows.length < 2) return null;
   const name = displayVehicleTitle(car);
-  const count = comparison.models;
-  const shown = all ? rows : rows.slice(0, 4);
 
   return (
-    <section
-      aria-labelledby="against-rivals"
-      className="page-wrap-wide section-y-tight border-t border-zinc-900"
-    >
-      <p className="eyebrow text-accent mb-1">{t('Against its rivals')}</p>
-      <h2 id="against-rivals" className="block-title mb-1">
-        {t('How it stacks up')}
-      </h2>
-      <p className="text-sm text-zinc-400 max-w-2xl">
-        {t(
-          'Each bar lines up the {count} other {class} models from {from} to {to}, each at its typical version, from the lowest figure to the highest. The {name} is the green block.',
-          {
-            count,
-            class: inSentence(comparison.className),
-            from: comparison.years.min,
-            to: comparison.years.max,
-            name,
-          },
-        )}
-      </p>
-
-      <div className="mt-5 grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-5">
-        {shown.map((row) => (
-          <RankBar key={row.measure.id} row={row} name={name} />
-        ))}
+    <section aria-labelledby="rival-figures" className="border-t border-zinc-900">
+      <div className="page-wrap-wide section-y-tight">
+        <details className="group/rivals">
+          <summary className={`${foldSummaryClass} items-start`}>
+            <span className="min-w-0">
+              <span id="rival-figures" className="block block-title">
+                {t('Every rival’s figure')}
+              </span>
+              <span className="block mt-1 text-sm text-zinc-400">
+                {t(
+                  'The {count} other {class} models from {from} to {to}, lowest to highest, each at its typical version.',
+                  {
+                    count: comparison.models,
+                    class: inSentence(comparison.className),
+                    from: comparison.years.min,
+                    to: comparison.years.max,
+                  },
+                )}
+              </span>
+            </span>
+            <Chevron className="mt-2 w-4 h-4 text-zinc-500 group-open/rivals:rotate-180" />
+          </summary>
+          <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-6">
+            {rows.map((row) => {
+              const sorted = [
+                ...row.rivals,
+                { name, path: undefined, value: row.car, own: true as const },
+              ].sort((a, b) => a.value - b.value);
+              return (
+                <div key={row.measure.id} className="min-w-0">
+                  <h3 className="text-xs uppercase tracking-[0.12em] text-zinc-500 mb-1.5">
+                    {t(row.measure.label)}
+                  </h3>
+                  <ol className="text-[13px] space-y-0.5">
+                    {sorted.map((entry) => (
+                      <li
+                        key={entry.name}
+                        className={`flex justify-between gap-3 ${'own' in entry ? 'text-accent font-semibold' : 'text-zinc-300'}`}
+                      >
+                        {entry.path ? (
+                          <Link
+                            to={entry.path}
+                            className="truncate hover:text-white hover:underline"
+                          >
+                            {entry.name}
+                          </Link>
+                        ) : (
+                          <span className="truncate">{entry.name}</span>
+                        )}
+                        <span className="tabular-nums shrink-0">
+                          {row.measure.show(entry.value)}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              );
+            })}
+          </div>
+        </details>
       </div>
-
-      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2">
-        {rows.length > 4 && (
-          <button
-            type="button"
-            aria-expanded={all}
-            onClick={() => setAll((open) => !open)}
-            className="btn-ghost min-h-[44px] -ml-3 text-sm"
-          >
-            {all
-              ? t('Fewer measures')
-              : t('{count} more: {measures}', {
-                  count: rows.length - 4,
-                  measures: rows
-                    .slice(4)
-                    .map((row) => t(row.measure.label).toLowerCase())
-                    .join(', '),
-                })}
-          </button>
-        )}
-      </div>
-
-      <details className="group/rivals mt-2">
-        <summary className="inline-flex items-center min-h-[44px] text-sm text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700 cursor-pointer">
-          {t('Every rival’s figure')}
-        </summary>
-        <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-5">
-          {rows.map((row) => {
-            const sorted = [
-              ...row.rivals,
-              { name, path: undefined, value: row.car, own: true as const },
-            ].sort((a, b) => a.value - b.value);
-            return (
-              <div key={row.measure.id} className="min-w-0">
-                <h3 className="text-xs uppercase tracking-[0.12em] text-zinc-500 mb-1.5">
-                  {t(row.measure.label)}
-                </h3>
-                <ol className="text-[13px] space-y-0.5">
-                  {sorted.map((entry) => (
-                    <li
-                      key={entry.name}
-                      className={`flex justify-between gap-3 ${'own' in entry ? 'text-accent font-semibold' : 'text-zinc-300'}`}
-                    >
-                      {entry.path ? (
-                        <Link to={entry.path} className="truncate hover:text-white hover:underline">
-                          {entry.name}
-                        </Link>
-                      ) : (
-                        <span className="truncate">{entry.name}</span>
-                      )}
-                      <span className="tabular-nums shrink-0">{row.measure.show(entry.value)}</span>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            );
-          })}
-        </div>
-      </details>
     </section>
   );
 }

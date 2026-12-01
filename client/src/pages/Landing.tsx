@@ -39,7 +39,9 @@ const DOORS = [
   },
   {
     title: msg('I’m looking at one for sale'),
-    note: msg('Scan or type its VIN: what it is, and its recalls, complaints and crash rating'),
+    note: msg(
+      'Scan or type its VIN: what it is, what it costs to run, its crash rating and its record',
+    ),
     to: '/vin',
     more: [] as Array<{ to: string; label: string }>,
   },
@@ -121,7 +123,7 @@ export default function Landing() {
               </h1>
               <p className="text-base md:text-lg text-zinc-300 leading-relaxed mb-7 md:mb-9 max-w-xl animate-hero-rise [animation-delay:60ms]">
                 {t(
-                  'Any car or truck since 1995: its recalls in Canada, owners’ complaints, crash ratings, fuel use and what it costs to run where you live. Every figure says where it came from.',
+                  'Any car or truck since 1995: what it costs to run where you live, how it did in crash tests, what owners complain about and its recalls in Canada. Every figure says where it came from.',
                 )}
               </p>
 

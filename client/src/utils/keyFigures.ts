@@ -129,6 +129,8 @@ export function buildKeyFigures(
   dashboard: CarDashboard,
   /** The yearly fuel or electricity bill, where the page works it out: dollars say more than litres. */
   fuelCost?: { amount: number; basis: string; electric?: boolean },
+  /** How many to give, in the order below: four lead a page; the scorecard takes them all. */
+  limit = 4,
 ): KeyFigure[] {
   const { car, classComparison: cls, evCharge } = dashboard;
   const figures: KeyFigure[] = [];
@@ -301,7 +303,7 @@ export function buildKeyFigures(
   return figures
     .filter((figure) => order.includes(figure.id))
     .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
-    .slice(0, 4);
+    .slice(0, limit);
 }
 
 /**

@@ -21,7 +21,7 @@ import VehiclePlaceholder from '../components/VehiclePlaceholder';
 import CarPhotoFigure from '../components/CarPhotoFigure';
 import PhotoGlow from '../components/PhotoGlow';
 import { carPhotoSources } from '../utils/carImages';
-import KeyFigures from '../components/KeyFigures';
+import CarScorecard from '../components/CarScorecard';
 import RegionSelect from '../components/RegionSelect';
 import TripCost from '../components/TripCost';
 import { makePath } from '@carinfo/shared/make-path';
@@ -44,8 +44,7 @@ import { usePageMeta } from '../utils/pageMeta';
 import { bodyStyleLabel } from '../utils/bodyStyleLabel';
 import SafetyRecords from '../components/SafetyRecords';
 import CrashTests from '../components/CrashTests';
-import BeforeYouBuy from '../components/BeforeYouBuy';
-import AgainstRivals from '../components/AgainstRivals';
+import RivalFigures from '../components/AgainstRivals';
 import TheftRecord from '../components/TheftRecord';
 import SizeAndSpace from '../components/SizeAndSpace';
 import OnThisPage from '../components/OnThisPage';
@@ -470,6 +469,7 @@ export default function CarDetail() {
   const hasMarketValue = hasNumericValue(marketValue.low) && hasNumericValue(marketValue.high);
 
   const keyFigures = buildKeyFigures(dashboard, fuelCostFigure);
+  const recordName = `${car.year} ${dashboard.modelPage?.label ?? `${car.make} ${car.model}`}`;
   // The engine under the title where the figures above leave it out.
   const specLine = buildSpecLine(dashboard, !keyFigures.some((figure) => figure.id === 'engine'));
   const hasCityHwy =
@@ -709,8 +709,9 @@ export default function CarDetail() {
             </div>
           </div>
 
+          {/* What it is like, first: each figure with a verdict, and what to check. */}
           <div className="mt-6 sm:mt-8">
-            <KeyFigures dashboard={dashboard} fuelCost={fuelCostFigure} />
+            <CarScorecard dashboard={dashboard} fuelCost={fuelCostFigure} />
           </div>
         </div>
       </section>
@@ -745,31 +746,10 @@ export default function CarDetail() {
         />
       )}
 
-      <BeforeYouBuy dashboard={dashboard} />
-
-      {/* Where it stands among its rivals, measure by measure, before the detail. */}
-      <AgainstRivals dashboard={dashboard} />
-
       {/* The page's chapters, a tap away under the verdict. */}
       <div ref={setChaptersEl} className="page-wrap-wide pb-2">
         <OnThisPage sections={sections} />
       </div>
-
-      <PageChapter id="chapter-safety" label={t('Safety')}>
-        <CrashTests dashboard={dashboard} car={car} />
-      </PageChapter>
-
-      <PageChapter id="chapter-problems" label={t('Problems')}>
-        {/* Recalls and complaints are the model year's, not this configuration's. */}
-        <SafetyRecords
-          dashboard={dashboard}
-          name={`${car.year} ${dashboard.modelPage?.label ?? `${car.make} ${car.model}`}`}
-        />
-
-        <KnownFixes dashboard={dashboard} />
-
-        {dashboard.theft && <TheftRecord theft={dashboard.theft} />}
-      </PageChapter>
 
       <PageChapter id="chapter-costs" label={t('Costs')}>
         {showEnergySection && (
@@ -1059,6 +1039,24 @@ export default function CarDetail() {
         )}
       </PageChapter>
 
+      {/* What goes wrong: owners' complaints and NHTSA's investigations, the
+          makers' own fixes, thefts. Complaints are the model year's, not this
+          configuration's. */}
+      <PageChapter id="chapter-problems" label={t('Problems')}>
+        <SafetyRecords dashboard={dashboard} name={recordName} part="complaints" />
+
+        <KnownFixes dashboard={dashboard} />
+
+        {dashboard.theft && <TheftRecord theft={dashboard.theft} />}
+      </PageChapter>
+
+      {/* How it crashed, then its recalls: whether the work was done is a safety matter. */}
+      <PageChapter id="chapter-safety" label={t('Safety')}>
+        <CrashTests dashboard={dashboard} car={car} />
+
+        <SafetyRecords dashboard={dashboard} name={recordName} part="recalls" />
+      </PageChapter>
+
       <PageChapter id="chapter-specs" label={t('Size and specs')}>
         <SizeAndSpace dashboard={dashboard} />
 
@@ -1071,6 +1069,7 @@ export default function CarDetail() {
       <PageChapter id="chapter-alternatives" label={t('Alternatives')} showLabel={false}>
         <SimilarCars car={car} />
         <NearPrice car={car} />
+        <RivalFigures dashboard={dashboard} />
       </PageChapter>
 
       <div className="page-wrap-wide">

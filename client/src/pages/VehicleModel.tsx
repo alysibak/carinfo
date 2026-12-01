@@ -467,7 +467,7 @@ export default function VehicleModel({ kind }: { kind: VehicleKindSlug }) {
         <h1 className="page-title">{named}</h1>
         <p className="mt-2 text-sm text-zinc-400 tabular-nums">
           {[
-            tp(page.recalls.length, '{count} recall in Canada', '{count} recalls in Canada'),
+            t(copy.one),
             copy.made
               ? t('made {years}', { years: yearSpan(page.first, page.last) })
               : t('model years {years}', { years: yearSpan(page.first, page.last) }),
@@ -477,11 +477,10 @@ export default function VehicleModel({ kind }: { kind: VehicleKindSlug }) {
             .join(' · ')}
         </p>
 
-        <WatchButton page={page} kind={kind} year={year} />
+        {/* What it is, first; then its years, and what the records say of it. */}
+        <VehicleAbout page={page} />
 
         <YearStrip page={page} year={year} made={!!copy.made} />
-
-        <VehicleAbout page={page} />
 
         <VehicleGlance page={page} kind={kind} year={year} recalls={recalls} />
 
@@ -489,6 +488,7 @@ export default function VehicleModel({ kind }: { kind: VehicleKindSlug }) {
           id="recalls"
           className={`mt-8 grid grid-cols-1 gap-x-10 gap-y-10 ${complaints ? 'md:grid-cols-2' : 'max-w-3xl'}`}
         >
+          {complaints && <Complaints page={page} year={year} name={named} />}
           <div className="min-w-0">
             <CountHeading title={t('Recalls in Canada')} count={recalls.length} tone="warn" />
             <p className="text-[13px] text-zinc-400 mt-1 mb-3">
@@ -500,8 +500,9 @@ export default function VehicleModel({ kind }: { kind: VehicleKindSlug }) {
                   ? t('None on file for the {name}.', { name: named })
                   : t('None on file.')}
             </p>
+            <WatchButton page={page} kind={kind} year={year} />
             {shown.length > 0 && (
-              <ol>
+              <ol className="mt-3">
                 {shown.map((recall) => (
                   <RecallItem
                     key={recall.number}
@@ -539,7 +540,6 @@ export default function VehicleModel({ kind }: { kind: VehicleKindSlug }) {
               </button>
             )}
           </div>
-          {complaints && <Complaints page={page} year={year} name={named} />}
         </section>
 
         <BeforeYouBuy kind={kind} make={page.make.name} />
