@@ -290,6 +290,20 @@ const fr: Record<string, string> = {
   'Engine type': 'Type de moteur',
   '{count} cylinder': '{count} cylindre',
   '{count} cylinders': '{count} cylindres',
+
+  // Who makes it, and where to look (components/VehicleAbout.tsx)
+  'Photos on Wikimedia Commons': 'Photos sur Wikimedia Commons',
+  'Search the web': 'Chercher sur le Web',
+  'For sale on Kijiji': 'À vendre sur Kijiji',
+  'No specs on file for the {name} yet. Who makes it, and where to look:':
+    'Pas encore de caractéristiques au dossier pour le {name}. Qui le fabrique, et où chercher :',
+  'Look it up elsewhere': 'Chercher ailleurs',
+  'Who makes it: {make}': 'Qui le fabrique : {make}',
+  '{make}’s website': 'Le site de {make}',
+  Founded: 'Fondée',
+  Founders: 'Fondateurs',
+  Headquarters: 'Siège social',
+  'Parent company': 'Société mère',
 };
 
 export default fr;

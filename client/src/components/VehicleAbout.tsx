@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { VehicleModelPage } from '../types/vehicle.types';
+import type { VehicleMakeInfo, VehicleModelPage } from '../types/vehicle.types';
 import { modelName } from '../utils/vehicleKinds';
 import { msg, t, tp } from '../i18n';
 import { fmtNumber } from '../i18n/format';
@@ -22,6 +22,10 @@ const FACT_LABELS: Record<string, string> = {
   Wheelbase: msg('Wheelbase'),
   Length: msg('Length'),
   Capacity: msg('Capacity'),
+  Founded: msg('Founded'),
+  Founders: msg('Founders'),
+  Headquarters: msg('Headquarters'),
+  'Parent company': msg('Parent company'),
 };
 
 const linkClass =
@@ -35,10 +39,57 @@ const grades = (list: string[]) =>
  * photo (from Commons, credited), first sentences and facts; and for a tire,
  * NHTSA's grades for its line. Each with where it is from.
  */
+/** A maker, from its Wikipedia article: what it is, when and where it began, its website. */
+export function MakerAbout({
+  maker,
+  make,
+  className = '',
+}: {
+  maker: VehicleMakeInfo;
+  make: string;
+  className?: string;
+}) {
+  return (
+    <div className={className}>
+      <h3 className="text-[13px] font-semibold text-zinc-400 mb-2">
+        {t('Who makes it: {make}', { make })}
+      </h3>
+      {maker.extract && <p className="text-sm text-zinc-300 leading-relaxed">{maker.extract}</p>}
+      {maker.facts.length > 0 && (
+        <dl className="mt-3 border-t border-zinc-900">
+          {maker.facts.map(([label, value]) => (
+            <div
+              key={label}
+              className="grid grid-cols-[8.5rem_1fr] sm:grid-cols-[10rem_1fr] gap-3 py-2 border-b border-zinc-900"
+            >
+              <dt className="text-[13px] text-zinc-500">{t(FACT_LABELS[label] ?? label)}</dt>
+              <dd className="text-sm text-zinc-200 min-w-0">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <p className="mt-2 text-xs text-zinc-500 leading-relaxed">
+        {t('From Wikipedia’s article')}{' '}
+        <a href={maker.url} target="_blank" rel="noreferrer" className={linkClass}>
+          {maker.title}
+        </a>{' '}
+        (CC BY-SA 4.0)
+        {maker.website && (
+          <>
+            {' · '}
+            <a href={maker.website} target="_blank" rel="noreferrer" className={linkClass}>
+              {t('{make}’s website', { make })}
+            </a>
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
+
 export default function VehicleAbout({ page }: { page: VehicleModelPage }) {
-  const { info, tireGrades, engine } = page;
+  const { info, tireGrades, engine, maker } = page;
   const [photoFailed, setPhotoFailed] = useState(false);
-  if (!info && !tireGrades && !engine) return null;
   const span = ([low, high]: [number, number], unit = '') =>
     low === high ? `${fmtNumber(low)}${unit}` : `${fmtNumber(low)}–${fmtNumber(high)}${unit}`;
   // EPA's records of the engine: its size, and the years certified.
@@ -71,8 +122,32 @@ export default function VehicleAbout({ page }: { page: VehicleModelPage }) {
           : []),
       ]
     : [];
-  const photo = info?.photo && !photoFailed ? info.photo : undefined;
+  const found = info?.photo ?? page.photo;
+  const photo = found && !photoFailed ? found : undefined;
   const name = `${page.make.name} ${modelName(page.name)}`;
+  const own = !!(info || engine || tireGrades);
+  // Where to look further: free photos, the web, and (but for a child seat, best bought new) listings.
+  const words = `${page.make.name} ${modelName(page.name)}`;
+  const elsewhere: Array<[string, string]> = [
+    [
+      t('Photos on Wikimedia Commons'),
+      `https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search=${encodeURIComponent(words)}`,
+    ],
+    [t('Search the web'), `https://www.google.com/search?q=${encodeURIComponent(words)}`],
+    ...(page.kind === 'car-seats'
+      ? []
+      : ([
+          [
+            t('For sale on Kijiji'),
+            `https://www.kijiji.ca/b-canada/${encodeURIComponent(
+              words
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-|-$/g, ''),
+            )}/k0l0`,
+          ],
+        ] as Array<[string, string]>)),
+  ];
 
   return (
     <section aria-labelledby="vehicle-about" className="mt-8">
@@ -84,7 +159,7 @@ export default function VehicleAbout({ page }: { page: VehicleModelPage }) {
           <figure className="min-w-0">
             <img
               src={photo.src}
-              alt={info!.title}
+              alt={info?.title ?? name}
               loading="lazy"
               decoding="async"
               onError={() => setPhotoFailed(true)}
@@ -106,6 +181,11 @@ export default function VehicleAbout({ page }: { page: VehicleModelPage }) {
           </figure>
         )}
         <div className="min-w-0 max-w-3xl">
+          {!own && (
+            <p className="text-[15px] text-zinc-300 leading-relaxed">
+              {t('No specs on file for the {name} yet. Who makes it, and where to look:', { name })}
+            </p>
+          )}
           {info?.extract && (
             <p className="text-[15px] text-zinc-200 leading-relaxed">{info.extract}</p>
           )}
@@ -209,6 +289,21 @@ export default function VehicleAbout({ page }: { page: VehicleModelPage }) {
               .
             </p>
           )}
+          {maker && <MakerAbout maker={maker} make={page.make.name} className="mt-6" />}
+          <div className="mt-6">
+            <h3 className="text-[13px] font-semibold text-zinc-400 mb-2">
+              {t('Look it up elsewhere')}
+            </h3>
+            <ul className="flex flex-wrap gap-2">
+              {elsewhere.map(([label, href]) => (
+                <li key={label}>
+                  <a href={href} target="_blank" rel="noreferrer" className="chip min-h-[40px]">
+                    {label} ↗
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </section>

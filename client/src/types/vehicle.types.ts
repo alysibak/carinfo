@@ -4,6 +4,7 @@ export type {
   VehicleIndex,
   VehicleKindPage,
   VehicleKindSummary,
+  VehicleMakeInfo,
   VehicleMakePage,
   VehicleMakeSummary,
   VehicleModelPage,

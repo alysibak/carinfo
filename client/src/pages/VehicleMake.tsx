@@ -5,6 +5,7 @@ import * as api from '../services/api';
 import type { VehicleModelSummary } from '../types/vehicle.types';
 import Breadcrumbs from '../components/Breadcrumbs';
 import VehicleSources from '../components/VehicleSources';
+import { MakerAbout } from '../components/VehicleAbout';
 import { ErrorState } from '../components/ui';
 import { LoadingScreen } from '../components/LoadingScreen';
 import { useFetched } from '../hooks/useFetched';
@@ -118,6 +119,10 @@ export default function VehicleMake({ kind }: { kind: VehicleKindSlug }) {
             yearSpan(first, last),
           ].join(' · ')}
         </p>
+
+        {page.maker && (
+          <MakerAbout maker={page.maker} make={page.name} className="mt-5 max-w-3xl" />
+        )}
 
         <div className="mt-6 flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-6">
           {page.models.length > 8 && (

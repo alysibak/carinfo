@@ -290,6 +290,7 @@ export function getVehicleMake(kind: string, makeSlug: string): VehicleMakePage 
     path: vehiclePath(kind, make.slug),
     models: make.models.map((model) => modelSummary(kind, make, model, date)),
     recalls: uniqueRecalls(make.models),
+    ...(vehicleInfo()?.makes?.[make.slug] ? { maker: vehicleInfo()!.makes![make.slug] } : {}),
   };
 }
 
@@ -354,6 +355,10 @@ export function getVehicleModel(
         ...(extra?.models[path] ? { info: extra.models[path] } : {}),
         ...(extra?.tires[path] ? { tireGrades: extra.tires[path] } : {}),
         ...(extra?.engines?.[path] ? { engine: extra.engines[path] } : {}),
+        ...(!extra?.models[path]?.photo && extra?.photos?.[path]
+          ? { photo: extra.photos[path] }
+          : {}),
+        ...(extra?.makes?.[make.slug] ? { maker: extra.makes[make.slug] } : {}),
       };
     })(),
     siblings,

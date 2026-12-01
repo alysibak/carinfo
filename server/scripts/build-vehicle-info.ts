@@ -55,7 +55,14 @@ import {
   wikiClient,
   type ApiGet,
 } from './lib/wiki-photos.js';
-import { VEHICLE_INFOBOXES, articleTitles, infoboxFacts, namesModel } from './lib/vehicle-wiki.js';
+import {
+  VEHICLE_INFOBOXES,
+  articleTitles,
+  fetchExtracts,
+  infoboxFacts,
+  namesModel,
+} from './lib/vehicle-wiki.js';
+import { commonsPhotos, makerArticles } from './lib/vehicle-extras.js';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const DATA = resolve(scriptDir, '..', 'data');
@@ -104,29 +111,6 @@ interface Wanted {
   make: string;
   model: string;
   titles: string[];
-}
-
-/** The first two sentences of each article, plain, by its title. */
-async function fetchExtracts(get: ApiGet, titles: string[]): Promise<Map<string, string>> {
-  const out = new Map<string, string>();
-  const unique = [...new Set(titles)];
-  for (let i = 0; i < unique.length; i += 20) {
-    const body = (await get({
-      action: 'query',
-      prop: 'extracts',
-      exintro: '1',
-      explaintext: '1',
-      exsentences: '2',
-      exlimit: '20',
-      redirects: '1',
-      titles: unique.slice(i, i + 20).join('|'),
-    })) as { query?: { pages?: Array<{ title: string; extract?: string }> } };
-    for (const page of body.query?.pages ?? []) {
-      const text = page.extract?.replace(/\s+/g, ' ').trim();
-      if (text) out.set(page.title, text.length > 420 ? `${text.slice(0, 417)}…` : text);
-    }
-  }
-  return out;
 }
 
 export async function wikipedia(
@@ -375,6 +359,32 @@ async function epaEngines(file: VehiclesFile): Promise<{
   return { engines: { ...catalog.engines, ...engines }, catalog: catalog.models };
 }
 
+/**
+ * NHTSA's car seat ease-of-use ratings on data.transportation.gov: whether
+ * they download, and with which columns, for the report; not yet matched.
+ */
+async function carSeatProbe(): Promise<void> {
+  for (const url of [
+    'https://data.transportation.gov/api/views/7p7r-tcww/rows.csv?accessType=DOWNLOAD',
+    'https://data.transportation.gov/resource/7p7r-tcww.csv?$limit=50000',
+  ]) {
+    try {
+      const csv = await fetchText(url, 120_000);
+      const rows = parse(csv, {
+        columns: true,
+        skip_empty_lines: true,
+        bom: true,
+        to: 3,
+      }) as Record<string, string>[];
+      console.log(`Car seats: ${url}: columns ${Object.keys(rows[0] ?? {}).join(' | ')}`);
+      console.log(`  first row: ${JSON.stringify(rows[0] ?? {})}`);
+      return;
+    } catch (error) {
+      console.log(`Car seats: ${url} failed: ${(error as Error).message}`);
+    }
+  }
+}
+
 /** The file with EPA's models added to their makes (as the API adds them), for looking them up. */
 function withCatalog(file: VehiclesFile, catalog: VehicleCatalogModel[]): VehiclesFile {
   const kinds: VehiclesFile['kinds'] = {};
@@ -416,11 +426,29 @@ async function main(): Promise<void> {
   } catch (error) {
     console.error('EPA engines part failed:', error);
   }
+  const listed = withCatalog(file, out.catalog ?? []);
   try {
-    out.models = await wikipedia(withCatalog(file, out.catalog ?? []));
+    out.models = await wikipedia(listed);
   } catch (error) {
     console.error('Wikipedia part failed:', error);
   }
+  // Where a model has no article: its maker's, and a photo from Commons.
+  try {
+    out.makes = await makerArticles(listed);
+  } catch (error) {
+    console.error('Makers part failed:', error);
+  }
+  try {
+    const have = new Set(
+      Object.entries(out.models)
+        .filter(([, info]) => info.photo)
+        .map(([path]) => path),
+    );
+    out.photos = await commonsPhotos(listed, have);
+  } catch (error) {
+    console.error('Commons part failed:', error);
+  }
+  await carSeatProbe();
   try {
     out.tires = await tireGrades(file);
   } catch (error) {
@@ -429,7 +457,8 @@ async function main(): Promise<void> {
   if (
     !Object.keys(out.models).length &&
     !Object.keys(out.tires).length &&
-    !Object.keys(out.engines ?? {}).length
+    !Object.keys(out.engines ?? {}).length &&
+    !Object.keys(out.makes ?? {}).length
   ) {
     throw new Error('Nothing collected: data/vehicle-info.json left as it was');
   }

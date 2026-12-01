@@ -16,6 +16,7 @@ on:
       - server/scripts/build-vehicle-info.ts
       - server/scripts/lib/vehicle-wiki.ts
       - server/scripts/lib/epa-engines.ts
+      - server/scripts/lib/vehicle-extras.ts
   schedule:
     - cron: '23 11 16 * *' # Monthly: articles and grades change slowly
   workflow_dispatch:
@@ -38,7 +39,7 @@ jobs:
   info:
     name: Collect vehicle information
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

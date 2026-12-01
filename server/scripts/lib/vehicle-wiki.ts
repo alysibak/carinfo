@@ -3,7 +3,7 @@
  * for scripts/build-vehicle-info.ts: which article a model is, and its
  * infobox's facts (engine, power, weight…) as a page writes them.
  */
-import { stripNotes, wikiPlain } from './wiki-photos.js';
+import { stripNotes, wikiPlain, type ApiGet } from './wiki-photos.js';
 
 /** The infoboxes a vehicle's article may carry. */
 export const VEHICLE_INFOBOXES = 'motorcycle|automobile|car|bus|truck|vehicle|tractor';
@@ -167,4 +167,27 @@ export function articleTitles(make: string, model: string, codes: string[] = [])
   const plain = base.replace(KIND_WORDS, '');
   if (plain !== base && plain) titles.push(`${maker} ${plain}`);
   return [...new Set(titles.map((t) => t.replace(/\s+/g, ' ').trim()))];
+}
+
+/** The first two sentences of each article, plain, by its title. */
+export async function fetchExtracts(get: ApiGet, titles: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  const unique = [...new Set(titles)];
+  for (let i = 0; i < unique.length; i += 20) {
+    const body = (await get({
+      action: 'query',
+      prop: 'extracts',
+      exintro: '1',
+      explaintext: '1',
+      exsentences: '2',
+      exlimit: '20',
+      redirects: '1',
+      titles: unique.slice(i, i + 20).join('|'),
+    })) as { query?: { pages?: Array<{ title: string; extract?: string }> } };
+    for (const page of body.query?.pages ?? []) {
+      const text = page.extract?.replace(/\s+/g, ' ').trim();
+      if (text) out.set(page.title, text.length > 420 ? `${text.slice(0, 417)}…` : text);
+    }
+  }
+  return out;
 }

@@ -120,6 +120,16 @@ export interface VehicleEngineFacts {
   certificates: number;
 }
 
+/** A make's maker, from its Wikipedia article: what it is, when and where it began, its website. */
+export interface VehicleMakeInfo {
+  title: string;
+  url: string;
+  extract?: string;
+  /** [label, text]: "Founded", "Headquarters", "Parent company"… */
+  facts: Array<[string, string]>;
+  website?: string;
+}
+
 /** A model EPA certified with no recall on file: listed all the same, with what EPA says of it. */
 export interface VehicleCatalogModel {
   kind: VehicleKindSlug;
@@ -143,6 +153,10 @@ export interface VehicleInfoFile {
   engineSource?: string;
   /** The models EPA certified that have no recall on file, listed with the rest. */
   catalog?: VehicleCatalogModel[];
+  /** Each make's maker, by make slug: shown where a model has no article of its own. */
+  makes?: Record<string, VehicleMakeInfo>;
+  /** A photo from Commons for a model whose article gave none, by the model's page. */
+  photos?: Record<string, VehiclePhoto>;
 }
 
 // What the API serves (services/vehicles.service.ts).
@@ -203,6 +217,8 @@ export interface VehicleMakePage {
   path: string;
   models: VehicleModelSummary[];
   recalls: number;
+  /** Its maker, from Wikipedia. */
+  maker?: VehicleMakeInfo;
 }
 
 export interface VehicleRecall extends VehicleRecallRecord {
@@ -232,6 +248,10 @@ export interface VehicleModelPage {
   tireGrades?: VehicleTireGrades;
   /** EPA's records of its engine. */
   engine?: VehicleEngineFacts;
+  /** A photo from Commons, where its article gave none. */
+  photo?: VehiclePhoto;
+  /** Its maker, from Wikipedia. */
+  maker?: VehicleMakeInfo;
   /** The make's other models, for a way on. */
   siblings: Array<{ name: string; path: string; recalls: number }>;
   /** When the records were built, and the newest recall on file. */
