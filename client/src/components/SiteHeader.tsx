@@ -8,6 +8,7 @@ import AuthHeaderSlot from './AuthHeaderSlot';
 import { useSlashToSearch } from '../hooks/useSlashToSearch';
 import { useMenuStore } from '../stores/menuStore';
 import LanguageSwitch from './LanguageSwitch';
+import VehicleTypeGrid from './VehicleTypeGrid';
 import { msg, t } from '../i18n';
 
 interface NavLinkItem {
@@ -19,13 +20,16 @@ interface NavLinkItem {
 // The labels name the pages they open ("Guides" opened "Start from a
 // situation"). The value chart, which plots estimated values, is a secondary
 // link: the site leads with what EPA and NHTSA recorded.
+// Every kind of vehicle has its own way in, cars no more than motorcycles and
+// RVs; then the tools.
 const NAV_LINKS: NavLinkItem[] = [
   { to: '/home', label: msg('Search') },
-  { to: '/browse', label: msg('Browse') },
-  { to: '/makes', label: msg('Makes') },
-  { to: '/vehicles', label: msg('Bikes & RVs') },
+  { to: '/browse#cars', label: msg('Cars') },
+  { to: '/motorcycles', label: msg('Motorcycles') },
+  { to: '/motorhomes', label: msg('RVs') },
+  { to: '/vehicles', label: msg('More vehicles') },
   { to: '/compare', label: msg('Compare') },
-  { to: '/vin', label: msg('VIN') },
+  { to: '/vin', label: msg('VIN check') },
   { to: '/garage', label: msg('Garage') },
 ];
 
@@ -205,8 +209,8 @@ export default function SiteHeader({ trailing, transparentUntilScroll = false }:
           <AuthHeaderSlot />
           <button
             type="button"
-            // Sideways a phone has no tab bar: the menu holds its places.
-            className="hidden phone-sideways:inline-flex min-h-[44px] min-w-[44px] items-center justify-center -mr-1 text-zinc-400 hover:text-white transition-colors"
+            // Every place on the site, on any screen narrower than the header's links.
+            className="lg:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center -mr-1 text-zinc-300 hover:text-white transition-colors"
             aria-expanded={menuOpen}
             aria-label={menuOpen ? t('Close menu') : t('Open menu')}
             onClick={() => setMenuOpen(!menuOpen)}
@@ -267,7 +271,13 @@ export default function SiteHeader({ trailing, transparentUntilScroll = false }:
         }}
       >
         <nav className="page-wrap py-3 flex flex-col divide-y divide-zinc-800 border-t border-zinc-800">
-          {NAV_LINKS.map((item) => (
+          <div className="py-4">
+            <p className="eyebrow mb-3">{t('Look up a kind of vehicle')}</p>
+            <VehicleTypeGrid onNavigate={() => setMenuOpen(false)} />
+          </div>
+          {NAV_LINKS.filter(
+            (item) => !['/browse#cars', '/motorcycles', '/motorhomes'].includes(item.to),
+          ).map((item) => (
             <NavLink
               key={item.to}
               to={item.to}

@@ -304,6 +304,41 @@ const fr: Record<string, string> = {
   Founders: 'Fondateurs',
   Headquarters: 'Siège social',
   'Parent company': 'Société mère',
+
+  // The way round the site: every kind of vehicle (components/VehicleTypeGrid.tsx,
+  // components/SiteHeader.tsx, pages/Landing.tsx, pages/Browse.tsx)
+  RVs: 'VR',
+  'More vehicles': 'Autres véhicules',
+  'VIN check': 'Vérifier un NIV',
+  'Look up a kind of vehicle': 'Choisir un type de véhicule',
+  'Cars & SUVs': 'Voitures et VUS',
+  'Since 1995, every make': 'Depuis 1995, toutes les marques',
+  'Street, touring, dirt': 'Route, tourisme, hors route',
+  'RVs & motorhomes': 'VR et autocaravanes',
+  'Class A, B and C': 'Classes A, B et C',
+  'Travel, fifth wheel, cargo': 'Caravanes, sellettes, cargos',
+  'ATVs & side-by-sides': 'VTT et côte à côte',
+  'Quads, UTVs, dirt bikes': 'Quads, VTT côte à côte, motocross',
+  'Trail and mountain': 'Sentier et montagne',
+  'Heavy-duty pickups': 'Camionnettes robustes',
+  'F-250 and up, big vans': 'F-250 et plus, grandes fourgonnettes',
+  'Work trucks': 'Camions de travail',
+  'Medium and heavy trucks': 'Camions moyens et lourds',
+  'Car seats': 'Sièges d’auto',
+  'Infant, convertible, booster': 'Bébé, transformable, d’appoint',
+  'Everything else': 'Tout le reste',
+  'Tires, scooters, buses…': 'Pneus, scooters, autobus…',
+  'Every kind of vehicle the site covers; then cars, by what you need one for, its shape, its record, a year or a make.':
+    'Tous les types de véhicules du site; puis les voitures, selon l’usage, la forme, le dossier, l’année ou la marque.',
+  'Look up any car, motorcycle or RV': 'Trouvez toute voiture, moto ou VR',
+  'Cars since 1995, and motorcycles, RVs, trailers, ATVs and snowmobiles: what each is, what it costs to run, crash ratings, what owners report and recalls in Canada, each figure with its source.':
+    'Les voitures depuis 1995, et les motos, VR, caravanes, VTT et motoneiges : ce qu’est chacun, ce qu’il coûte à utiliser, les cotes de sécurité, ce que signalent les propriétaires et les rappels au Canada, chaque chiffre avec sa source.',
+  'Look up any vehicle': 'Trouvez n’importe quel véhicule',
+  'Cars since 1995, and motorcycles, RVs, trailers, ATVs, snowmobiles and more: what each is, what it costs to run, what owners report and its recalls in Canada. Every figure says where it came from.':
+    'Les voitures depuis 1995, et les motos, VR, caravanes, VTT, motoneiges et plus : ce qu’est chacun, ce qu’il coûte à utiliser, ce que signalent les propriétaires et ses rappels au Canada. Chaque chiffre indique sa source.',
+  'Check a VIN': 'Vérifier un NIV',
+  'Help me choose a car': 'M’aider à choisir une voiture',
+  'Or pick a kind of vehicle': 'Ou choisissez un type de véhicule',
 };
 
 export default fr;

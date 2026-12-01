@@ -1,7 +1,6 @@
 import { t } from '../i18n';
 import { NavLink } from 'react-router-dom';
 import type { ReactNode } from 'react';
-import { useCarStore } from '../stores/carStore';
 import { useGarageStore } from '../stores/garageStore';
 import { useMenuStore } from '../stores/menuStore';
 
@@ -30,11 +29,12 @@ const ICONS = {
       <path d="M7.5 12h9" strokeLinecap="round" />
     </svg>
   ),
-  compare: (
+  browse: (
     <svg viewBox="0 0 24 24" className={ICON} {...STROKE} aria-hidden>
-      <rect x="3.5" y="5" width="7" height="14" />
-      <rect x="13.5" y="5" width="7" height="14" />
-      <path d="M5.5 9h3M15.5 9h3M5.5 12h3M15.5 12h3" strokeLinecap="round" />
+      <rect x="4" y="4" width="6.5" height="6.5" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" />
     </svg>
   ),
   garage: (
@@ -107,14 +107,13 @@ function Tab({
 
 /**
  * The site's places along the foot of a phone's screen, where a thumb rests:
- * home, search, the camera, compare and the garage. Browse, the makes and the
- * three questions open from Home and Search, where a shopper who does not
- * know the car yet looks; they sat under a More. Shown on phones and tablets
+ * home, search, browse (every kind of vehicle, then cars), the camera and the
+ * garage. Compare opens from its tray, which shows once a car is added, and
+ * from the header's menu. Shown on phones and tablets
  * held upright; on a wide screen the header's links do the same, and on a
  * phone held sideways (too short for a bar) the header's menu.
  */
 export default function MobileTabBar() {
-  const compared = useCarStore((s) => s.comparedCars.length);
   const saved = useGarageStore((s) => s.cars.length);
   const setMenuOpen = useMenuStore((s) => s.setOpen);
   return (
@@ -134,11 +133,12 @@ export default function MobileTabBar() {
           <Tab to="/home" label={t('Search')} icon={ICONS.search} />
         </li>
         <li>
-          {/* The camera is what a phone is for here. */}
-          <Tab to="/vin" label={t('Scan')} icon={ICONS.scan} />
+          {/* Every kind of vehicle, then cars by need, shape, record, year and make. */}
+          <Tab to="/browse" label={t('Browse')} icon={ICONS.browse} />
         </li>
         <li>
-          <Tab to="/compare" label={t('Compare')} icon={ICONS.compare} count={compared} />
+          {/* The camera is what a phone is for here. */}
+          <Tab to="/vin" label={t('Scan')} icon={ICONS.scan} />
         </li>
         <li>
           <Tab to="/garage" label={t('Garage')} icon={ICONS.garage} count={saved} />

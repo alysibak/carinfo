@@ -15,8 +15,7 @@ import ShortlistCards from '../components/ShortlistCards';
 import BodyTypeIllustration from '../components/BodyTypeIllustration';
 import { searchQueryToParams } from '../utils/searchParams';
 import { makePath } from '@carinfo/shared/make-path';
-import { VEHICLE_KINDS } from '@carinfo/shared/vehicle-kinds';
-import { KIND_COPY } from '../utils/vehicleKinds';
+import VehicleTypeGrid from '../components/VehicleTypeGrid';
 import type { CarFilter } from '../types/car.types';
 import { msg, t } from '../i18n';
 
@@ -59,12 +58,17 @@ export default function Browse() {
         <PageHeader
           title={t('Browse')}
           subtitle={t(
-            'Start from what you need the car for, its shape, its record, a year or a make.',
+            'Every kind of vehicle the site covers; then cars, by what you need one for, its shape, its record, a year or a make.',
           )}
         />
       </div>
 
-      <section className="page-wrap pb-8">
+      <nav aria-label={t('Look up a kind of vehicle')} className="page-wrap pb-10 sm:pb-12">
+        <VehicleTypeGrid carsTo="#cars" />
+      </nav>
+
+      <section id="cars" className="page-wrap pb-8 scroll-mt-20 border-t border-zinc-900 pt-10">
+        <h2 className="section-title mb-4">{t('Cars & SUVs')}</h2>
         <Link to="/find" className="choice-tile group border-accent/60">
           <span className="min-w-0">
             <span className="block text-[15px] font-semibold text-white">
@@ -214,28 +218,6 @@ export default function Browse() {
                 </Link>
               ))}
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="border-t border-zinc-900">
-        <div className="page-wrap section-y">
-          <h2 className="section-title mb-2">{t('Not a car')}</h2>
-          <p className="text-sm text-zinc-400 mb-6">
-            {t('Recalls in Canada and owner complaints, make by make and year by year.')}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {VEHICLE_KINDS.map(({ slug }) => (
-              <Link key={slug} to={`/${slug}`} className="chip">
-                {t(KIND_COPY[slug].title)}
-              </Link>
-            ))}
-            <Link
-              to="/vehicles"
-              className="chip inline-flex text-white underline underline-offset-4 decoration-zinc-600"
-            >
-              {t('Search them all →')}
-            </Link>
           </div>
         </div>
       </section>

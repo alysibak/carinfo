@@ -9,59 +9,19 @@ import { usePageMeta } from '../utils/pageMeta';
 import CompareTray from '../components/CompareTray';
 import MobileTabBar from '../components/MobileTabBar';
 import { useCarStore } from '../stores/carStore';
-import { msg, t } from '../i18n';
+import { t } from '../i18n';
+import VehicleTypeGrid from '../components/VehicleTypeGrid';
 import { useLastSearchStore } from '../stores/lastSearchStore';
 
 const VIN_PATTERN = /^[A-HJ-NPR-Z0-9]{17}$/i;
-
-/**
- * The ways in, by where the visitor is: knowing the car, still choosing,
- * standing beside one for sale, or after something that is not a car at
- * all. Each opens its own place, and the links under it go further. Six
- * parallel starts sat two screens down, under a stats row, a sample car and
- * a banner of makes.
- */
-const DOORS = [
-  {
-    title: msg('I know the car'),
-    note: msg('Type it in the search box, or pick it from every make, A to Z'),
-    to: '/makes',
-    more: [] as Array<{ to: string; label: string }>,
-  },
-  {
-    title: msg('Help me choose'),
-    note: msg('Three questions: what it carries, what it runs on, how new'),
-    to: '/find',
-    more: [
-      { to: '/browse', label: msg('By situation, body or year') },
-      { to: '/browse#shortlists', label: msg('Shortlists') },
-    ],
-  },
-  {
-    title: msg('I’m looking at one for sale'),
-    note: msg(
-      'Scan or type its VIN: what it is, what it costs to run, its crash rating and its record',
-    ),
-    to: '/vin',
-    more: [] as Array<{ to: string; label: string }>,
-  },
-  {
-    title: msg('It’s not a car'),
-    note: msg(
-      'Motorcycles, RVs, trailers, ATVs, snowmobiles, heavy-duty pickups, child seats and tires: their recalls in Canada',
-    ),
-    to: '/vehicles',
-    more: [] as Array<{ to: string; label: string }>,
-  },
-];
 
 export default function Landing() {
   const lastSearch = useLastSearchStore((state) => state.search);
   const lastSearchLabel = useLastSearchStore((state) => state.label);
   usePageMeta(
-    t('Compare cars with facts you can check'),
+    t('Look up any car, motorcycle or RV'),
     t(
-      'Look up 35,000+ versions of cars since 1995: fuel use and range from official EPA tests, NHTSA crash ratings when on file, and rated power, in Canadian units, each marked with its source.',
+      'Cars since 1995, and motorcycles, RVs, trailers, ATVs and snowmobiles: what each is, what it costs to run, crash ratings, what owners report and recalls in Canada, each figure with its source.',
     ),
   );
   const [heroQuery, setHeroQuery] = useState('');
@@ -111,23 +71,23 @@ export default function Landing() {
             aria-hidden
             className="absolute inset-0 -z-10 bg-[linear-gradient(rgb(255_255_255/0.045)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.045)_1px,transparent_1px)] bg-size-[56px_56px] [mask-image:radial-gradient(ellipse_75%_65%_at_40%_35%,#000_25%,transparent_80%)]"
           />
-          <div className="page-wrap pt-10 pb-12 md:pt-16 md:pb-16 lg:pt-24 lg:pb-24 grid grid-cols-1 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-10 lg:gap-14 items-center">
-            <div className="max-w-2xl min-w-0">
+          <div className="page-wrap pt-10 pb-10 md:pt-16 md:pb-12 lg:pt-20 lg:pb-14">
+            <div className="max-w-3xl min-w-0">
               <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-400 mb-6 animate-hero-rise">
                 <span aria-hidden className="h-px w-10 bg-accent" />
                 {t('Public records, in plain words')}
               </p>
               {/* The promise, not the brand: the header already says CarInfo. */}
               <h1 className="display-text text-[2.6rem] sm:text-6xl lg:text-[5rem] pb-2 mb-5 animate-hero-rise [animation-delay:30ms]">
-                {t('Compare cars with facts you can check')}
+                {t('Look up any vehicle')}
               </h1>
-              <p className="text-base md:text-lg text-zinc-300 leading-relaxed mb-7 md:mb-9 max-w-xl animate-hero-rise [animation-delay:60ms]">
+              <p className="text-base md:text-lg text-zinc-300 leading-relaxed mb-7 md:mb-9 max-w-2xl animate-hero-rise [animation-delay:60ms]">
                 {t(
-                  'Any car or truck since 1995: what it costs to run where you live, how it did in crash tests, what owners complain about and its recalls in Canada. Every figure says where it came from.',
+                  'Cars since 1995, and motorcycles, RVs, trailers, ATVs, snowmobiles and more: what each is, what it costs to run, what owners report and its recalls in Canada. Every figure says where it came from.',
                 )}
               </p>
 
-              <div className="animate-hero-rise [animation-delay:80ms]">
+              <div className="animate-hero-rise [animation-delay:80ms] max-w-2xl">
                 <SearchBar
                   value={heroQuery}
                   onChange={setHeroQuery}
@@ -136,12 +96,17 @@ export default function Landing() {
                   placeholder={t('Make, model, or VIN')}
                   siteSearch
                 />
-                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-                  <span className="text-zinc-400">{t('A 17-character VIN works too.')}</span>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <Link to="/vin" className="btn-secondary min-h-[44px]">
+                    {t('Check a VIN')}
+                  </Link>
+                  <Link to="/find" className="btn-secondary min-h-[44px]">
+                    {t('Help me choose a car')}
+                  </Link>
                   {lastSearch && lastSearchLabel && (
                     <Link
                       to={`/home${lastSearch}`}
-                      className="text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-600 min-h-[44px] inline-flex items-center"
+                      className="text-sm text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-600 min-h-[44px] inline-flex items-center px-1"
                     >
                       {t('Your last search: {label}', { label: lastSearchLabel })}
                     </Link>
@@ -150,43 +115,13 @@ export default function Landing() {
               </div>
             </div>
 
-            {/* The doors, where the eye goes after the search box. */}
+            {/* Every kind of vehicle, a tap away: what the site covers, at a glance. */}
             <nav
-              aria-label={t('Where to start')}
-              className="min-w-0 animate-hero-rise [animation-delay:100ms]"
+              aria-label={t('Look up a kind of vehicle')}
+              className="mt-10 md:mt-14 animate-hero-rise [animation-delay:100ms]"
             >
-              <ul className="grid gap-3">
-                {DOORS.map((door) => (
-                  <li key={door.to}>
-                    <Link to={door.to} className="choice-tile py-4">
-                      <span className="min-w-0">
-                        <span className="block text-[17px] font-semibold text-white">
-                          {t(door.title)}
-                        </span>
-                        <span className="block text-[13px] text-zinc-400 mt-1 leading-snug">
-                          {t(door.note)}
-                        </span>
-                      </span>
-                      <span aria-hidden className="text-zinc-500 shrink-0">
-                        →
-                      </span>
-                    </Link>
-                    {door.more.length > 0 && (
-                      <p className="flex flex-wrap gap-x-5 px-4 pt-1 text-[13px]">
-                        {door.more.map((link) => (
-                          <Link
-                            key={link.to}
-                            to={link.to}
-                            className="inline-flex items-center min-h-[40px] text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-400"
-                          >
-                            {t(link.label)}
-                          </Link>
-                        ))}
-                      </p>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              <h2 className="eyebrow mb-3">{t('Or pick a kind of vehicle')}</h2>
+              <VehicleTypeGrid />
             </nav>
           </div>
         </section>
