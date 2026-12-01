@@ -29,13 +29,13 @@ export default function FilterPills({
               compact ? 'px-3 py-1.5 text-[13px]' : 'px-3 py-2 text-[13px]'
             } ${
               active
-                ? 'bg-accent text-accent-ink border-accent'
+                ? 'bg-white text-black border-white'
                 : 'border-zinc-700 text-zinc-300 hover:border-zinc-400 hover:text-white bg-black'
             }`}
           >
             <span className="font-medium">{t(opt.label)}</span>
             {opt.count != null && (
-              <span className={`ml-1.5 ${active ? 'text-accent-ink/70' : 'text-zinc-400'}`}>
+              <span className={`ml-1.5 ${active ? 'text-black/60' : 'text-zinc-400'}`}>
                 ({fmtNumber(opt.count)})
               </span>
             )}

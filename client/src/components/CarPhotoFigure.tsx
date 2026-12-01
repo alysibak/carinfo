@@ -1,7 +1,6 @@
 import type { CarSpecs } from '../types/car.types';
 import CarImage from './CarImage';
 import CarPhotoButton from './CarPhotoButton';
-import PhotoGlow from './PhotoGlow';
 import { PAGE_PHOTO_SIZES } from '../utils/carImages';
 import { displayModelLabel } from '../utils/trimLabel';
 import { t } from '../i18n';
@@ -31,14 +30,6 @@ export default function CarPhotoFigure({
   return (
     <figure className="min-w-0">
       <div className="relative isolate">
-        {/* A halo of the photo's own colours around it. */}
-        {glow && (
-          <PhotoGlow
-            photo={car.photo}
-            // The blur on the frame itself, so the halo's edges melt too.
-            className="absolute -inset-3 -z-10 opacity-70 blur-2xl saturate-150"
-          />
-        )}
         <div
           // On a phone's car page, a shorter frame: the name and figures come sooner.
           className={`${stage ? 'aspect-2/1 sm:aspect-3/2 sm:border' : 'aspect-3/2 border'} overflow-hidden ${

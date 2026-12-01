@@ -157,7 +157,7 @@ function AboutDataModal({ onClose }: { onClose: () => void }) {
         <button
           type="button"
           onClick={onClose}
-          className="mt-4 w-full py-3 bg-accent text-accent-ink text-xs font-semibold hover:bg-accent-hover transition-colors"
+          className="mt-4 w-full py-3 bg-white text-black text-xs font-semibold hover:bg-zinc-300 transition-colors"
         >
           Got it
         </button>

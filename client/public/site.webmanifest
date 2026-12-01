@@ -4,8 +4,8 @@
   "description": "Compare cars with facts you can check: EPA fuel use, NHTSA crash ratings, recalls in Canada and owners’ complaints.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0c0c0e",
-  "theme_color": "#0c0c0e",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
     { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512" },

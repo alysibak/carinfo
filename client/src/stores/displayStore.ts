@@ -43,7 +43,7 @@ export function applyDisplay({ theme, textSize }: Pick<DisplayStore, 'theme' | '
   else delete root.dataset.text;
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', light ? '#f4f4f6' : '#0c0c0e');
+    ?.setAttribute('content', light ? '#f4f4f6' : '#000000');
 }
 
 applyDisplay(useDisplayStore.getState());

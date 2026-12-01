@@ -217,7 +217,7 @@ export function ConfirmDialog({
             className={`text-xs px-5 py-2.5 font-medium transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-white/25 ${
               danger
                 ? 'bg-red-600 text-white hover:bg-red-500'
-                : 'bg-accent text-accent-ink hover:bg-accent-hover'
+                : 'bg-white text-black hover:bg-zinc-300'
             }`}
           >
             {confirmLabel}

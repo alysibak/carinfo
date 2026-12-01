@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="CarInfo">
-  <rect width="32" height="32" fill="#0c0c0e"/>
+  <rect width="32" height="32" fill="#000000"/>
   <path d="M24 8H8v16h16" fill="none" stroke="#fafafa" stroke-width="3.5" stroke-linecap="square"/>
   <rect x="18" y="14" width="4" height="4" fill="#34d399"/>
 </svg>

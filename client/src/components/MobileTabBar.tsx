@@ -50,7 +50,7 @@ function Count({ count }: { count: number }) {
   return (
     <span
       aria-hidden
-      className="absolute -top-1 -right-2.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-accent text-accent-ink text-[11px] font-bold tabular-nums leading-none"
+      className="absolute -top-1 -right-2.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-white text-black text-[11px] font-bold tabular-nums leading-none"
     >
       {count}
     </span>
@@ -87,7 +87,7 @@ function Tab({
           {/* The page you are on, marked along the bar's top edge. */}
           <span
             aria-hidden
-            className={`absolute top-0 inset-x-5 h-0.5 bg-accent transition-opacity ${isActive ? 'opacity-100' : 'opacity-0'}`}
+            className={`absolute top-0 inset-x-5 h-0.5 bg-white transition-opacity ${isActive ? 'opacity-100' : 'opacity-0'}`}
           />
           <span className="relative">
             {icon}

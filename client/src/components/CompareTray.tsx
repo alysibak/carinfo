@@ -81,7 +81,7 @@ export default function CompareTray() {
         </button>
         <Link
           to={compareHref}
-          className="shrink-0 px-3 py-2 bg-accent text-accent-ink text-xs font-semibold hover:bg-accent-hover"
+          className="shrink-0 px-3 py-2 bg-white text-black text-xs font-semibold hover:bg-zinc-300"
         >
           Compare
         </Link>

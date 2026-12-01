@@ -29,7 +29,7 @@ export default function PageChapter({
         <div className="mt-6 sm:mt-10 border-t border-zinc-700 bg-zinc-950/60">
           <div className="page-wrap-wide pt-6 pb-1 sm:pt-8">
             <p className="flex items-center gap-3 text-2xl sm:text-[2rem] font-bold tracking-[-0.03em] text-white leading-tight">
-              <span aria-hidden className="h-6 sm:h-7 w-1 bg-accent shrink-0" />
+              <span aria-hidden className="h-6 sm:h-7 w-1 bg-white shrink-0" />
               {label}
             </p>
           </div>
