@@ -262,13 +262,11 @@ export default function CarScorecard({
               href={cell.href}
               className="group flex flex-col h-full min-w-0 bg-black/80 backdrop-blur-md px-4 py-4 sm:px-5 sm:py-5 hover:bg-zinc-950 transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60"
             >
-              <span className="flex items-start justify-between gap-2">
-                <span className="text-[13px] text-zinc-400 leading-snug">{cell.label}</span>
-                {cell.source && (
-                  <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-600">
-                    {cell.source}
-                  </span>
-                )}
+              {/* The source drops under the label where both don't fit: it
+                  squeezed "Recalls in Canada" to a word a line on a phone. */}
+              <span className="flex flex-wrap items-baseline justify-between gap-x-2">
+                <span className="grow text-[13px] text-zinc-300 leading-snug">{cell.label}</span>
+                {cell.source && <span className="text-xs text-zinc-500">{cell.source}</span>}
               </span>
               <span className="mt-2 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 min-w-0">
                 <span

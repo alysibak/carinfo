@@ -88,7 +88,7 @@ export default function YearChooser({
               className="chip inline-flex flex-col items-start min-w-[4.5rem] tabular-nums"
             >
               <span className="text-[15px] text-white">{row.year}</span>
-              <span className="text-[11px] text-zinc-500">
+              <span className="text-xs text-zinc-500">
                 {tp(row.configurations, '{count} version', '{count} versions')}
               </span>
             </Link>

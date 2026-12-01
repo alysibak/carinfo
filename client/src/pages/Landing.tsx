@@ -83,7 +83,7 @@ export default function Landing() {
           />
           <div className="page-wrap pt-10 pb-10 md:pt-16 md:pb-12 lg:pt-20 lg:pb-14">
             <div className="max-w-3xl min-w-0">
-              <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-zinc-400 mb-6 animate-hero-rise">
+              <p className="flex items-center gap-3 text-sm font-medium text-zinc-300 mb-5 animate-hero-rise">
                 <span aria-hidden className="h-px w-10 bg-accent" />
                 {t('Public records, in plain words')}
               </p>

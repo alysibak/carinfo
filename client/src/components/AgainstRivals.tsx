@@ -162,7 +162,7 @@ export default function RivalFigures({ dashboard }: { dashboard: CarDashboard })
               ].sort((a, b) => a.value - b.value);
               return (
                 <div key={row.measure.id} className="min-w-0">
-                  <h3 className="text-xs uppercase tracking-[0.12em] text-zinc-500 mb-1.5">
+                  <h3 className="text-[13px] font-semibold text-zinc-300 mb-1.5">
                     {t(row.measure.label)}
                   </h3>
                   <ol className="text-[13px] space-y-0.5">

@@ -146,6 +146,8 @@ export default function Home() {
   // paint instead of one effect later, which shifted the results down.
   const [searchText, setSearchText] = useState(() => searchParams.get('q') ?? '');
   const [hasSearched, setHasSearched] = useState(() => hasActiveSearch(searchParams));
+  // Nothing asked yet: the ways in, without the filter column.
+  const startScreen = !hasSearched && !isSearching;
   // "Filter them by type…" on the home page lands here with the filters open
   // (on a phone; a wide screen shows them beside the results anyway).
   const [filtersOpen, setFiltersOpen] = useState(
@@ -553,8 +555,14 @@ export default function Home() {
       </div>
 
       <PageBody>
-        <div className="grid grid-cols-1 lg:grid-cols-[15rem_minmax(0,1fr)] gap-6 lg:gap-8">
-          <aside className="hidden lg:block">
+        {/* The filter column waits for results: on the start screen it was a
+            third thing to read beside two lists of ways in. */}
+        <div
+          className={`grid grid-cols-1 gap-6 lg:gap-8 ${
+            startScreen ? '' : 'lg:grid-cols-[15rem_minmax(0,1fr)]'
+          }`}
+        >
+          <aside className={startScreen ? 'hidden' : 'hidden lg:block'}>
             <div
               className="lg:sticky lg:overflow-y-auto overscroll-contain [scrollbar-width:thin]"
               style={{
@@ -567,7 +575,7 @@ export default function Home() {
           </aside>
 
           <div className="min-w-0">
-            {!hasSearched && !isSearching ? (
+            {startScreen ? (
               <>
                 {/* The ways to find a car, at the top: these were under More on a phone. */}
                 <h1 className="section-title mb-4">{t('Find a car')}</h1>

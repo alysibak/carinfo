@@ -148,7 +148,7 @@ export default function PinnedCarBar({
       <div className="page-wrap-wide py-2 flex items-center gap-2 min-h-[56px]">
         <div className="min-w-0 flex-1">
           <p className="text-[13px] font-semibold text-white truncate">{title}</p>
-          {figures && <p className="text-[11px] text-zinc-400 tabular-nums truncate">{figures}</p>}
+          {figures && <p className="text-xs text-zinc-400 tabular-nums truncate">{figures}</p>}
         </div>
         {shareUrl && (
           <ShareButton

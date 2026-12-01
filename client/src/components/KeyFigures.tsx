@@ -47,7 +47,7 @@ function FigureCell({ figure, wide }: { figure: KeyFigure; wide: boolean }) {
       {/* The source stays top right; a long label wraps beside it rather than
           pushing the chip onto a line of its own on a phone. */}
       <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 flex items-center gap-x-1.5 gap-y-1 flex-wrap text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-400">
+        <p className="min-w-0 flex items-center gap-x-1.5 gap-y-1 flex-wrap text-[13px] font-medium text-zinc-400">
           <span>{figure.label}</span>
           {figure.glossaryKey && <SpecExplain glossaryKey={figure.glossaryKey} />}
         </p>

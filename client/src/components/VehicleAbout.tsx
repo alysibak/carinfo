@@ -207,7 +207,7 @@ export default function VehicleAbout({ page }: { page: VehicleModelPage }) {
               onError={() => setPhotoFailed(true)}
               className="block w-full aspect-[4/3] object-cover bg-zinc-900"
             />
-            <figcaption className="mt-1.5 text-[11px] text-zinc-500 leading-snug">
+            <figcaption className="mt-1.5 text-xs text-zinc-500 leading-snug">
               <a href={photo.page} target="_blank" rel="noreferrer" className={linkClass}>
                 {t('Photo: {credit}', { credit: photo.artist || 'Wikimedia Commons' })}
               </a>

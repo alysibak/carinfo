@@ -189,6 +189,9 @@ export default function VehicleMake({ kind }: { kind: VehicleKindSlug }) {
                           alt=""
                           loading="lazy"
                           decoding="async"
+                          onError={(e) => {
+                            e.currentTarget.hidden = true;
+                          }}
                           className="w-full h-full object-cover bg-zinc-900"
                         />
                       )}

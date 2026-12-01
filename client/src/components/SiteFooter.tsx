@@ -58,9 +58,7 @@ export default function SiteFooter() {
           </p>
         </div>
         <nav aria-label={t('Find a car')}>
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-zinc-500 mb-2">
-            {t('Find a car')}
-          </p>
+          <p className="text-[13px] font-semibold text-zinc-300 mb-2">{t('Find a car')}</p>
           <ul>
             {FIND.map((item) => (
               <li key={item.to}>
@@ -72,9 +70,7 @@ export default function SiteFooter() {
           </ul>
         </nav>
         <nav aria-label={t('About the data')}>
-          <p className="text-xs font-semibold uppercase tracking-[0.08em] text-zinc-500 mb-2">
-            {t('About the data')}
-          </p>
+          <p className="text-[13px] font-semibold text-zinc-300 mb-2">{t('About the data')}</p>
           <ul>
             {ABOUT.map((item) => (
               <li key={item.to}>

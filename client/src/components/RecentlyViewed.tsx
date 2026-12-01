@@ -70,7 +70,7 @@ export default function RecentlyViewed({
           </li>
         ))}
       </ul>
-      <p className="text-[11px] text-zinc-500 mt-2">{t('Kept on this device only.')}</p>
+      <p className="text-xs text-zinc-500 mt-2">{t('Kept on this device only.')}</p>
     </section>
   );
 }

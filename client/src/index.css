@@ -11,15 +11,21 @@
   --font-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
   --font-display: Archivo, 'IBM Plex Sans', sans-serif;
 
+  /* The smallest text, 13px: 12px grey on black was hard to read. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+
   --color-black: #0c0c0e;
   --color-white: #eaeaec;
 
+  /* Greys 400 and 500 lighter than Tailwind's (here and in .theme-dark): small
+     grey text on near-black was hard to read. */
   --color-zinc-50: #fafafa;
   --color-zinc-100: #f4f4f5;
   --color-zinc-200: #e4e4e7;
   --color-zinc-300: #d4d4d8;
-  --color-zinc-400: #a1a1aa;
-  --color-zinc-500: #7f7f88;
+  --color-zinc-400: #b0b0b8;
+  --color-zinc-500: #90909a;
   --color-zinc-600: #52525b;
   --color-zinc-700: #3f3f46;
   --color-zinc-800: #2c2c30;
@@ -281,10 +287,10 @@
 
 @utility eyebrow {
   /*
-   * Type roles. Capitals are kept for the few section eyebrows; labels and
-   * buttons are sentence case, and nothing is smaller than 12px.
+   * Type roles: every label in sentence case, as written. Spaced-out
+   * capitals over each group made pages hard to scan.
    */
-  @apply text-xs font-semibold uppercase tracking-[0.08em] text-zinc-400;
+  @apply text-[13px] font-semibold text-zinc-300;
 }
 
 @utility field-label {
@@ -418,7 +424,9 @@
 }
 
 @utility chip {
-  @apply inline-flex items-center min-h-[36px] px-3 py-1.5 text-[13px] text-zinc-300 border border-zinc-700 rounded-none transition duration-150 hover:text-white hover:border-zinc-400 active:scale-[0.97] bg-transparent focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/60;
+  /* Rounded and lightly filled, so a filter or shortcut never looks like a
+     button or a card, which stay square. */
+  @apply inline-flex items-center min-h-[36px] px-3.5 py-1.5 text-[13px] text-zinc-200 border border-zinc-800 bg-zinc-900/70 rounded-full transition duration-150 hover:text-white hover:border-zinc-500 hover:bg-zinc-800/60 active:scale-[0.97] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/60;
 }
 
 @utility scrollbar-none {
@@ -498,11 +506,11 @@
 }
 
 @utility text-gradient {
-  @apply bg-clip-text text-transparent bg-linear-to-br from-white via-zinc-100 to-zinc-400;
+  @apply text-white;
 }
 
 @utility text-gradient-accent {
-  @apply bg-clip-text text-transparent bg-linear-to-r from-white via-zinc-200 to-zinc-500;
+  @apply text-white;
 }
 
 @utility hero-stat {
@@ -873,11 +881,8 @@ a[aria-disabled='true']:is(.btn-primary, .bg-accent) {
  * page's one big statement, not for every heading.
  */
 @utility display-text {
-  @apply font-bold tracking-[-0.035em] leading-[0.98];
-  background: linear-gradient(180deg, #ffffff 0%, #ffffff 45%, #a1a1aa 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  /* Solid: a fade to grey down the letters made titles hard to read. */
+  @apply font-bold tracking-[-0.035em] leading-[0.98] text-white;
 }
 
 /* A rule that fades out at both ends: the line between sections, drawn finer. */
@@ -1080,8 +1085,8 @@ html {
   --color-zinc-100: #f4f4f5;
   --color-zinc-200: #e4e4e7;
   --color-zinc-300: #d4d4d8;
-  --color-zinc-400: #a1a1aa;
-  --color-zinc-500: #7f7f88;
+  --color-zinc-400: #b0b0b8;
+  --color-zinc-500: #90909a;
   --color-zinc-600: #52525b;
   --color-zinc-700: #3f3f46;
   --color-zinc-800: #2c2c30;
@@ -1114,11 +1119,4 @@ html {
 /* Figures line up in columns and do not shift as they change. */
 body {
   font-variant-numeric: tabular-nums;
-}
-
-/* The headline's light fading down, turned over for the light theme. */
-:root[data-theme='light'] .display-text:not(.theme-dark .display-text) {
-  background: linear-gradient(180deg, #141416 0%, #141416 50%, #52525b 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
 }

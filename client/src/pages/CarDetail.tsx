@@ -642,7 +642,7 @@ export default function CarDetail() {
                   : 'min-w-0 col-start-2 row-start-1'
               }
             >
-              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-zinc-400">
+              <p className="text-sm font-medium text-zinc-400">
                 {(() => {
                   // "Electric SUV" already says SUV and electric: no "SUV · Electric SUV · Electric".
                   const cls = dashboard.competitiveClass?.toLowerCase() ?? '';

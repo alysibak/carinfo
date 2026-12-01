@@ -434,7 +434,7 @@ export default function ModelPage() {
                   { label: overview.name },
                 ]}
               />
-              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-zinc-400">
+              <p className="text-sm font-medium text-zinc-400">
                 {[
                   yearSpan(overview.first, overview.last),
                   tp(

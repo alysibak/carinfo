@@ -58,7 +58,7 @@ function Count({ count }: { count: number }) {
 }
 
 const TAB =
-  'relative flex flex-col items-center justify-center gap-1 h-full text-[11px] font-medium tracking-wide transition-colors active:bg-white/5 focus:outline-hidden focus-visible:bg-white/10';
+  'relative flex flex-col items-center justify-center gap-1 h-full text-xs font-medium transition-colors active:bg-white/5 focus:outline-hidden focus-visible:bg-white/10';
 
 function Tab({
   to,
