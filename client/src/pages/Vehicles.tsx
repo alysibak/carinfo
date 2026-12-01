@@ -6,6 +6,7 @@ import { PageHeader } from '../components/PageHeader';
 import VehicleSearch from '../components/VehicleSearch';
 import VehicleSources from '../components/VehicleSources';
 import RecentRecalls from '../components/RecentRecalls';
+import WatchedVehicles from '../components/WatchedVehicles';
 import { KIND_COPY, KIND_GROUPS } from '../utils/vehicleKinds';
 import { usePageMeta } from '../utils/pageMeta';
 import { fmtNumber } from '../i18n/format';
@@ -90,6 +91,8 @@ export default function Vehicles() {
             placeholder={t('e.g. Street Glide, Jay Flight, F-250')}
           />
         </div>
+
+        <WatchedVehicles className="mt-10" />
 
         {failed && (
           <p role="alert" className="mt-6 text-sm text-red-300">

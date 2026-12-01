@@ -6,6 +6,8 @@ import VehicleMake from './VehicleMake';
 import * as api from '../services/api';
 import { HttpError } from '../services/http';
 import type { VehicleMakePage, VehicleModelPage } from '../types/vehicle.types';
+import { useWatchedVehiclesStore } from '../stores/watchedVehiclesStore';
+import WatchedVehicles from '../components/WatchedVehicles';
 
 vi.mock('../services/api', () => ({ getVehicleModel: vi.fn(), getVehicleMake: vi.fn() }));
 
@@ -230,5 +232,85 @@ describe('VehicleMake', () => {
     fireEvent.change(await screen.findByLabelText('Filter models'), { target: { value: 'flhx' } });
     expect(screen.getByRole('link', { name: /Street Glide/ })).toBeVisible();
     expect(screen.queryByRole('link', { name: /Road Glide/ })).toBeNull();
+  });
+});
+
+describe('watching for recalls', () => {
+  beforeEach(() => {
+    vi.mocked(api.getVehicleModel).mockResolvedValue(glide);
+    useWatchedVehiclesStore.setState({ items: [] });
+  });
+
+  it('watches the year in view, noting its recalls on file as seen', async () => {
+    renderAt('/motorcycles/harley-davidson/street-glide/2014');
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'Watch the 2014 Harley-Davidson Street Glide for new recalls',
+      }),
+    );
+    expect(screen.getByRole('button', { name: '✓ Watching for new recalls' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(useWatchedVehiclesStore.getState().items).toEqual([
+      expect.objectContaining({
+        path: '/motorcycles/harley-davidson/street-glide',
+        year: 2014,
+        seen: ['2015123', '2014222'],
+      }),
+    ]);
+  });
+
+  it('marks a recall added since the last look as new, once', async () => {
+    useWatchedVehiclesStore.setState({
+      items: [
+        {
+          path: '/motorcycles/harley-davidson/street-glide',
+          year: 2014,
+          kind: 'motorcycles',
+          make: 'Harley-Davidson',
+          name: 'Street Glide',
+          seen: ['2014222'],
+        },
+      ],
+    });
+    renderAt('/motorcycles/harley-davidson/street-glide/2014');
+    await screen.findByText('New');
+    const rows = screen.getAllByRole('listitem');
+    const fresh = rows.filter(
+      (row) => row.querySelector('details') && /New/.test(row.textContent ?? ''),
+    );
+    expect(fresh).toHaveLength(1);
+    expect(fresh[0]).toHaveTextContent('The saddlebag mounts may not secure the saddlebags.');
+    expect(useWatchedVehiclesStore.getState().items[0].seen).toEqual(
+      expect.arrayContaining(['2014222', '2015123']),
+    );
+  });
+
+  it('lists what is watched on the page of every kind, with what is new', async () => {
+    useWatchedVehiclesStore.setState({
+      items: [
+        {
+          path: '/motorcycles/harley-davidson/street-glide',
+          year: 2014,
+          kind: 'motorcycles',
+          make: 'Harley-Davidson',
+          name: 'Street Glide',
+          seen: ['2014222'],
+        },
+      ],
+    });
+    render(
+      <MemoryRouter>
+        <WatchedVehicles />
+      </MemoryRouter>,
+    );
+    const link = await screen.findByRole('link', { name: /2014 Harley-Davidson Street Glide/ });
+    expect(link).toHaveAttribute('href', '/motorcycles/harley-davidson/street-glide/2014');
+    expect(await screen.findByText('1 new recall')).toBeVisible();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Stop watching the 2014 Harley-Davidson Street Glide' }),
+    );
+    expect(useWatchedVehiclesStore.getState().items).toEqual([]);
   });
 });

@@ -197,6 +197,17 @@ const fr: Record<string, string> = {
   'Not a car: its recalls in Canada and owner complaints':
     'Pas une voiture : ses rappels au Canada et les plaintes de propriétaires',
 
+  // Watching for recalls on this device (components/WatchedVehicles.tsx, pages/VehicleModel.tsx)
+  Watching: 'Suivis',
+  New: 'Nouveau',
+  '{count} new recall': '{count} nouveau rappel',
+  '{count} new recalls': '{count} nouveaux rappels',
+  'Stop watching the {name}': 'Ne plus suivre le {name}',
+  '✓ Watching for new recalls': '✓ Suivi des nouveaux rappels',
+  'Watch the {name} for new recalls': 'Suivre les nouveaux rappels du {name}',
+  'Kept on this device: a new one shows on Motorcycles, RVs and more':
+    'Gardé sur cet appareil : un nouveau rappel s’affiche dans Motos, VR et plus',
+
   // The newest recalls (components/RecentRecalls.tsx)
   'Recalled lately': 'Rappels récents',
   '+ {count} more': '+ {count} de plus',

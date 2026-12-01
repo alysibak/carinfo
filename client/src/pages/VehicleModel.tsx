@@ -13,6 +13,7 @@ import { useFetched } from '../hooks/useFetched';
 import { KIND_COPY, modelName, yearSpan } from '../utils/vehicleKinds';
 import { complaintPart } from '../utils/recalls';
 import { usePageMeta, useNoIndex } from '../utils/pageMeta';
+import { recallNumbers, useWatchedVehiclesStore, watchKey } from '../stores/watchedVehiclesStore';
 import { fmtNumber } from '../i18n/format';
 import { t, tp } from '../i18n';
 
@@ -289,6 +290,59 @@ function BeforeYouBuy({ kind, make }: { kind: VehicleKindSlug; make: string }) {
   );
 }
 
+/**
+ * Watch the model, or the year in view, for recalls: kept on this device. A
+ * recall added since is marked new here and on the page of every kind.
+ */
+function WatchButton({
+  page,
+  kind,
+  year,
+}: {
+  page: VehicleModelPage;
+  kind: VehicleKindSlug;
+  year: number | null;
+}) {
+  const key = watchKey({ path: page.path, ...(year ? { year } : {}) });
+  const watched = useWatchedVehiclesStore((s) => s.items.some((i) => watchKey(i) === key));
+  const watch = useWatchedVehiclesStore((s) => s.watch);
+  const unwatch = useWatchedVehiclesStore((s) => s.unwatch);
+  const name = `${year ? `${year} ` : ''}${page.make.name} ${modelName(page.name)}`;
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1">
+      <button
+        type="button"
+        aria-pressed={watched}
+        onClick={() =>
+          watched
+            ? unwatch(key)
+            : watch({
+                path: page.path,
+                ...(year ? { year } : {}),
+                kind,
+                make: page.make.name,
+                name: page.name,
+                seen: recallNumbers(page.recalls, year ?? undefined),
+              })
+        }
+        className={`chip min-h-[44px] px-4 ${watched ? 'chip-on' : ''}`}
+      >
+        {watched
+          ? t('✓ Watching for new recalls')
+          : t('Watch the {name} for new recalls', { name })}
+      </button>
+      {watched && (
+        <Link
+          to="/vehicles"
+          className="text-xs text-zinc-400 hover:text-white underline underline-offset-4 decoration-zinc-700"
+        >
+          {t('Kept on this device: a new one shows on Motorcycles, RVs and more')}
+        </Link>
+      )}
+    </div>
+  );
+}
+
 function Missing({
   title,
   backTo,
@@ -334,6 +388,22 @@ export default function VehicleModel({ kind }: { kind: VehicleKindSlug }) {
   const [showAll, setShowAll] = useState(false);
   const year = yearText && /^\d{4}$/.test(yearText) ? Number(yearText) : null;
   useEffect(() => setShowAll(false), [year, page?.path]);
+
+  // Recalls added since a watch of this model, or of this year, last looked:
+  // marked new on this visit, then noted as seen.
+  const [fresh, setFresh] = useState<Set<string>>(() => new Set());
+  useEffect(() => {
+    if (!page) return;
+    const store = useWatchedVehiclesStore.getState();
+    const found = new Set<string>();
+    for (const item of store.items) {
+      if (item.path !== page.path || (item.year != null && item.year !== year)) continue;
+      const numbers = recallNumbers(page.recalls, item.year);
+      for (const number of numbers) if (!item.seen.includes(number)) found.add(number);
+      store.markSeen(watchKey(item), numbers);
+    }
+    setFresh(found);
+  }, [page, year]);
 
   const fullName = page ? `${page.make.name} ${modelName(page.name)}` : '';
   const named = page ? (year ? `${year} ${fullName}` : fullName) : '';
@@ -421,6 +491,8 @@ export default function VehicleModel({ kind }: { kind: VehicleKindSlug }) {
             .join(' · ')}
         </p>
 
+        <WatchButton page={page} kind={kind} year={year} />
+
         <YearStrip page={page} year={year} made={!!copy.made} />
 
         <section
@@ -445,6 +517,13 @@ export default function VehicleModel({ kind }: { kind: VehicleKindSlug }) {
                     key={recall.number}
                     recall={recall}
                     makerName={page.make.name}
+                    flag={
+                      fresh.has(recall.number) ? (
+                        <span className="ml-2 align-middle text-[11px] font-semibold uppercase tracking-wide text-amber-300">
+                          {t('New')}
+                        </span>
+                      ) : null
+                    }
                     extra={
                       <>
                         {' · '}
