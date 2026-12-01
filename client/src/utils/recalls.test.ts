@@ -55,6 +55,26 @@ describe('recallHeadline', () => {
     ).toBe('The fuel tank may contain a defect.');
   });
 
+  it('drops the opening that names other vehicles, seats or tires, but not what it narrows', () => {
+    expect(
+      recallHeadline('On certain motorcycles, the starter relay switch may have had sealant.'),
+    ).toBe('The starter relay switch may have had sealant.');
+    expect(recallHeadline('On certain travel trailers, the axle bearings may fail.')).toBe(
+      'The axle bearings may fail.',
+    );
+    expect(recallHeadline('On certain infant car seats, cracks could form.')).toBe(
+      'Cracks could form.',
+    );
+    expect(
+      recallHeadline(
+        'On certain personal transportation and light-utility vehicles, the rod could bend.',
+      ),
+    ).toBe('The rod could bend.');
+    expect(
+      recallHeadline('On certain vehicles equipped with a 2.0L engine, the pump may fail.'),
+    ).toBe('On certain vehicles equipped with a 2.0L engine, the pump may fail.');
+  });
+
   it('shortens a long sentence at a word', () => {
     const line = recallHeadline(`On certain vehicles, ${'the part '.repeat(30)}could fail.`, 60);
     expect(line!.length).toBeLessThanOrEqual(61);

@@ -21,6 +21,9 @@ on:
       # How the records are built from the downloads: a change rebuilds them.
       - server/scripts/build-safety-records.ts
       - server/src/shared/bulletins.ts
+      - server/scripts/build-vehicles.ts
+      - server/scripts/lib/vehicle-names.ts
+      - server/src/shared/vehicle-kinds.ts
   schedule:
     - cron: '41 8 * * 2' # Tuesdays: recalls and complaints arrive daily
   workflow_dispatch:
@@ -177,6 +180,7 @@ jobs:
 
       # The site's own files from them: recalls, complaints, investigations and
       # service bulletins by model line and year (scripts/build-safety-records.ts),
+      # the same for motorcycles, RVs, trailers and the rest (scripts/build-vehicles.ts),
       # NHTSA's ratings (scripts/build-nhtsa-ratings.ts) and the pump prices
       # (scripts/build-pump-prices.ts), for review against main's.
       - name: Build the site's recall, complaint, rating and price records
@@ -184,6 +188,7 @@ jobs:
         run: |
           npm run build-runtime-db
           npx tsx scripts/build-safety-records.ts data/public 2>&1 | tee -a ../public-data-report.txt
+          npx tsx scripts/build-vehicles.ts data/public 2>&1 | tee -a ../public-data-report.txt
           npx tsx scripts/build-nhtsa-ratings.ts data/public 2>&1 | tee -a ../public-data-report.txt
           npx tsx scripts/build-pump-prices.ts data/public 2>&1 | tee -a ../public-data-report.txt
           npx prettier --write src/config/pump-prices.ts
@@ -206,7 +211,7 @@ jobs:
           for path in public-data-report.txt server/data/public server/data/recalls-canada.json \
             server/data/complaints.json server/data/investigations.json server/data/bulletins.json \
             server/data/nhtsa-ratings.json server/data/canadian-specs.json \
-            server/src/config/pump-prices.ts; do
+            server/data/vehicles.json server/src/config/pump-prices.ts; do
             if [ -e "$path" ]; then git add -f "$path"; fi
           done
           git commit -m "Public data ($(date -u +%F))" -m "$(grep '^Done' public-data-report.txt || true)"
@@ -220,6 +225,6 @@ jobs:
             server/data/recalls-canada.json server/data/complaints.json
             server/data/investigations.json server/data/bulletins.json
             server/data/nhtsa-ratings.json server/data/canadian-specs.json
-            server/src/config/pump-prices.ts
+            server/data/vehicles.json server/src/config/pump-prices.ts
           message: Public data
           report: public-data-report.txt

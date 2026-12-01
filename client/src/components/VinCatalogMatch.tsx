@@ -11,6 +11,7 @@ import ListingCheck from './ListingCheck';
 import { formatCurrency } from '../utils/dataValue';
 import { locale, t } from '../i18n';
 import { rich } from '../i18n/rich';
+import { KIND_COPY, modelName } from '../utils/vehicleKinds';
 
 const CANADA_RECALLS = 'https://recalls-rappels.canada.ca/en';
 const CANADA_RECALLS_FR = 'https://recalls-rappels.canada.ca/fr';
@@ -49,6 +50,38 @@ export default function VinCatalogMatch({ decoded }: { decoded: VinDecodeResult 
   // What tells the versions apart; the trade-offs between them where nothing on file does.
   const notes = useMemo(() => vinChoiceNotes(cars), [cars]);
   const diff = useMemo(() => (cars.length > 1 ? differentiateCars(cars) : null), [cars]);
+
+  if (!lead && decoded.other) {
+    const other = decoded.other;
+    const name =
+      other.type === 'make'
+        ? t(KIND_COPY[other.kind].ofMake, { make: other.make })
+        : `${other.make} ${modelName(other.name)}`;
+    return (
+      <Link
+        to={other.path}
+        className="choice-tile mt-6 py-4 border-accent/60"
+        aria-label={t('Recalls in Canada for the {name}', { name })}
+      >
+        <span className="min-w-0">
+          <span className="block eyebrow text-accent mb-1">{t(KIND_COPY[other.kind].title)}</span>
+          <span className="block text-[17px] font-semibold text-white">{name}</span>
+          <span className="block text-[13px] text-zinc-400 mt-1 leading-snug">
+            {other.type === 'make'
+              ? t('Not a car: its make’s recalls in Canada, model by model')
+              : decoded.year
+                ? t('Not a car: the {year} model’s recalls in Canada and owner complaints', {
+                    year: decoded.year,
+                  })
+                : t('Not a car: its recalls in Canada and owner complaints')}
+          </span>
+        </span>
+        <span aria-hidden className="text-zinc-400 shrink-0">
+          →
+        </span>
+      </Link>
+    );
+  }
 
   if (!lead) {
     return (

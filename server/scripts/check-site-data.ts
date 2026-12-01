@@ -63,6 +63,8 @@ export const SITE_FILES: { path: string; shape: (text: string) => Shape }[] = [
   { path: 'server/data/bulletins.json', shape: jsonShape('builtAt', ['bulletins', 'byLine']) },
   { path: 'server/data/nhtsa-ratings.json', shape: jsonShape('fetchedAt', ['tests']) },
   { path: 'server/data/canadian-specs.json', shape: jsonShape('fetchedAt', ['vehicles']) },
+  // Motorcycles, motorhomes and the rest past the cars (scripts/build-vehicles.ts).
+  { path: 'server/data/vehicles.json', shape: jsonShape('builtAt', ['recalls', 'kinds']) },
   { path: 'server/src/config/pump-prices.ts', shape: pumpPricesShape },
   // The EPA refresh's files (.github/workflows/epa-refresh.yml).
   { path: 'server/data/cars.json', shape: jsonShape('lastUpdated', ['cars']) },

@@ -2,15 +2,10 @@ import { useState } from 'react';
 import type { CarDashboard } from '../types/car.types';
 import { ordinal } from '@carinfo/shared/theft';
 import Investigations from './Investigations';
-import RecordRow, { CountHeading } from './RecordRow';
+import { CountHeading } from './RecordRow';
+import RecallItem from './RecallItem';
 import { Chevron, foldSummaryClass } from './ui';
-import {
-  complaintPart,
-  recallDate,
-  recallHeadline,
-  recallIssueRest,
-  recallNotice,
-} from '../utils/recalls';
+import { complaintPart, recallDate } from '../utils/recalls';
 import { powertrainNames, splitRecalls } from '@carinfo/shared/recall-scope';
 import type { CanadianRecall } from '../types/car.types';
 import { t, tp } from '../i18n';
@@ -55,15 +50,10 @@ function rankSentence(
   return recent ? `${where} ${t('A recent year has had less time for complaints.')}` : where;
 }
 
-function RecallItem({ recall, forOther }: { recall: CanadianRecall; forOther?: string }) {
-  const notice = recallNotice(recall.summary);
-  const headline = recallHeadline(recall.summary);
-  // The line under the title is the notice's first sentence, whole: the
-  // notice goes on from there rather than say it twice.
-  const issue = headline && !headline.endsWith('…') ? recallIssueRest(notice.issue) : notice.issue;
+function CarRecall({ recall, forOther }: { recall: CanadianRecall; forOther?: string }) {
   return (
-    <RecordRow
-      title={complaintPart(recall.system)}
+    <RecallItem
+      recall={recall}
       flag={
         forOther ? (
           <span className="text-zinc-400 font-normal">
@@ -71,32 +61,7 @@ function RecallItem({ recall, forOther }: { recall: CanadianRecall; forOther?: s
           </span>
         ) : null
       }
-      lead={headline}
-      meta={
-        <>
-          {recallDate(recall.date)}
-          {recall.units ? t(' · {count} in Canada', { count: fmtNumber(recall.units) }) : ''}
-        </>
-      }
-    >
-      {issue && <p>{issue}</p>}
-      {notice.risk && (
-        <p>
-          <span className="text-zinc-500">{t('Risk: ')}</span>
-          {notice.risk}
-        </p>
-      )}
-      {notice.remedy && (
-        <p>
-          <span className="text-zinc-500">{t('Remedy: ')}</span>
-          {notice.remedy}
-        </p>
-      )}
-      <p className="text-xs text-zinc-500">
-        {t('Transport Canada recall {number}', { number: recall.number })}
-        {recall.kind === 'compliance' ? t(' · compliance') : ''}
-      </p>
-    </RecordRow>
+    />
   );
 }
 
@@ -140,7 +105,7 @@ export default function SafetyRecords({
             {shown.length > 0 && (
               <ol>
                 {shown.map((recall) => (
-                  <RecallItem key={recall.number} recall={recall} />
+                  <CarRecall key={recall.number} recall={recall} />
                 ))}
               </ol>
             )}
@@ -170,7 +135,7 @@ export default function SafetyRecords({
                 </summary>
                 <ol>
                   {others.map(({ recall, powertrains }) => (
-                    <RecallItem
+                    <CarRecall
                       key={recall.number}
                       recall={recall}
                       forOther={powertrainNames(powertrains)}

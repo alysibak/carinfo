@@ -5,6 +5,7 @@ import legal from './legal';
 import pages from './pages';
 import search from './search';
 import tools from './tools';
+import vehicles from './vehicles';
 
 /** Every French entry, one file per part of the site so each can be worked on alone. */
 const fr: Record<string, string> = {
@@ -15,6 +16,7 @@ const fr: Record<string, string> = {
   ...account,
   ...pages,
   ...legal,
+  ...vehicles,
 };
 
 export default fr;

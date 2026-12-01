@@ -23,6 +23,7 @@ const NAV_LINKS: NavLinkItem[] = [
   { to: '/home', label: msg('Search') },
   { to: '/browse', label: msg('Browse') },
   { to: '/makes', label: msg('Makes') },
+  { to: '/vehicles', label: msg('Bikes & RVs') },
   { to: '/compare', label: msg('Compare') },
   { to: '/vin', label: msg('VIN') },
   { to: '/garage', label: msg('Garage') },

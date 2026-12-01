@@ -5,6 +5,7 @@ import FilterSidebar from '../components/FilterSidebar';
 import FilterSheet from '../components/FilterSheet';
 import CarCard, { CARD_GRID } from '../components/CarCard';
 import SearchModelYears from '../components/SearchModelYears';
+import NotACar from '../components/NotACar';
 import SearchBar from '../components/SearchBar';
 import SelectMenu from '../components/SelectMenu';
 import PageShell, { PageBody } from '../components/PageShell';
@@ -955,6 +956,8 @@ export default function Home() {
                       </div>
                     )}
 
+                    {searchText.trim() && <NotACar query={searchText} empty={false} />}
+
                     {totalPages > 1 && (
                       <div className="flex items-center justify-center gap-3 sm:gap-4 mt-8">
                         <button
@@ -1009,6 +1012,9 @@ export default function Home() {
                     </p>
                     {!filtersOn && !yearCoverage && searchText.trim() && (
                       <DidYouMean query={searchText.trim()} />
+                    )}
+                    {!filtersOn && !yearCoverage && searchText.trim() && (
+                      <NotACar query={searchText} empty />
                     )}
                     {filtersOn && !yearCoverage && searchText.trim() && (
                       <button

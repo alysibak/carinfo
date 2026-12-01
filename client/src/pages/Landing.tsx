@@ -15,10 +15,11 @@ import { useLastSearchStore } from '../stores/lastSearchStore';
 const VIN_PATTERN = /^[A-HJ-NPR-Z0-9]{17}$/i;
 
 /**
- * The three ways in, by where the visitor is: knowing the car, still
- * choosing, or standing beside one for sale. Each opens its own place, and
- * the links under it go further. Six parallel starts sat two screens down,
- * under a stats row, a sample car and a banner of makes.
+ * The ways in, by where the visitor is: knowing the car, still choosing,
+ * standing beside one for sale, or after something that is not a car at
+ * all. Each opens its own place, and the links under it go further. Six
+ * parallel starts sat two screens down, under a stats row, a sample car and
+ * a banner of makes.
  */
 const DOORS = [
   {
@@ -40,6 +41,14 @@ const DOORS = [
     title: msg('I’m looking at one for sale'),
     note: msg('Scan or type its VIN: what it is, and its recalls, complaints and crash rating'),
     to: '/vin',
+    more: [] as Array<{ to: string; label: string }>,
+  },
+  {
+    title: msg('It’s not a car'),
+    note: msg(
+      'Motorcycles, RVs, trailers, ATVs, snowmobiles, heavy-duty pickups, child seats and tires: their recalls in Canada',
+    ),
+    to: '/vehicles',
     more: [] as Array<{ to: string; label: string }>,
   },
 ];
@@ -139,7 +148,7 @@ export default function Landing() {
               </div>
             </div>
 
-            {/* Three doors, where the eye goes after the search box. */}
+            {/* The doors, where the eye goes after the search box. */}
             <nav
               aria-label={t('Where to start')}
               className="min-w-0 animate-hero-rise [animation-delay:100ms]"

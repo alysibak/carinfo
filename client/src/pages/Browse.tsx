@@ -15,6 +15,8 @@ import ShortlistCards from '../components/ShortlistCards';
 import BodyTypeIllustration from '../components/BodyTypeIllustration';
 import { searchQueryToParams } from '../utils/searchParams';
 import { makePath } from '@carinfo/shared/make-path';
+import { VEHICLE_KINDS } from '@carinfo/shared/vehicle-kinds';
+import { KIND_COPY } from '../utils/vehicleKinds';
 import type { CarFilter } from '../types/car.types';
 import { msg, t } from '../i18n';
 
@@ -212,6 +214,28 @@ export default function Browse() {
                 </Link>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-zinc-900">
+        <div className="page-wrap section-y">
+          <h2 className="section-title mb-2">{t('Not a car')}</h2>
+          <p className="text-sm text-zinc-400 mb-6">
+            {t('Recalls in Canada and owner complaints, make by make and year by year.')}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {VEHICLE_KINDS.map(({ slug }) => (
+              <Link key={slug} to={`/${slug}`} className="chip">
+                {t(KIND_COPY[slug].title)}
+              </Link>
+            ))}
+            <Link
+              to="/vehicles"
+              className="chip inline-flex text-white underline underline-offset-4 decoration-zinc-600"
+            >
+              {t('Search them all →')}
+            </Link>
           </div>
         </div>
       </section>

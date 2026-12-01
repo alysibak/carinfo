@@ -42,6 +42,9 @@ const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 // Loads alongside the tool it guards, under the same Suspense boundary.
 const RequireAccount = lazy(() => import('./components/RequireAccount'));
 const NotFound = lazy(() => import('./pages/NotFound'));
+// Motorcycles, motorhomes, trailers and the other kinds past the cars.
+const Vehicles = lazy(() => import('./pages/Vehicles'));
+const VehicleRoute = lazy(() => import('./pages/VehicleRoute'));
 
 /** What the tools behind a sign-in do, for the page that asks for one. */
 const GARAGE_GIVES = [
@@ -111,6 +114,12 @@ function App() {
                     }
                   />
                   <Route path="/vin" element={<VinDecoder />} />
+                  <Route path="/vehicles" element={<Vehicles />} />
+                  {/* Each kind at its own address: /motorcycles/harley-davidson/street-glide/2014.
+                      Any other first word is a page not found (pages/VehicleRoute.tsx). */}
+                  <Route path="/:kind" element={<VehicleRoute />} />
+                  <Route path="/:kind/:make" element={<VehicleRoute />} />
+                  <Route path="/:kind/:make/:model/:year?" element={<VehicleRoute />} />
                   <Route path="/methodology" element={<Methodology />} />
                   <Route path="/privacy" element={<Privacy />} />
                   <Route path="/terms" element={<Terms />} />

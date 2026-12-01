@@ -21,6 +21,14 @@ import {
   type RequestOptions,
 } from './http';
 
+import type {
+  VehicleIndex,
+  VehicleKindPage,
+  VehicleMakePage,
+  VehicleModelPage,
+  VehicleSearchResult,
+} from '../types/vehicle.types';
+
 const api = createApiClient({ baseUrl: API_BASE_URL, timeoutMs: API_TIMEOUT_MS });
 
 /** Car IDs are slugs today; encode anyway so an odd one cannot reshape the path. */
@@ -95,6 +103,43 @@ export async function getMakeIndex(): Promise<MakeIndexEntry[]> {
 /** A make's models, on sale first: "toyota". */
 export async function getMakeOverview(make: string): Promise<MakeOverview> {
   return api.get(`/cars/makes/${encodeURIComponent(make)}/overview`);
+}
+
+/** Motorcycles, motorhomes, trailers and the other kinds past the cars, with their counts. */
+export async function getVehicleIndex(): Promise<VehicleIndex> {
+  return api.get('/vehicles');
+}
+
+/** A kind's makes: "motorcycles". */
+export async function getVehicleKind(kind: string): Promise<VehicleKindPage> {
+  return api.get(`/vehicles/${encodeURIComponent(kind)}`);
+}
+
+/** A make's models of a kind: "motorcycles", "harley-davidson". */
+export async function getVehicleMake(kind: string, make: string): Promise<VehicleMakePage> {
+  return api.get(`/vehicles/${encodeURIComponent(kind)}/${encodeURIComponent(make)}`);
+}
+
+/** A model's recalls and complaints, year by year. */
+export async function getVehicleModel(
+  kind: string,
+  make: string,
+  model: string,
+): Promise<VehicleModelPage> {
+  return api.get(
+    `/vehicles/${encodeURIComponent(kind)}/${encodeURIComponent(make)}/${encodeURIComponent(model)}`,
+  );
+}
+
+/** Makes and models past the cars by name, of one kind or every kind. */
+export async function searchVehicles(
+  query: string,
+  { kind, limit }: { kind?: string; limit?: number } = {},
+): Promise<VehicleSearchResult[]> {
+  const params = new URLSearchParams({ q: query });
+  if (kind) params.set('kind', kind);
+  if (limit) params.set('limit', String(limit));
+  return api.get(`/vehicles/search?${params}`);
 }
 
 /** Two models head to head: "toyota-rav4-vs-honda-cr-v". */
@@ -326,6 +371,8 @@ export interface VinDecodeResult {
     /** What chose them: the VIN's engine, drive, body or gearbox, or only its model year. */
     basis: 'version' | 'year';
   } | null;
+  /** Where no car here is it: its page among the motorcycles, trailers, buses and the rest. */
+  other?: VehicleSearchResult;
 }
 
 /** Decode a VIN against NHTSA's free vPIC database. */

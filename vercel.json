@@ -49,6 +49,18 @@
       "destination": "/api/index"
     },
     {
+      "source": "/vehicles",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/vehicles/",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/(motorcycles|motorhomes|trailers|off-road|snowmobiles|three-wheelers|scooters|car-seats|tires|heavy-duty|commercial-trucks|buses)(/.*)?",
+      "destination": "/api/index"
+    },
+    {
       "source": "/compare",
       "destination": "/api/index"
     },
@@ -71,7 +83,7 @@
   ],
   "functions": {
     "api/index.ts": {
-      "includeFiles": "{server/data/cars-ready.json,server/data/recalls-canada.json,server/data/complaints.json,server/data/investigations.json,server/data/bulletins.json,server/data/nhtsa-ratings.json,client/dist/index.html}",
+      "includeFiles": "{server/data/cars-ready.json,server/data/recalls-canada.json,server/data/complaints.json,server/data/investigations.json,server/data/bulletins.json,server/data/nhtsa-ratings.json,server/data/vehicles.json,client/dist/index.html}",
       "excludeFiles": "{data/**,server/data/cars.json,server/data/raw/**}",
       "maxDuration": 60,
       "memory": 1024

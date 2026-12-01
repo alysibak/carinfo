@@ -7,6 +7,14 @@ import { vehicleName, vehicleSeo, type PageSeo } from './vehicle-seo.js';
 import { modelSeo, modelYearSeo } from './model-seo.js';
 import { vsSeo } from './vs-seo.js';
 import { makeIndexSeo, makeSeo } from './make-seo.js';
+import * as vehicles from '../services/vehicles.service.js';
+import { isVehicleKind } from '../shared/vehicle-kinds.js';
+import {
+  vehicleIndexSeo,
+  vehicleKindSeo,
+  vehicleMakeSeo,
+  vehicleModelSeo,
+} from './vehicles-seo.js';
 
 /**
  * Server-rendered HTML shells for the pages people share and search engines
@@ -210,6 +218,67 @@ router.get('/compare/:pair', (req, res) => {
     return;
   }
   send(req, res, vsSeo(page));
+});
+
+/** A page past the cars that is not on file: a real 404, kept out of the index. */
+function vehicleNotFound(req: Request, res: Response, what: string): void {
+  send(
+    req,
+    res,
+    {
+      title: `${what} not found`,
+      description: `This ${what.toLowerCase()} is not in CarInfo’s records.`,
+      canonicalPath: req.path,
+      ogType: 'website',
+      noindex: true,
+    },
+    404,
+  );
+}
+
+router.get('/vehicles', (req, res) => {
+  const index = vehicles.getVehicleIndex();
+  if (!index) {
+    sendPlainShell(res);
+    return;
+  }
+  send(req, res, vehicleIndexSeo(index));
+});
+
+// Motorcycles, motorhomes and the other kinds past the cars, each at its own
+// address (shared/vehicle-kinds.ts); any other first word is another page's.
+router.get('/:kind', (req, res, next) => {
+  if (!isVehicleKind(req.params.kind)) return next();
+  const page = vehicles.getVehicleKind(req.params.kind);
+  if (!page) return vehicleNotFound(req, res, 'Page');
+  send(req, res, vehicleKindSeo(page));
+});
+
+router.get('/:kind/:make', (req, res, next) => {
+  if (!isVehicleKind(req.params.kind)) return next();
+  const page = vehicles.getVehicleMake(req.params.kind, req.params.make);
+  if (!page) return vehicleNotFound(req, res, 'Make');
+  if (req.path !== page.path) return res.redirect(301, page.path);
+  send(req, res, vehicleMakeSeo(page));
+});
+
+router.get('/:kind/:make/:model', (req, res, next) => {
+  if (!isVehicleKind(req.params.kind)) return next();
+  const page = vehicles.getVehicleModel(req.params.kind, req.params.make, req.params.model);
+  if (!page) return vehicleNotFound(req, res, 'Model');
+  if (req.path !== page.path) return res.redirect(301, page.path);
+  send(req, res, vehicleModelSeo(page));
+});
+
+router.get('/:kind/:make/:model/:year', (req, res, next) => {
+  if (!isVehicleKind(req.params.kind)) return next();
+  const page = vehicles.getVehicleModel(req.params.kind, req.params.make, req.params.model);
+  const year = /^\d{4}$/.test(req.params.year) ? Number(req.params.year) : NaN;
+  if (!page || !(year >= page.first && year <= page.last)) {
+    return vehicleNotFound(req, res, 'Model year');
+  }
+  if (req.path !== `${page.path}/${year}`) return res.redirect(301, `${page.path}/${year}`);
+  send(req, res, vehicleModelSeo(page, year));
 });
 
 export default router;

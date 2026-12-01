@@ -45,6 +45,10 @@ test.describe('layout stability (phone)', () => {
       `/compare?cars=${id}`,
       '/home?q=toyota',
       `/models/honda/civic/${year}`,
+      // Past the cars: a kind's makes, a make's models, a model's recalls by year.
+      '/motorcycles',
+      '/motorcycles/harley-davidson',
+      '/motorcycles/harley-davidson/street-glide/2014',
     ]) {
       const cls = await measureCls(page, path);
       expect(cls, `CLS on ${path}`).toBeLessThan(GOOD_CLS);

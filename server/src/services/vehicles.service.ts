@@ -1,0 +1,432 @@
+import { readFileSync } from 'fs';
+import { resolveDataFile } from '../utils/data-paths.js';
+import {
+  VEHICLE_KINDS,
+  isVehicleKind,
+  vehiclePath,
+  type VehicleKindSlug,
+} from '../shared/vehicle-kinds.js';
+import type {
+  VehicleComplaintYear,
+  VehicleIndex,
+  VehicleKindPage,
+  VehicleMakePage,
+  VehicleMakeRecord,
+  VehicleModelPage,
+  VehicleModelRecord,
+  VehicleModelSummary,
+  VehicleSearchResult,
+  VehiclesFile,
+} from '../types/vehicle.types.js';
+
+/**
+ * Motorcycles, motorhomes, trailers and the other kinds past the cars EPA
+ * rates (shared/vehicle-kinds.ts): Transport Canada's recalls and NHTSA's
+ * owner complaints by make, model and year, from data/vehicles.json
+ * (scripts/build-vehicles.ts). Loaded on first use: most requests never ask.
+ */
+
+interface Loaded {
+  file: VehiclesFile;
+  makes: Map<VehicleKindSlug, Map<string, VehicleMakeRecord>>;
+  search: SearchEntry[];
+}
+
+interface SearchEntry {
+  result: VehicleSearchResult;
+  /** Its words, lower case: "harley", "davidson", "street", "glide", "flhx". */
+  words: string[];
+  /** Letters and digits only, lower case: "harleydavidsonstreetglideflhx". */
+  compact: string;
+  /** The model's own name, compacted ("streetglide"), or the make's for a make. */
+  own: string;
+  ownAka: string[];
+  makeCompact: string;
+}
+
+let loaded: Loaded | null | undefined;
+
+const words = (text: string) =>
+  text
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+const compact = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+function complaintTotal(model: VehicleModelRecord): number {
+  return Object.values(model.complaints ?? {}).reduce((sum, year) => sum + year.complaints, 0);
+}
+
+/** The first and last model years on file: those with a recall or a complaint. */
+function span(model: VehicleModelRecord): { first: number; last: number } {
+  const years = [
+    ...model.recalls.flatMap((recall) => recall.years),
+    ...Object.keys(model.complaints ?? {}).map(Number),
+  ];
+  return { first: Math.min(...years), last: Math.max(...years) };
+}
+
+function load(): Loaded | null {
+  if (loaded !== undefined) return loaded;
+  const path = resolveDataFile('vehicles.json');
+  if (!path) {
+    loaded = null;
+    return loaded;
+  }
+  const file = JSON.parse(readFileSync(path, 'utf8')) as VehiclesFile;
+  const makes = new Map<VehicleKindSlug, Map<string, VehicleMakeRecord>>();
+  const search: SearchEntry[] = [];
+  for (const { slug: kind } of VEHICLE_KINDS) {
+    const list = file.kinds[kind] ?? [];
+    makes.set(kind, new Map(list.map((make) => [make.slug, make])));
+    for (const make of list) {
+      const makeWords = words(make.name);
+      const makeCompact = compact(make.name);
+      const years = make.models.map(span);
+      search.push({
+        result: {
+          kind,
+          make: make.name,
+          name: make.name,
+          path: vehiclePath(kind, make.slug),
+          count: make.models.length,
+          type: 'make',
+          first: Math.min(...years.map((y) => y.first)),
+          last: Math.max(...years.map((y) => y.last)),
+        },
+        words: makeWords,
+        compact: makeCompact,
+        own: makeCompact,
+        ownAka: [],
+        makeCompact,
+      });
+      for (const model of make.models) {
+        const aka = [...(model.aka ?? []), ...(model.filedAs ?? [])];
+        const { first, last } = span(model);
+        search.push({
+          result: {
+            kind,
+            make: make.name,
+            name: model.name,
+            path: vehiclePath(kind, make.slug, model.slug),
+            count: model.recalls.length,
+            type: 'model',
+            first,
+            last,
+          },
+          words: [...makeWords, ...words(model.name), ...aka.flatMap(words)],
+          compact: makeCompact + compact(model.name) + aka.map(compact).join(''),
+          own: compact(model.name.replace(/\([^)]*\)/g, '')),
+          ownAka: [compact(model.name), ...aka.map(compact)],
+          makeCompact,
+        });
+      }
+    }
+  }
+  loaded = { file, makes, search };
+  return loaded;
+}
+
+/** For tests: forget the file read, so the next call reads it again. */
+export function __resetVehicles(): void {
+  loaded = undefined;
+}
+
+function uniqueRecalls(models: readonly VehicleModelRecord[]): number {
+  return new Set(models.flatMap((model) => model.recalls.map((recall) => recall.number))).size;
+}
+
+/** Every kind with its counts, for the page at /vehicles. */
+export function getVehicleIndex(): VehicleIndex | null {
+  const data = load();
+  if (!data) return null;
+  return {
+    kinds: VEHICLE_KINDS.flatMap(({ slug: kind }) => {
+      const makes = [...(data.makes.get(kind)?.values() ?? [])];
+      if (!makes.length) return [];
+      const models = makes.flatMap((make) => make.models);
+      return [
+        {
+          kind,
+          makes: makes.length,
+          models: models.length,
+          recalls: uniqueRecalls(models),
+          topMakes: [...makes]
+            .sort(
+              (a, b) =>
+                uniqueRecalls(b.models) - uniqueRecalls(a.models) || a.name.localeCompare(b.name),
+            )
+            .slice(0, 6)
+            .map((make) => ({ name: make.name, slug: make.slug })),
+        },
+      ];
+    }),
+    ...(data.file.newest ? { newest: data.file.newest } : {}),
+  };
+}
+
+/** A kind's makes, A to Z. */
+export function getVehicleKind(kind: string): VehicleKindPage | null {
+  const data = load();
+  if (!data || !isVehicleKind(kind)) return null;
+  const makes = [...(data.makes.get(kind)?.values() ?? [])];
+  if (!makes.length) return null;
+  return {
+    kind,
+    makes: makes.map((make) => {
+      const years = make.models.map(span);
+      return {
+        name: make.name,
+        slug: make.slug,
+        path: vehiclePath(kind, make.slug),
+        models: make.models.length,
+        recalls: uniqueRecalls(make.models),
+        first: Math.min(...years.map((y) => y.first)),
+        last: Math.max(...years.map((y) => y.last)),
+      };
+    }),
+    recalls: uniqueRecalls(makes.flatMap((make) => make.models)),
+    ...(data.file.newest ? { newest: data.file.newest } : {}),
+  };
+}
+
+function modelSummary(
+  kind: VehicleKindSlug,
+  make: VehicleMakeRecord,
+  model: VehicleModelRecord,
+  recallDate: (number: string) => string | undefined,
+): VehicleModelSummary {
+  const latest = model.recalls[0] ? recallDate(model.recalls[0].number) : undefined;
+  return {
+    name: model.name,
+    slug: model.slug,
+    path: vehiclePath(kind, make.slug, model.slug),
+    ...(model.aka ? { aka: model.aka } : {}),
+    recalls: model.recalls.length,
+    complaints: complaintTotal(model),
+    ...span(model),
+    ...(latest ? { latest } : {}),
+  };
+}
+
+/** A make's models within a kind. */
+export function getVehicleMake(kind: string, makeSlug: string): VehicleMakePage | null {
+  const data = load();
+  if (!data || !isVehicleKind(kind)) return null;
+  const make = data.makes.get(kind)?.get(makeSlug.toLowerCase());
+  if (!make) return null;
+  const date = (number: string) => data.file.recalls[number]?.date;
+  return {
+    kind,
+    name: make.name,
+    slug: make.slug,
+    path: vehiclePath(kind, make.slug),
+    models: make.models.map((model) => modelSummary(kind, make, model, date)),
+    recalls: uniqueRecalls(make.models),
+  };
+}
+
+/** A model's recalls and complaints, year by year. */
+export function getVehicleModel(
+  kind: string,
+  makeSlug: string,
+  modelSlug: string,
+): VehicleModelPage | null {
+  const data = load();
+  if (!data || !isVehicleKind(kind)) return null;
+  const make = data.makes.get(kind)?.get(makeSlug.toLowerCase());
+  const model = make?.models.find((m) => m.slug === modelSlug.toLowerCase());
+  if (!make || !model) return null;
+  const { first, last } = span(model);
+  const byYear = new Map<number, { recalls: number; complaints: number }>();
+  for (const recall of model.recalls) {
+    for (const year of recall.years) {
+      const entry = byYear.get(year) ?? { recalls: 0, complaints: 0 };
+      entry.recalls++;
+      byYear.set(year, entry);
+    }
+  }
+  for (const [year, summary] of Object.entries(model.complaints ?? {}) as Array<
+    [string, VehicleComplaintYear]
+  >) {
+    const entry = byYear.get(Number(year)) ?? { recalls: 0, complaints: 0 };
+    entry.complaints = summary.complaints;
+    byYear.set(Number(year), entry);
+  }
+  const recalls = model.recalls.flatMap((entry) => {
+    const record = data.file.recalls[entry.number];
+    return record ? [{ ...record, ...entry }] : [];
+  });
+  // The make's models with the most recalls, then A to Z, for a way on.
+  const siblings = make.models
+    .filter((m) => m !== model)
+    .sort((a, b) => b.recalls.length - a.recalls.length || a.name.localeCompare(b.name))
+    .slice(0, 8)
+    .map((m) => ({
+      name: m.name,
+      path: vehiclePath(kind, make.slug, m.slug),
+      recalls: m.recalls.length,
+    }));
+  return {
+    kind,
+    make: { name: make.name, slug: make.slug, path: vehiclePath(kind, make.slug) },
+    name: model.name,
+    slug: model.slug,
+    path: vehiclePath(kind, make.slug, model.slug),
+    ...(model.aka ? { aka: model.aka } : {}),
+    years: [...byYear].sort((a, b) => a[0] - b[0]).map(([year, counts]) => ({ year, ...counts })),
+    first,
+    last,
+    recalls,
+    ...(model.complaints ? { complaints: model.complaints } : {}),
+    ...(model.filedAs ? { filedAs: model.filedAs } : {}),
+    siblings,
+    builtAt: data.file.builtAt,
+    ...(data.file.newest ? { newest: data.file.newest } : {}),
+  };
+}
+
+/**
+ * Makes and models by name, across every kind: "street glide", "flhx",
+ * "harley", "gl1800", "ski-doo summit". Every word of the query is in the
+ * name (a word begins with it, or the name holds it: "1800" in "GL1800");
+ * the name itself, then a make, then the most recalls first.
+ */
+export function searchVehicles(
+  query: string,
+  limit = 12,
+  /** One kind only: a kind's page searches its own makes and models. */
+  kind?: string,
+): VehicleSearchResult[] {
+  const data = load();
+  const tokens = words(query).slice(0, 6);
+  if (!data || !tokens.length) return [];
+  const whole = tokens.join('');
+  const scored: Array<{ entry: SearchEntry; score: number; exact: boolean }> = [];
+  for (const entry of data.search) {
+    if (kind && entry.result.kind !== kind) continue;
+    let score = 0;
+    let all = true;
+    for (const token of tokens) {
+      if (entry.words.includes(token)) score += 3;
+      else if (entry.words.some((word) => word.startsWith(token))) score += 2;
+      else if (token.length >= 2 && entry.compact.includes(token)) score += 1;
+      else {
+        all = false;
+        break;
+      }
+    }
+    if (!all) continue;
+    // The name itself, with or without the make: "street glide", "harley street glide".
+    const exact =
+      entry.own === whole ||
+      entry.ownAka.includes(whole) ||
+      entry.makeCompact + entry.own === whole ||
+      entry.ownAka.some((aka) => entry.makeCompact + aka === whole);
+    if (exact) score += 12;
+    else if (entry.result.type === 'make' && entry.makeCompact.startsWith(whole)) score += 10;
+    scored.push({ entry, score, exact });
+  }
+  return scored
+    .sort(
+      (a, b) =>
+        b.score - a.score ||
+        (a.entry.result.type === 'make' ? -1 : 0) - (b.entry.result.type === 'make' ? -1 : 0) ||
+        b.entry.result.count - a.entry.result.count ||
+        a.entry.result.name.localeCompare(b.entry.result.name),
+    )
+    .slice(0, limit)
+    .map(({ entry, exact }) => (exact ? { ...entry.result, exact } : entry.result));
+}
+
+/**
+ * Every page past the cars for the sitemap: the kinds, their makes and
+ * models, with the newest recall on each (models with one recently first).
+ */
+export function vehicleSitemapPages(): Array<{ path: string; latest?: string; level: number }> {
+  const data = load();
+  if (!data) return [];
+  const pages: Array<{ path: string; latest?: string; level: number }> = [
+    { path: '/vehicles', ...(data.file.newest ? { latest: data.file.newest } : {}), level: 0 },
+  ];
+  for (const [kind, makes] of data.makes) {
+    if (!makes.size) continue;
+    pages.push({ path: `/${kind}`, level: 1 });
+    for (const make of makes.values()) {
+      pages.push({ path: vehiclePath(kind, make.slug), level: 2 });
+      for (const model of make.models) {
+        const latest = model.recalls[0]
+          ? data.file.recalls[model.recalls[0].number]?.date
+          : undefined;
+        pages.push({
+          path: vehiclePath(kind, make.slug, model.slug),
+          ...(latest ? { latest } : {}),
+          level: 3,
+        });
+      }
+    }
+  }
+  return pages;
+}
+
+/**
+ * The kinds a VIN's vehicle type (NHTSA's decoder: "MOTORCYCLE", "TRAILER",
+ * "BUS", "INCOMPLETE VEHICLE") may be among. A car's, none: the car pages
+ * have it.
+ */
+const VIN_TYPES: Array<[RegExp, VehicleKindSlug[]]> = [
+  [/motorcycle/i, ['motorcycles', 'three-wheelers', 'scooters', 'off-road']],
+  [/trailer/i, ['trailers']],
+  [/\bbus\b/i, ['buses']],
+  [/low speed/i, ['off-road', 'scooters']],
+  [/off road/i, ['off-road', 'snowmobiles', 'motorcycles']],
+  [/incomplete/i, ['motorhomes', 'heavy-duty', 'commercial-trucks', 'buses']],
+  [/truck/i, ['heavy-duty', 'commercial-trucks']],
+  [/multipurpose|mpv/i, ['heavy-duty', 'motorhomes']],
+];
+
+/**
+ * The page past the cars a decoded VIN is, where the car pages have none: its
+ * model's (that year's, where its years take the year in), or its make's
+ * within the kinds its type allows.
+ */
+export function vehicleForVin(decoded: {
+  make?: string;
+  model?: string;
+  year?: number;
+  vehicleType?: string;
+}): VehicleSearchResult | null {
+  const kinds = new Set(
+    VIN_TYPES.filter(([type]) => type.test(decoded.vehicleType ?? '')).flatMap(([, k]) => k),
+  );
+  if (!kinds.size || !decoded.make) return null;
+  const make = compact(decoded.make);
+  const sameMake = (result: VehicleSearchResult) => {
+    const name = compact(result.make);
+    return name.startsWith(make) || make.startsWith(name);
+  };
+  const ofKinds = (results: VehicleSearchResult[]) =>
+    results.filter((r) => kinds.has(r.kind) && sameMake(r));
+  const year = decoded.year;
+  const fits = (r: VehicleSearchResult) =>
+    year == null || r.first == null || r.last == null || (year >= r.first && year <= r.last);
+  if (decoded.model) {
+    const models = ofKinds(searchVehicles(`${decoded.make} ${decoded.model}`, 30)).filter(
+      (r) => r.type === 'model',
+    );
+    const model = models.find((r) => r.exact && fits(r)) ?? models.find(fits);
+    if (model) {
+      return year && fits(model) && model.first != null
+        ? { ...model, path: `${model.path}/${year}` }
+        : model;
+    }
+  }
+  const makes = ofKinds(searchVehicles(decoded.make, 30)).filter((r) => r.type === 'make');
+  return makes.sort((a, b) => b.count - a.count)[0] ?? null;
+}
+
+/** When the records were built and how far they run, for the page footers. */
+export function vehicleRecordDates(): { builtAt?: string; newest?: string } {
+  const data = load();
+  return data ? { builtAt: data.file.builtAt, newest: data.file.newest } : {};
+}

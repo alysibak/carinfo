@@ -32,6 +32,7 @@ import {
 import { siteUrl } from '../src/seo/site.js';
 import { absolutizeShareImage } from '../src/seo/html-shell.js';
 import { COLLECTIONS } from '../src/shared/collections.js';
+import { vehicleSitemapPages } from '../src/services/vehicles.service.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const DIST = resolve(here, '..', '..', 'client', 'dist');
@@ -113,6 +114,18 @@ const modelYears: SitemapEntry[] = getModelYearPages().map((page) => ({
   priority: page.year >= new Date().getFullYear() - 3 ? 0.7 : 0.5,
 }));
 
+// Motorcycles, motorhomes, trailers and the rest past the cars: their kinds,
+// makes and models, those with a recall in the last few years first.
+const recent = `${new Date().getFullYear() - 3}`;
+const otherVehicles: SitemapEntry[] = vehicleSitemapPages()
+  .sort((a, b) => a.level - b.level || (b.latest ?? '').localeCompare(a.latest ?? ''))
+  .map((page) => ({
+    path: page.path,
+    ...(page.latest ? { lastmod: page.latest } : {}),
+    changefreq: page.level < 3 ? 'weekly' : 'monthly',
+    priority: page.level < 2 ? 0.7 : (page.latest ?? '') >= recent ? 0.6 : 0.4,
+  }));
+
 rmSync(CHUNK_DIR, { recursive: true, force: true });
 mkdirSync(CHUNK_DIR, { recursive: true });
 
@@ -124,6 +137,12 @@ files.push('sitemaps/models.xml');
 writeFileSync(join(CHUNK_DIR, 'model-years.xml'), renderUrlset(origin, modelYears));
 files.push('sitemaps/model-years.xml');
 
+chunk(otherVehicles, URLS_PER_SITEMAP).forEach((entries, i) => {
+  const name = `other-vehicles-${i + 1}.xml`;
+  writeFileSync(join(CHUNK_DIR, name), renderUrlset(origin, entries));
+  files.push(`sitemaps/${name}`);
+});
+
 chunk(vehicles, URLS_PER_SITEMAP).forEach((entries, i) => {
   const name = `vehicles-${i + 1}.xml`;
   writeFileSync(join(CHUNK_DIR, name), renderUrlset(origin, entries));
@@ -132,5 +151,5 @@ chunk(vehicles, URLS_PER_SITEMAP).forEach((entries, i) => {
 
 writeFileSync(join(DIST, 'sitemap.xml'), renderSitemapIndex(origin, files, lastUpdated));
 console.log(
-  `[sitemap] ${pages.length} pages + ${models.length.toLocaleString()} models + ${vehicles.length.toLocaleString()} vehicles in ${files.length} files for ${origin}`,
+  `[sitemap] ${pages.length} pages + ${models.length.toLocaleString()} models + ${vehicles.length.toLocaleString()} vehicles + ${otherVehicles.length.toLocaleString()} other-vehicle pages in ${files.length} files for ${origin}`,
 );

@@ -101,6 +101,13 @@ test.describe('what is clickable looks it', () => {
       '/terms',
       '/no-such-page',
       '/models/toyota/hovercraft',
+      // Past the cars.
+      '/vehicles',
+      '/motorcycles',
+      '/motorcycles/harley-davidson',
+      '/motorcycles/harley-davidson/street-glide',
+      '/car-seats/britax',
+      '/home?q=street%20glide',
     ]) {
       const found = await problems(page, path);
       if (found.length) failures.push(`${path}\n  ${found.join('\n  ')}`);

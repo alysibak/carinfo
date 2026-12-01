@@ -6,6 +6,7 @@ import helmet from 'helmet';
 import path from 'path';
 import carRoutes from './routes/car.routes.js';
 import vinRoutes from './routes/vin.routes.js';
+import vehicleRoutes from './routes/vehicles.routes.js';
 import meRoutes from './routes/me.routes.js';
 import billingRoutes from './routes/billing.routes.js';
 import statsRoutes from './routes/stats.routes.js';
@@ -95,6 +96,7 @@ app.use('/api', publicReadLimiter());
 
 app.use('/api/cars', carRoutes);
 app.use('/api/vin', vinRoutes);
+app.use('/api/vehicles', vehicleRoutes);
 app.use('/api/me', meRoutes);
 app.use('/api/billing', billingRoutes);
 app.use('/api/stats', statsRoutes);

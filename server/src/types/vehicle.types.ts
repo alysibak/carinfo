@@ -1,0 +1,163 @@
+import type { VehicleKindSlug } from '../shared/vehicle-kinds.js';
+
+/**
+ * Motorcycles, motorhomes, trailers and the other kinds past the cars EPA
+ * rates (shared/vehicle-kinds.ts): Transport Canada's recalls for each make,
+ * model and model year, and NHTSA's owner complaints where its names match.
+ * scripts/build-vehicles.ts writes data/vehicles.json in this shape.
+ */
+
+export interface VehicleRecallRecord {
+  /** When Transport Canada recorded it: "2018-09-04". */
+  date: string;
+  /** "Brakes", "Electrical", as Transport Canada files it. */
+  system: string;
+  kind: 'safety' | 'compliance';
+  /** How many are affected in Canada, as Transport Canada records it. */
+  units?: number;
+  /** The maker's own number for it, where Transport Canada gives one: "0167". */
+  maker?: string;
+  /** "Issue: … Safety risk: … Corrective actions: …", in Transport Canada's words. */
+  summary: string;
+}
+
+export interface VehicleComplaintYear {
+  complaints: number;
+  crashes: number;
+  fires: number;
+  injuries: number;
+  deaths: number;
+  /** The parts complained of most, by NHTSA's names, with their counts. */
+  parts: Array<[string, number]>;
+}
+
+export interface VehicleModelRecord {
+  /** "Street Glide (FLHX)". */
+  name: string;
+  /** "street-glide". */
+  slug: string;
+  /** The maker's codes and other names it is filed under: "FLHX", "FLHXS". */
+  aka?: string[];
+  /** Its recalls, newest first, each with the model years it takes in, and a tire's sizes. */
+  recalls: Array<{ number: string; years: number[]; sizes?: string[] }>;
+  /** NHTSA's owner complaints by model year, where its names for the model match. */
+  complaints?: Record<string, VehicleComplaintYear>;
+  /** The names NHTSA files those complaints under: "FLHX", "STREET GLIDE". */
+  filedAs?: string[];
+}
+
+export interface VehicleMakeRecord {
+  /** "Harley-Davidson". */
+  name: string;
+  /** "harley-davidson". */
+  slug: string;
+  models: VehicleModelRecord[];
+}
+
+export interface VehiclesFile {
+  source: string;
+  complaintsSource: string;
+  builtAt: string;
+  /** The newest recall's date: how far Transport Canada's file runs. */
+  newest?: string;
+  recalls: Record<string, VehicleRecallRecord>;
+  kinds: Partial<Record<VehicleKindSlug, VehicleMakeRecord[]>>;
+}
+
+// What the API serves (services/vehicles.service.ts).
+
+export interface VehicleKindSummary {
+  kind: VehicleKindSlug;
+  makes: number;
+  models: number;
+  recalls: number;
+  /** The makes with the most models on file, for a first look. */
+  topMakes: Array<{ name: string; slug: string }>;
+}
+
+export interface VehicleIndex {
+  kinds: VehicleKindSummary[];
+  /** The newest recall on file: how far Transport Canada's file runs. */
+  newest?: string;
+}
+
+export interface VehicleMakeSummary {
+  name: string;
+  slug: string;
+  path: string;
+  models: number;
+  recalls: number;
+  first: number;
+  last: number;
+}
+
+export interface VehicleKindPage {
+  kind: VehicleKindSlug;
+  makes: VehicleMakeSummary[];
+  recalls: number;
+  newest?: string;
+}
+
+export interface VehicleModelSummary {
+  name: string;
+  slug: string;
+  path: string;
+  aka?: string[];
+  recalls: number;
+  complaints: number;
+  first: number;
+  last: number;
+  /** The newest recall's date. */
+  latest?: string;
+}
+
+export interface VehicleMakePage {
+  kind: VehicleKindSlug;
+  name: string;
+  slug: string;
+  path: string;
+  models: VehicleModelSummary[];
+  recalls: number;
+}
+
+export interface VehicleRecall extends VehicleRecallRecord {
+  number: string;
+  years: number[];
+  sizes?: string[];
+}
+
+export interface VehicleModelPage {
+  kind: VehicleKindSlug;
+  make: { name: string; slug: string; path: string };
+  name: string;
+  slug: string;
+  path: string;
+  aka?: string[];
+  /** Every model year on file, oldest first: those with a recall or a complaint. */
+  years: Array<{ year: number; recalls: number; complaints: number }>;
+  first: number;
+  last: number;
+  /** Every recall, newest first. */
+  recalls: VehicleRecall[];
+  complaints?: Record<string, VehicleComplaintYear>;
+  filedAs?: string[];
+  /** The make's other models, for a way on. */
+  siblings: Array<{ name: string; path: string; recalls: number }>;
+  /** When the records were built, and the newest recall on file. */
+  builtAt?: string;
+  newest?: string;
+}
+
+export interface VehicleSearchResult {
+  kind: VehicleKindSlug;
+  make: string;
+  name: string;
+  path: string;
+  /** For a make, its models; for a model, its recalls. */
+  count: number;
+  type: 'make' | 'model';
+  first?: number;
+  last?: number;
+  /** The query is its very name ("street glide", "flhx", "harley-davidson"). */
+  exact?: boolean;
+}

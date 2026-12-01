@@ -42,13 +42,18 @@ export function recallNotice(summary: string): RecallNotice {
  * system ("Fuel system", "Other") says where the fault is, not what it is.
  * None for a notice written in capitals, which a line of would shout.
  */
+const OPENING =
+  /^(?:on|in)\s+(?:certain|some)\s+(?:[a-z-]+\s+){0,4}?(?:vehicles|models|motorcycles|trikes|scooters|mopeds|trailers|motorhomes|coaches|buses|trucks|tires|seats|boosters|snowmobiles|atvs|utvs|side-by-sides|chassis|campers|units)\s*[,.]\s*/i;
+
 export function recallHeadline(summary: string, max = 120): string | null {
   const { issue } = recallNotice(summary);
   const letters = issue.replace(/[^A-Za-z]/g, '');
   if (!letters || letters.replace(/[^A-Z]/g, '').length > letters.length * 0.6) return null;
   const [first] = issue.split(/(?<=[.!?])\s+(?=[A-Z])/);
-  // "On certain vehicles, the fuel pump could fail." Some notices have a full stop there.
-  let line = first.replace(/^(?:on|in)\s+(?:certain|some)\s+(?:vehicles|models)\s*[,.]\s*/i, '');
+  // "On certain vehicles, the fuel pump could fail." Some notices have a full
+  // stop there; others name what they are about: "On certain motorcycles,",
+  // "On certain travel trailers,", "On certain infant car seats,".
+  let line = first.replace(OPENING, '');
   if (!line) return null;
   line = line[0].toUpperCase() + line.slice(1);
   if (line.length <= max) return line;
