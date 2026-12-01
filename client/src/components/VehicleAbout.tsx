@@ -39,6 +39,40 @@ const grades = (list: string[]) =>
  * photo (from Commons, credited), first sentences and facts; and for a tire,
  * NHTSA's grades for its line. Each with where it is from.
  */
+/** EPA's codes in plain words: "4" and "4 Stroke" are four-stroke. */
+function strokeWords(cycle: string | undefined): string | null {
+  if (!cycle) return null;
+  if (/^\s*4/.test(cycle)) return t('four-stroke');
+  if (/^\s*2/.test(cycle)) return t('two-stroke');
+  return null;
+}
+
+/** "Sfi", "Multiport Fuel Injection (MFI)", "Carb", "Dgi": how the engine takes its fuel. */
+function fuelWords(system: string | undefined): string | null {
+  const s = system?.toLowerCase() ?? '';
+  if (!s) return null;
+  if (/carb/.test(s)) return t('carburetor');
+  if ((/\b(?:dgi|di)\b/.test(s) || /direct injection/.test(s)) && !/indirect/.test(s))
+    return t('direct injection');
+  if (/\btbi\b|throttle body/.test(s)) return t('throttle-body injection');
+  if (/\b(?:sfi|mfi|pfi|efi|idi|fi)\b|injection/.test(s)) return t('fuel injection');
+  return null;
+}
+
+/** What EPA certified it as, without its file's codes: "ATVB & UTV - EPA only" is an ATV or side-by-side. */
+function typeWords(type: string | undefined): string | null {
+  if (!type || /^engine/i.test(type)) return null;
+  if (/highway motorcycle/i.test(type)) return t('Street motorcycle');
+  const atv = /\batv|all terrain/i.test(type);
+  const utv = /\butv|utility vehicle/i.test(type);
+  if (atv && utv) return t('ATV or side-by-side');
+  if (utv) return t('Side-by-side');
+  if (atv) return t('ATV');
+  if (/off-road motorcycle/i.test(type)) return t('Off-road motorcycle');
+  if (/snowmobile/i.test(type)) return t('Snowmobile');
+  return null;
+}
+
 /** A maker, from its Wikipedia article: what it is, when and where it began, its website. */
 export function MakerAbout({
   maker,
@@ -96,20 +130,28 @@ export default function VehicleAbout({ page }: { page: VehicleModelPage }) {
   const engineKind = engine
     ? [
         engine.cylinders ? tp(engine.cylinders, '{count} cylinder', '{count} cylinders') : null,
-        engine.cycle?.toLowerCase(),
-        engine.fuelSystem?.toLowerCase(),
+        strokeWords(engine.cycle),
+        fuelWords(engine.fuelSystem),
       ]
         .filter(Boolean)
         .join(', ')
     : '';
+  const kindOf = typeWords(engine?.type);
   const engineFacts: Array<[string, string]> = engine
     ? [
-        // An off-road vehicle's type ("ATV", "Utility vehicle"); not a highway motorcycle's class.
-        ...(engine.type && !/^class\b/i.test(engine.type)
-          ? ([[t('Type'), engine.type]] as Array<[string, string]>)
-          : []),
+        // What EPA certified it as: an ATV, a side-by-side, an off-road or a street motorcycle.
+        ...(kindOf ? ([[t('Type'), kindOf]] as Array<[string, string]>) : []),
         [t('Engine size'), span(engine.cc, ' cc')],
         ...(engineKind ? ([[t('Engine type'), engineKind]] as Array<[string, string]>) : []),
+        ...(engine.powerKw
+          ? ([
+              [
+                t('Power'),
+                `${fmtNumber(Math.round(engine.powerKw * 1.341))} hp (${fmtNumber(Math.round(engine.powerKw))} kW)`,
+              ],
+            ] as Array<[string, string]>)
+          : []),
+        ...(engine.gearbox ? ([[t('Gearbox'), engine.gearbox]] as Array<[string, string]>) : []),
         ...(engine.years
           ? ([
               [

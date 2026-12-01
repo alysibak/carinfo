@@ -100,11 +100,31 @@ function span(model: VehicleModelRecord): { first: number; last: number } {
  * added to their makes, and a make of their own where it has none: the site
  * lists every model, not only those recalled.
  */
+/**
+ * EPA's notes read as models by an earlier collection: "(CAL model)", "(see
+ * note below)", "ABS)", half of a bracket. Not listed.
+ */
+export function notAModel(name: string): boolean {
+  const text = name.trim();
+  const open = (text.match(/\(/g) ?? []).length;
+  const close = (text.match(/\)/g) ?? []).length;
+  return (
+    text.startsWith('(') ||
+    open !== close ||
+    /\b(?:see\s+note|note\s+below|cal(?:ifornia)?\.?\s*model)\b/i.test(text) ||
+    text.replace(/[^a-z0-9]/gi, '').length < 3 ||
+    /^(?:abs|es|se|le|dx|basic|cafe|base|std|standard|special|limited|deluxe|touring|sport)$/i.test(
+      text,
+    )
+  );
+}
+
 function addCatalog(file: VehiclesFile, catalog: VehicleInfoFile['catalog']): void {
   if (!catalog?.length) return;
   const touched = new Set<VehicleKindSlug>();
   for (const entry of catalog) {
     if (!isVehicleKind(entry.kind) || entry.years[0] > entry.years[1]) continue;
+    if (notAModel(entry.name)) continue;
     const makes = (file.kinds[entry.kind] ??= []);
     let make = makes.find((m) => m.slug === entry.makeSlug);
     if (!make) {

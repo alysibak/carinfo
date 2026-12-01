@@ -339,6 +339,19 @@ const fr: Record<string, string> = {
   'Check a VIN': 'Vérifier un NIV',
   'Help me choose a car': 'M’aider à choisir une voiture',
   'Or pick a kind of vehicle': 'Ou choisissez un type de véhicule',
+
+  // EPA's codes in words (components/VehicleAbout.tsx)
+  'four-stroke': 'quatre temps',
+  'two-stroke': 'deux temps',
+  carburetor: 'carburateur',
+  'direct injection': 'injection directe',
+  'throttle-body injection': 'injection monopoint',
+  'fuel injection': 'injection',
+  'Street motorcycle': 'Moto de route',
+  'ATV or side-by-side': 'VTT ou côte à côte',
+  'Side-by-side': 'Côte à côte',
+  ATV: 'VTT',
+  'Off-road motorcycle': 'Moto hors route',
 };
 
 export default fr;

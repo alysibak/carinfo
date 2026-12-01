@@ -337,6 +337,15 @@ async function epaEngines(file: VehiclesFile): Promise<{
     try {
       const sheet = await sheetRows(await fetchBuffer(link.url, 300_000), link.url);
       const read = engineRows(sheet, sourceOf(link));
+      // A few of EPA's model cells as written, for the report: how its lists read.
+      const modelKey = Object.keys(sheet[0] ?? {}).find((k) => /models?\s*certified/i.test(k));
+      if (modelKey) {
+        const samples = sheet
+          .map((row) => row[modelKey])
+          .filter((cell) => cell && /[(,\n]/.test(cell))
+          .slice(0, 6);
+        for (const cell of samples) console.log(`  as written: ${JSON.stringify(cell)}`);
+      }
       console.log(
         `EPA: ${link.url}: ${sheet.length} rows, ${read.length} engines; columns: ${Object.keys(sheet[0] ?? {}).join(' | ')}`,
       );

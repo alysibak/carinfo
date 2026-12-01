@@ -172,8 +172,16 @@ export async function sheetRows(buffer: Buffer, name: string): Promise<Record<st
 export interface EngineRow {
   source: EngineSource;
   maker: string;
-  /** The models the row names, as EPA writes them. */
+  /** Every name and code the row gives its models, for matching the models on file. */
   models: string[];
+  /** The models' own names, one each ("XMAX", "YZF-R1"): what the list adds. */
+  names: string[];
+  /** The model EPA tested for the certificate, whose power and gearbox the row gives. */
+  tested?: string;
+  /** The tested model's rated power, kilowatts. */
+  powerKw?: number;
+  /** "6-speed manual". */
+  gearbox?: string;
   year: number | null;
   /** Displacements, cubic centimetres: an engine family may hold several. */
   ccs: number[];
@@ -212,6 +220,101 @@ function plainWords(text: string | undefined): string | undefined {
   return value.charAt(0) + value.slice(1).toLowerCase();
 }
 
+/** EPA's notes on a version, not part of a model's name: "Cal Model", "49-state", "see note below". */
+const NOTES =
+  /\b(?:cal(?:ifornia)?\.?|ca)\s*(?:models?|versions?|spec(?:ification)?s?)\b|\bcalifornia\b|\b(?:49|50)[-\s]?states?\b|\bversions?\b|\bsee\s+note\b.*$|\bnote\s+below\b/gi;
+
+function cleanName(text: string): string {
+  return text
+    .replace(NOTES, ' ')
+    .replace(/[()]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/^[\s,;:\-–]+|[\s,;:\-–]+$/g, '')
+    .trim();
+}
+
+/**
+ * A maker's colour codes for one model ("CZD300JW", "CZD300KB", "CZD300LGY")
+ * as the one model they are ("CZD300"): all capitals and digits, three or
+ * more the same but for two or three letters after the last digit. Two
+ * models a letter apart ("CRF450R", "CRF450RX") stay two.
+ */
+export function collapseCodes(names: string[]): string[] {
+  const base = (name: string) => {
+    if (!/^[A-Z0-9-]{5,}$/.test(name)) return null;
+    const stem = name.replace(/[A-Z]{2,3}$/, '');
+    return stem !== name && /\d$/.test(stem) && stem.length >= 4 ? stem : null;
+  };
+  const counts = new Map<string, number>();
+  for (const name of names) {
+    const stem = base(name);
+    if (stem) counts.set(stem, (counts.get(stem) ?? 0) + 1);
+  }
+  return [
+    ...new Set(
+      names.map((name) => {
+        const stem = base(name);
+        return stem && (counts.get(stem) ?? 0) >= 3 ? stem : name;
+      }),
+    ),
+  ];
+}
+
+/**
+ * EPA's cell of models, read at its top level: "XMAX (CZD300JW, CZD300KB),
+ * YZF-R1 (R1 Cal Model)" gives the names XMAX and YZF-R1, and the codes in
+ * the brackets; an entry that is only a bracket ("(R1)") names its model; a
+ * bracket on a line of its own belongs to the line before it.
+ */
+export function modelNames(cell: string): { names: string[]; codes: string[] } {
+  const text = cell.replace(/\r/g, '').replace(/\n\s*(?=\()/g, ' ');
+  const items: string[] = [];
+  let depth = 0;
+  let current = '';
+  for (const ch of text) {
+    if (ch === '(') depth++;
+    if (ch === ')') depth = Math.max(0, depth - 1);
+    if (depth === 0 && /[,;\n/]/.test(ch)) {
+      items.push(current);
+      current = '';
+      continue;
+    }
+    current += ch;
+  }
+  items.push(current);
+  const names: string[] = [];
+  const codes: string[] = [];
+  for (const item of items) {
+    const outside = cleanName(item.replace(/\([^)]*\)?/g, ' '));
+    const inside = [...item.matchAll(/\(([^)]*)\)?/g)]
+      .flatMap((m) => m[1].split(/[,;/]/))
+      .map(cleanName)
+      .filter((code) => code.length >= 2 && code.length <= 40);
+    const name = outside || inside[0] || '';
+    if (name.length >= 2 && name.length <= 40 && /[a-z0-9]/i.test(name)) names.push(name);
+    codes.push(...inside);
+  }
+  return { names: collapseCodes([...new Set(names)]), codes: [...new Set(codes)] };
+}
+
+/** "M" and "6" → "6-speed manual"; "CVT" → "CVT". */
+function gearboxOf(type: string | undefined, speeds: string | undefined): string | undefined {
+  const kind = (type ?? '').trim();
+  const word = /cvt|continuously/i.test(kind)
+    ? 'CVT'
+    : /dct|dual/i.test(kind)
+      ? 'dual-clutch'
+      : /^a/i.test(kind)
+        ? 'automatic'
+        : /^m/i.test(kind)
+          ? 'manual'
+          : '';
+  const n = Number.parseInt(speeds ?? '', 10);
+  if (word === 'CVT') return 'CVT';
+  if (Number.isFinite(n) && n > 0 && n <= 12) return word ? `${n}-speed ${word}` : `${n}-speed`;
+  return word || undefined;
+}
+
 /** The rows of one file, read for their maker, models, year and engine. */
 export function engineRows(rows: Record<string, string>[], source: EngineSource): EngineRow[] {
   const headers = [...new Set(rows.slice(0, 50).flatMap((row) => Object.keys(row)))];
@@ -231,6 +334,11 @@ export function engineRows(rows: Record<string, string>[], source: EngineSource)
   const cylCol = column(headers, /cylinders/i);
   const cycleCol = column(headers, /combustion\s*cycle/i, /engine\s*cycle/i);
   const fuelSystemCol = column(headers, /fuel\s*system/i);
+  const testedCol = column(headers, /^edv\s*model/i);
+  const powerCol = column(headers, /edv\s*rated\s*power/i, /rated\s*power/i);
+  const powerUnitCol = column(headers, /power\s*units?/i);
+  const gearCol = column(headers, /edv\s*transmission\s*type/i);
+  const speedsCol = column(headers, /no\.?\s*speeds/i, /speeds/i);
   if (!makerCol || !ccCol) return [];
   const litres = /lit(?:er|re)|\(l\)/i.test(ccCol);
   const out: EngineRow[] = [];
@@ -239,12 +347,21 @@ export function engineRows(rows: Record<string, string>[], source: EngineSource)
     const ccs = displacements(row[ccCol] ?? '', litres);
     if (!maker || !ccs.length) continue;
     const year = yearCol ? Number.parseInt(row[yearCol] ?? '', 10) : Number.NaN;
-    const models = modelCol
-      ? (row[modelCol] ?? '')
-          .split(/[,;\n/]|\s{2,}/)
-          .map((m) => m.replace(/\s+/g, ' ').trim())
-          .filter((m) => m.length >= 2 && m.length <= 60)
-      : [];
+    const read = modelCol ? modelNames(row[modelCol] ?? '') : { names: [], codes: [] };
+    const models = [...new Set([...read.names, ...read.codes])];
+    const tested = testedCol ? cleanName(row[testedCol] ?? '') : '';
+    const rated = powerCol ? Number.parseFloat(row[powerCol] ?? '') : Number.NaN;
+    const unit = powerUnitCol ? (row[powerUnitCol] ?? '') : '';
+    const powerKw =
+      Number.isFinite(rated) && rated > 0
+        ? /hp|horse/i.test(unit)
+          ? rated / 1.341
+          : rated
+        : undefined;
+    const gearbox = gearboxOf(
+      gearCol ? row[gearCol] : undefined,
+      speedsCol ? row[speedsCol] : undefined,
+    );
     const cylinders = cylCol ? Number.parseInt(row[cylCol] ?? '', 10) : Number.NaN;
     const type = typeCol ? plainWords(row[typeCol]) : undefined;
     const cycle = cycleCol ? plainWords(row[cycleCol]) : undefined;
@@ -253,6 +370,10 @@ export function engineRows(rows: Record<string, string>[], source: EngineSource)
       source,
       maker,
       models,
+      names: read.names,
+      ...(tested.length >= 2 ? { tested } : {}),
+      ...(powerKw && powerKw < 400 ? { powerKw: Math.round(powerKw * 10) / 10 } : {}),
+      ...(gearbox ? { gearbox } : {}),
       year: Number.isFinite(year) && year > 1990 && year < 2100 ? year : null,
       ccs,
       ...(type ? { type } : {}),
@@ -313,13 +434,17 @@ const mostOf = <T>(values: T[]): T | undefined => {
 };
 
 /** What a model's rows say of its engine. */
-function engineFacts(hits: EngineRow[]): VehicleEngineFacts {
+function engineFacts(hits: EngineRow[], names: string[] = []): VehicleEngineFacts {
   const sizes = hits.flatMap((row) => row.ccs);
   const years = hits.map((row) => row.year).filter((y): y is number => y != null);
   const types = [...new Set(hits.map((row) => row.type).filter(Boolean))] as string[];
   const cylinders = mostOf(hits.map((row) => row.cylinders).filter((c): c is number => c != null));
   const cycle = mostOf(hits.map((row) => row.cycle).filter((c): c is string => !!c));
   const fuelSystem = mostOf(hits.map((row) => row.fuelSystem).filter((f): f is string => !!f));
+  // The power and gearbox EPA measured are its tested model's: given where that is this one.
+  const tested = hits
+    .filter((row) => row.tested && modelMatches(names, [row.tested]))
+    .sort((a, b) => (b.year ?? 0) - (a.year ?? 0))[0];
   return {
     cc: [Math.min(...sizes), Math.max(...sizes)],
     ...(years.length ? { years: [Math.min(...years), Math.max(...years)] } : {}),
@@ -327,6 +452,8 @@ function engineFacts(hits: EngineRow[]): VehicleEngineFacts {
     ...(cylinders ? { cylinders } : {}),
     ...(cycle ? { cycle } : {}),
     ...(fuelSystem ? { fuelSystem } : {}),
+    ...(tested?.powerKw ? { powerKw: tested.powerKw } : {}),
+    ...(tested?.gearbox ? { gearbox: tested.gearbox } : {}),
     certificates: hits.length,
   };
 }
@@ -335,6 +462,7 @@ interface Match {
   kind: VehicleKindSlug;
   make: { name: string; slug: string };
   path: string;
+  names: string[];
   hits: EngineRow[];
 }
 
@@ -354,6 +482,7 @@ function matches(rows: EngineRow[], file: VehiclesFile): Match[] {
             kind,
             make: { name: make.name, slug: make.slug },
             path: vehiclePath(kind, make.slug, model.slug),
+            names,
             hits,
           });
         }
@@ -369,7 +498,7 @@ export function matchEngines(
   file: VehiclesFile,
 ): Record<string, VehicleEngineFacts> {
   const out: Record<string, VehicleEngineFacts> = {};
-  for (const match of matches(rows, file)) out[match.path] = engineFacts(match.hits);
+  for (const match of matches(rows, file)) out[match.path] = engineFacts(match.hits, match.names);
   return out;
 }
 
@@ -426,11 +555,11 @@ export function buildCatalog(
     { kind: VehicleKindSlug; make: string; makeSlug: string; name: string; hits: EngineRow[] }
   >();
   for (const row of rows) {
-    if (row.year == null || !row.models.length) continue;
+    if (row.year == null || !row.names.length) continue;
     const candidates = [...(homes.get(`${row.source}|${compact(row.maker)}`)?.values() ?? [])].sort(
       (a, b) => b.n - a.n,
     );
-    for (const written of row.models) {
+    for (const written of row.names) {
       // The make whose models this one's name begins as, else the maker's usual one, else the maker.
       const byName = candidates.find((home) =>
         makeRecord(home.kind, home.slug)?.models.some(
@@ -478,7 +607,10 @@ export function buildCatalog(
       slug,
       years: [Math.min(...years), Math.max(...years)],
     });
-    engines[vehiclePath(entry.kind, entry.makeSlug, slug)] = engineFacts(entry.hits);
+    engines[vehiclePath(entry.kind, entry.makeSlug, slug)] = engineFacts(
+      entry.hits,
+      ourNames(entry.name),
+    );
   }
   out.sort(
     (a, b) =>

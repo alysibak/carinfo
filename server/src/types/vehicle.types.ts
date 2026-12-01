@@ -116,6 +116,10 @@ export interface VehicleEngineFacts {
   cycle?: string;
   /** "Fuel injection", "Carburetor". */
   fuelSystem?: string;
+  /** Rated power, kilowatts, where EPA tested this model itself. */
+  powerKw?: number;
+  /** "6-speed manual", where EPA tested this model itself. */
+  gearbox?: string;
   /** The certificates behind it. */
   certificates: number;
 }
