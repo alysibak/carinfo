@@ -72,31 +72,6 @@ export default function VehicleGlance({
         {page.aka && page.aka.length > 0 && (
           <Fact label={t('Maker’s codes')}>{page.aka.join(', ')}</Fact>
         )}
-        <Fact label={t('Recalls in Canada')}>
-          <span className={recalls.length ? 'text-amber-300 font-semibold' : ''}>
-            {recalls.length
-              ? tp(recalls.length, '{count} recall', '{count} recalls')
-              : t('None on file')}
-          </span>
-          {biggest?.units ? (
-            <span className="text-zinc-500 tabular-nums">
-              {' · '}
-              {t('the largest took in {count} in Canada', { count: fmtNumber(biggest.units) })}
-            </span>
-          ) : null}
-        </Fact>
-        {parts.length > 0 && (
-          <Fact label={t('Recalled most for')}>
-            {parts.map(([part, n]) => `${complaintPart(part)} (${n})`).join(', ')}
-          </Fact>
-        )}
-        {sizes.length > 0 && <Fact label={t('Sizes recalled')}>{sizes.join(', ')}</Fact>}
-        {latest && (
-          <Fact label={t('Newest recall')}>
-            <span className="tabular-nums text-zinc-400">{recallDate(latest.date)}</span>
-            {latestLine ? `: ${latestLine}` : ''}
-          </Fact>
-        )}
         {complaints && complaints.complaints > 0 && (
           <Fact label={t('Owner complaints (U.S.)')}>
             <span className="tabular-nums">
@@ -140,6 +115,31 @@ export default function VehicleGlance({
                 },
               )}
             </span>
+          </Fact>
+        )}
+        <Fact label={t('Recalls in Canada')}>
+          <span className={recalls.length ? 'font-semibold' : ''}>
+            {recalls.length
+              ? tp(recalls.length, '{count} recall', '{count} recalls')
+              : t('None on file')}
+          </span>
+          {biggest?.units ? (
+            <span className="text-zinc-500 tabular-nums">
+              {' · '}
+              {t('the largest took in {count} in Canada', { count: fmtNumber(biggest.units) })}
+            </span>
+          ) : null}
+        </Fact>
+        {parts.length > 0 && (
+          <Fact label={t('Recalled most for')}>
+            {parts.map(([part, n]) => `${complaintPart(part)} (${n})`).join(', ')}
+          </Fact>
+        )}
+        {sizes.length > 0 && <Fact label={t('Sizes recalled')}>{sizes.join(', ')}</Fact>}
+        {latest && (
+          <Fact label={t('Newest recall')}>
+            <span className="tabular-nums text-zinc-400">{recallDate(latest.date)}</span>
+            {latestLine ? `: ${latestLine}` : ''}
           </Fact>
         )}
       </dl>

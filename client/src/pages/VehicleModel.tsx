@@ -53,7 +53,6 @@ function YearStrip({
   made: boolean;
 }) {
   const strip = useRef<HTMLDivElement>(null);
-  const counts = new Map(page.years.map((y) => [y.year, y]));
   const years = Array.from({ length: page.last - page.first + 1 }, (_, i) => page.first + i);
 
   // On a phone the strip scrolls sideways: the year shown is brought into view.
@@ -65,7 +64,7 @@ function YearStrip({
   }, [year, page.path]);
 
   const chipClass = (on: boolean) =>
-    `flex flex-col items-center justify-center shrink-0 min-w-[72px] h-14 px-2.5 border text-sm tabular-nums whitespace-nowrap transition-colors ${
+    `flex items-center justify-center shrink-0 min-w-[64px] h-11 px-3 border text-sm tabular-nums whitespace-nowrap transition-colors ${
       on
         ? 'border-accent/70 bg-accent/10 text-accent'
         : 'border-zinc-800 text-zinc-200 hover:border-zinc-500 hover:text-white'
@@ -83,13 +82,9 @@ function YearStrip({
           aria-current={year == null ? 'page' : undefined}
           className={chipClass(year == null)}
         >
-          <span className="font-semibold">{t('All')}</span>{' '}
-          <span className="text-[11px] text-zinc-400">
-            {tp(page.recalls.length, '{count} recall', '{count} recalls')}
-          </span>
+          <span className="font-semibold">{t('All years')}</span>
         </Link>
         {years.map((y) => {
-          const count = counts.get(y);
           const on = y === year;
           return (
             <Link
@@ -99,15 +94,6 @@ function YearStrip({
               className={chipClass(on)}
             >
               <span className="font-semibold">{y}</span>
-              {/* Read as it is seen: "2014 2 recalls", "2013 none". The space
-                  takes no room between flex items. */}{' '}
-              <span
-                className={`text-[11px] ${count?.recalls ? 'text-amber-300' : 'text-zinc-500'}`}
-              >
-                {count?.recalls
-                  ? tp(count.recalls, '{count} recall', '{count} recalls')
-                  : t('none')}
-              </span>
             </Link>
           );
         })}

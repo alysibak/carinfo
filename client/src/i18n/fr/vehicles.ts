@@ -266,6 +266,13 @@ const fr: Record<string, string> = {
   'From Wikipedia’s article': 'De l’article de Wikipédia',
   ', which may cover more than the {name}.': ', qui peut couvrir plus que le {name}.',
   'Text under': 'Texte sous licence',
+
+  // The flow: what it is first (pages/Vehicles.tsx, pages/VehicleModel.tsx)
+  'All years': 'Toutes les années',
+  'Look up the one you have, or the one you are thinking of buying: {count} models past the cars, with what owners complain about and their recalls in Canada.':
+    'Trouvez celui que vous avez, ou celui que vous pensez acheter : {count} modèles au-delà des voitures, avec les plaintes des propriétaires et leurs rappels au Canada.',
+  'Look up the one you have, or the one you are thinking of buying: what owners complain about and its recalls in Canada.':
+    'Trouvez celui que vous avez, ou celui que vous pensez acheter : les plaintes des propriétaires et ses rappels au Canada.',
 };
 
 export default fr;

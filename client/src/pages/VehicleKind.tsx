@@ -108,7 +108,7 @@ export default function VehicleKind({ kind }: { kind: VehicleKindSlug }) {
                         <span className="block text-xs text-zinc-400 mt-0.5 tabular-nums">
                           {tp(make.models, '{count} model', '{count} models')}
                           {' · '}
-                          <span className="text-amber-300">
+                          <span className="text-zinc-400">
                             {tp(make.recalls, '{count} recall', '{count} recalls')}
                           </span>
                         </span>

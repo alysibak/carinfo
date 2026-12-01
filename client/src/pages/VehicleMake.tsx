@@ -189,7 +189,7 @@ export default function VehicleMake({ kind }: { kind: VehicleKindSlug }) {
                     </span>
                   </span>
                   <span
-                    className={`shrink-0 text-sm font-semibold tabular-nums ${model.recalls ? 'text-amber-300' : 'text-zinc-500'}`}
+                    className={`shrink-0 text-sm font-semibold tabular-nums ${model.recalls ? 'text-zinc-300' : 'text-zinc-500'}`}
                   >
                     {tp(model.recalls, '{count} recall', '{count} recalls')}
                   </span>

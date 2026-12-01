@@ -27,7 +27,7 @@ function KindTile({ summary }: { summary: VehicleKindSummary }) {
             count: fmtNumber(summary.models),
           })}
           {' · '}
-          <span className="text-amber-300">
+          <span className="text-zinc-400">
             {tp(summary.recalls, '{count} recall', '{count} recalls', {
               count: fmtNumber(summary.recalls),
             })}
@@ -77,11 +77,11 @@ export default function Vehicles() {
           subtitle={
             index
               ? t(
-                  'Recalls in Canada for {count} models past the cars, and the complaints owners filed: look up the one you have, or the one you are thinking of buying.',
+                  'Look up the one you have, or the one you are thinking of buying: {count} models past the cars, with what owners complain about and their recalls in Canada.',
                   { count: fmtNumber(models) },
                 )
               : t(
-                  'Recalls in Canada past the cars, and the complaints owners filed: look up the one you have, or the one you are thinking of buying.',
+                  'Look up the one you have, or the one you are thinking of buying: what owners complain about and its recalls in Canada.',
                 )
           }
         />
