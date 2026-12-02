@@ -298,6 +298,17 @@ const fr: Record<string, string> = {
     '<0>Non inclus</0> : prix d’annonces de concessionnaires en direct ou temps 0-60 instrumentés. Le couple, les places et le remorquage apparaissent lorsqu’une page du constructeur a été transcrite (marquée sélectionnée). Les photos ne sont affichées que lorsqu’une de la même année modèle est au dossier. Nous omettons les champs incertains plutôt que de les inventer.',
   'Full methodology page →': 'Page de méthodologie complète →',
   'Got it': 'Compris',
+  sold: 'vendus',
+  'New vehicles sold in {year}, as counted by': 'Véhicules neufs vendus en {year}, selon',
+  'Photos from Wikimedia Commons: {credits}.': 'Photos de Wikimedia Commons : {credits}.',
+  'No. {rank} in Canada': 'No {rank} au Canada',
+  'Today on CarInfo': 'Aujourd’hui sur CarInfo',
+  'Thriftier than most best sellers': 'Plus sobre que la plupart des meilleurs vendeurs',
+  'Thirstier than most best sellers': 'Plus gourmand que la plupart des meilleurs vendeurs',
+  'About average for a best seller': 'Dans la moyenne des meilleurs vendeurs',
+  'Against the ten best sellers: {car}, their middle {typical}':
+    'Par rapport aux dix meilleurs vendeurs : {car}, leur médiane {typical}',
+  'Not rated yet': 'Pas encore évalué',
 };
 
 export default fr;

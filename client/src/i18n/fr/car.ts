@@ -823,6 +823,10 @@ const fr: Record<string, string> = {
   '{count} injuries': '{count} blessures',
   // Known fixes: the makers' service bulletins.
   'Known fixes': 'Correctifs connus',
+  'Against its class: {car}, typical {typical}':
+    'Par rapport à sa catégorie : {car}, valeur typique {typical}',
+  'Year {position} of {of} by owner complaints, most first':
+    'Année {position} sur {of} pour les plaintes des propriétaires, la pire d’abord',
   'Show {count} more bulletin': 'Afficher {count} autre bulletin',
   'Show {count} more bulletins': 'Afficher {count} autres bulletins',
   'Similar cars': 'Voitures semblables',

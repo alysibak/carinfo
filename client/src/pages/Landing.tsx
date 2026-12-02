@@ -3,7 +3,9 @@ import { useEffect, useState } from 'react';
 import SearchBar from '../components/SearchBar';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
-import BestSellers from '../components/BestSellers';
+import BestSellers, { loadBestSellers } from '../components/BestSellers';
+import FeaturedCluster from '../components/FeaturedCluster';
+import type { BestSellers as BestSellerList } from '../types/car.types';
 import RecentlyViewed from '../components/RecentlyViewed';
 import { usePageMeta } from '../utils/pageMeta';
 import CompareTray from '../components/CompareTray';
@@ -47,6 +49,19 @@ const WAYS_IN = [
 export default function Landing() {
   const lastSearch = useLastSearchStore((state) => state.search);
   const lastSearchLabel = useLastSearchStore((state) => state.label);
+  // The best sellers, for the car read out beside the headline on a wide screen.
+  const [bestSellers, setBestSellers] = useState<BestSellerList | null>(null);
+  useEffect(() => {
+    let active = true;
+    loadBestSellers()
+      .then((list) => {
+        if (active) setBestSellers(list);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   usePageMeta(
     t('Compare cars with facts you can check'),
     t(
@@ -101,65 +116,77 @@ export default function Landing() {
             className="absolute inset-0 -z-10 bg-[linear-gradient(rgb(255_255_255/0.045)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.045)_1px,transparent_1px)] bg-size-[56px_56px] [mask-image:radial-gradient(ellipse_75%_65%_at_40%_35%,#000_25%,transparent_80%)]"
           />
           <div className="page-wrap pt-10 pb-10 md:pt-16 md:pb-12 lg:pt-20 lg:pb-14">
-            <div className="max-w-3xl min-w-0">
-              <p className="flex items-center gap-3 text-sm font-medium text-zinc-300 mb-5 animate-hero-rise">
-                <span aria-hidden className="h-px w-10 bg-accent" />
-                {t('Public records, in plain words')}
-              </p>
-              {/* The promise, not the brand: the header already says CarInfo. */}
-              <h1 className="display-text text-[2.6rem] sm:text-6xl lg:text-[5rem] pb-2 mb-5 animate-hero-rise [animation-delay:30ms]">
-                {t('Compare cars with facts you can check')}
-              </h1>
-              <p className="text-base md:text-lg text-zinc-300 leading-relaxed mb-7 md:mb-9 max-w-2xl animate-hero-rise [animation-delay:60ms]">
-                {t(
-                  'Any car or truck since 1995: what it costs to run where you live, how it did in crash tests, what owners complain about and its recalls in Canada. Every figure says where it came from.',
-                )}
-              </p>
+            {/* The words and the search on the left; on a wide screen, beside
+                them, one best seller read out as a car page reads every car. */}
+            <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_25rem] lg:gap-12 xl:gap-16 lg:items-start">
+              <div className="min-w-0">
+                <div className="max-w-3xl min-w-0">
+                  <p className="flex items-center gap-3 text-sm font-medium text-zinc-300 mb-5 animate-hero-rise">
+                    <span aria-hidden className="h-px w-10 bg-accent" />
+                    {t('Public records, in plain words')}
+                  </p>
+                  {/* The promise, not the brand: the header already says CarInfo. */}
+                  <h1 className="display-text text-[2.6rem] sm:text-6xl lg:text-[4.1rem] xl:text-[4.6rem] pb-2 mb-5 animate-hero-rise [animation-delay:30ms]">
+                    {t('Compare cars with facts you can check')}
+                  </h1>
+                  <p className="text-base md:text-lg text-zinc-300 leading-relaxed mb-7 md:mb-9 max-w-2xl animate-hero-rise [animation-delay:60ms]">
+                    {t(
+                      'Any car or truck since 1995: what it costs to run where you live, how it did in crash tests, what owners complain about and its recalls in Canada. Every figure says where it came from.',
+                    )}
+                  </p>
 
-              <div className="animate-hero-rise [animation-delay:80ms] max-w-2xl">
-                <SearchBar
-                  value={heroQuery}
-                  onChange={setHeroQuery}
-                  onSubmit={handleHeroSearch}
-                  size="hero"
-                  placeholder={t('Make, model, or VIN')}
-                  siteSearch
-                />
-                {lastSearch && lastSearchLabel && (
-                  <Link
-                    to={`/home${lastSearch}`}
-                    className="mt-2 text-sm text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-600 min-h-[44px] inline-flex items-center"
-                  >
-                    {t('Your last search: {label}', { label: lastSearchLabel })}
-                  </Link>
-                )}
+                  <div className="animate-hero-rise [animation-delay:80ms] max-w-2xl">
+                    <SearchBar
+                      value={heroQuery}
+                      onChange={setHeroQuery}
+                      onSubmit={handleHeroSearch}
+                      size="hero"
+                      placeholder={t('Make, model, or VIN')}
+                      siteSearch
+                    />
+                    {lastSearch && lastSearchLabel && (
+                      <Link
+                        to={`/home${lastSearch}`}
+                        className="mt-2 text-sm text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-600 min-h-[44px] inline-flex items-center"
+                      >
+                        {t('Your last search: {label}', { label: lastSearchLabel })}
+                      </Link>
+                    )}
+                  </div>
+                </div>
+
+                {/* Cars by shape and power, a tap from the box. */}
+                <nav
+                  aria-label={t('Browse cars')}
+                  className="mt-8 md:mt-10 animate-hero-rise [animation-delay:100ms]"
+                >
+                  <h2 className="eyebrow mb-3">{t('Or browse cars')}</h2>
+                  <ul className="flex flex-wrap gap-2">
+                    {CAR_SHORTCUTS.map((shortcut) => (
+                      <li key={shortcut.to}>
+                        <Link to={shortcut.to} className="chip min-h-[44px] px-4">
+                          {t(shortcut.label)}
+                        </Link>
+                      </li>
+                    ))}
+                    <li>
+                      <Link
+                        to="/browse"
+                        className="chip min-h-[44px] px-4 text-white underline underline-offset-4 decoration-zinc-600"
+                      >
+                        {t('Every way to browse →')}
+                      </Link>
+                    </li>
+                  </ul>
+                </nav>
               </div>
+              {bestSellers && (
+                <FeaturedCluster
+                  list={bestSellers}
+                  className="hidden lg:block animate-hero-rise [animation-delay:140ms]"
+                />
+              )}
             </div>
-
-            {/* Cars by shape and power, a tap from the box. */}
-            <nav
-              aria-label={t('Browse cars')}
-              className="mt-8 md:mt-10 animate-hero-rise [animation-delay:100ms]"
-            >
-              <h2 className="eyebrow mb-3">{t('Or browse cars')}</h2>
-              <ul className="flex flex-wrap gap-2">
-                {CAR_SHORTCUTS.map((shortcut) => (
-                  <li key={shortcut.to}>
-                    <Link to={shortcut.to} className="chip min-h-[44px] px-4">
-                      {t(shortcut.label)}
-                    </Link>
-                  </li>
-                ))}
-                <li>
-                  <Link
-                    to="/browse"
-                    className="chip min-h-[44px] px-4 text-white underline underline-offset-4 decoration-zinc-600"
-                  >
-                    {t('Every way to browse →')}
-                  </Link>
-                </li>
-              </ul>
-            </nav>
 
             {/* The other ways in, side by side and alike: they were two buttons
                 and a card, each its own shape. */}

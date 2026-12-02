@@ -7,6 +7,8 @@ import { litres, luggageLabel } from '../utils/space';
 import { volumeVsClass } from '../utils/size';
 import { splitRecalls } from '@carinfo/shared/recall-scope';
 import RatingStars from './RatingStars';
+import Gauge, { SegmentMeter, type GaugeTone } from './Gauge';
+import CountUp from './CountUp';
 import { fmtNumber } from '../i18n/format';
 import { t, tp } from '../i18n';
 
@@ -25,6 +27,33 @@ interface Cell {
   href: string;
   /** Who measured it: "EPA", "NHTSA", or an estimate. */
   source?: string;
+  /** A dial: the car's figure against its class's middle. */
+  dial?: { car: number; typical: number; tone: GaugeTone; label: string };
+  /** A bar meter: the model year's place among its years. */
+  meter?: { position: number; of: number; tone: GaugeTone; label: string };
+  /** One mark a recall. */
+  pips?: number;
+}
+
+/** "9.3", "182": a class's middle as the figure beside it is written. */
+const typicalFigure = (n: number) => (Number.isInteger(n) ? fmtNumber(n) : n.toFixed(1));
+
+function dialFor(
+  scale: { car: number; typical: number } | undefined,
+  tone: GaugeTone,
+  car: string,
+  unit: string | undefined,
+): Cell['dial'] {
+  if (!scale || !(scale.typical > 0)) return undefined;
+  return {
+    car: scale.car,
+    typical: scale.typical,
+    tone,
+    label: t('Against its class: {car}, typical {typical}', {
+      car: [car, unit].filter(Boolean).join(' '),
+      typical: [typicalFigure(scale.typical), unit].filter(Boolean).join(' '),
+    }),
+  };
 }
 
 const TONE: Record<Tone, string> = {
@@ -52,7 +81,10 @@ function figureCell(figure: KeyFigure, href: string): Cell {
   const tone = figure.comparison?.tone;
   // Fuel use is better or worse; power and the rest are facts, in grey.
   const graded = figure.id === 'fuel' || figure.id === 'energy';
+  const dialTone: GaugeTone =
+    graded && tone ? (tone === 'better' ? 'good' : tone === 'worse' ? 'bad' : 'even') : 'neutral';
   return {
+    dial: dialFor(figure.scale, dialTone, figure.value, figure.unit),
     key: figure.id,
     label: figure.label,
     value: figure.value,
@@ -128,6 +160,24 @@ function complaintsCell(dashboard: CarDashboard): Cell | null {
         : undefined,
     href: '#complaints',
     source: 'NHTSA',
+    meter:
+      complaintRank && complaintRank.of >= 4 && count > 0
+        ? {
+            // Twenty segments at most: a long-lived model's years squeezed to fit.
+            position: Math.max(
+              1,
+              Math.ceil(
+                (complaintRank.position * Math.min(complaintRank.of, 20)) / complaintRank.of,
+              ),
+            ),
+            of: Math.min(complaintRank.of, 20),
+            tone: grade?.tone ?? 'even',
+            label: t('Year {position} of {of} by owner complaints, most first', {
+              position: complaintRank.position,
+              of: complaintRank.of,
+            }),
+          }
+        : undefined,
   };
 }
 
@@ -151,6 +201,12 @@ function spaceCell(dashboard: CarDashboard): Cell | null {
     detail: volumeVsClass(trunk ? 'trunk' : 'cargo', luggage, cls.className),
     href: '#size',
     source: 'EPA',
+    dial: dialFor(
+      { car: litres(luggage.car), typical: litres(luggage.median) },
+      ratio >= 1.1 ? 'good' : ratio <= 0.9 ? 'bad' : 'even',
+      fmtNumber(litres(luggage.car)),
+      'L',
+    ),
   };
 }
 
@@ -178,6 +234,7 @@ function recallsCell(dashboard: CarDashboard): Cell | null {
       : undefined,
     href: '#recalls',
     source: 'Transport Canada',
+    pips: applies.length,
   };
 }
 
@@ -268,24 +325,56 @@ export default function CarScorecard({
                 <span className="grow text-[13px] text-zinc-300 leading-snug">{cell.label}</span>
                 {cell.source && <span className="text-xs text-zinc-500">{cell.source}</span>}
               </span>
-              <span className="mt-2 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 min-w-0">
-                <span
-                  className={`font-semibold tabular-nums tracking-[-0.03em] leading-none wrap-break-word ${
-                    cell.value.length > 8
-                      ? 'text-xl sm:text-2xl text-zinc-200'
-                      : 'text-[1.9rem] sm:text-[2.4rem] text-white'
-                  }`}
-                >
-                  {cell.value}
+              <span className="mt-2 flex flex-wrap items-end justify-between gap-x-3 gap-y-2 min-w-0">
+                <span className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 min-w-0">
+                  <span
+                    className={`font-semibold tabular-nums tracking-[-0.03em] leading-none wrap-break-word ${
+                      cell.value.length > 8
+                        ? 'text-xl sm:text-2xl text-zinc-200'
+                        : 'text-[1.9rem] sm:text-[2.4rem] text-white'
+                    }`}
+                  >
+                    <CountUp value={cell.value} />
+                  </span>
+                  {cell.unit && <span className="text-sm text-zinc-400">{cell.unit}</span>}
+                  {cell.stars != null && (
+                    <RatingStars
+                      stars={cell.stars}
+                      className="w-3.5 h-3.5 sm:w-4 sm:h-4 self-center"
+                    />
+                  )}
                 </span>
-                {cell.unit && <span className="text-sm text-zinc-400">{cell.unit}</span>}
-                {cell.stars != null && (
-                  <RatingStars
-                    stars={cell.stars}
-                    className="w-3.5 h-3.5 sm:w-4 sm:h-4 self-center"
+                {cell.dial && (
+                  <Gauge
+                    car={cell.dial.car}
+                    typical={cell.dial.typical}
+                    tone={cell.dial.tone}
+                    label={cell.dial.label}
+                    className="w-[4.5rem] sm:w-[5.5rem] shrink-0 -mb-0.5"
                   />
                 )}
               </span>
+              {cell.meter && (
+                <SegmentMeter
+                  position={cell.meter.position}
+                  of={cell.meter.of}
+                  tone={cell.meter.tone}
+                  label={cell.meter.label}
+                  className="mt-3"
+                />
+              )}
+              {cell.pips ? (
+                <span aria-hidden className="mt-3 flex flex-wrap items-center gap-1">
+                  {Array.from({ length: Math.min(cell.pips, 12) }, (_, i) => (
+                    <span key={i} className="w-2 h-2 bg-zinc-300" />
+                  ))}
+                  {cell.pips > 12 && (
+                    <span className="ml-0.5 text-xs text-zinc-500 tabular-nums">
+                      +{cell.pips - 12}
+                    </span>
+                  )}
+                </span>
+              ) : null}
               {cell.grade && (
                 <span
                   className={`mt-2.5 inline-flex items-center gap-1.5 text-[13px] font-semibold leading-snug ${TONE[cell.grade.tone]}`}
