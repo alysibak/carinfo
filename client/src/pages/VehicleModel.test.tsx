@@ -111,17 +111,18 @@ describe('VehicleModel', () => {
     );
   });
 
-  it('sums up the model at a glance: what it is, its recalls and its complaints', async () => {
+  it('leads with what it is and its years, then its recalls, then owners’ complaints', async () => {
     renderAt('/motorcycles/harley-davidson/street-glide');
-    const glance = (await screen.findByRole('heading', { name: 'At a glance' })).parentElement!;
-    expect(glance).toHaveTextContent('What it isMotorcycle · Harley-Davidson');
-    expect(glance).toHaveTextContent('Model years on file2012–2015');
-    expect(glance).toHaveTextContent(
-      'Recalls in Canada3 recalls · the largest took in 4,759 in Canada',
-    );
-    expect(glance).toHaveTextContent('Recalled most forBrakes (3)');
-    expect(glance).toHaveTextContent('Owner complaints (U.S.)11 complaints · 1 crash · 1 injury');
-    expect(glance).toHaveTextContent('Most complaintsthe 2014 model, 8 complaints');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /Harley-Davidson Street Glide/ }),
+    ).toBeVisible();
+    expect(screen.getByText(/model years 2012–2015/)).toBeVisible();
+    // What people come for first: the recalls, then what owners report.
+    const headings = screen.getAllByRole('heading').map((h) => h.textContent ?? '');
+    const recalls = headings.findIndex((h) => /recall/i.test(h));
+    const complaints = headings.findIndex((h) => /Owner complaints/.test(h));
+    expect(recalls).toBeGreaterThan(-1);
+    expect(complaints).toBeGreaterThan(recalls);
   });
 
   it('narrows to one year, and a year with nothing on file says so', async () => {
@@ -134,9 +135,9 @@ describe('VehicleModel', () => {
     expect(screen.getByText('1 crash · 1 injury')).toBeVisible();
     const strip = screen.getByRole('navigation', { name: 'Model year' });
     expect(within(strip).getByRole('link', { current: 'page' })).toHaveTextContent('2014');
-    // 2013 has no record, but is a year in the model's span.
-    expect(within(strip).getByRole('link', { name: '2013 none' })).toBeVisible();
-    expect(within(strip).getByRole('link', { name: '2015 1 recall' })).toBeVisible();
+    // 2013 has no record, but is a year in the model's span: plain years, no counts.
+    expect(within(strip).getByRole('link', { name: '2013' })).toBeVisible();
+    expect(within(strip).getByRole('link', { name: '2015' })).toBeVisible();
   });
 
   it('says so for a year with no recall', async () => {
@@ -223,7 +224,7 @@ describe('VehicleMake', () => {
     vi.mocked(api.getVehicleMake).mockResolvedValue(harley);
   });
 
-  it('lists the models by most recalls, and by latest recall or name on a tap', async () => {
+  it('lists the models A to Z, and by most recalls or newest on a tap', async () => {
     renderAt('/motorcycles/harley-davidson');
     expect(
       await screen.findByRole('heading', { name: 'Harley-Davidson motorcycles' }),
@@ -234,9 +235,11 @@ describe('VehicleMake', () => {
         .map((link) => link.textContent ?? '')
         .filter((text) => /Glide|Sportster/.test(text))
         .map((text) => text.split(/\d/)[0]);
+    // A to Z first, as a reader looks a name up; then by most recalls on a tap.
+    expect(names()).toEqual(['Road Glide', 'Sportster ', 'Street Glide']);
+    fireEvent.click(screen.getByRole('button', { name: 'Most recalls' }));
     expect(names()).toEqual(['Sportster ', 'Road Glide', 'Street Glide']);
-    fireEvent.click(screen.getByRole('button', { name: 'Latest recall' }));
-    expect(names()).toEqual(['Road Glide', 'Street Glide', 'Sportster ']);
+    expect(screen.getByRole('button', { name: 'Newest first' })).toBeVisible();
     expect(screen.getByText(/1,200 complaints/)).toBeVisible();
   });
 

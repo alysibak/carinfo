@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import * as api from '../services/api';
+import { loadBestSellers } from '../services/bestSellers';
 import type { BestSellers as BestSellerList } from '../types/car.types';
 import { rangeKm } from '../utils/efficiency';
 import { carPhotoSources } from '../utils/carImages';
@@ -9,16 +9,6 @@ import CountUp from './CountUp';
 import { t } from '../i18n';
 
 type BestSeller = BestSellerList['models'][number];
-
-/** One request a page load, shared by the board and the home page's featured car. */
-let request: Promise<BestSellerList> | null = null;
-export function loadBestSellers(): Promise<BestSellerList> {
-  request ??= api.getBestSellers().catch((error: unknown) => {
-    request = null;
-    throw error;
-  });
-  return request;
-}
 
 /** The model's newest year on file, a figure each: "from 5.5 L/100 km", "NHTSA 5/5". */
 function newestFacts(newest: BestSeller['newest']): string[] {
@@ -86,9 +76,12 @@ function Row({ model, leader, index }: { model: BestSeller; leader: number; inde
               style={{ width: `${Math.max(2, share * 100)}%`, animationDelay: `${index * 70}ms` }}
             />
           </span>
-          <span className="mt-1.5 block text-xs text-zinc-500 truncate">
+          {/* Seen, not read out: the link is named by its rank, name, sales and
+              where it goes, not every figure on the row. */}
+          <span aria-hidden className="mt-1.5 block text-xs text-zinc-500 truncate">
             {newestFacts(model.newest).join(' · ')}
           </span>
+          <span className="sr-only">{t('Every {model} year', { model: model.label })}</span>
         </span>
       </Link>
     </li>

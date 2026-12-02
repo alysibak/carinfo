@@ -29,6 +29,7 @@ import CompareSuggestions from '../components/CompareSuggestions';
 import RegionSelect from '../components/RegionSelect';
 import CompareNamesBar from '../components/CompareNamesBar';
 import RatingStars from '../components/RatingStars';
+import CompareDials from '../components/CompareDials';
 import { formatVolume, luggageLabel } from '../utils/space';
 import { formatFeet, formatKg, formatLb, formatMetres } from '../utils/size';
 import { availabilityLabel, rolloverRiskText } from '../utils/safetyTech';
@@ -888,6 +889,7 @@ export default function Compare() {
                 )}
               </section>
             )}
+            <CompareDials cars={pairs.map(({ car }) => car)} />
             {/* A phone shows the label column and two cars at once; more scroll sideways
                 with the labels pinned. It used to cut the second car off mid-word. */}
             {sameCount > 0 && (

@@ -51,12 +51,13 @@ function renderIt(d: CarDashboard) {
 }
 
 describe('AgainstRivals', () => {
-  it('says where the car stands among its rivals, measure by measure', () => {
+  it('folds every rival’s figure under one line that says which models they are', () => {
     renderIt(dashboard());
-    expect(screen.getByRole('heading', { name: 'How it stacks up' })).toBeVisible();
-    expect(screen.getByText('Uses less fuel than 3 of its 4 rivals')).toBeVisible();
-    expect(screen.getByText('More power than 3 of its 4 rivals')).toBeVisible();
-    expect(screen.getByText(/typical 6\.9 L\/100 km/)).toBeVisible();
+    const summary = screen.getByText('Every rival’s figure');
+    expect(summary).toBeVisible();
+    expect(screen.getByText(/The 4 other .* models from \d{4} to \d{4}/)).toBeVisible();
+    // Folded until asked for: the scorecard at the top already says where the car stands.
+    expect(summary.closest('details')).not.toHaveAttribute('open');
   });
 
   it('lists every rival’s figure in order, each a link to its page, the car among them', () => {
@@ -79,7 +80,7 @@ describe('AgainstRivals', () => {
     );
   });
 
-  it('says “all” where the car leads every rival, and energy for an electric car', () => {
+  it('lists an electric car’s energy use, not fuel', () => {
     renderIt(
       dashboard({
         className: 'Electric SUV',
@@ -103,8 +104,10 @@ describe('AgainstRivals', () => {
         },
       }),
     );
-    expect(screen.getByText('Uses less energy than all 4 of its rivals')).toBeVisible();
     expect(screen.getByText(/other electric SUV models/)).toBeVisible();
+    fireEvent.click(screen.getByText('Every rival’s figure'));
+    expect(screen.getByRole('heading', { name: 'Energy use' })).toBeVisible();
+    expect(screen.queryByRole('heading', { name: 'Fuel use' })).toBeNull();
   });
 
   it('shows nothing for a car without its class drawn out', () => {

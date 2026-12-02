@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import MobileTabBar from './MobileTabBar';
 import { useCarStore } from '../stores/carStore';
 import { useMenuStore } from '../stores/menuStore';
+import { useGarageStore } from '../stores/garageStore';
 import { trustDashboard } from '../test/fixtures';
 
 const sampleCar = trustDashboard.car;
@@ -20,6 +21,7 @@ describe('MobileTabBar', () => {
   beforeEach(() => {
     useMenuStore.setState({ open: false });
     useCarStore.setState({ comparedCars: [] });
+    useGarageStore.setState({ cars: [] });
   });
 
   it('marks the page you are on', () => {
@@ -28,10 +30,16 @@ describe('MobileTabBar', () => {
     expect(screen.getByRole('link', { name: 'Search' })).not.toHaveAttribute('aria-current');
   });
 
-  it('carries the count of cars waiting in Compare', () => {
-    useCarStore.setState({ comparedCars: [sampleCar, { ...sampleCar, id: 'other' }] });
+  it('carries the count of saved cars on Garage', () => {
+    useGarageStore.setState({ cars: [sampleCar, { ...sampleCar, id: 'other' }] });
     renderBar();
-    expect(screen.getByRole('link', { name: 'Compare, 2' })).toHaveAttribute('href', '/compare');
+    expect(screen.getByRole('link', { name: 'Garage, 2' })).toHaveAttribute('href', '/garage');
+  });
+
+  it('holds the five places a phone needs: home, search, browse, the camera, the garage', () => {
+    renderBar();
+    const names = screen.getAllByRole('link').map((link) => link.textContent?.replace(/\d+$/, ''));
+    expect(names).toEqual(['Home', 'Search', 'Browse', 'Scan', 'Garage']);
   });
 
   it('leads with Home, lit on the home page alone', () => {

@@ -309,6 +309,12 @@ const fr: Record<string, string> = {
   'Against the ten best sellers: {car}, their middle {typical}':
     'Par rapport aux dix meilleurs vendeurs : {car}, leur médiane {typical}',
   'Not rated yet': 'Pas encore évalué',
+  'Head to head': 'Face à face',
+  'lower is better': 'moins, c’est mieux',
+  'higher is better': 'plus, c’est mieux',
+  '{car} against the cars’ middle, {middle}':
+    '{car} par rapport à la moyenne des voitures, {middle}',
+  'Every {model} year': 'Toutes les années de {model}',
 };
 
 export default fr;

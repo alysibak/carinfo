@@ -36,14 +36,14 @@ describe('BestSellers', () => {
       </MemoryRouter>,
     );
     expect(await screen.findByText('Ford F-Series')).toBeInTheDocument();
-    expect(screen.getByText('138,470 sold')).toBeInTheDocument();
-    // The sales count is the family's; the link is the F-150's page.
+    // The sales count is the family's; the link is the F-150's page, named
+    // by its rank, name and sales, not every figure on the row.
     const link = screen.getByRole('link', {
-      name: /^1\s*Ford F-Series\s*138,470 sold\s*Every Ford F-150 year$/,
+      name: /^1\s*Ford F-Series\s*138,470\s*sold\s*Every Ford F-150 year$/,
     });
     expect(link).toHaveAttribute('href', '/models/ford/f-150');
-    expect(screen.getByText('from 9.8 L/100 km')).toBeInTheDocument();
-    expect(screen.getByText('NHTSA 5/5')).toBeInTheDocument();
+    expect(link).toHaveTextContent('from 9.8 L/100 km');
+    expect(link).toHaveTextContent('NHTSA 5/5');
     expect(screen.getByRole('link', { name: 'The Car Guide' })).toHaveAttribute(
       'href',
       'https://example.com/top-10',

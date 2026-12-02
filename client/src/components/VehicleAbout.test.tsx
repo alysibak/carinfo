@@ -71,7 +71,7 @@ describe('VehicleAbout', () => {
     render(<VehicleAbout page={goldWing} />);
     fireEvent.error(screen.getByRole('img', { name: 'Honda Gold Wing' }));
     expect(screen.queryByRole('img')).toBeNull();
-    expect(screen.queryByRole('link', { name: /^Photo/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /^Photo:/ })).toBeNull();
     expect(screen.getByText(/series of touring motorcycles/)).toBeVisible();
   });
 
@@ -102,8 +102,16 @@ describe('VehicleAbout', () => {
     expect(screen.queryByRole('img')).toBeNull();
   });
 
-  it('shows nothing when no open source covers the model', () => {
-    const { container } = render(<VehicleAbout page={base} />);
-    expect(container).toBeEmptyDOMElement();
+  it('says so where no open source covers the model, and where to look instead', () => {
+    render(<VehicleAbout page={base} />);
+    const section = screen.getByRole('region', { name: 'About the Honda GL1800' });
+    expect(section).toHaveTextContent(/No specs on file for the Honda GL1800 yet/);
+    expect(screen.getByRole('link', { name: /^Photos on Wikimedia Commons/ })).toHaveAttribute(
+      'href',
+      expect.stringContaining('commons.wikimedia.org'),
+    );
+    expect(screen.getByRole('link', { name: /^Search the web/ })).toBeVisible();
+    // No photo, no empty frame for one.
+    expect(screen.queryByRole('img')).toBeNull();
   });
 });

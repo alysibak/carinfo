@@ -93,7 +93,7 @@ describe('NotACar', () => {
 });
 
 describe('Vehicles', () => {
-  it('opens each kind from its group, with its counts', async () => {
+  it('opens each kind from its group, with how many models it holds', async () => {
     const index: VehicleIndex = {
       newest: '2026-10-22',
       latest: [
@@ -137,7 +137,9 @@ describe('Vehicles', () => {
     inRouter(<Vehicles />);
     const motorcycles = await screen.findByRole('link', { name: /^Motorcycles/ });
     expect(motorcycles).toHaveAttribute('href', '/motorcycles');
-    expect(motorcycles).toHaveTextContent('1,061 models · 905 recalls');
+    expect(motorcycles).toHaveTextContent('1,061 models');
+    // The count of recalls is the model pages' to tell, not the door's.
+    expect(motorcycles).not.toHaveTextContent('recalls');
     expect(screen.getByRole('heading', { name: 'On the road' })).toBeVisible();
     expect(screen.getByRole('heading', { name: 'For the family car' })).toBeVisible();
     // A group with none of its kinds on file is left out.

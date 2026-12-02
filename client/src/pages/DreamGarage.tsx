@@ -20,6 +20,7 @@ import VehiclePlaceholder from '../components/VehiclePlaceholder';
 import CarCard from '../components/CarCard';
 import CarRecordsNote from '../components/CarRecordsNote';
 import { t, tp } from '../i18n';
+import { usePageMeta } from '../utils/pageMeta';
 
 interface GarageStat {
   label: string;
@@ -137,6 +138,7 @@ function GarageSuggestions({ onSaved }: { onSaved: (message: string) => void }) 
 }
 
 export default function DreamGarage() {
+  usePageMeta(t('Your garage'));
   const [shareLink, setShareLink] = useState('');
   const [showShareModal, setShowShareModal] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);

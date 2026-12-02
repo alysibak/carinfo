@@ -11,8 +11,10 @@ import { MAX_COMPARE as MAX_COMPARED } from '../utils/compareIds';
 import { differentiateCars } from '../utils/differentiateCars';
 import { displayVehicleTitle } from '../utils/trimLabel';
 import { t, tp } from '../i18n';
+import { usePageMeta } from '../utils/pageMeta';
 
 export default function SharedGarage() {
+  usePageMeta(t('Cars shared with you'));
   const [searchParams] = useSearchParams();
   const [cars, setCars] = useState<CarSpecs[]>([]);
   const [loading, setLoading] = useState(true);

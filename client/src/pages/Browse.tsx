@@ -17,6 +17,7 @@ import { searchQueryToParams } from '../utils/searchParams';
 import { makePath } from '@carinfo/shared/make-path';
 import type { CarFilter } from '../types/car.types';
 import { msg, t } from '../i18n';
+import { usePageMeta } from '../utils/pageMeta';
 
 /** Searches kept to a record: each says whose record it is. */
 const RECORD_LINKS: Array<{ label: string; note: string; filters: CarFilter }> = [
@@ -51,6 +52,10 @@ function filterLink(filters: Parameters<typeof presetToSearchQuery>[0]['filters'
 }
 
 export default function Browse() {
+  usePageMeta(
+    t('Browse cars'),
+    t('Start from what you need the car for, its shape, its record, a year or a make.'),
+  );
   return (
     <div className="bg-black text-white pb-12 sm:pb-16">
       <div className="page-wrap pt-8 sm:pt-10 pb-4">
