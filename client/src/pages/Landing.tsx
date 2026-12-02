@@ -127,7 +127,7 @@ export default function Landing() {
                     {t('Public records, in plain words')}
                   </p>
                   {/* The promise, not the brand: the header already says CarInfo. */}
-                  <h1 className="display-text text-[2.6rem] sm:text-6xl lg:text-[4.1rem] xl:text-[4.6rem] pb-2 mb-5 animate-hero-rise [animation-delay:30ms]">
+                  <h1 className="display-text text-balance text-[2.6rem] sm:text-6xl lg:text-[3.4rem] xl:text-[4.6rem] pb-2 mb-5 animate-hero-rise [animation-delay:30ms]">
                     {t('Compare cars with facts you can check')}
                   </h1>
                   <p className="text-base md:text-lg text-zinc-300 leading-relaxed mb-7 md:mb-9 max-w-2xl animate-hero-rise [animation-delay:60ms]">

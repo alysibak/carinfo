@@ -401,18 +401,19 @@
  * The type scale, three steps: a page's title, a section of a page that has
  * several (the home page, Browse), and a block of facts within one (a car's
  * crash tests, its recalls). Pages used five sizes and two weights for these.
+ * Each wraps in even lines, never one word alone on the last.
  */
 @utility page-title {
   /* A page's name in the display face: large, tight, lit from above. */
-  @apply display-text text-[2.4rem] md:text-[3.6rem] pb-1;
+  @apply display-text text-[2.4rem] md:text-[3.6rem] pb-1 text-balance;
 }
 
 @utility section-title {
-  @apply text-[1.75rem] md:text-[2.6rem] font-bold text-white tracking-[-0.035em] leading-[1.05];
+  @apply text-[1.75rem] md:text-[2.6rem] font-bold text-white tracking-[-0.035em] leading-[1.05] text-balance;
 }
 
 @utility block-title {
-  @apply text-xl md:text-[1.45rem] font-bold text-white tracking-[-0.025em] leading-snug;
+  @apply text-xl md:text-[1.45rem] font-bold text-white tracking-[-0.025em] leading-snug text-balance;
 }
 
 @utility kicker {
