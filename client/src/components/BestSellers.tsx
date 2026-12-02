@@ -37,7 +37,7 @@ function Row({ model, leader, index }: { model: BestSeller; leader: number; inde
         to={model.path}
         className="group grid grid-cols-[2.25rem_4.75rem_minmax(0,1fr)] sm:grid-cols-[2.75rem_6.5rem_minmax(0,1fr)] items-center gap-3 sm:gap-4 py-3 sm:py-3.5 transition-colors hover:bg-zinc-950 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60"
       >
-        <span className="text-[1.6rem] sm:text-[2rem] font-bold leading-none tabular-nums tracking-[-0.04em] text-zinc-600 group-hover:text-white transition-colors">
+        <span className="text-[1.6rem] sm:text-[2rem] font-bold leading-none tabular-nums tracking-[-0.04em] text-zinc-500 group-hover:text-white transition-colors">
           {model.rank}
         </span>
         <span className="relative block aspect-[16/10] overflow-hidden bg-zinc-900">
@@ -160,7 +160,7 @@ export default function BestSellers({
             ))}
       </ol>
       {credits.length > 0 && (
-        <p className="mt-3 text-xs text-zinc-600 leading-relaxed">
+        <p className="mt-3 text-xs text-zinc-500 leading-relaxed">
           {t('Photos from Wikimedia Commons: {credits}.', { credits: credits.join('; ') })}
         </p>
       )}
