@@ -15,11 +15,11 @@ function newestFacts(newest: BestSeller['newest']): string[] {
   return [
     t('{year} model', { year: newest.year }),
     newest.combinedMpg
-      ? `from ${(235.215 / newest.combinedMpg).toFixed(1)} L/100 km`
+      ? t('from {value} L/100 km', { value: (235.215 / newest.combinedMpg).toFixed(1) })
       : newest.rangeMiles
-        ? `up to ${rangeKm(newest.rangeMiles)} km range`
+        ? t('up to {km} km range', { km: rangeKm(newest.rangeMiles) })
         : null,
-    newest.safetyStars ? `NHTSA ${newest.safetyStars}/5` : null,
+    newest.safetyStars ? t('NHTSA {stars}/5', { stars: newest.safetyStars }) : null,
   ].filter((fact): fact is string => !!fact);
 }
 
