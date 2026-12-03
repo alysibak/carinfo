@@ -20,4 +20,37 @@ describe('vercel.json', () => {
       }
     }
   });
+
+  it('sends every page the server renders for search engines to the server', () => {
+    const config = JSON.parse(readFileSync(join(__dirname, '../../vercel.json'), 'utf8')) as {
+      rewrites: Array<{ source: string; destination: string }>;
+    };
+    // Vercel takes the first rewrite that matches; the last sends the rest
+    // to the app's shell, which has no page summary.
+    const destination = (path: string) =>
+      config.rewrites.find((rule) => new RegExp(`^${rule.source}$`).test(path))?.destination;
+    const pages = [
+      '/car/toyota-rav4-2019-rav4-automatic-s8',
+      '/models/toyota/rav4',
+      '/models/honda/civic/2024',
+      '/makes',
+      '/makes/toyota',
+      '/compare',
+      '/compare/honda-civic-vs-toyota-corolla',
+      '/vehicles',
+      '/motorcycles',
+      '/problems',
+      '/problems/transmission',
+      '/recalls',
+      '/recalls/2026-10',
+      '/investigations',
+    ];
+    for (const path of pages) {
+      expect(destination(path), path).toBe('/api/index');
+      expect(destination(`${path}/`), `${path}/`).toBe('/api/index');
+    }
+    // The app's own pages and files stay with the app.
+    expect(destination('/home')).toBe('/index.html');
+    expect(destination('/assets/index.js')).toBeUndefined();
+  });
 });
