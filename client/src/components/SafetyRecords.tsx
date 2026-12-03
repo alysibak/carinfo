@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { areaOfPart } from '@carinfo/shared/problem-areas';
 import type { CarDashboard } from '../types/car.types';
 import { ordinal } from '@carinfo/shared/theft';
 import Investigations from './Investigations';
@@ -193,7 +195,18 @@ export default function SafetyRecords({
                     {complaints.parts.map(([part, count]) => (
                       <li key={part}>
                         <div className="flex items-baseline justify-between gap-3 text-sm">
-                          <span className="text-zinc-300 min-w-0">{complaintPart(part)}</span>
+                          {/* A part with a problems page opens it: how this compares with every
+                              other model year of its shape. */}
+                          {areaOfPart(part) ? (
+                            <Link
+                              to={`/problems/${areaOfPart(part)!.slug}?body=${car.bodyStyle}`}
+                              className="text-zinc-300 min-w-0 hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-400"
+                            >
+                              {complaintPart(part)}
+                            </Link>
+                          ) : (
+                            <span className="text-zinc-300 min-w-0">{complaintPart(part)}</span>
+                          )}
                           <span className="text-white font-semibold tabular-nums shrink-0">
                             {fmtNumber(count)}
                           </span>

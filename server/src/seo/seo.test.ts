@@ -110,7 +110,7 @@ describe('renderShell', () => {
   it('renders a crawlable summary inside #root for the SPA to replace', () => {
     const html = renderShell(TEMPLATE, vehicleSeo(car()));
     expect(html).toMatch(/<div id="root"><main class="seo-prerender"><h1>2024 Toyota Camry<\/h1>/);
-    expect(html).toContain('<dd>50 MPG combined</dd>');
+    expect(html).toContain('<dd>4.7 L/100 km combined</dd>');
   });
 
   it('neutralizes hostile vehicle data everywhere it lands', () => {

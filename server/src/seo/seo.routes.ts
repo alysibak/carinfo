@@ -7,6 +7,8 @@ import { vehicleName, vehicleSeo, type PageSeo } from './vehicle-seo.js';
 import { modelSeo, modelYearSeo } from './model-seo.js';
 import { vsSeo } from './vs-seo.js';
 import { makeIndexSeo, makeSeo } from './make-seo.js';
+import { problemSeo, problemsIndexSeo } from './problems-seo.js';
+import { problemAreas, problemRanking } from '../services/problems.service.js';
 import * as vehicles from '../services/vehicles.service.js';
 import { isVehicleKind } from '../shared/vehicle-kinds.js';
 import {
@@ -163,6 +165,33 @@ router.get('/compare', (req, res) => {
     // the index but let unfurlers use the tags above.
     noindex: true,
   });
+});
+
+router.get('/problems', (req, res) => {
+  send(req, res, problemsIndexSeo(problemAreas()));
+});
+
+router.get('/problems/:area', (req, res) => {
+  const body = typeof req.query.body === 'string' ? req.query.body.toLowerCase() : undefined;
+  const ranking = problemRanking(req.params.area, {
+    body: body && /^[a-z-]{2,20}$/.test(body) ? body : undefined,
+  });
+  if (!ranking) {
+    send(
+      req,
+      res,
+      {
+        title: 'Problem not found',
+        description: 'No such problem area on CarInfo.',
+        canonicalPath: req.path,
+        ogType: 'website',
+        noindex: true,
+      },
+      404,
+    );
+    return;
+  }
+  send(req, res, problemSeo(ranking, body));
 });
 
 router.get('/makes', (req, res) => {

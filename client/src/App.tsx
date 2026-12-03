@@ -25,6 +25,7 @@ const DreamGarage = lazy(() => import('./pages/DreamGarage'));
 const BattleMode = lazy(() => import('./pages/BattleMode'));
 const ValueMatrix = lazy(() => import('./pages/ValueMatrix'));
 const Browse = lazy(() => import('./pages/Browse'));
+const Problems = lazy(() => import('./pages/Problems'));
 const Find = lazy(() => import('./pages/Find'));
 const MakesIndex = lazy(() => import('./pages/MakesIndex'));
 const MakePage = lazy(() => import('./pages/MakePage'));
@@ -77,6 +78,8 @@ function App() {
               <Route element={<AuthProvider />}>
                 <Route element={<Layout />}>
                   <Route path="/browse" element={<Browse />} />
+                  <Route path="/problems" element={<Problems />} />
+                  <Route path="/problems/:area" element={<Problems />} />
                   <Route path="/explore/:category" element={<Explore />} />
                   <Route path="/vehicles/:category/:subcategory" element={<VehicleGrid />} />
                   <Route path="/car/:id" element={<CarDetail />} />

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import SafetyRecords from './SafetyRecords';
 import { sparseDashboard } from '../test/fixtures';
@@ -20,6 +21,7 @@ describe('SafetyRecords', () => {
         dashboard={{ ...sparseDashboard, recalls: [1, 2, 3, 4, 5].map(recall) }}
         name="2018 Toyota Camry"
       />,
+      { wrapper: MemoryRouter },
     );
     const heading = screen.getByRole('heading', { name: 'Recalls in Canada' });
     expect(heading.parentElement).toHaveTextContent('5');
@@ -45,6 +47,7 @@ describe('SafetyRecords', () => {
   it('says none are listed only where the records are matched, and counts complaints by part', () => {
     const { container, rerender } = render(
       <SafetyRecords dashboard={sparseDashboard} name="2018 Toyota Camry" />,
+      { wrapper: MemoryRouter },
     );
     expect(container).toBeEmptyDOMElement();
     rerender(
@@ -70,7 +73,11 @@ describe('SafetyRecords', () => {
     expect(screen.getByText(/None listed for this version of the 2018 Toyota Camry/)).toBeVisible();
     const complaints = screen.getByRole('heading', { name: 'Owner complaints' });
     expect(complaints.parentElement).toHaveTextContent('776');
-    expect(screen.getByText('Transmission and drivetrain')).toBeVisible();
+    // Each part opens the models owners complained of most about it, this body style first.
+    expect(screen.getByRole('link', { name: 'Transmission and drivetrain' })).toHaveAttribute(
+      'href',
+      `/problems/transmission?body=${sparseDashboard.car.bodyStyle}`,
+    );
     expect(screen.getByText('12 reporting a crash · 3 injuries')).toBeVisible();
     expect(screen.getByText(/not confirmed defects/)).toBeVisible();
   });
@@ -102,6 +109,7 @@ describe('SafetyRecords', () => {
         }}
         name="2017 Honda CR-V"
       />,
+      { wrapper: MemoryRouter },
     );
     expect(screen.getByText('2 possible defects looked into, 1 still open')).toBeVisible();
     const items = screen.getAllByRole('listitem');
@@ -124,6 +132,7 @@ describe('SafetyRecords', () => {
         }}
         name="2021 Toyota RAV4"
       />,
+      { wrapper: MemoryRouter },
     );
     const heading = screen.getByRole('heading', { name: 'Recalls in Canada' });
     expect(heading.parentElement).toHaveTextContent('1');

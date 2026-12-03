@@ -11,6 +11,7 @@ const linkClass = 'inline-flex items-center min-h-[36px] text-zinc-400 hover:tex
 const FIND = [
   { to: '/home', label: msg('Search') },
   { to: '/browse', label: msg('Browse') },
+  { to: '/problems', label: msg('Search by problem') },
   { to: '/compare', label: msg('Compare') },
   { to: '/vin', label: msg('VIN lookup') },
   { to: '/vehicles', label: msg('Recall check') },

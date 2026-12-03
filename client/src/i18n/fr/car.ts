@@ -1097,5 +1097,57 @@ const fr: Record<string, string> = {
     'Balayez ou entrez son NIV : ce que c’est, ce qu’il coûte à utiliser, sa cote de sécurité et son dossier',
   'Any car or truck since 1995: what it costs to run where you live, how it did in crash tests, what owners complain about and its recalls in Canada. Every figure says where it came from.':
     'Toute voiture ou camionnette depuis 1995 : ce qu’elle coûte à utiliser chez vous, ses résultats aux tests de collision, les plaintes des propriétaires et ses rappels au Canada. Chaque chiffre indique sa source.',
+  // Search by problem.
+  'Transmission and drivetrain': 'Transmission et rouage d’entraînement',
+  'Electrical system': 'Système électrique',
+  'Fuel system': 'Système d’alimentation en carburant',
+  'Air bags': 'Coussins gonflables',
+  Brakes: 'Freins',
+  Steering: 'Direction',
+  Suspension: 'Suspension',
+  'Body and frame': 'Carrosserie et châssis',
+  'Speed control': 'Régulateur de vitesse',
+  'Driver assistance': 'Aides à la conduite',
+  Lights: 'Éclairage',
+  'Windshield and wipers': 'Pare-brise et essuie-glaces',
+  'Tires and wheels': 'Pneus et roues',
+  'Seats and seat belts': 'Sièges et ceintures',
+  'Search by problem': 'Chercher par problème',
+  '{area} problems: the model years owners complained of most':
+    'Problèmes de {area} : les années-modèles qui ont reçu le plus de plaintes',
+  'Pick a problem, the transmission, the engine, the air bags, and see the model years owners complained of most about it to NHTSA, by body style and year.':
+    'Choisissez un problème, la transmission, le moteur, les coussins gonflables, et voyez les années-modèles qui ont reçu le plus de plaintes à la NHTSA à ce sujet, par carrosserie et par année.',
+  'The model years owners complained of most to NHTSA about each part, worst first.':
+    'Les années-modèles qui ont reçu le plus de plaintes à la NHTSA pour chaque pièce, les pires d’abord.',
+  'Choose a problem above. Each count is owners’ complaints to NHTSA about it, in the model years where it is among the five parts complained of most.':
+    'Choisissez un problème ci-dessus. Chaque chiffre compte les plaintes des propriétaires à la NHTSA à son sujet, dans les années-modèles où il figure parmi les cinq pièces les plus visées.',
+  'Every body style': 'Toutes les carrosseries',
+  'Every year': 'Toutes les années',
+  'Most complaints about the {area}: {body}': 'Le plus de plaintes au sujet de : {area}, {body}',
+  'Most complaints about the {area}': 'Le plus de plaintes au sujet de : {area}',
+  '{count} model years with complaints about it on file.':
+    '{count} années-modèles avec des plaintes à ce sujet au dossier.',
+  'Could not load the ranking. Try again.': 'Impossible de charger le classement. Réessayez.',
+  'None on file for these choices.': 'Aucune au dossier pour ces choix.',
+  '{share}% of the year’s {total} complaints': '{share} % des {total} plaintes de l’année',
+  'From owners’ complaints to NHTSA in the United States, where the same models are sold. Counts are not adjusted for how many of each were sold: a best seller gathers more. A model page compares a model’s years with each other.':
+    'D’après les plaintes des propriétaires à la NHTSA aux États-Unis, où les mêmes modèles sont vendus. Les chiffres ne tiennent pas compte du nombre vendu : un modèle très vendu en reçoit davantage. La page d’un modèle compare ses années entre elles.',
+  'A problem to avoid': 'Un problème à éviter',
+  'The model years owners complained of most about each part, from NHTSA’s records.':
+    'Les années-modèles qui ont reçu le plus de plaintes pour chaque pièce, d’après les dossiers de la NHTSA.',
+  // Which year to buy.
+  'Which year to buy': 'Quelle année acheter',
+  'No year stands out: owners’ complaints are spread evenly over its years.':
+    'Aucune année ne se démarque : les plaintes des propriétaires sont réparties également sur ses années.',
+  'Best bets': 'Meilleurs choix',
+  'None stands out': 'Aucune ne se démarque',
+  'Watch out for': 'À surveiller',
+  'mostly the {part}': 'surtout : {part}',
+  'first year of a generation': 'première année d’une génération',
+  'Too new to judge': 'Trop récentes pour juger',
+  'complaints still coming in': 'les plaintes arrivent encore',
+  None: 'Aucune',
+  'Each year’s owner complaints to NHTSA and recalls in Canada against the model’s {count} other years weighed, not other models; not adjusted for how many of each year were sold.':
+    'Les plaintes des propriétaires à la NHTSA et les rappels au Canada de chaque année, comparés aux {count} autres années du modèle, pas à d’autres modèles; sans tenir compte du nombre vendu chaque année.',
 };
 export default fr;

@@ -1404,6 +1404,48 @@ function modelPages(): ModelPages {
   return modelPageCache;
 }
 
+export interface ModelFamilyYear {
+  /** As the safety records are keyed: "toyota|rav4". */
+  key: string;
+  make: string;
+  name: string;
+  /** "/models/toyota/rav4". */
+  modelPath: string;
+  year: number;
+  cars: Car[];
+}
+
+let familyYearsCache: { source: Car[]; years: ModelFamilyYear[] } | null = null;
+
+/**
+ * Every model page's years, each with its cars: for rankings across models
+ * (the problems pages). Built once a load of the data.
+ */
+export function modelFamilyYears(): ModelFamilyYear[] {
+  ensureDatabase();
+  if (familyYearsCache?.source === cachedCars) return familyYearsCache.years;
+  const pages = modelPages();
+  const years: ModelFamilyYear[] = [];
+  for (const [modelPath, family] of pages.byPath) {
+    const byYear = new Map<number, Car[]>();
+    for (const car of pages.carsByKey.get(family.key) ?? []) {
+      byYear.set(car.year, [...(byYear.get(car.year) ?? []), car]);
+    }
+    for (const [year, cars] of byYear) {
+      years.push({ key: family.key, make: family.make, name: family.name, modelPath, year, cars });
+    }
+  }
+  familyYearsCache = { source: cachedCars, years };
+  return years;
+}
+
+/** A model year's page: its own where it has several configurations, else its one car's. */
+export function familyYearPath(
+  entry: Pick<ModelFamilyYear, 'modelPath' | 'year' | 'cars'>,
+): string {
+  return entry.cars.length >= 2 ? `${entry.modelPath}/${entry.year}` : `/car/${entry.cars[0].id}`;
+}
+
 /** The page of the model a car belongs to, if it has one: "Honda Civic", "/models/honda/civic". */
 export function modelPageOf(
   car: Pick<Car, 'make' | 'model'>,

@@ -1,5 +1,7 @@
 import type { ModelOverview, ModelYearOverview, ModelYearSummary } from '../types/car.types.js';
 import { escapeHtml } from './html.js';
+import { yearVerdict } from '../shared/year-verdict.js';
+import { partWords } from './vehicle-seo.js';
 import { absoluteUrl } from './site.js';
 import { COMMONS_FILE } from '../utils/car-photos.js';
 import type { PageSeo } from './vehicle-seo.js';
@@ -47,7 +49,8 @@ export function modelSeo(
   const name = `${overview.make} ${overview.name}`;
   const years = span(overview.first, overview.last);
   const title = `${name}: every year, ${years}`;
-  const description = `Every ${name} from ${overview.first} to ${overview.last}, year by year: recalls in Canada, owner complaints, NHTSA crash ratings, fuel use, power and estimated value, by generation.`;
+  const verdict = verdictSentence(overview);
+  const description = `Every ${name} from ${overview.first} to ${overview.last}, year by year: recalls in Canada, owner complaints, NHTSA crash ratings, fuel use, power and estimated value, by generation.${verdict ? ` ${verdict}` : ''}`;
   const lead = overview.lead;
   const photo =
     lead.photo && COMMONS_FILE.test(lead.photo.src)
@@ -94,6 +97,65 @@ export function modelSeo(
  * what a crawler follows to reach the 37,000 car pages from a thousand.
  * React replaces it when the app mounts.
  */
+/** The model's verdict, as the page gives it: which year to buy, which to watch out for. */
+function verdictOf(overview: ModelOverview) {
+  return yearVerdict(overview.years, {
+    generationStarts: overview.generations.map((generation) => generation.from),
+  });
+}
+
+function verdictHtml(overview: ModelOverview, name: string): string {
+  const verdict = verdictOf(overview);
+  if (!verdict || (!verdict.best.length && !verdict.avoid.length)) return '';
+  const href = (row: ModelYearSummary) =>
+    row.configurations >= 2
+      ? `${overview.path}/${row.year}`
+      : `/car/${encodeURIComponent(row.carId)}`;
+  const link = (row: ModelYearSummary) => `<a href="${escapeHtml(href(row))}">${row.year}</a>`;
+  const count = (row: ModelYearSummary) =>
+    `${(row.complaints ?? 0).toLocaleString('en-CA')} complaint${row.complaints === 1 ? '' : 's'}`;
+  const items = [
+    verdict.best.length
+      ? `<li>Best bets: ${verdict.best.map((row) => `${link(row)} (${count(row)})`).join(', ')}</li>`
+      : '',
+    verdict.avoid.length
+      ? `<li>Watch out for: ${verdict.avoid
+          .map(({ row, firstOfGeneration }) => {
+            const notes = [
+              count(row),
+              row.complaintPart
+                ? `mostly the ${escapeHtml(partWords(row.complaintPart).toLowerCase())}`
+                : '',
+              firstOfGeneration ? 'first year of a generation' : '',
+            ].filter(Boolean);
+            return `${link(row)} (${notes.join(', ')})`;
+          })
+          .join(', ')}</li>`
+      : '',
+    verdict.tooNew.length
+      ? `<li>Too new to judge: ${verdict.tooNew.map(link).join(', ')}</li>`
+      : '',
+  ].join('');
+  return (
+    `<h2>Which ${escapeHtml(name)} year to buy</h2><ul>${items}</ul>` +
+    `<p>Each year's owner complaints to NHTSA and recalls in Canada against the model's other years, not adjusted for sales.</p>`
+  );
+}
+
+/** "Best years: 2022. Watch out for 2007, 2019 and 2006." */
+function verdictSentence(overview: ModelOverview): string {
+  const verdict = verdictOf(overview);
+  if (!verdict) return '';
+  const years = (list: number[]) =>
+    list.length > 1 ? `${list.slice(0, -1).join(', ')} and ${list.at(-1)}` : String(list[0]);
+  return [
+    verdict.best.length ? `Best years: ${years(verdict.best.map((row) => row.year))}.` : '',
+    verdict.avoid.length ? `Watch out for ${years(verdict.avoid.map(({ row }) => row.year))}.` : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
 function modelSummaryHtml(
   overview: ModelOverview,
   name: string,
@@ -149,6 +211,7 @@ function modelSummaryHtml(
     `<h1>${escapeHtml(name)}</h1>` +
     `<p>${escapeHtml(`${years}, ${overview.years.length} model years on file${overview.onSale ? ', on sale' : ''}.`)} ` +
     `Each year's span or best across its versions: EPA ratings and NHTSA stars; Transport Canada's recalls and NHTSA's owner complaints for the model year, not adjusted for sales.</p>` +
+    verdictHtml(overview, name) +
     theft +
     sections +
     rivals +

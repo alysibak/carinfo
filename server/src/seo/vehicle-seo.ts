@@ -4,6 +4,11 @@ import { displayVehicleTitle } from '../shared/vehicle-labels.js';
 import { escapeHtml } from './html.js';
 import { absoluteUrl } from './site.js';
 import { COMMONS_FILE } from '../utils/car-photos.js';
+import { modelLineKey } from '../services/car.service.js';
+import { canadianRecallsFor, complaintsFor } from '../services/safety-records.service.js';
+import { splitRecalls } from '../shared/recall-scope.js';
+import { areaOfPart } from '../shared/problem-areas.js';
+import type { CanadianRecall, ComplaintSummary } from '../types/car.types.js';
 
 const TECH_WORDS = {
   standard: 'Standard',
@@ -62,10 +67,25 @@ export function vehicleName(car: Car): string {
   return displayVehicleTitle(car);
 }
 
+const KM_PER_MILE = 1.609344;
+const L100KM_FROM_MPG = 235.215;
+
+/**
+ * As a Canadian reads it, as the page shows it: "7.8 L/100 km combined", an
+ * electric car's "15.2 kWh/100 km combined"; EPA's MPGe only where its
+ * measured consumption is not on file.
+ */
 function efficiencyPhrase(car: Car): string | null {
   const combined = car.fuelEconomy?.combined;
   if (!combined) return null;
-  return `${Math.round(combined)} ${isElectrified(car) ? 'MPGe' : 'MPG'} combined`;
+  if (car.engine.fuelType === 'electric') {
+    const kWh = car.epa?.kWhPer100Mi;
+    return kWh && kWh > 0
+      ? `${(kWh / KM_PER_MILE).toFixed(1)} kWh/100 km combined`
+      : `${Math.round(combined)} MPGe combined`;
+  }
+  if (isElectrified(car)) return `${Math.round(combined)} MPGe combined`;
+  return `${(L100KM_FROM_MPG / combined).toFixed(1)} L/100 km combined`;
 }
 
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -105,8 +125,49 @@ function engineSummary(car: Car): string | null {
  * Title and description mirror what CarDetail's usePageMeta sets once the SPA
  * loads, so a crawler and a user see the same page identity.
  */
+/** A part as a reader says it: the problem area's name, else NHTSA's in sentence case. */
+export function partWords(part: string): string {
+  const area = areaOfPart(part);
+  if (area) return area.label;
+  const lower = part.toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
+
+/** The model year's records that bear on this car: its recalls in Canada and owners' complaints. */
+function carRecords(car: Car): { recalls?: CanadianRecall[]; complaints?: ComplaintSummary } {
+  const line = modelLineKey(car);
+  const all = canadianRecallsFor(line, car.year);
+  return {
+    // Those that can cover this version: the RAV4 Prime's are not a gasoline RAV4's.
+    recalls: all
+      ? splitRecalls(all, { fuelType: car.engine.fuelType, mildHybrid: car.engine.mildHybrid })
+          .applies
+      : undefined,
+    complaints: complaintsFor(line, car.year),
+  };
+}
+
+/** "6 recalls in Canada and 914 owner complaints, most about the fuel system and engine." */
+function recordsSentence(records: ReturnType<typeof carRecords>): string {
+  const parts: string[] = [];
+  if (records.recalls) {
+    const n = records.recalls.length;
+    parts.push(n === 1 ? '1 recall in Canada' : `${n.toLocaleString('en-CA')} recalls in Canada`);
+  }
+  const c = records.complaints;
+  if (c) {
+    const top = c.parts.slice(0, 2).map(([part]) => partWords(part).toLowerCase());
+    parts.push(
+      `${c.complaints.toLocaleString('en-CA')} owner complaint${c.complaints === 1 ? '' : 's'}` +
+        (c.complaints > 0 && top.length ? `, most about the ${top.join(' and ')}` : ''),
+    );
+  }
+  return parts.length ? `${parts.join(' and ')}.` : '';
+}
+
 export function vehicleSeo(car: Car): PageSeo {
   const name = vehicleName(car);
+  const records = carRecords(car);
   const base = FUEL_LABEL[car.engine.fuelType] ?? car.engine.fuelType;
   // As the page says it: "Gasoline mild hybrid", not a "Hybrid" (EPA's word).
   const fuel = car.engine.mildHybrid ? `${base} mild hybrid` : base;
@@ -121,9 +182,12 @@ export function vehicleSeo(car: Car): PageSeo {
     .filter(Boolean)
     .join(', ');
 
-  const description =
-    `${name}: ${facts}. Its crash ratings, recalls in Canada and owners’ complaints from ` +
-    `the public records, and Canadian running costs, marked as estimates.`;
+  // What sets the page apart, said first after the car: its recalls and complaints.
+  const said = recordsSentence(records);
+  const description = said
+    ? `${name}: ${facts}. ${said} Crash ratings and Canadian running costs from the public records.`
+    : `${name}: ${facts}. Its crash ratings, recalls in Canada and owners’ complaints from ` +
+      `the public records, and Canadian running costs, marked as estimates.`;
 
   const path = `/car/${encodeURIComponent(car.id)}`;
   const url = absoluteUrl(path);
@@ -197,7 +261,7 @@ export function vehicleSeo(car: Car): PageSeo {
     ogType: 'article',
     jsonLd,
     ...(photo ? { image: photo } : {}),
-    bodyHtml: vehicleSummaryHtml(car, efficiency, fuel),
+    bodyHtml: vehicleSummaryHtml(car, efficiency, fuel, records),
   };
 }
 
@@ -206,17 +270,69 @@ export function vehicleSeo(car: Car): PageSeo {
  * JavaScript get something useful, and React replaces it the moment the app
  * mounts (createRoot discards existing children).
  */
-function vehicleSummaryHtml(car: Car, efficiency: string | null, fuel: string): string {
+function recordsHtml(car: Car, records: ReturnType<typeof carRecords>): string {
+  const { recalls, complaints } = records;
+  if (!recalls && !complaints) return '';
+  const items: string[] = [];
+  if (recalls) {
+    items.push(
+      `<li>Recalls in Canada (Transport Canada): ${recalls.length}` +
+        (recalls.length
+          ? `<ul>${recalls
+              .slice(0, 8)
+              .map(
+                (r) =>
+                  `<li>${escapeHtml(r.system)}, ${escapeHtml(r.date)} (recall ${escapeHtml(r.number)})</li>`,
+              )
+              .join('')}</ul>`
+          : '') +
+        `</li>`,
+    );
+  }
+  if (complaints) {
+    const parts = complaints.parts
+      .map(([part, n]) => {
+        const area = areaOfPart(part);
+        const words = escapeHtml(partWords(part));
+        // Each part to its ranking across every model year of this shape.
+        const named = area
+          ? `<a href="/problems/${area.slug}?body=${encodeURIComponent(car.bodyStyle)}">${words}</a>`
+          : words;
+        return `<li>${named}: ${n.toLocaleString('en-CA')}</li>`;
+      })
+      .join('');
+    items.push(
+      `<li>Owner complaints to NHTSA (U.S.): ${complaints.complaints.toLocaleString('en-CA')}` +
+        (parts ? `<ul>${parts}</ul>` : '') +
+        `</li>`,
+    );
+    const harm = [
+      complaints.crashes ? `${complaints.crashes} reporting a crash` : '',
+      complaints.fires ? `${complaints.fires} reporting a fire` : '',
+      complaints.injuries ? `${complaints.injuries} injured` : '',
+      complaints.deaths ? `${complaints.deaths} killed` : '',
+    ].filter(Boolean);
+    if (harm.length) items.push(`<li>${escapeHtml(harm.join(', '))}</li>`);
+  }
+  return `<h2>Recalls and owner complaints</h2><ul>${items.join('')}</ul>`;
+}
+
+function vehicleSummaryHtml(
+  car: Car,
+  efficiency: string | null,
+  fuel: string,
+  records: ReturnType<typeof carRecords> = {},
+): string {
   const rows: Array<[string, string]> = [
     ['Body style', car.bodyStyle],
     ['Drive', car.driveType],
     ['Fuel', fuel],
   ];
   if (efficiency) rows.push(['Fuel economy (EPA)', efficiency]);
-  if (car.fuelEconomy?.city && car.fuelEconomy?.highway) {
+  if (car.fuelEconomy?.city && car.fuelEconomy?.highway && !isElectrified(car)) {
     rows.push([
       'City / highway',
-      `${Math.round(car.fuelEconomy.city)} / ${Math.round(car.fuelEconomy.highway)}`,
+      `${(L100KM_FROM_MPG / car.fuelEconomy.city).toFixed(1)} / ${(L100KM_FROM_MPG / car.fuelEconomy.highway).toFixed(1)} L/100 km`,
     ]);
   }
   if (car.engine.displacement)
@@ -246,6 +362,7 @@ function vehicleSummaryHtml(car: Car, efficiency: string | null, fuel: string): 
     // EPA trim slug.
     `<p>${escapeHtml(configuration ? `${configuration}. ` : '')}Specifications from the U.S. EPA fuel-economy dataset.</p>` +
     `<dl>${list}</dl>` +
+    recordsHtml(car, records) +
     `<p><a href="/">CarInfo</a> · <a href="/methodology">How this data is sourced</a></p>` +
     `</main>`
   );

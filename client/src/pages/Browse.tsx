@@ -18,6 +18,7 @@ import { makePath } from '@carinfo/shared/make-path';
 import type { CarFilter } from '../types/car.types';
 import { msg, t } from '../i18n';
 import { usePageMeta } from '../utils/pageMeta';
+import { PROBLEM_AREAS } from '@carinfo/shared/problem-areas';
 
 /** Searches kept to a record: each says whose record it is. */
 const RECORD_LINKS: Array<{ label: string; note: string; filters: CarFilter }> = [
@@ -148,6 +149,23 @@ export default function Browse() {
                 className="chip"
               >
                 {t(item.label)}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* What owners complain of: each problem opens the model years with the most. */}
+      <section className="border-t border-zinc-900">
+        <div className="page-wrap section-y">
+          <h2 className="section-title mb-2">{t('A problem to avoid')}</h2>
+          <p className="text-sm text-zinc-400 mb-6">
+            {t('The model years owners complained of most about each part, from NHTSA’s records.')}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {PROBLEM_AREAS.map((area) => (
+              <Link key={area.slug} to={`/problems/${area.slug}`} className="chip">
+                {t(area.label)}
               </Link>
             ))}
           </div>

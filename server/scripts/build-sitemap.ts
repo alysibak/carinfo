@@ -33,6 +33,7 @@ import { siteUrl } from '../src/seo/site.js';
 import { absolutizeShareImage } from '../src/seo/html-shell.js';
 import { COLLECTIONS } from '../src/shared/collections.js';
 import { vehicleSitemapPages } from '../src/services/vehicles.service.js';
+import { PROBLEM_AREAS } from '../src/shared/problem-areas.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const DIST = resolve(here, '..', '..', 'client', 'dist');
@@ -59,6 +60,12 @@ const pages: SitemapEntry[] = [
   { path: '/', changefreq: 'weekly', priority: 1.0 },
   { path: '/home', changefreq: 'weekly', priority: 0.9 },
   { path: '/browse', changefreq: 'weekly', priority: 0.8 },
+  { path: '/problems', changefreq: 'weekly', priority: 0.7 },
+  ...PROBLEM_AREAS.map((area): SitemapEntry => ({
+    path: `/problems/${area.slug}`,
+    changefreq: 'weekly',
+    priority: 0.6,
+  })),
   { path: '/value-matrix', changefreq: 'monthly', priority: 0.6 },
   { path: '/vin', changefreq: 'yearly', priority: 0.5 },
   { path: '/methodology', changefreq: 'monthly', priority: 0.5 },

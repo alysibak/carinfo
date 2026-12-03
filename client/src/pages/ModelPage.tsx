@@ -21,7 +21,6 @@ import {
   yearSpan,
 } from '../utils/modelYearFacts';
 import { usePageMeta } from '../utils/pageMeta';
-import { complaintPart } from '../utils/recalls';
 import { theftSentence } from '@carinfo/shared/theft';
 import { vsPath } from '@carinfo/shared/vs-path';
 import { makePath } from '@carinfo/shared/make-path';
@@ -29,6 +28,7 @@ import { modelKey, takePrefetched } from '../utils/prefetch';
 import { t, tp } from '../i18n';
 import Breadcrumbs from '../components/Breadcrumbs';
 import { rich } from '../i18n/rich';
+import YearVerdict from '../components/YearVerdict';
 
 type Status = 'loading' | 'ready' | 'missing' | 'error';
 
@@ -57,29 +57,6 @@ function byGeneration(years: ModelYearSummary[]) {
     else groups.push({ label: row.generation, rows: [row] });
   }
   return groups;
-}
-
-/**
- * A year's row brought into view: its generation opened if folded, the row
- * lit for a moment so the eye lands on it.
- */
-function showYear(year: number) {
-  const row = document.getElementById(`year-${year}`);
-  if (!row) return;
-  const fold = row.closest('details');
-  if (fold) fold.open = true;
-  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-  row.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
-  if (!still && typeof row.animate === 'function') {
-    row.animate(
-      [{ backgroundColor: 'rgb(52 211 153 / 0.14)' }, { backgroundColor: 'transparent' }],
-      {
-        duration: 1800,
-        easing: 'ease-out',
-      },
-    );
-  }
-  row.querySelector('a')?.focus({ preventScroll: true });
 }
 
 /**
@@ -290,81 +267,9 @@ export default function ModelPage() {
   const hasPhoto = carPhotoSources(overview.lead.photo).length > 0;
   const searchHref = `/home?q=${encodeURIComponent(name!)}`;
 
-  // The years to check and the theft record, from the records.
+  // The theft record, from the records.
   const records = (
     <>
-      {(() => {
-        // The years with the most of each, as the records count them: a
-        // model's years are compared with each other, not with other models.
-        const most = (
-          count: (row: ModelYearSummary) => number | undefined,
-          about?: (row: ModelYearSummary) => string | undefined,
-        ) =>
-          overview.years
-            .filter((row) => (count(row) ?? 0) > 0)
-            .sort((a, b) => (count(b) ?? 0) - (count(a) ?? 0))
-            .slice(0, 3)
-            .map((row) => {
-              const part = about?.(row);
-              const n = (count(row) ?? 0).toLocaleString('en-CA');
-              return {
-                year: row.year,
-                note: part
-                  ? t('({count}, most about {part})', {
-                      count: n,
-                      part: complaintPart(part).toLowerCase(),
-                    })
-                  : t('({count})', { count: n }),
-              };
-            });
-        // Each year a tap from its row, its generation opened if folded.
-        const years = (list: typeof complaints) =>
-          list.map(({ year, note }, i) => (
-            <Fragment key={year}>
-              {i > 0 && ', '}
-              <a
-                href={`#year-${year}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  showYear(year);
-                }}
-                className="text-white underline underline-offset-4 decoration-zinc-600 hover:decoration-zinc-300"
-              >
-                {year}
-              </a>{' '}
-              {note}
-            </Fragment>
-          ));
-        const complaints = most(
-          (row) => row.complaints,
-          (row) => row.complaintPart,
-        );
-        const recalls = most((row) => row.recalls);
-        if (!complaints.length && !recalls.length) return null;
-        return (
-          <section className="mt-6">
-            <h2 className="block-title mb-2">{t('Years to check')}</h2>
-            <ul className="text-sm text-zinc-300 space-y-1 tabular-nums">
-              {complaints.length > 0 && (
-                <li>
-                  {t('Most owner complaints to NHTSA:')} {years(complaints)}
-                </li>
-              )}
-              {recalls.length > 0 && (
-                <li>
-                  {t('Most recalls in Canada:')} {years(recalls)}
-                </li>
-              )}
-            </ul>
-            <p className="text-xs text-zinc-500 mt-2 leading-relaxed max-w-xl">
-              {t(
-                'Counts from NHTSA’s complaint records and Transport Canada’s recall database, not adjusted for how many of each year were sold.',
-              )}
-            </p>
-          </section>
-        );
-      })()}
-
       {overview.theft && (
         <section className="mt-6">
           <h2 className="block-title mb-2">{t('Theft in Canada')}</h2>
@@ -482,6 +387,9 @@ export default function ModelPage() {
       </div>
 
       <PageBody className="reveal-sections">
+        {/* Which year to buy, first: the question the page answers. Full width,
+            above the years' chart it is read from. */}
+        <YearVerdict overview={overview} className="mb-8" />
         {overview.years.filter((row) => row.complaints != null || row.recalls != null).length >=
           3 && <ModelYearChart years={overview.years} name={name!} modelPath={overview.path} />}
 
