@@ -1,6 +1,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
+import { VEHICLE_KINDS } from './shared/vehicle-kinds.js';
 
 /**
  * Vercel refuses a deployment outright, before building, when a function's
@@ -38,7 +39,9 @@ describe('vercel.json', () => {
       '/compare',
       '/compare/honda-civic-vs-toyota-corolla',
       '/vehicles',
-      '/motorcycles',
+      // Every kind past the cars, and a kind's model year.
+      ...VEHICLE_KINDS.map((kind) => `/${kind.slug}`),
+      '/heavy-duty/ford/f-250/2012',
       '/problems',
       '/problems/transmission',
       '/recalls',

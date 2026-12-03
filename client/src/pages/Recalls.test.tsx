@@ -93,6 +93,7 @@ describe('Recalls', () => {
     expect(second.querySelector('h3')).toHaveTextContent('Seats and restraints · compliance');
     // Each recall can be linked to, as the feed does.
     expect(first).toHaveAttribute('id', 'recall-2026556');
+    expect(screen.getByRole('link', { name: 'Check a VIN' })).toHaveAttribute('href', '/vin');
     expect(screen.getByRole('link', { name: 'Follow new recalls (RSS)' })).toHaveAttribute(
       'href',
       '/recalls.xml',

@@ -156,6 +156,12 @@ export default function Recalls() {
         subtitle={t(
           'Every recall Transport Canada issues for the cars on CarInfo, newest first, with the models and years it covers.',
         )}
+        // A recall covers some of a year's vehicles: the VIN says whether it is yours.
+        actions={
+          <Link to="/vin" className="btn-secondary">
+            {t('Check a VIN')}
+          </Link>
+        }
       />
 
       {months.length > 0 && (
