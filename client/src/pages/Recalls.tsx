@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import * as api from '../services/recordsApi';
 import { HttpError } from '../services/http';
 import type { RecallFeed, RecallFeedItem } from '@carinfo/types/records.types';
@@ -26,7 +26,10 @@ function RecallEntry({ recall }: { recall: RecallFeedItem }) {
   // The notice goes on from the line shown rather than say it twice.
   const rest = headline && !headline.endsWith('…') ? recallIssueRest(notice.issue) : notice.issue;
   return (
-    <li className="grid grid-cols-[3.5rem_minmax(0,1fr)] sm:grid-cols-[5rem_minmax(0,1fr)] gap-x-3 sm:gap-x-5 py-4 border-t border-zinc-800">
+    <li
+      id={`recall-${recall.number}`}
+      className="grid grid-cols-[3.5rem_minmax(0,1fr)] sm:grid-cols-[5rem_minmax(0,1fr)] gap-x-3 sm:gap-x-5 py-4 border-t border-zinc-800 scroll-mt-20 target:bg-zinc-950"
+    >
       <time dateTime={recall.date} className="pt-0.5 text-sm tabular-nums text-zinc-400">
         {fmtDate(recall.date, { month: 'short', day: 'numeric' })}
       </time>
@@ -82,6 +85,7 @@ export default function Recalls() {
   const navigate = useNavigate();
   const [feed, setFeed] = useState<RecallFeed | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
+  const { hash } = useLocation();
   const monthRow = useRef<HTMLUListElement>(null);
 
   const title = month
@@ -109,6 +113,12 @@ export default function Recalls() {
       });
     return () => controller.abort();
   }, [month]);
+
+  // A recall linked from the feed ("#recall-2026531"): to it, once the list is in.
+  useEffect(() => {
+    if (status !== 'ready' || !hash.startsWith('#recall-')) return;
+    document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' });
+  }, [status, hash]);
 
   const months = useMemo(() => feed?.months ?? [], [feed]);
   useChosenInView(monthRow, `${month ?? ''}:${months.length}`);
@@ -277,6 +287,14 @@ export default function Recalls() {
         >
           {t('Open investigations')}
         </Link>
+        {' · '}
+        <a
+          href="/recalls.xml"
+          type="application/rss+xml"
+          className="text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700"
+        >
+          {t('Follow new recalls (RSS)')}
+        </a>
       </p>
     </div>
   );

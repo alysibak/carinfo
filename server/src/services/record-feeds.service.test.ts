@@ -62,7 +62,7 @@ describe('record feeds', () => {
         .map((r) => r.number),
     );
     expect(latest.every((r) => r.models.length <= 2)).toBe(true);
-    expect(latestRecalls(500)).toHaveLength(12);
+    expect(latestRecalls(500)).toHaveLength(50);
   });
 
   it('lists a month’s recalls, and nothing for a month without any', () => {

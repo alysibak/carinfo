@@ -123,6 +123,7 @@ export function recallsSeo(feed: RecallFeed): PageSeo {
     description,
     canonicalPath: month ? `/recalls/${month}` : '/recalls',
     ogType: 'website',
+    feed: { title: 'Car recalls in Canada', path: '/recalls.xml' },
     bodyHtml:
       `<main class="seo-prerender"><h1>${escapeHtml(title)}</h1>` +
       `<p>Recalls Transport Canada has issued for the cars, SUVs, pickups and vans on CarInfo, newest first, each with the models and years it covers.` +

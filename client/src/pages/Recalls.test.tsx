@@ -91,6 +91,12 @@ describe('Recalls', () => {
     expect(first).toHaveTextContent('8,646 in Canada · Recall 2026556');
     expect(within(first).getByText('Dealers will replace it.')).not.toBeVisible();
     expect(second.querySelector('h3')).toHaveTextContent('Seats and restraints · compliance');
+    // Each recall can be linked to, as the feed does.
+    expect(first).toHaveAttribute('id', 'recall-2026556');
+    expect(screen.getByRole('link', { name: 'Follow new recalls (RSS)' })).toHaveAttribute(
+      'href',
+      '/recalls.xml',
+    );
 
     // The months: the latest lit, the newest twelve as links, the rest in a list.
     const nav = screen.getByRole('navigation', { name: 'Months' });

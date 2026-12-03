@@ -23,7 +23,9 @@ router.get('/recalls', cacheData, (_req: Request, res: Response, next: NextFunct
 // Before /recalls/:month, which would take "latest" for a month.
 router.get('/recalls/latest', cacheData, (req: Request, res: Response, next: NextFunction) => {
   try {
-    res.json({ success: true, data: latestRecalls(Number(req.query.limit) || undefined) });
+    // A handful: the full list is /recalls.
+    const limit = Math.min(Number(req.query.limit) || 5, 12);
+    res.json({ success: true, data: latestRecalls(limit) });
   } catch (error) {
     next(error);
   }

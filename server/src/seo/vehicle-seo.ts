@@ -28,6 +28,8 @@ export interface PageSeo {
   /** Server-rendered, crawlable body shown until the SPA mounts. */
   bodyHtml?: string;
   noindex?: boolean;
+  /** An RSS feed the page offers readers: the recalls pages' /recalls.xml. */
+  feed?: { title: string; path: string };
 }
 
 const FUEL_LABEL: Record<string, string> = {

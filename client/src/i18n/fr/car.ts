@@ -1201,5 +1201,6 @@ const fr: Record<string, string> = {
   'Possible defects NHTSA, the U.S. safety regulator, is looking into; an investigation is not a finding, and many end in a recall in Canada too.':
     'Des défauts possibles sur lesquels enquête la NHTSA, l’organisme de sécurité américain; une enquête n’est pas une conclusion, et bien des enquêtes mènent aussi à un rappel au Canada.',
   'Every open investigation': 'Toutes les enquêtes en cours',
+  'Follow new recalls (RSS)': 'Suivre les nouveaux rappels (RSS)',
 };
 export default fr;

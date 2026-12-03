@@ -15,6 +15,7 @@ import statsRoutes from './routes/stats.routes.js';
 import clientErrorRoutes from './routes/client-errors.routes.js';
 import { alertsRouter, cronRouter } from './routes/alerts.routes.js';
 import seoRoutes from './seo/seo.routes.js';
+import feedRoutes from './routes/feeds.routes.js';
 import * as carService from './services/car.service.js';
 import * as billingController from './controllers/billing.controller.js';
 import { resolveDataFile } from './utils/data-paths.js';
@@ -135,6 +136,9 @@ app.get('/api/health', (_req, res) => {
 
 // Unknown /api/* paths get a JSON 404 rather than falling through to the SPA.
 app.use('/api', notFoundHandler);
+
+// Feeds a reader follows (/recalls.xml), before the pages' shells.
+app.use(feedRoutes);
 
 // Server-rendered shells for shareable/indexable pages (vehicle, compare).
 // Inert until the client is built; see seo/seo.routes.ts.

@@ -83,6 +83,9 @@ export function renderShell(template: string, seo: PageSeo): string {
     seo.image ? `<meta property="og:image" content="${escapeHtml(seo.image.url)}" />` : '',
     seo.image ? `<meta property="og:image:alt" content="${escapeHtml(seo.image.alt)}" />` : '',
     seo.image ? `<meta name="twitter:image" content="${escapeHtml(seo.image.url)}" />` : '',
+    seo.feed
+      ? `<link rel="alternate" type="application/rss+xml" title="${escapeHtml(seo.feed.title)}" href="${escapeHtml(seo.feed.path)}" data-ssr />`
+      : '',
     seo.jsonLd
       ? `<script type="application/ld+json" data-ssr>${serializeJsonLd(seo.jsonLd)}</script>`
       : '',
