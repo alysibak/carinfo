@@ -3,6 +3,7 @@ import car from './car';
 import common from './common';
 import legal from './legal';
 import pages from './pages';
+import parts from './parts';
 import search from './search';
 import tools from './tools';
 import vehicles from './vehicles';
@@ -17,6 +18,7 @@ const fr: Record<string, string> = {
   ...pages,
   ...legal,
   ...vehicles,
+  ...parts,
 };
 
 export default fr;

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { applyLocale } from '../i18n';
+import fr from '../i18n/fr';
 import {
   complaintPart,
   recallDate,
@@ -39,6 +41,19 @@ describe('recall wording', () => {
   it('writes dates and NHTSA’s part names for reading', () => {
     expect(recallDate('2021-11-17')).toMatch(/Nov\.? 17, 2021/);
     expect(complaintPart('ELECTRICAL SYSTEM')).toBe('Electrical system');
+  });
+
+  it('names the parts in French, the part and not the car’s seating', () => {
+    applyLocale('fr', fr);
+    try {
+      expect(complaintPart('POWER TRAIN')).toBe('Transmission et rouage d’entraînement');
+      expect(complaintPart('Seats And Restraints')).toBe('Sièges et dispositifs de retenue');
+      expect(complaintPart('SEATS')).toBe('Sièges');
+      // A name without a French entry stays in plain English.
+      expect(complaintPart('WIDGETS')).toBe('Widgets');
+    } finally {
+      applyLocale('en');
+    }
   });
 });
 

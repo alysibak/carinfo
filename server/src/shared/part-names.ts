@@ -30,6 +30,7 @@ const PLAIN: Record<string, string> = {
   'HEATER, AIR CONDITIONER, ANTIFREEZE': 'Heating and air conditioning',
   'HEATER, AIR CONDITIONER, ANTIFREEZE, DEFROSTER': 'Heating and air conditioning',
   LABEL: 'Labels',
+  FIRERELATED: 'Fire risk',
   'OTHER/I AM NOT SURE': 'Other',
   'UNKNOWN OR OTHER': 'Other',
   // Child seats' own parts, from NHTSA's car-seat complaints.

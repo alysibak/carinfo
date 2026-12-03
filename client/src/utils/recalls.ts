@@ -1,5 +1,6 @@
 import { plainPartName } from '@carinfo/shared/part-names';
 import { fmtDate } from '../i18n/format';
+import { t } from '../i18n';
 
 /**
  * A Transport Canada recall notice in its parts. Notices since about 2017 are
@@ -83,6 +84,11 @@ export function recallDate(iso: string): string {
 /**
  * Government part and system names in plain words: NHTSA's "POWER TRAIN" and
  * Transport Canada's "Seats And Restraints" read "Transmission and
- * drivetrain" and "Seats and restraints".
+ * drivetrain" and "Seats and restraints"; in French, from i18n/fr/parts.ts.
  */
-export const complaintPart = plainPartName;
+export function complaintPart(name: string): string {
+  const plain = plainPartName(name);
+  const key = `part:${plain}`;
+  const translated = t(key);
+  return translated === key ? plain : translated;
+}
