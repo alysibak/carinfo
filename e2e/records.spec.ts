@@ -1,0 +1,78 @@
+import { expect, test } from '@playwright/test';
+import { gotoReady } from './load';
+
+/**
+ * The records as a buyer reaches them: search by problem down to a model
+ * year, the latest recalls and a month's, NHTSA's open investigations, and a
+ * model page's verdict on which year to buy.
+ */
+test.describe('Records', () => {
+  test('search by problem ranks model years and opens one', async ({ page }) => {
+    await gotoReady(page, '/problems');
+    await expect(page.getByRole('heading', { level: 1, name: 'Search by problem' })).toBeVisible();
+    await page
+      .getByRole('navigation', { name: 'Problems' })
+      .getByRole('link', { name: /^Transmission and drivetrain/ })
+      .click();
+    await expect(page).toHaveURL(/\/problems\/transmission$/);
+    // The ranking for SUVs, not the one on screen before it arrives.
+    const ranked = page.waitForResponse(
+      (response) =>
+        response.url().includes('/api/problems/transmission') &&
+        response.url().includes('body=suv'),
+    );
+    await page.getByRole('button', { name: 'SUV', exact: true }).click();
+    await expect(page).toHaveURL(/\/problems\/transmission\?body=suv$/);
+    await ranked;
+
+    const ranking = page.getByRole('region', { name: /Most complaints about the transmission/ });
+    const first = ranking.getByRole('listitem').first().getByRole('link').first();
+    await expect(first).toBeVisible({ timeout: 30_000 });
+    const name = (await first.textContent())!.trim();
+    await first.click();
+    await expect(page).toHaveURL(/\/(models|car)\//);
+    // The model year's own page, "2015 Jeep Cherokee", or its one version's.
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      name.split(' ').slice(0, 2).join(' '),
+      { timeout: 30_000 },
+    );
+  });
+
+  test('the latest recalls, then a month of them', async ({ page }) => {
+    await gotoReady(page, '/recalls');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Latest recalls in Canada' }),
+    ).toBeVisible();
+    const recall = page.locator('ol li:has(time)').first();
+    await expect(recall).toBeVisible({ timeout: 30_000 });
+    await expect(recall.getByRole('heading', { level: 3 })).not.toBeEmpty();
+
+    const months = page.getByRole('navigation', { name: 'Months' });
+    const month = months.getByRole('link').nth(1);
+    const href = (await month.getAttribute('href'))!;
+    await month.click();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Recalls in Canada, ');
+    await expect(page.locator('ol li:has(time)').first()).toBeVisible({ timeout: 30_000 });
+  });
+
+  test('the open investigations, by make', async ({ page }) => {
+    await gotoReady(page, '/investigations');
+    const open = page.getByRole('region', { name: 'Open' });
+    await expect(open.getByRole('heading', { level: 3 }).first()).toBeVisible({ timeout: 30_000 });
+    const all = await open.getByRole('heading', { level: 3 }).count();
+    const make = page.getByRole('combobox', { name: 'Make' });
+    const choice = await make.locator('option').nth(1).getAttribute('value');
+    await make.selectOption(choice!);
+    await expect
+      .poll(() => open.getByRole('heading', { level: 3 }).count())
+      .toBeLessThanOrEqual(all);
+  });
+
+  test('a model page says which year to buy', async ({ page }) => {
+    await gotoReady(page, '/models/toyota/rav4');
+    const verdict = page.getByRole('region', { name: 'Which year to buy' });
+    await expect(verdict).toBeVisible({ timeout: 60_000 });
+    await expect(verdict.getByRole('heading', { name: 'Best bets' })).toBeVisible();
+  });
+});

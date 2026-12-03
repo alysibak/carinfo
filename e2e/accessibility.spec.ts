@@ -66,6 +66,10 @@ for (const { name, viewport } of VIEWPORTS) {
         `/models/honda/civic/${modelYear}`,
         `/compare?cars=${a},${b}`,
         '/collection/goldilocks',
+        // The records as feeds, and search by problem.
+        '/recalls',
+        '/investigations',
+        '/problems/transmission?body=suv',
         '/vin',
         '/garage',
         '/account',
