@@ -4,6 +4,7 @@ import SearchBar from '../components/SearchBar';
 import SiteHeader from '../components/SiteHeader';
 import SiteFooter from '../components/SiteFooter';
 import BestSellers from '../components/BestSellers';
+import LatestRecalls from '../components/LatestRecalls';
 import { loadBestSellers } from '../services/bestSellers';
 import FeaturedCluster from '../components/FeaturedCluster';
 import type { BestSellers as BestSellerList } from '../types/car.types';
@@ -221,6 +222,13 @@ export default function Landing() {
         <div className="border-t border-zinc-900 reveal">
           <div className="page-wrap section-y">
             <BestSellers />
+          </div>
+        </div>
+
+        {/* What changed lately: the newest recalls, so the front page is never the same for long. */}
+        <div className="border-t border-zinc-900 reveal">
+          <div className="page-wrap section-y">
+            <LatestRecalls />
           </div>
         </div>
       </main>

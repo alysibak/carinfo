@@ -1196,5 +1196,6 @@ const fr: Record<string, string> = {
   'From Transport Canada’s recall records, under the Open Government Licence – Canada. A recall covers only some vehicles of the years named: check a VIN with the maker or on a car’s page.':
     'D’après les dossiers de rappels de Transports Canada, sous la Licence du gouvernement ouvert – Canada. Un rappel ne vise que certains véhicules des années nommées : vérifiez un NIV auprès du constructeur ou sur la page d’une voiture.',
   'Recall {number}': 'Rappel {number}',
+  'All recalls': 'Tous les rappels',
 };
 export default fr;

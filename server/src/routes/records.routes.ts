@@ -1,10 +1,11 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import { HttpError } from '../middleware/error-handler.js';
 import { CACHE_IMMUTABLE_DATA, dataCache } from '../middleware/cache.js';
-import { investigationFeed, recallFeed } from '../services/record-feeds.service.js';
+import { investigationFeed, latestRecalls, recallFeed } from '../services/record-feeds.service.js';
 
 /**
  * The records as feeds: /api/records/recalls the latest recalls in Canada,
+ * /api/records/recalls/latest?limit=5 the newest few alone (the home page),
  * /api/records/recalls/2026-11 a month's, /api/records/investigations NHTSA's
  * open investigations. The records only change on deploy.
  */
@@ -14,6 +15,15 @@ const cacheData = dataCache(CACHE_IMMUTABLE_DATA);
 router.get('/recalls', cacheData, (_req: Request, res: Response, next: NextFunction) => {
   try {
     res.json({ success: true, data: recallFeed() });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Before /recalls/:month, which would take "latest" for a month.
+router.get('/recalls/latest', cacheData, (req: Request, res: Response, next: NextFunction) => {
+  try {
+    res.json({ success: true, data: latestRecalls(Number(req.query.limit) || undefined) });
   } catch (error) {
     next(error);
   }

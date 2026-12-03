@@ -4,6 +4,7 @@ import type {
   CoveredModel,
   InvestigationFeed,
   RecallFeed,
+  RecallFeedItem,
   RecallMonth,
 } from '../types/records.types.js';
 
@@ -134,6 +135,13 @@ export function recallFeed(month?: string): RecallFeed | null {
     months: recallMonths(),
     ...(asOf ? { asOf } : {}),
   };
+}
+
+/** The newest recalls on their own, each with its first few models: the home page's list. */
+export function latestRecalls(limit = 5, models = 3): RecallFeedItem[] {
+  return allCanadianRecalls()
+    .slice(0, Math.min(Math.max(1, limit), 12))
+    .map(({ lines, ...recall }) => ({ ...recall, ...coveredModels(lines, models) }));
 }
 
 /**

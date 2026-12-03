@@ -1,5 +1,5 @@
 import type { ProblemAreaSummary, ProblemRanking } from '@carinfo/types/problems.types';
-import type { InvestigationFeed, RecallFeed } from '@carinfo/types/records.types';
+import type { InvestigationFeed, RecallFeed, RecallFeedItem } from '@carinfo/types/records.types';
 import { API_BASE_URL, API_TIMEOUT_MS, createApiClient, type RequestOptions } from './http';
 
 /**
@@ -38,4 +38,12 @@ export async function getRecallFeed(month?: string, options?: RequestOptions): P
 /** NHTSA's open investigations, and those closed in the last year. */
 export async function getInvestigationFeed(options?: RequestOptions): Promise<InvestigationFeed> {
   return api.get('/records/investigations', options);
+}
+
+/** The newest few recalls alone, each with its first models: the home page's list. */
+export async function getLatestRecalls(
+  limit: number,
+  options?: RequestOptions,
+): Promise<RecallFeedItem[]> {
+  return api.get(`/records/recalls/latest?limit=${limit}`, options);
 }

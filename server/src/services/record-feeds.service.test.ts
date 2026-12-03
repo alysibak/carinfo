@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { coveredModels, investigationFeed, recallFeed, yearRuns } from './record-feeds.service.js';
+import {
+  coveredModels,
+  investigationFeed,
+  latestRecalls,
+  recallFeed,
+  yearRuns,
+} from './record-feeds.service.js';
 
 describe('record feeds', () => {
   it('writes consecutive years as runs', () => {
@@ -45,6 +51,18 @@ describe('record feeds', () => {
     expect(feed.recalls[0].models.length).toBeGreaterThan(0);
     expect(feed.months[0].month).toBe(feed.recalls[0].date.slice(0, 7));
     expect(feed.months.every((m, i) => i === 0 || m.month < feed.months[i - 1].month)).toBe(true);
+  });
+
+  it('gives the newest few recalls alone, each with its first models', () => {
+    const latest = latestRecalls(3, 2);
+    expect(latest).toHaveLength(3);
+    expect(latest.map((r) => r.number)).toEqual(
+      recallFeed()!
+        .recalls.slice(0, 3)
+        .map((r) => r.number),
+    );
+    expect(latest.every((r) => r.models.length <= 2)).toBe(true);
+    expect(latestRecalls(500)).toHaveLength(12);
   });
 
   it('lists a month’s recalls, and nothing for a month without any', () => {
