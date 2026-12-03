@@ -121,21 +121,7 @@ export function isAboutTheCar(record: Pick<NhtsaInvestigation, 'kind' | 'subject
   return record.kind !== 'AQ' || !NOT_ABOUT_THE_CAR.test(record.subject);
 }
 
-/**
- * NHTSA's file leaves some investigations without a closing date for
- * decades: one opened in 1999 into a lift gate still reads open. One opened
- * more than this long ago is not counted as open now; the Takata inflator
- * investigations, opened in 2015 and 2021, still are.
- */
-const STILL_OPEN_YEARS = 15;
-
-/** Open by NHTSA's record, and opened recently enough for that to mean it. */
-export function stillOpen(
-  record: Pick<NhtsaInvestigation, 'opened' | 'closed'>,
-  now = new Date(),
-): boolean {
-  return !record.closed && Number(record.opened.slice(0, 4)) > now.getFullYear() - STILL_OPEN_YEARS;
-}
+export { stillOpen } from '../shared/investigation-status.js';
 
 /** NHTSA's investigations covering a model line and year, newest first; none where none are on file. */
 export function investigationsFor(line: string, year: number): NhtsaInvestigation[] {

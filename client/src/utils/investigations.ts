@@ -1,4 +1,5 @@
 import type { NhtsaInvestigation } from '../types/car.types';
+import { stillOpen } from '@carinfo/shared/investigation-status';
 import { msg, t } from '../i18n';
 import { complaintPart } from './recalls';
 
@@ -29,6 +30,6 @@ export function investigationPart(component: string): string {
 /** The open ones first, then newest. */
 export function openFirst(list: NhtsaInvestigation[]): NhtsaInvestigation[] {
   return [...list].sort(
-    (a, b) => Number(!!a.closed) - Number(!!b.closed) || b.opened.localeCompare(a.opened),
+    (a, b) => Number(!stillOpen(a)) - Number(!stillOpen(b)) || b.opened.localeCompare(a.opened),
   );
 }

@@ -1,4 +1,5 @@
 import type { FuelType, NhtsaInvestigation } from '../types/car.types';
+import { stillOpen } from '@carinfo/shared/investigation-status';
 import { splitInvestigations } from '@carinfo/shared/recall-scope';
 import {
   investigationKind,
@@ -21,7 +22,7 @@ function InvestigationItem({ inv, forOther }: { inv: NhtsaInvestigation; forOthe
     <RecordRow
       title={investigationPart(inv.component)}
       flag={
-        !inv.closed ? (
+        stillOpen(inv) ? (
           <span className={forOther ? 'text-zinc-400 font-normal' : 'text-amber-300 font-normal'}>
             {t(' · open')}
           </span>
@@ -63,7 +64,7 @@ export default function Investigations({
   car: { fuelType: FuelType; mildHybrid?: boolean };
 }) {
   const { applies, other } = splitInvestigations(investigations, car);
-  const open = applies.filter((inv) => !inv.closed).length;
+  const open = applies.filter((inv) => stillOpen(inv)).length;
   if (applies.length === 0 && other.length === 0) return null;
   return (
     <div className="min-w-0 md:col-span-2">

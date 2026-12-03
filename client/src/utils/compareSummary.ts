@@ -1,4 +1,5 @@
 import type { CarDashboard, CarSpecs } from '../types/car.types';
+import { stillOpen } from '@carinfo/shared/investigation-status';
 import { t } from '../i18n';
 import { efficiencyOf, rangeKm } from './efficiency';
 import { displayModelLabel } from './trimLabel';
@@ -289,7 +290,7 @@ export function summarizeComparison(pairs: ComparePair[]): CompareLine[] {
       splitInvestigations(dashboard.investigations, {
         fuelType: car.engine.fuelType,
         mildHybrid: car.engine.mildHybrid,
-      }).applies.some((inv) => !inv.closed)
+      }).applies.some((inv) => stillOpen(inv))
         ? t('an NHTSA investigation still open')
         : null,
     ].filter((w): w is string => !!w);

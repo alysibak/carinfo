@@ -1,4 +1,5 @@
 import type { CarDashboard } from '../types/car.types';
+import { stillOpen } from '@carinfo/shared/investigation-status';
 import { complaintPart, recallDate } from './recalls';
 import { powertrainNames, splitInvestigations, splitRecalls } from '@carinfo/shared/recall-scope';
 import { investigationPart, investigationText } from './investigations';
@@ -151,7 +152,7 @@ export function beforeYouBuy(dashboard: CarDashboard): BeforeYouBuyItem[] {
   const open = splitInvestigations(investigations ?? [], {
     fuelType: car.engine.fuelType,
     mildHybrid: car.engine.mildHybrid,
-  }).applies.find((inv) => !inv.closed);
+  }).applies.find((inv) => stillOpen(inv));
   if (open) {
     const part = namedPart(open.component);
     const subject = investigationText(open.subject).replace(/\.$/, '');

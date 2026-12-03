@@ -1,4 +1,5 @@
 import { theftSentence } from '@carinfo/shared/theft';
+import { stillOpen } from '@carinfo/shared/investigation-status';
 import type { CarDashboard } from '../types/car.types';
 import { efficiencyOf } from './efficiency';
 import {
@@ -136,7 +137,7 @@ export function checklistSections(dashboard: CarDashboard): ChecklistSection[] {
       fuelType: car.engine.fuelType,
       mildHybrid: car.engine.mildHybrid,
     }).applies,
-  ).filter((inv) => !inv.closed);
+  ).filter((inv) => stillOpen(inv));
   if (open.length) {
     sections.push({
       id: 'investigations',
