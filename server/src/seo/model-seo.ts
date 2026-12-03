@@ -6,6 +6,7 @@ import { absoluteUrl } from './site.js';
 import { COMMONS_FILE } from '../utils/car-photos.js';
 import type { PageSeo } from './vehicle-seo.js';
 import { theftSentence } from '../shared/theft.js';
+import { yearRunsText } from '../shared/year-runs.js';
 import { plainPartName } from '../shared/part-names.js';
 import { displayModelLabel } from '../shared/vehicle-labels.js';
 
@@ -156,6 +157,35 @@ function verdictSentence(overview: ModelOverview): string {
     .join(' ');
 }
 
+const INVESTIGATION_KINDS: Record<string, string> = {
+  PE: 'Preliminary evaluation',
+  EA: 'Engineering analysis',
+  RQ: 'Recall query',
+  DP: 'Defect petition',
+  RP: 'Recall petition',
+  AQ: 'Audit query',
+};
+
+/** As ModelPage lists them: what NHTSA is looking into now, and in which of the model's years. */
+function investigationsHtml(overview: ModelOverview): string {
+  const open = overview.investigations ?? [];
+  if (!open.length) return '';
+  const items = open
+    .map((record) => {
+      const subject = /[a-z]/.test(record.subject) ? record.subject : plainPartName(record.subject);
+      return (
+        `<li>${escapeHtml(yearRunsText(record.years))}: ${escapeHtml(subject)} ` +
+        `(${escapeHtml(INVESTIGATION_KINDS[record.kind] ?? 'Investigation')} ${escapeHtml(record.id)}, ` +
+        `opened ${escapeHtml(record.opened)})</li>`
+      );
+    })
+    .join('');
+  return (
+    `<h2>Under investigation now</h2><p>Possible defects NHTSA, the U.S. safety regulator, is looking into; an investigation is not a finding.</p>` +
+    `<ul>${items}</ul><p><a href="/investigations">Every open investigation</a></p>`
+  );
+}
+
 function modelSummaryHtml(
   overview: ModelOverview,
   name: string,
@@ -212,6 +242,7 @@ function modelSummaryHtml(
     `<p>${escapeHtml(`${years}, ${overview.years.length} model years on file${overview.onSale ? ', on sale' : ''}.`)} ` +
     `Each year's span or best across its versions: EPA ratings and NHTSA stars; Transport Canada's recalls and NHTSA's owner complaints for the model year, not adjusted for sales.</p>` +
     verdictHtml(overview, name) +
+    investigationsHtml(overview) +
     theft +
     sections +
     rivals +

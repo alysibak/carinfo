@@ -728,6 +728,20 @@ export interface ModelOverview {
   rivals: Array<{ make: string; name: string; path: string }>;
   /** Its place on Équité's list of Canada's most stolen vehicles, where it is on it. */
   theft?: TheftRank;
+  /**
+   * NHTSA's investigations still open into any of its years, newest first,
+   * with the years each covers; absent where none are.
+   */
+  investigations?: OpenModelInvestigation[];
+}
+
+/** One of NHTSA's open investigations into a model: what, since when, which of its years. */
+export interface OpenModelInvestigation extends Pick<
+  NhtsaInvestigation,
+  'id' | 'kind' | 'opened' | 'component' | 'subject'
+> {
+  /** The model's years it covers, as runs: [[2024, 2026]]. */
+  years: Array<[number, number]>;
 }
 
 /**

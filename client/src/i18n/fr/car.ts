@@ -1197,5 +1197,9 @@ const fr: Record<string, string> = {
     'D’après les dossiers de rappels de Transports Canada, sous la Licence du gouvernement ouvert – Canada. Un rappel ne vise que certains véhicules des années nommées : vérifiez un NIV auprès du constructeur ou sur la page d’une voiture.',
   'Recall {number}': 'Rappel {number}',
   'All recalls': 'Tous les rappels',
+  'Under investigation now': 'Sous enquête en ce moment',
+  'Possible defects NHTSA, the U.S. safety regulator, is looking into; an investigation is not a finding, and many end in a recall in Canada too.':
+    'Des défauts possibles sur lesquels enquête la NHTSA, l’organisme de sécurité américain; une enquête n’est pas une conclusion, et bien des enquêtes mènent aussi à un rappel au Canada.',
+  'Every open investigation': 'Toutes les enquêtes en cours',
 };
 export default fr;

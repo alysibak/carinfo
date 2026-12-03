@@ -15,6 +15,8 @@ import type {
   MakeIndexEntry,
   MakeModel,
   MakeOverview,
+  NhtsaInvestigation,
+  OpenModelInvestigation,
 } from '../types/car.types.js';
 import { readFileSync } from 'fs';
 import { computeEvScore } from '../utils/ev-scoring.js';
@@ -58,7 +60,13 @@ import { competitiveSets } from '../utils/competitive-sets.js';
 import { isLuxuryBrand } from '../utils/vehicle-taxonomy.js';
 import { findSimilarCars, sameModelLine } from '../utils/similar-vehicles.js';
 import { Speller } from '../utils/spelling.js';
-import { canadianRecallsFor, complaintsFor } from './safety-records.service.js';
+import {
+  canadianRecallsFor,
+  complaintsFor,
+  investigationsFor,
+  stillOpen,
+} from './safety-records.service.js';
+import { yearRuns } from '../shared/year-runs.js';
 import { splitRecalls } from '../shared/recall-scope.js';
 import { govModelIndex } from '../utils/gov-models.js';
 import { MOST_STOLEN, theftRankOf } from '../config/most-stolen.js';
@@ -1988,6 +1996,10 @@ export function getModelOverview(makeSlug: string, modelSlug: string): ModelOver
       base);
 
   const theft = theftRankOf(family.key);
+  const investigations = openInvestigationsOf(
+    family.key,
+    years.map((row) => row.year),
+  );
   const rivals: ModelOverview['rivals'] = [];
   const seen = new Set([family.key]);
   for (const rival of findSimilarCars(base, cachedCars, 24)) {
@@ -2012,7 +2024,31 @@ export function getModelOverview(makeSlug: string, modelSlug: string): ModelOver
     generations,
     rivals,
     ...(theft ? { theft } : {}),
+    ...(investigations.length ? { investigations } : {}),
   };
+}
+
+/** NHTSA's investigations still open into any of a model's years, newest first, with the years each covers. */
+function openInvestigationsOf(line: string, years: number[]): OpenModelInvestigation[] {
+  const open = new Map<string, { record: NhtsaInvestigation; years: number[] }>();
+  for (const year of years) {
+    for (const record of investigationsFor(line, year)) {
+      if (!stillOpen(record)) continue;
+      const entry = open.get(record.id);
+      if (entry) entry.years.push(year);
+      else open.set(record.id, { record, years: [year] });
+    }
+  }
+  return [...open.values()]
+    .sort((a, b) => b.record.opened.localeCompare(a.record.opened))
+    .map(({ record, years: covered }) => ({
+      id: record.id,
+      kind: record.kind,
+      opened: record.opened,
+      component: record.component,
+      subject: record.subject,
+      years: yearRuns(covered),
+    }));
 }
 
 /**

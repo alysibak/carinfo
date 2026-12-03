@@ -29,6 +29,7 @@ import { t, tp } from '../i18n';
 import Breadcrumbs from '../components/Breadcrumbs';
 import { rich } from '../i18n/rich';
 import YearVerdict from '../components/YearVerdict';
+import ModelInvestigations from '../components/ModelInvestigations';
 
 type Status = 'loading' | 'ready' | 'missing' | 'error';
 
@@ -390,6 +391,8 @@ export default function ModelPage() {
         {/* Which year to buy, first: the question the page answers. Full width,
             above the years' chart it is read from. */}
         <YearVerdict overview={overview} className="mb-8" />
+        {/* Then what NHTSA is looking into now, and in which of its years. */}
+        <ModelInvestigations overview={overview} className="mb-8" />
         {overview.years.filter((row) => row.complaints != null || row.recalls != null).length >=
           3 && <ModelYearChart years={overview.years} name={name!} modelPath={overview.path} />}
 

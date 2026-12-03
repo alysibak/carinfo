@@ -1,5 +1,13 @@
 import { familyYearPath, modelFamilyYears, type ModelFamilyYear } from './car.service.js';
-import { allCanadianRecalls, allInvestigations, recordDates } from './safety-records.service.js';
+import {
+  allCanadianRecalls,
+  allInvestigations,
+  recordDates,
+  stillOpen,
+} from './safety-records.service.js';
+import { yearRuns } from '../shared/year-runs.js';
+
+export { yearRuns };
 import type {
   CoveredModel,
   InvestigationFeed,
@@ -43,18 +51,6 @@ function siteModels() {
   }
   lookup = { source: entries, models, yearPaths };
   return lookup;
-}
-
-/** Consecutive years as runs: 2003, 2004, 2005, 2008 → [[2003, 2005], [2008, 2008]]. */
-export function yearRuns(years: number[]): Array<[number, number]> {
-  const sorted = [...new Set(years)].sort((a, b) => a - b);
-  const runs: Array<[number, number]> = [];
-  for (const year of sorted) {
-    const last = runs[runs.length - 1];
-    if (last && year === last[1] + 1) last[1] = year;
-    else runs.push([year, year]);
-  }
-  return runs;
 }
 
 /** "toyota|land cruiser" → Toyota, Land Cruiser: where the site has no page for the line. */
@@ -159,7 +155,7 @@ export function investigationFeed(now = new Date()): InvestigationFeed {
   });
   const asOf = recordDates().investigations;
   return {
-    open: all.filter((record) => !record.closed).map(item),
+    open: all.filter((record) => stillOpen(record, now)).map(item),
     closed: all
       .filter((record) => record.closed && record.closed >= since)
       .sort((a, b) => b.closed!.localeCompare(a.closed!))

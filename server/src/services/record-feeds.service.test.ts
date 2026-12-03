@@ -80,8 +80,38 @@ describe('record feeds', () => {
     const feed = investigationFeed(now);
     expect(feed.open.length).toBeGreaterThan(0);
     expect(feed.open.every((record) => !record.closed && record.models.length > 0)).toBe(true);
+    // Left open in NHTSA's file for decades: not counted as open now.
+    expect(feed.open.every((record) => record.opened >= '2012')).toBe(true);
     expect(feed.closed.every((record) => record.closed! >= '2025-12-03')).toBe(true);
     // Audits of a rental fleet's paperwork are not about the car.
     expect([...feed.open, ...feed.closed].some((r) => /rental/i.test(r.subject))).toBe(false);
+  });
+});
+
+describe('open investigations on model pages', () => {
+  it('lists those still open, newest first, within the model’s own years', async () => {
+    const { getModelOverview } = await import('./car.service.js');
+    const cutoff = String(new Date().getFullYear() - 15);
+    let seen = 0;
+    for (const [make, model] of [
+      ['acura', 'mdx'],
+      ['honda', 'civic'],
+      ['ford', 'explorer'],
+      ['toyota', 'rav4'],
+    ]) {
+      const page = getModelOverview(make, model)!;
+      const list = page.investigations ?? [];
+      seen += list.length;
+      for (const [i, record] of list.entries()) {
+        expect(record.opened.slice(0, 4) > cutoff).toBe(true);
+        if (i > 0) expect(record.opened <= list[i - 1].opened).toBe(true);
+        for (const [from, to] of record.years) {
+          expect(from).toBeGreaterThanOrEqual(page.first);
+          expect(to).toBeLessThanOrEqual(page.last);
+          expect(from).toBeLessThanOrEqual(to);
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
   });
 });
