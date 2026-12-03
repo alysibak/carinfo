@@ -1,0 +1,40 @@
+import { Router, type NextFunction, type Request, type Response } from 'express';
+import { HttpError } from '../middleware/error-handler.js';
+import { CACHE_IMMUTABLE_DATA, dataCache } from '../middleware/cache.js';
+import { investigationFeed, recallFeed } from '../services/record-feeds.service.js';
+
+/**
+ * The records as feeds: /api/records/recalls the latest recalls in Canada,
+ * /api/records/recalls/2026-11 a month's, /api/records/investigations NHTSA's
+ * open investigations. The records only change on deploy.
+ */
+const router = Router();
+const cacheData = dataCache(CACHE_IMMUTABLE_DATA);
+
+router.get('/recalls', cacheData, (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    res.json({ success: true, data: recallFeed() });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get('/recalls/:month', cacheData, (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const feed = recallFeed(req.params.month);
+    if (!feed) throw new HttpError(404, 'No recalls on file for that month');
+    res.json({ success: true, data: feed });
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.get('/investigations', cacheData, (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    res.json({ success: true, data: investigationFeed() });
+  } catch (error) {
+    next(error);
+  }
+});
+
+export default router;

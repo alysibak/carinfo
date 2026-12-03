@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest';
+import { coveredModels, investigationFeed, recallFeed, yearRuns } from './record-feeds.service.js';
+
+describe('record feeds', () => {
+  it('writes consecutive years as runs', () => {
+    expect(yearRuns([2008, 2003, 2004, 2005, 2004])).toEqual([
+      [2003, 2005],
+      [2008, 2008],
+    ]);
+    expect(yearRuns([])).toEqual([]);
+  });
+
+  it('names the models a record covers, each to its page, the rest counted', () => {
+    const { models, moreModels } = coveredModels([
+      'toyota|rav4|2019',
+      'toyota|corolla|2004',
+      'toyota|corolla|2003',
+      'nobody|flying carpet|2001',
+    ]);
+    expect(moreModels).toBe(0);
+    expect(models.map((m) => `${m.make} ${m.name}`)).toEqual([
+      'Nobody Flying Carpet',
+      'Toyota Corolla',
+      'Toyota RAV4',
+    ]);
+    const corolla = models.find((m) => m.name === 'Corolla')!;
+    expect(corolla.years).toEqual([[2003, 2004]]);
+    expect(corolla.path).toBe('/models/toyota/corolla');
+    // One year: that year's page.
+    expect(models.find((m) => m.name === 'RAV4')!.path).toMatch(
+      /^\/models\/toyota\/rav4\/2019$|^\/car\//,
+    );
+    // No page on the site: named, not linked.
+    expect(models[0].path).toBeUndefined();
+    expect(coveredModels(['toyota|rav4|2019', 'toyota|corolla|2004'], 1).moreModels).toBe(1);
+  });
+
+  it('lists the latest recalls newest first, with every month on file', () => {
+    const feed = recallFeed()!;
+    expect(feed.month).toBeUndefined();
+    expect(feed.recalls.length).toBeGreaterThan(10);
+    for (let i = 1; i < feed.recalls.length; i++) {
+      expect(feed.recalls[i].date <= feed.recalls[i - 1].date).toBe(true);
+    }
+    expect(feed.recalls[0].models.length).toBeGreaterThan(0);
+    expect(feed.months[0].month).toBe(feed.recalls[0].date.slice(0, 7));
+    expect(feed.months.every((m, i) => i === 0 || m.month < feed.months[i - 1].month)).toBe(true);
+  });
+
+  it('lists a month’s recalls, and nothing for a month without any', () => {
+    const october = recallFeed('2026-10')!;
+    expect(october.month).toBe('2026-10');
+    expect(october.recalls.length).toBe(october.months.find((m) => m.month === '2026-10')!.count);
+    expect(october.recalls.every((r) => r.date.startsWith('2026-10'))).toBe(true);
+    expect(recallFeed('2026-13')).toBeNull();
+    expect(recallFeed('1980-01')).toBeNull();
+    expect(recallFeed('../etc')).toBeNull();
+  });
+
+  it('lists the open investigations, and those closed in the last year', () => {
+    const now = new Date('2026-12-03T12:00:00Z');
+    const feed = investigationFeed(now);
+    expect(feed.open.length).toBeGreaterThan(0);
+    expect(feed.open.every((record) => !record.closed && record.models.length > 0)).toBe(true);
+    expect(feed.closed.every((record) => record.closed! >= '2025-12-03')).toBe(true);
+    // Audits of a rental fleet's paperwork are not about the car.
+    expect([...feed.open, ...feed.closed].some((r) => /rental/i.test(r.subject))).toBe(false);
+  });
+});

@@ -9,6 +9,8 @@ import { vsSeo } from './vs-seo.js';
 import { makeIndexSeo, makeSeo } from './make-seo.js';
 import { problemSeo, problemsIndexSeo } from './problems-seo.js';
 import { problemAreas, problemRanking } from '../services/problems.service.js';
+import { investigationsSeo, recallsSeo } from './records-seo.js';
+import { investigationFeed, recallFeed } from '../services/record-feeds.service.js';
 import * as vehicles from '../services/vehicles.service.js';
 import { isVehicleKind } from '../shared/vehicle-kinds.js';
 import {
@@ -192,6 +194,31 @@ router.get('/problems/:area', (req, res) => {
     return;
   }
   send(req, res, problemSeo(ranking, body));
+});
+
+/** A records page that isn't on file: said so, and kept out of the index. */
+const notFound = (path: string, description: string): PageSeo => ({
+  title: 'Not found',
+  description,
+  canonicalPath: path,
+  ogType: 'website',
+  noindex: true,
+});
+
+router.get('/recalls', (req, res) => {
+  const feed = recallFeed();
+  if (feed) send(req, res, recallsSeo(feed));
+  else send(req, res, notFound(req.path, 'No recalls on file.'), 404);
+});
+
+router.get('/recalls/:month', (req, res) => {
+  const feed = recallFeed(req.params.month);
+  if (feed) send(req, res, recallsSeo(feed));
+  else send(req, res, notFound(req.path, 'No recalls on file for that month.'), 404);
+});
+
+router.get('/investigations', (req, res) => {
+  send(req, res, investigationsSeo(investigationFeed()));
 });
 
 router.get('/makes', (req, res) => {

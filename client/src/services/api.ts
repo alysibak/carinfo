@@ -1,4 +1,3 @@
-import type { ProblemAreaSummary, ProblemRanking } from '@carinfo/types/problems.types';
 import type {
   BestSellers,
   Matchup,
@@ -85,24 +84,6 @@ export async function getModelYearOverview(
 /**
  * Canada's best sellers, each with its model's newest year on file.
  */
-/** The problem areas owners complain of, each with its count across every model year. */
-export async function getProblemAreas(options?: RequestOptions): Promise<ProblemAreaSummary[]> {
-  return api.get('/problems', options);
-}
-
-/** The model years owners complained of most about one problem area. */
-export async function getProblemRanking(
-  area: string,
-  filters: { body?: string; from?: number },
-  options?: RequestOptions,
-): Promise<ProblemRanking> {
-  const params = new URLSearchParams();
-  if (filters.body) params.set('body', filters.body);
-  if (filters.from) params.set('from', String(filters.from));
-  const query = params.toString();
-  return api.get(`/problems/${encodeURIComponent(area)}${query ? `?${query}` : ''}`, options);
-}
-
 export async function getBestSellers(options?: RequestOptions): Promise<BestSellers> {
   return api.get('/cars/popular', options);
 }

@@ -2,10 +2,10 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Problems from './Problems';
-import * as api from '../services/api';
+import * as api from '../services/recordsApi';
 import type { ProblemRanking } from '@carinfo/types/problems.types';
 
-vi.mock('../services/api', () => ({
+vi.mock('../services/recordsApi', () => ({
   getProblemAreas: vi.fn(),
   getProblemRanking: vi.fn(),
 }));

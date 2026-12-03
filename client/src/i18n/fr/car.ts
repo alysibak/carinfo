@@ -1149,5 +1149,52 @@ const fr: Record<string, string> = {
   None: 'Aucune',
   'Each year’s owner complaints to NHTSA and recalls in Canada against the model’s {count} other years weighed, not other models; not adjusted for how many of each year were sold.':
     'Les plaintes des propriétaires à la NHTSA et les rappels au Canada de chaque année, comparés aux {count} autres années du modèle, pas à d’autres modèles; sans tenir compte du nombre vendu chaque année.',
+  'and {count} more model': 'et {count} autre modèle',
+  'and {count} more models': 'et {count} autres modèles',
+  'Latest recalls': 'Derniers rappels',
+  'Open investigations': 'Enquêtes en cours',
+  'Latest recalls in Canada': 'Derniers rappels au Canada',
+  'Each new recall and the models it covers, month by month':
+    'Chaque nouveau rappel et les modèles visés, mois par mois',
+  'The possible defects NHTSA is looking into now':
+    'Les défauts possibles sur lesquels la NHTSA enquête en ce moment',
+  'Someone asked NHTSA to look into a possible defect; it decides whether to open an investigation.':
+    'Quelqu’un a demandé à la NHTSA d’examiner un défaut possible; elle décide s’il faut ouvrir une enquête.',
+  'The first look: the complaints, and what the maker says about them.':
+    'Le premier examen : les plaintes, et ce qu’en dit le constructeur.',
+  'A closer look, with tests: it ends in a recall or is closed.':
+    'Un examen plus poussé, avec des essais : il se termine par un rappel ou est clos.',
+  'Whether a recall fixed the problem, or covered every vehicle it should have.':
+    'Si un rappel a réglé le problème, ou visé tous les véhicules qu’il aurait dû viser.',
+  'opened {date}': 'ouverte le {date}',
+  'What NHTSA says': 'Ce qu’en dit la NHTSA',
+  'The possible defects NHTSA is looking into, newest first, with the models they cover, and those closed in the last year with the recalls they led to.':
+    'Les défauts possibles sur lesquels la NHTSA enquête, les plus récents d’abord, avec les modèles visés, et ceux clos dans la dernière année avec les rappels qui ont suivi.',
+  'The possible defects NHTSA, the U.S. safety regulator, is looking into. Most cars sold here are sold there too, and many investigations end in a recall in Canada as well. An investigation is not a finding.':
+    'Les défauts possibles sur lesquels enquête la NHTSA, l’organisme de sécurité américain. La plupart des voitures vendues ici le sont aussi là-bas, et bien des enquêtes mènent aussi à un rappel au Canada. Une enquête n’est pas une conclusion.',
+  'Could not load the investigations. Try again.': 'Impossible de charger les enquêtes. Réessayez.',
+  'What the steps mean': 'Ce que veulent dire les étapes',
+  Open: 'En cours',
+  'None open for this make.': 'Aucune en cours pour cette marque.',
+  'Closed in the last year': 'Closes dans la dernière année',
+  'From NHTSA’s investigation records. Its audits of dealers’ and rental fleets’ paperwork are left out.':
+    'D’après les dossiers d’enquête de la NHTSA. Ses vérifications des documents des concessionnaires et des loueurs sont exclues.',
+  'Records as of {date}.': 'Dossiers à jour au {date}.',
+  '{count} in Canada': '{count} au Canada',
+  'Recalls in Canada, {month}': 'Rappels au Canada, {month}',
+  'Every recall Transport Canada issues for the cars on CarInfo, newest first, with the models and years it covers.':
+    'Chaque rappel émis par Transports Canada pour les voitures de CarInfo, le plus récent d’abord, avec les modèles et les années visés.',
+  Months: 'Mois',
+  Latest: 'Les plus récents',
+  'Earlier months': 'Mois précédents',
+  'Choose a month': 'Choisir un mois',
+  'No recalls on file for that month.': 'Aucun rappel au dossier pour ce mois.',
+  'See the latest': 'Voir les plus récents',
+  'Could not load the recalls. Try again.': 'Impossible de charger les rappels. Réessayez.',
+  '{count} shown': '{count} affichés',
+  'Other months': 'Autres mois',
+  'From Transport Canada’s recall records, under the Open Government Licence – Canada. A recall covers only some vehicles of the years named: check a VIN with the maker or on a car’s page.':
+    'D’après les dossiers de rappels de Transports Canada, sous la Licence du gouvernement ouvert – Canada. Un rappel ne vise que certains véhicules des années nommées : vérifiez un NIV auprès du constructeur ou sur la page d’une voiture.',
+  'Recall {number}': 'Rappel {number}',
 };
 export default fr;

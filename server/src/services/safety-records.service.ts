@@ -129,6 +129,52 @@ export function investigationsFor(line: string, year: number): NhtsaInvestigatio
     .filter(isAboutTheCar);
 }
 
+/** The line-years each record covers, from a file's byLine: "2026556" → ["toyota|corolla|2005", …]. */
+function linesByRecord(byLine: Record<string, string[]>): Map<string, string[]> {
+  const lines = new Map<string, string[]>();
+  for (const [key, ids] of Object.entries(byLine)) {
+    for (const id of ids) {
+      const list = lines.get(id);
+      if (list) list.push(key);
+      else lines.set(id, [key]);
+    }
+  }
+  return lines;
+}
+
+let recallList: Array<CanadianRecall & { lines: string[] }> | undefined;
+
+/**
+ * Every Transport Canada recall on file, newest first, with the model
+ * line-years it covers ("toyota|corolla|2005"): the latest recalls page.
+ */
+export function allCanadianRecalls(): Array<CanadianRecall & { lines: string[] }> {
+  if (recallList) return recallList;
+  const file = recalls();
+  const lines = linesByRecord(file?.byLine ?? {});
+  recallList = Object.entries(file?.recalls ?? {})
+    .map(([number, recall]) => ({ number, ...recall, lines: lines.get(number) ?? [] }))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.number.localeCompare(a.number));
+  return recallList;
+}
+
+let investigationList: Array<NhtsaInvestigation & { lines: string[] }> | undefined;
+
+/**
+ * NHTSA's investigations on file that are about the cars (not a dealer's or
+ * a rental fleet's paperwork), newest first, with the line-years each covers.
+ */
+export function allInvestigations(): Array<NhtsaInvestigation & { lines: string[] }> {
+  if (investigationList) return investigationList;
+  const file = investigationRecords();
+  const lines = linesByRecord(file?.byLine ?? {});
+  investigationList = Object.entries(file?.investigations ?? {})
+    .map(([id, record]) => ({ id, ...record, lines: lines.get(id) ?? [] }))
+    .filter((record) => record.lines.length > 0 && isAboutTheCar(record))
+    .sort((a, b) => b.opened.localeCompare(a.opened) || b.id.localeCompare(a.id));
+  return investigationList;
+}
+
 function bulletinRecords(): BulletinFile | null {
   if (bulletinFile === undefined) bulletinFile = load<BulletinFile>('bulletins.json');
   return bulletinFile;

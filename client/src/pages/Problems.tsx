@@ -1,11 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import * as api from '../services/api';
+import * as api from '../services/recordsApi';
 import type { ProblemAreaSummary, ProblemRanking } from '@carinfo/types/problems.types';
 import { PROBLEM_AREAS, problemArea } from '@carinfo/shared/problem-areas';
 import { BODY_TYPES } from '../config/browseTaxonomy';
 import { PageHeader } from '../components/PageHeader';
 import { usePageMeta } from '../utils/pageMeta';
+import { SWIPE_ROW, useChosenInView } from '../utils/swipeRow';
 import { msg, t } from '../i18n';
 import { fmtNumber } from '../i18n/format';
 
@@ -44,24 +45,6 @@ const BODIES = [
   'convertible',
   'van',
 ];
-
-/** On a phone, a row of choices is one line that swipes; wider, it wraps. */
-const SWIPE_ROW =
-  '-mx-4 px-4 sm:mx-0 sm:px-0 flex sm:flex-wrap gap-2 overflow-x-auto sm:overflow-visible scrollbar-none overscroll-x-contain';
-
-/** Brings a swiping row's chosen chip into view: "Seats and seat belts" sits at the far end. */
-function useChosenInView(ref: RefObject<HTMLElement | null>, chosen: string) {
-  useLayoutEffect(() => {
-    const row = ref.current;
-    const chip = row?.querySelector<HTMLElement>('[aria-current="page"], [aria-pressed="true"]');
-    if (!row || !chip) return;
-    const rowBox = row.getBoundingClientRect();
-    const box = chip.getBoundingClientRect();
-    if (box.left < rowBox.left || box.right > rowBox.right) {
-      row.scrollLeft += box.left - rowBox.left - 16;
-    }
-  }, [ref, chosen]);
-}
 
 /**
  * Search by problem: pick what owners complain of (the transmission, the

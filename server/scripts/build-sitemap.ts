@@ -34,6 +34,7 @@ import { absolutizeShareImage } from '../src/seo/html-shell.js';
 import { COLLECTIONS } from '../src/shared/collections.js';
 import { vehicleSitemapPages } from '../src/services/vehicles.service.js';
 import { PROBLEM_AREAS } from '../src/shared/problem-areas.js';
+import { recallMonths } from '../src/services/record-feeds.service.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const DIST = resolve(here, '..', '..', 'client', 'dist');
@@ -55,6 +56,8 @@ if (!origin) {
 }
 
 const { lastUpdated } = getStatistics();
+/** A month's recalls page changes while recalls for it still come in: the last few months. */
+const RECENT_MONTH = new Date(Date.now() - 92 * 86_400_000).toISOString().slice(0, 7);
 
 const pages: SitemapEntry[] = [
   { path: '/', changefreq: 'weekly', priority: 1.0 },
@@ -66,6 +69,14 @@ const pages: SitemapEntry[] = [
     changefreq: 'weekly',
     priority: 0.6,
   })),
+  // The records as feeds: the latest recalls, every month's, the open investigations.
+  { path: '/recalls', changefreq: 'weekly', priority: 0.7 },
+  ...recallMonths().map(({ month }): SitemapEntry => ({
+    path: `/recalls/${month}`,
+    changefreq: month >= RECENT_MONTH ? 'weekly' : 'yearly',
+    priority: month >= RECENT_MONTH ? 0.6 : 0.3,
+  })),
+  { path: '/investigations', changefreq: 'weekly', priority: 0.6 },
   { path: '/value-matrix', changefreq: 'monthly', priority: 0.6 },
   { path: '/vin', changefreq: 'yearly', priority: 0.5 },
   { path: '/methodology', changefreq: 'monthly', priority: 0.5 },

@@ -26,6 +26,8 @@ const BattleMode = lazy(() => import('./pages/BattleMode'));
 const ValueMatrix = lazy(() => import('./pages/ValueMatrix'));
 const Browse = lazy(() => import('./pages/Browse'));
 const Problems = lazy(() => import('./pages/Problems'));
+const Recalls = lazy(() => import('./pages/Recalls'));
+const OpenInvestigations = lazy(() => import('./pages/OpenInvestigations'));
 const Find = lazy(() => import('./pages/Find'));
 const MakesIndex = lazy(() => import('./pages/MakesIndex'));
 const MakePage = lazy(() => import('./pages/MakePage'));
@@ -80,6 +82,9 @@ function App() {
                   <Route path="/browse" element={<Browse />} />
                   <Route path="/problems" element={<Problems />} />
                   <Route path="/problems/:area" element={<Problems />} />
+                  <Route path="/recalls" element={<Recalls />} />
+                  <Route path="/recalls/:month" element={<Recalls />} />
+                  <Route path="/investigations" element={<OpenInvestigations />} />
                   <Route path="/explore/:category" element={<Explore />} />
                   <Route path="/vehicles/:category/:subcategory" element={<VehicleGrid />} />
                   <Route path="/car/:id" element={<CarDetail />} />

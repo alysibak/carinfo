@@ -169,6 +169,27 @@ export default function Browse() {
               </Link>
             ))}
           </div>
+          {/* The records as they come: each recall and investigation with its models. */}
+          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-3xl">
+            <Link to="/recalls" className="choice-tile">
+              <span className="min-w-0">
+                <span className="block text-[15px] text-white">
+                  {t('Latest recalls in Canada')}
+                </span>
+                <span className="block text-[13px] text-zinc-400 mt-0.5">
+                  {t('Each new recall and the models it covers, month by month')}
+                </span>
+              </span>
+            </Link>
+            <Link to="/investigations" className="choice-tile">
+              <span className="min-w-0">
+                <span className="block text-[15px] text-white">{t('Open investigations')}</span>
+                <span className="block text-[13px] text-zinc-400 mt-0.5">
+                  {t('The possible defects NHTSA is looking into now')}
+                </span>
+              </span>
+            </Link>
+          </div>
         </div>
       </section>
 
