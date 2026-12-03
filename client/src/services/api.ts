@@ -5,21 +5,10 @@ import type {
   MakeIndexEntry,
   MakeOverview,
   CarRecordsSummary,
-  CarDashboard,
   CarSpecs,
   ModelLineSummary,
-  ModelOverview,
-  ModelYearOverview,
-  SearchQuery,
-  SearchResults,
 } from '../types/car.types';
-import {
-  API_BASE_URL,
-  API_TIMEOUT_MS,
-  createApiClient,
-  isHttpError,
-  type RequestOptions,
-} from './http';
+import { isHttpError, type RequestOptions } from './http';
 
 import type {
   VehicleIndex,
@@ -29,56 +18,29 @@ import type {
   VehicleSearchResult,
 } from '../types/vehicle.types';
 
-const api = createApiClient({ baseUrl: API_BASE_URL, timeoutMs: API_TIMEOUT_MS });
+import { carPath, client as api, toVisitStats, type SiteVisitStats } from './apiCore';
 
-/** Car IDs are slugs today; encode anyway so an odd one cannot reshape the path. */
-const carPath = (id: string) => `/cars/${encodeURIComponent(id)}`;
-
-/**
- * Get all makes
+/*
+ * The calls the first page load makes live in services/apiCore.ts; the rest
+ * here, which loads with the pages. Pages import every call from here.
  */
-export async function getMakes(): Promise<string[]> {
-  return api.get('/cars/makes');
-}
-
-/**
- * Get models by make
- */
-export async function getModelsByMake(make: string): Promise<string[]> {
-  return api.get(`/cars/makes/${encodeURIComponent(make)}/models`);
-}
+export {
+  getCarDashboard,
+  getMakes,
+  getModelOverview,
+  getModelYearOverview,
+  getModelsByMake,
+  recordSiteVisit,
+  savedCarUrls,
+  searchCars,
+  type SiteVisitStats,
+} from './apiCore';
 
 /**
  * A make's model lines with pages, the newest first, for the filter's model picker.
  */
 export async function getModelLines(make: string): Promise<ModelLineSummary[]> {
   return api.get(`/cars/makes/${encodeURIComponent(make)}/lines`);
-}
-
-/**
- * A model across every year on file, for its page: ("toyota", "camry").
- */
-export async function getModelOverview(
-  make: string,
-  model: string,
-  options?: RequestOptions,
-): Promise<ModelOverview> {
-  return api.get(`/cars/models/${encodeURIComponent(make)}/${encodeURIComponent(model)}`, options);
-}
-
-/**
- * One model year with several configurations: ("honda", "civic", 2024).
- */
-export async function getModelYearOverview(
-  make: string,
-  model: string,
-  year: number,
-  options?: RequestOptions,
-): Promise<ModelYearOverview> {
-  return api.get(
-    `/cars/models/${encodeURIComponent(make)}/${encodeURIComponent(model)}/${year}`,
-    options,
-  );
 }
 
 /**
@@ -147,16 +109,6 @@ export async function getVsPage(pair: string): Promise<VsPage> {
   return api.get(`/cars/vs/${encodeURIComponent(pair)}`);
 }
 
-/**
- * Search cars with filters
- */
-export async function searchCars(
-  query: SearchQuery,
-  options?: RequestOptions,
-): Promise<SearchResults> {
-  return api.post('/cars/search', query, options);
-}
-
 export interface SearchSuggestion {
   id: string;
   label: string;
@@ -178,29 +130,8 @@ export async function getSearchSuggestions(
   return api.get(`/cars/search/suggestions?${params.toString()}`, options);
 }
 
-export interface SiteVisitStats {
-  visits: number;
-  /** False when the server cannot persist the count across restarts. */
-  durable: boolean;
-}
-
-function toVisitStats(payload: unknown): SiteVisitStats {
-  const data = (payload ?? {}) as { visits?: unknown; durable?: unknown };
-  return {
-    visits: Number(data.visits) || 0,
-    // Absent `durable` means an older server; assume not durable rather than
-    // presenting a number we cannot stand behind.
-    durable: data.durable === true,
-  };
-}
-
 export async function getSiteVisitCount(): Promise<SiteVisitStats> {
   return toVisitStats(await api.get('/stats/site'));
-}
-
-/** Record one visit for this browser session; returns updated total. */
-export async function recordSiteVisit(): Promise<SiteVisitStats> {
-  return toVisitStats(await api.post('/stats/visit'));
 }
 
 /**
@@ -208,35 +139,6 @@ export async function recordSiteVisit(): Promise<SiteVisitStats> {
  */
 export async function getCarById(id: string): Promise<CarSpecs> {
   return api.get(carPath(id));
-}
-
-export async function getCarDashboard(
-  id: string,
-  region?: string,
-  /** The visitor's own yearly distance, km, when they set one. */
-  annualKm?: number | null,
-): Promise<CarDashboard> {
-  return api.get(`${carPath(id)}/dashboard${dashboardQuery(region, annualKm)}`);
-}
-
-/** The region, then the visitor's own distance: how a car's page data is asked for. */
-function dashboardQuery(region?: string, annualKm?: number | null): string {
-  const params = new URLSearchParams();
-  if (region) params.set('region', region);
-  if (annualKm) params.set('km', String(annualKm));
-  const query = params.toString();
-  return query ? `?${query}` : '';
-}
-
-/**
- * What a saved car's page and the garage read, as the browser asks for them:
- * the addresses the service worker keeps for use with no signal.
- */
-export function savedCarUrls(id: string, region: string, annualKm: number | null): string[] {
-  return [
-    `${API_BASE_URL}${carPath(id)}/dashboard${dashboardQuery(region, annualKm)}`,
-    `${API_BASE_URL}${carPath(id)}/records`,
-  ];
 }
 
 /**

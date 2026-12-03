@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { CarSpecs, SearchQuery, SearchResults } from '../types/car.types';
-import * as api from '../services/api';
+import * as api from '../services/apiCore';
 import { MAX_COMPARE } from '../utils/compareIds';
 
 export type CompareAddResult =

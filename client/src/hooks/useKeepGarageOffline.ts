@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { savedCarUrls } from '../services/api';
+import { savedCarUrls } from '../services/apiCore';
 import { useGarageStore } from '../stores/garageStore';
 import { useRegionStore } from '../stores/regionStore';
 import { keepGarageOffline } from '../utils/keepOffline';

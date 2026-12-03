@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import * as api from '../services/api';
+import * as api from '../services/apiCore';
 
 const SESSION_KEY = 'carinfo-visit-recorded';
 

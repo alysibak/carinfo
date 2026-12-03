@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import * as api from '../services/api';
+import * as api from '../services/apiCore';
 import { dashboardKey, modelKey, modelYearKey, prefetchForPath, takePrefetched } from './prefetch';
 
-vi.mock('../services/api', () => ({
+vi.mock('../services/apiCore', () => ({
   getCarDashboard: vi.fn(() => Promise.resolve({ car: { photo: undefined } })),
   getModelOverview: vi.fn(() => Promise.resolve({ lead: { photo: undefined } })),
   getModelYearOverview: vi.fn(() => Promise.resolve({ cars: [] })),

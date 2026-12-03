@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useCarStore } from './carStore';
-import * as api from '../services/api';
+import * as api from '../services/apiCore';
 import { sparseDashboard } from '../test/fixtures';
 import type { CarSpecs, SearchResults } from '../types/car.types';
 
-vi.mock('../services/api', () => ({ searchCars: vi.fn() }));
+vi.mock('../services/apiCore', () => ({ searchCars: vi.fn() }));
 const searchCars = vi.mocked(api.searchCars);
 
 function carWithId(id: string): CarSpecs {
