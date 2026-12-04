@@ -55,6 +55,30 @@ function renderAt(path: string) {
 }
 
 describe('ModelYearPage', () => {
+  it('says where the year stands in its model’s verdict, with the way there', async () => {
+    vi.mocked(api.getModelYearOverview).mockResolvedValue({
+      ...overview,
+      summary: { ...overview.summary, complaints: 1795, complaintPart: 'POWER TRAIN' },
+      yearStanding: 'avoid',
+    });
+    renderAt('/models/honda/civic/2024');
+    expect(await screen.findByText('A year to watch out for')).toBeVisible();
+    expect(
+      screen.getByText('1,795 complaints · mostly the transmission and drivetrain'),
+    ).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Which year to buy' })).toHaveAttribute(
+      'href',
+      '/models/honda/civic#which-year',
+    );
+  });
+
+  it('says nothing of a year the verdict leaves alone', async () => {
+    vi.mocked(api.getModelYearOverview).mockResolvedValue({ ...overview, yearStanding: 'even' });
+    renderAt('/models/honda/civic/2024');
+    expect(await screen.findByRole('heading', { level: 1 })).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'Which year to buy' })).toBeNull();
+  });
+
   it('lists the year’s configurations and how they differ', async () => {
     vi.mocked(api.getModelYearOverview).mockResolvedValue(overview);
     renderAt('/models/honda/civic/2024');

@@ -6,7 +6,7 @@ import {
   complaintsFor,
 } from './safety-records.service.js';
 import { getCarDashboard, getCarRecords } from './dashboard.service.js';
-import { searchCars } from './car.service.js';
+import { getModelYearOverview, searchCars } from './car.service.js';
 
 describe('safety records', () => {
   it('gives Transport Canada’s recalls for a model year, newest first, with their numbers', () => {
@@ -66,6 +66,8 @@ describe('safety records', () => {
     // The 2014 Cherokee's transmission: one of the Cherokee years to watch out for.
     const [cherokee] = searchCars({ query: '2014 jeep cherokee', limit: 1 }).results;
     expect(getCarDashboard(cherokee.id)!.yearStanding).toBe('avoid');
+    // And its year page, which lists the year's versions.
+    expect(getModelYearOverview('jeep', 'cherokee', 2014)?.yearStanding).toBe('avoid');
     const [newest] = searchCars({
       query: `${new Date().getFullYear()} toyota rav4`,
       limit: 1,

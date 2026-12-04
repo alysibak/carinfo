@@ -761,6 +761,8 @@ export interface ModelYearOverview {
   summary: ModelYearSummary;
   /** Every configuration of that year, cheapest / base first. */
   cars: Car[];
+  /** Where the year stands in its model's "Which year to buy", as on CarDashboard. */
+  yearStanding?: 'best' | 'avoid' | 'too-new' | 'even';
 }
 
 /** One of Canada's best sellers, with its model's newest year on file (config/popular-models.ts). */

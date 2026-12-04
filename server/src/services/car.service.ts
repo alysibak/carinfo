@@ -67,6 +67,7 @@ import {
   stillOpen,
 } from './safety-records.service.js';
 import { yearRuns } from '../shared/year-runs.js';
+import { yearStanding } from '../shared/year-verdict.js';
 import { splitRecalls } from '../shared/recall-scope.js';
 import { govModelIndex } from '../utils/gov-models.js';
 import { MOST_STOLEN, theftRankOf } from '../config/most-stolen.js';
@@ -1930,6 +1931,9 @@ export function getModelYearOverview(
     });
   if (thatYear.length < 2) return null;
 
+  const standing = yearStanding(overview.years, year, {
+    generationStarts: overview.generations.map((generation) => generation.from),
+  });
   return {
     make: overview.make,
     name: overview.name,
@@ -1938,6 +1942,7 @@ export function getModelYearOverview(
     year,
     summary,
     cars: thatYear,
+    ...(standing ? { yearStanding: standing } : {}),
   };
 }
 

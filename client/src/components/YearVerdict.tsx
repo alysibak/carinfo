@@ -80,7 +80,7 @@ export default function YearVerdict({
       aria-labelledby="which-year"
       className={`border border-white/10 bg-black/40 backdrop-blur-sm ${className}`}
     >
-      <h2 id="which-year" className="px-4 pt-4 block-title">
+      <h2 id="which-year" className="px-4 pt-4 block-title scroll-mt-24">
         {t('Which year to buy')}
       </h2>
       {!best.length && !avoid.length ? (

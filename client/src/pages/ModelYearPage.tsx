@@ -13,6 +13,8 @@ import { usePageMeta } from '../utils/pageMeta';
 import { differentiateCars } from '../utils/differentiateCars';
 import { modelYearKey, takePrefetched } from '../utils/prefetch';
 import { t, tp } from '../i18n';
+import { fmtNumber } from '../i18n/format';
+import { complaintPart } from '../utils/recalls';
 import Breadcrumbs from '../components/Breadcrumbs';
 import VersionChooser from '../components/VersionChooser';
 import { CHOICE_IDS, matchVersions, type Picks } from '../utils/versionChoice';
@@ -23,6 +25,53 @@ type Status = 'loading' | 'ready' | 'missing' | 'error';
  * One model year of a family with several configurations: "/models/honda/civic/2024".
  * Years with a single configuration stay on the car dossier.
  */
+/**
+ * Where the year stands in its model's "Which year to buy", as the model page
+ * lists it, with the way there: one of its best bets, one to watch out for
+ * and why, or too new to judge.
+ */
+function YearStandingLine({ overview }: { overview: ModelYearOverview }) {
+  const standing = overview.yearStanding;
+  if (!standing || standing === 'even') return null;
+  const { complaints, complaintPart: part } = overview.summary;
+  const count = tp(complaints ?? 0, '{count} complaint', '{count} complaints', {
+    count: fmtNumber(complaints ?? 0),
+  });
+  const line =
+    standing === 'avoid'
+      ? {
+          word: t('A year to watch out for'),
+          note: part
+            ? `${count} · ${t('mostly the {part}', { part: complaintPart(part).toLowerCase() })}`
+            : count,
+          tone: 'text-amber-300',
+          mark: 'bg-amber-300',
+        }
+      : standing === 'best'
+        ? { word: t('One of its best bets'), note: count, tone: 'text-accent', mark: 'bg-accent' }
+        : {
+            word: t('Too new to judge'),
+            note: t('complaints still coming in'),
+            tone: 'text-zinc-300',
+            mark: 'bg-zinc-500',
+          };
+  return (
+    <p className="-mt-3 mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
+      <span className={`inline-flex items-center gap-2 font-semibold ${line.tone}`}>
+        <span aria-hidden className={`w-2 h-2 shrink-0 ${line.mark}`} />
+        {line.word}
+      </span>
+      <span className="text-zinc-400">{line.note}</span>
+      <Link
+        to={`${overview.modelPath}#which-year`}
+        className="text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700"
+      >
+        {t('Which year to buy')}
+      </Link>
+    </p>
+  );
+}
+
 export default function ModelYearPage() {
   const {
     make = '',
@@ -144,6 +193,7 @@ export default function ModelYearPage() {
           )}
           {facts.length ? ` · ${facts.join(' · ')}` : ''}.
         </p>
+        <YearStandingLine overview={overview} />
 
         {diff && diff.axes.length > 0 && (
           <div className="mb-6 pb-5 border-b border-zinc-800">
