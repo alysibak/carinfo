@@ -4,7 +4,8 @@ import { displayVehicleTitle } from '../shared/vehicle-labels.js';
 import { escapeHtml } from './html.js';
 import { absoluteUrl } from './site.js';
 import { COMMONS_FILE } from '../utils/car-photos.js';
-import { modelLineKey } from '../services/car.service.js';
+import { getModelOverview, modelLineKey, modelPageOf } from '../services/car.service.js';
+import { yearStanding } from '../shared/year-verdict.js';
 import { canadianRecallsFor, complaintsFor } from '../services/safety-records.service.js';
 import { splitRecalls } from '../shared/recall-scope.js';
 import { areaOfPart } from '../shared/problem-areas.js';
@@ -167,6 +168,26 @@ function recordsSentence(records: ReturnType<typeof carRecords>): string {
   return parts.length ? `${parts.join(' and ')}.` : '';
 }
 
+/**
+ * What the model page's verdict says of the car's year, where it warns of it
+ * or recommends it: "One of the Jeep Cherokee years to watch out for."
+ */
+function standingOf(car: Car): { text: string; path: string } | null {
+  const page = modelPageOf(car);
+  const [, , make, model] = page?.path.split('/') ?? [];
+  const overview = make && model ? getModelOverview(make, model) : null;
+  if (!page || !overview) return null;
+  const standing = yearStanding(overview.years, car.year, {
+    generationStarts: overview.generations.map((generation) => generation.from),
+  });
+  const path = `${page.path}#which-year`;
+  if (standing === 'avoid')
+    return { text: `One of the ${page.label} years to watch out for.`, path };
+  if (standing === 'best')
+    return { text: `One of the ${page.label}'s best bets among its years.`, path };
+  return null;
+}
+
 export function vehicleSeo(car: Car): PageSeo {
   const name = vehicleName(car);
   const records = carRecords(car);
@@ -186,8 +207,9 @@ export function vehicleSeo(car: Car): PageSeo {
 
   // What sets the page apart, said first after the car: its recalls and complaints.
   const said = recordsSentence(records);
+  const standing = standingOf(car);
   const description = said
-    ? `${name}: ${facts}. ${said} Crash ratings and Canadian running costs from the public records.`
+    ? `${name}: ${facts}. ${said}${standing ? ` ${standing.text}` : ''} Crash ratings and Canadian running costs from the public records.`
     : `${name}: ${facts}. Its crash ratings, recalls in Canada and owners’ complaints from ` +
       `the public records, and Canadian running costs, marked as estimates.`;
 
@@ -263,7 +285,7 @@ export function vehicleSeo(car: Car): PageSeo {
     ogType: 'article',
     jsonLd,
     ...(photo ? { image: photo } : {}),
-    bodyHtml: vehicleSummaryHtml(car, efficiency, fuel, records),
+    bodyHtml: vehicleSummaryHtml(car, efficiency, fuel, records, standing),
   };
 }
 
@@ -324,6 +346,7 @@ function vehicleSummaryHtml(
   efficiency: string | null,
   fuel: string,
   records: ReturnType<typeof carRecords> = {},
+  standing: { text: string; path: string } | null = null,
 ): string {
   const rows: Array<[string, string]> = [
     ['Body style', car.bodyStyle],
@@ -365,6 +388,9 @@ function vehicleSummaryHtml(
     `<p>${escapeHtml(configuration ? `${configuration}. ` : '')}Specifications from the U.S. EPA fuel-economy dataset.</p>` +
     `<dl>${list}</dl>` +
     recordsHtml(car, records) +
+    (standing
+      ? `<p>${escapeHtml(standing.text)} <a href="${escapeHtml(standing.path)}">Which year to buy</a></p>`
+      : '') +
     `<p><a href="/">CarInfo</a> · <a href="/methodology">How this data is sourced</a></p>` +
     `</main>`
   );

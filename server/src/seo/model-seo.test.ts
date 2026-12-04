@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { modelSeo } from './model-seo.js';
+import { modelSeo, modelYearSeo } from './model-seo.js';
 import type { Car, ModelOverview } from '../types/car.types.js';
 
 const overview: ModelOverview = {
@@ -51,5 +51,32 @@ describe('model page for search engines', () => {
 
   it('says nothing of investigations where none are open', () => {
     expect(modelSeo(overview).bodyHtml).not.toContain('Under investigation');
+  });
+
+  it('says on a year page what the verdict says of the year', () => {
+    const seo = modelYearSeo({
+      make: 'Jeep',
+      name: 'Cherokee',
+      path: '/models/jeep/cherokee/2014',
+      modelPath: '/models/jeep/cherokee',
+      year: 2014,
+      summary: {
+        year: 2014,
+        carId: 'cherokee-2014',
+        configurations: 8,
+        complaints: 2652,
+        complaintPart: 'POWER TRAIN',
+        fuelTypes: ['gasoline'],
+        bodyStyles: ['suv'],
+      },
+      cars: [],
+      yearStanding: 'avoid',
+    });
+    const sentence =
+      'One of the Jeep Cherokee years to watch out for: 2,652 owner complaints, mostly the transmission and drivetrain.';
+    expect(seo.description).toContain(sentence);
+    expect(seo.bodyHtml).toContain(
+      `<p>${sentence} <a href="/models/jeep/cherokee#which-year">Which year to buy</a></p>`,
+    );
   });
 });

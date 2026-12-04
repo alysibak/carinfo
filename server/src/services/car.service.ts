@@ -1963,10 +1963,32 @@ export function getModelYearPages(): Array<{ path: string; year: number; last: n
   return out;
 }
 
+/**
+ * Overviews already built, by model page: a car page asks for its model's
+ * (to say where its year stands), and building one compares the model with
+ * every car for its rivals. The records only change with the data, so the
+ * cache goes with it. Pages not on file are never kept.
+ */
+let overviewCache: { source: Car[]; byPath: Map<string, ModelOverview> } | null = null;
+const OVERVIEW_CACHE_MAX = 600;
+
 export function getModelOverview(makeSlug: string, modelSlug: string): ModelOverview | null {
   ensureDatabase();
-  const pages = modelPages();
   const path = `/models/${urlSlug(makeSlug)}/${urlSlug(modelSlug)}`;
+  if (overviewCache?.source !== cachedCars)
+    overviewCache = { source: cachedCars, byPath: new Map() };
+  const kept = overviewCache.byPath.get(path);
+  if (kept) return kept;
+  const overview = buildModelOverview(path);
+  if (overview) {
+    if (overviewCache.byPath.size >= OVERVIEW_CACHE_MAX) overviewCache.byPath.clear();
+    overviewCache.byPath.set(path, overview);
+  }
+  return overview;
+}
+
+function buildModelOverview(path: string): ModelOverview | null {
+  const pages = modelPages();
   const family = pages.byPath.get(path);
   const cars = family && pages.carsByKey.get(family.key);
   if (!family || !cars?.length) return null;

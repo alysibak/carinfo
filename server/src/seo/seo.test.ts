@@ -188,6 +188,15 @@ describe('SEO routes', () => {
     expect(res.headers['cache-control']).toMatch(/s-maxage/);
   });
 
+  it('says in a car page’s summary what its model page’s verdict says of the year', async () => {
+    const cherokee = getAllCars().find(
+      (c) => c.make === 'Jeep' && c.year === 2014 && /^cherokee/i.test(c.model),
+    )!;
+    const res = await request(app).get(`/car/${cherokee.id}`);
+    expect(res.text).toContain('One of the Jeep Cherokee years to watch out for.');
+    expect(res.text).toContain('<a href="/models/jeep/cherokee#which-year">Which year to buy</a>');
+  });
+
   it('answers an unknown vehicle with a real 404, marked noindex', async () => {
     const res = await request(app).get('/car/does-not-exist');
     expect(res.status).toBe(404);

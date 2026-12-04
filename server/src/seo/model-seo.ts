@@ -256,10 +256,38 @@ function modelSummaryHtml(
  * One model year with several configurations: mirrors ModelYearPage's title
  * and lists each version so crawlers reach the car pages.
  */
+/**
+ * What the model page's verdict says of one year, in a sentence: "One of the
+ * Jeep Cherokee years to watch out for: 2,652 owner complaints, mostly the
+ * transmission and drivetrain." Nothing for a year it leaves alone.
+ */
+export function standingSentence(
+  standing: ModelYearOverview['yearStanding'],
+  summary: ModelYearSummary,
+  model: string,
+): string {
+  const complaints = summary.complaints ?? 0;
+  const count = `${complaints.toLocaleString('en-CA')} owner complaint${complaints === 1 ? '' : 's'}`;
+  if (standing === 'avoid') {
+    const part = summary.complaintPart
+      ? `, mostly the ${partWords(summary.complaintPart).toLowerCase()}`
+      : '';
+    return `One of the ${model} years to watch out for: ${count}${part}.`;
+  }
+  if (standing === 'best') return `One of the ${model}'s best bets among its years: ${count}.`;
+  if (standing === 'too-new') return 'Too new to judge: owner complaints are still coming in.';
+  return '';
+}
+
 export function modelYearSeo(overview: ModelYearOverview): PageSeo {
   const name = `${overview.year} ${overview.make} ${overview.name}`;
   const title = name;
-  const description = `${overview.summary.configurations} configurations of the ${overview.year} ${overview.make} ${overview.name}: fuel use, power, crash ratings and estimated value side by side.`;
+  const standing = standingSentence(
+    overview.yearStanding,
+    overview.summary,
+    `${overview.make} ${overview.name}`,
+  );
+  const description = `${overview.summary.configurations} configurations of the ${overview.year} ${overview.make} ${overview.name}: fuel use, power, crash ratings and estimated value side by side.${standing ? ` ${standing}` : ''}`;
   const lead = overview.cars.find((car) => car.photo) ?? overview.cars[0];
   const photo =
     lead?.photo && COMMONS_FILE.test(lead.photo.src)
@@ -311,6 +339,9 @@ export function modelYearSeo(overview: ModelYearOverview): PageSeo {
       `<h1>${escapeHtml(name)}</h1>` +
       `<p>${escapeHtml(`${overview.summary.configurations} ${overview.summary.configurations === 1 ? 'version' : 'versions'} on file.`)} ` +
       `<a href="${escapeHtml(overview.modelPath)}">Every year of the ${escapeHtml(`${overview.make} ${overview.name}`)}</a>.</p>` +
+      (standing
+        ? `<p>${escapeHtml(standing)} <a href="${escapeHtml(overview.modelPath)}#which-year">Which year to buy</a></p>`
+        : '') +
       `<ul>${list}</ul>` +
       `<p><a href="/">CarInfo</a> · <a href="/methodology">How this data is sourced</a></p>` +
       `</main>`,
