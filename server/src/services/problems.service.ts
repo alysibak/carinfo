@@ -59,16 +59,25 @@ export function problemAreas(): ProblemAreaSummary[] {
 
 export function problemRanking(
   slug: string,
-  filters: { body?: string; from?: number; to?: number; limit?: number } = {},
+  filters: {
+    body?: string;
+    from?: number;
+    to?: number;
+    limit?: number;
+    /** One model's years only, by its page: "toyota/rav4". */
+    model?: string;
+  } = {},
 ): ProblemRanking | null {
   const area = problemArea(slug);
   if (!area) return null;
-  const { body, from, to, limit = 50 } = filters;
+  const { body, from, to, limit = 50, model } = filters;
+  const modelPath = model ? `/models/${model}` : undefined;
   const rows = rowsFor(area).filter(
     (row) =>
       (!body || row.bodyStyles.includes(body as BodyStyle)) &&
       (!from || row.year >= from) &&
-      (!to || row.year <= to),
+      (!to || row.year <= to) &&
+      (!modelPath || row.modelPath === modelPath),
   );
   return {
     area: { slug: area.slug, label: area.label },

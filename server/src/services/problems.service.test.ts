@@ -24,6 +24,12 @@ describe('problems', () => {
     }
   });
 
+  it('ranks one model’s years alone', () => {
+    const ranking = problemRanking('transmission', { model: 'toyota/rav4' })!;
+    expect(ranking.rows.length).toBeGreaterThan(0);
+    expect(ranking.rows.every((row) => row.modelPath === '/models/toyota/rav4')).toBe(true);
+  });
+
   it('answers an unknown problem with nothing', () => {
     expect(problemRanking('flux-capacitor')).toBeNull();
   });

@@ -41,4 +41,33 @@ describe('problems pages for search engines', () => {
     expect(seo.bodyHtml).toContain('<a href="/models/jeep/cherokee/2014">2014 Jeep Cherokee</a>');
     expect(seo.bodyHtml).toContain('1,472 complaints about it, of 2,652');
   });
+
+  it('names one model’s ranking by the model', () => {
+    const seo = problemSeo(
+      {
+        area: { slug: 'transmission', label: 'Transmission and drivetrain' },
+        matched: 1,
+        rows: [
+          {
+            make: 'Toyota',
+            name: 'RAV4',
+            year: 2002,
+            path: '/car/toyota-rav4-2002',
+            modelPath: '/models/toyota/rav4',
+            count: 376,
+            total: 700,
+            bodyStyles: ['suv'],
+          },
+        ],
+      },
+      undefined,
+      'toyota/rav4',
+    );
+    expect(seo.title).toBe(
+      'Toyota RAV4 transmission and drivetrain problems: the years with the most complaints',
+    );
+    expect(seo.description).toContain('The Toyota RAV4 years owners complained of most');
+    expect(seo.description).toContain(': 2002 lead.');
+    expect(seo.canonicalPath).toBe('/problems/transmission?model=toyota/rav4');
+  });
 });

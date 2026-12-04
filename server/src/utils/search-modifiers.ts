@@ -1,3 +1,4 @@
+import { problemAreaIn } from '../shared/problem-areas.js';
 import { LATEST_FULL_MODEL_YEAR } from '../config/model-years.js';
 import type { ShoppingSegment } from '../types/car.types.js';
 import type { CompetitiveSet } from './competitive-sets.js';
@@ -56,6 +57,8 @@ export interface QueryModifiers {
   safetyTech?: SafetyTechQuery;
   /** "problems", "recalls", "complaints": the records on file, recalls and owner complaints. */
   records?: boolean;
+  /** "transmission problems": the part asked about, a problem area's slug (shared/problem-areas.ts). */
+  problem?: string;
   /**
    * "most stolen suv", "theft": the models on Équité's list of Canada's most
    * stolen; "least stolen", "low theft": those off it.
@@ -830,6 +833,13 @@ export function extractQueryModifiers(
   if (!out.sortedBy && setAside.some((name) => name.startsWith('0-'))) out.sortedBy = 'horsepower';
   if (text.match(RECORDS_WORDS)) {
     out.records = true;
+    // "rav4 transmission problems": the part asked about, for its ranking; the
+    // words go, so the search finds the RAV4.
+    const named = problemAreaIn(text);
+    if (named) {
+      out.problem = named.area.slug;
+      text = text.replace(named.words, ' ');
+    }
     text = text.replace(RECORDS_WORDS, ' ');
   }
   if (text.match(LEAST_STOLEN)) {

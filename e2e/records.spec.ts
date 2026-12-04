@@ -38,6 +38,22 @@ test.describe('Records', () => {
     );
   });
 
+  test('a search for a model’s problems leads to its years ranked by them', async ({ page }) => {
+    await gotoReady(page, '/home?q=rav4+transmission+problems');
+    const link = page.getByRole('link', {
+      name: 'Which Toyota RAV4 years owners complained of most about the transmission and drivetrain',
+    });
+    await expect(link).toBeVisible({ timeout: 60_000 });
+    await link.click();
+    await expect(page).toHaveURL(/\/problems\/transmission\?model=toyota\/rav4$/);
+    const ranking = page.getByRole('region', { name: /Which Toyota RAV4 years/ });
+    const rows = ranking.getByRole('listitem');
+    await expect(rows.first()).toBeVisible({ timeout: 30_000 });
+    for (const name of await rows.getByRole('link').allTextContents()) {
+      if (name !== 'Every year') expect(name).toMatch(/Toyota RAV4/);
+    }
+  });
+
   test('the latest recalls, then a month of them', async ({ page }) => {
     await gotoReady(page, '/recalls');
     await expect(

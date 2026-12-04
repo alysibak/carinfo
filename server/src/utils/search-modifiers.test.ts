@@ -426,4 +426,13 @@ describe('extractQueryModifiers', () => {
     expect(extractQueryModifiers('low theft pickup').theft).toBe('least');
     expect(extractQueryModifiers('honda civic').theft).toBeUndefined();
   });
+
+  it('reads the part a problems search names, and leaves the model to find', () => {
+    const asked = extractQueryModifiers('rav4 transmission problems');
+    expect(asked.records).toBe(true);
+    expect(asked.problem).toBe('transmission');
+    expect(asked.text.trim()).toBe('rav4');
+    // Without a word for trouble, seats are seating.
+    expect(extractQueryModifiers('7 seats').problem).toBeUndefined();
+  });
 });

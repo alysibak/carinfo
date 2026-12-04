@@ -11,6 +11,10 @@ import { problemAreas, problemRanking } from '../services/problems.service.js';
 const router = Router();
 const cacheData = dataCache(CACHE_IMMUTABLE_DATA);
 
+/** A model's page, as the ranking takes it: "toyota/rav4". */
+export const modelParam = (value: unknown): string | undefined =>
+  typeof value === 'string' && /^[a-z0-9-]+\/[a-z0-9-]+$/.test(value) ? value : undefined;
+
 const yearParam = (value: unknown): number | undefined => {
   const year = Number(value);
   return Number.isInteger(year) && year >= 1950 && year <= 2100 ? year : undefined;
@@ -32,6 +36,7 @@ router.get('/:area', cacheData, (req: Request, res: Response, next: NextFunction
       from: yearParam(req.query.from),
       to: yearParam(req.query.to),
       limit: Number(req.query.limit) || undefined,
+      model: modelParam(req.query.model),
     });
     if (!ranking) throw new HttpError(404, 'No such problem area');
     res.json({ success: true, data: ranking });

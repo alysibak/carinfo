@@ -78,7 +78,7 @@ describe('Problems', () => {
     ).toBeVisible();
     expect(api.getProblemRanking).toHaveBeenCalledWith(
       'transmission',
-      { body: 'suv', from: undefined },
+      { body: 'suv', from: undefined, model: undefined },
       expect.anything(),
     );
     const first = await screen.findByRole('link', { name: '2014 Jeep Cherokee' });
@@ -102,13 +102,41 @@ describe('Problems', () => {
     });
     expect(api.getProblemRanking).toHaveBeenLastCalledWith(
       'transmission',
-      { body: 'suv', from: 2015 },
+      { body: 'suv', from: 2015, model: undefined },
       expect.anything(),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Every body style' }));
     expect(api.getProblemRanking).toHaveBeenLastCalledWith(
       'transmission',
-      { body: undefined, from: 2015 },
+      { body: undefined, from: 2015, model: undefined },
+      expect.anything(),
+    );
+  });
+
+  it('ranks one model’s years where a search for its problems led here', async () => {
+    vi.mocked(api.getProblemRanking).mockResolvedValue({
+      ...ranking,
+      rows: [{ ...ranking.rows[0] }],
+      matched: 1,
+    });
+    renderAt('/problems/transmission?model=jeep/cherokee');
+    expect(api.getProblemRanking).toHaveBeenCalledWith(
+      'transmission',
+      { body: undefined, from: undefined, model: 'jeep/cherokee' },
+      expect.anything(),
+    );
+    expect(
+      await screen.findByRole('heading', {
+        level: 2,
+        name: 'Which Jeep Cherokee years owners complained of most about the transmission and drivetrain',
+      }),
+    ).toBeVisible();
+    expect(screen.getByText('Only the Jeep Cherokee')).toBeVisible();
+    // Every model again, a tap away.
+    fireEvent.click(screen.getByRole('button', { name: 'Every model' }));
+    expect(api.getProblemRanking).toHaveBeenLastCalledWith(
+      'transmission',
+      { body: undefined, from: undefined, model: undefined },
       expect.anything(),
     );
   });

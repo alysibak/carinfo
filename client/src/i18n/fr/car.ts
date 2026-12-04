@@ -1208,5 +1208,11 @@ const fr: Record<string, string> = {
   'one of its model’s best years to buy': 'une des meilleures années de son modèle à acheter',
   'one of its model’s years to watch out for': 'une des années à surveiller de son modèle',
   'How this is worked out': 'Comment c’est établi',
+  'Only the {model}': 'Seulement : {model}',
+  'Every model': 'Tous les modèles',
+  'Which {model} years owners complained of most about the {area}':
+    'Les années de {model} les plus visées par les plaintes ({area})',
+  'The model years owners complained of most about the {area}':
+    'Les années-modèles les plus visées par les plaintes ({area})',
 };
 export default fr;

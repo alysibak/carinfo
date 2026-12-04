@@ -9,6 +9,7 @@ import { vsSeo } from './vs-seo.js';
 import { makeIndexSeo, makeSeo } from './make-seo.js';
 import { problemSeo, problemsIndexSeo } from './problems-seo.js';
 import { problemAreas, problemRanking } from '../services/problems.service.js';
+import { modelParam } from '../routes/problems.routes.js';
 import { investigationsSeo, recallsSeo } from './records-seo.js';
 import { investigationFeed, recallFeed } from '../services/record-feeds.service.js';
 import * as vehicles from '../services/vehicles.service.js';
@@ -175,8 +176,10 @@ router.get('/problems', (req, res) => {
 
 router.get('/problems/:area', (req, res) => {
   const body = typeof req.query.body === 'string' ? req.query.body.toLowerCase() : undefined;
+  const model = modelParam(req.query.model);
   const ranking = problemRanking(req.params.area, {
     body: body && /^[a-z-]{2,20}$/.test(body) ? body : undefined,
+    model,
   });
   if (!ranking) {
     send(
@@ -193,7 +196,7 @@ router.get('/problems/:area', (req, res) => {
     );
     return;
   }
-  send(req, res, problemSeo(ranking, body));
+  send(req, res, problemSeo(ranking, body, model));
 });
 
 /** A records page that isn't on file: said so, and kept out of the index. */

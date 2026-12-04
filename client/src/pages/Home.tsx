@@ -123,6 +123,12 @@ function DidYouMean({ query }: { query: string }) {
 const VIN_PATTERN = /^[A-HJ-NPR-Z0-9]{17}$/i;
 
 /** What a result row is: a model, a model year, or one version of a year. */
+/** "rav4 transmission problems": the ranking of that part's complaints, the model's years alone where one was named. */
+function problemRankingHref(slug: string, modelPath?: string): string {
+  const model = modelPath?.replace(/^\/models\//, '');
+  return `/problems/${slug}${model ? `?model=${model}` : ''}`;
+}
+
 function resultNoun(total: number, onePerModel?: boolean): string {
   if (onePerModel) return tp(total, 'model', 'models');
   if (onePerModel === false) return tp(total, 'model year', 'model years');
@@ -739,6 +745,31 @@ export default function Home() {
                             {t('Recalls and owner complaints for the {label}', {
                               label: searchResults.interpretation.records.label ?? '',
                             })}
+                          </Link>
+                        </p>
+                      )}
+                      {searchResults?.interpretation?.problem && !searchError && (
+                        <p className="text-xs mt-1">
+                          <Link
+                            to={problemRankingHref(
+                              searchResults.interpretation.problem.slug,
+                              searchResults.interpretation.modelPage?.path,
+                            )}
+                            className="tap-target inline-block py-1 text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-500"
+                          >
+                            {searchResults.interpretation.modelPage
+                              ? t(
+                                  'Which {model} years owners complained of most about the {area}',
+                                  {
+                                    model: searchResults.interpretation.modelPage.label,
+                                    area: t(
+                                      searchResults.interpretation.problem.label,
+                                    ).toLowerCase(),
+                                  },
+                                )
+                              : t('The model years owners complained of most about the {area}', {
+                                  area: t(searchResults.interpretation.problem.label).toLowerCase(),
+                                })}
                           </Link>
                         </p>
                       )}

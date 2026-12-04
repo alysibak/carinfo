@@ -57,6 +57,10 @@ export default function Problems() {
   const [params, setParams] = useSearchParams();
   const body = params.get('body') ?? '';
   const from = Number(params.get('from')) || 0;
+  // One model's years ("toyota/rav4"), as a search for its problems links here.
+  const model = /^[a-z0-9-]+\/[a-z0-9-]+$/.test(params.get('model') ?? '')
+    ? params.get('model')!
+    : '';
   const area = slug ? problemArea(slug) : undefined;
 
   const [areas, setAreas] = useState<ProblemAreaSummary[] | null>(null);
@@ -99,7 +103,7 @@ export default function Problems() {
     api
       .getProblemRanking(
         area.slug,
-        { body: body || undefined, from: from || undefined },
+        { body: body || undefined, from: from || undefined, model: model || undefined },
         {
           signal: controller.signal,
         },
@@ -112,9 +116,9 @@ export default function Problems() {
         if ((error as { name?: string })?.name !== 'AbortError') setStatus('error');
       });
     return () => controller.abort();
-  }, [area, body, from]);
+  }, [area, body, from, model]);
 
-  const setFilter = (key: 'body' | 'from', value: string) => {
+  const setFilter = (key: 'body' | 'from' | 'model', value: string) => {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
     else next.delete(key);
@@ -124,6 +128,16 @@ export default function Problems() {
   const count = (s: string) => areas?.find((a) => a.slug === s)?.complaints;
   const top = ranking?.rows[0]?.count ?? 0;
   const bodyLabel = BODY_TYPES.find((b) => b.id === body)?.label;
+  // The model's name as its rows give it; its address's words until they come.
+  const first = ranking?.rows[0];
+  const modelName = model
+    ? first && `/models/${model}` === first.modelPath
+      ? `${first.make} ${first.name}`
+      : model
+          .split('/')
+          .map((part) => part.replace(/-/g, ' ').replace(/\b[a-z]/g, (c) => c.toUpperCase()))
+          .join(' ')
+    : '';
 
   return (
     <div className="page-wrap pt-8 sm:pt-10 pb-16">
@@ -168,38 +182,51 @@ export default function Problems() {
         </p>
       ) : (
         <>
-          {/* Narrow it: a body style, the years a buyer looks at. */}
+          {/* Narrow it: a body style, the years a buyer looks at; one model's years alone. */}
           <div className="mt-3 sm:mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <div
-              ref={bodyRow}
-              className={`${SWIPE_ROW} items-center w-[calc(100%+2rem)] sm:w-auto`}
-              role="group"
-              aria-label={t('Body style')}
-            >
-              <button
-                type="button"
-                aria-pressed={!body}
-                onClick={() => setFilter('body', '')}
-                className={`chip shrink-0 whitespace-nowrap ${!body ? 'chip-on' : ''}`}
+            {model ? (
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                <span className="chip chip-on">{t('Only the {model}', { model: modelName })}</span>
+                <button
+                  type="button"
+                  onClick={() => setFilter('model', '')}
+                  className="min-h-[40px] text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700"
+                >
+                  {t('Every model')}
+                </button>
+              </p>
+            ) : (
+              <div
+                ref={bodyRow}
+                className={`${SWIPE_ROW} items-center w-[calc(100%+2rem)] sm:w-auto`}
+                role="group"
+                aria-label={t('Body style')}
               >
-                {t('Every body style')}
-              </button>
-              {BODIES.map((id) => {
-                const type = BODY_TYPES.find((b) => b.id === id);
-                if (!type) return null;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    aria-pressed={body === id}
-                    onClick={() => setFilter('body', body === id ? '' : id)}
-                    className={`chip shrink-0 whitespace-nowrap ${body === id ? 'chip-on' : ''}`}
-                  >
-                    {t(type.label)}
-                  </button>
-                );
-              })}
-            </div>
+                <button
+                  type="button"
+                  aria-pressed={!body}
+                  onClick={() => setFilter('body', '')}
+                  className={`chip shrink-0 whitespace-nowrap ${!body ? 'chip-on' : ''}`}
+                >
+                  {t('Every body style')}
+                </button>
+                {BODIES.map((id) => {
+                  const type = BODY_TYPES.find((b) => b.id === id);
+                  if (!type) return null;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={body === id}
+                      onClick={() => setFilter('body', body === id ? '' : id)}
+                      className={`chip shrink-0 whitespace-nowrap ${body === id ? 'chip-on' : ''}`}
+                    >
+                      {t(type.label)}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
             <label className="flex items-center gap-2 text-sm text-zinc-400">
               {t('Model years')}
               <select
@@ -218,14 +245,19 @@ export default function Problems() {
 
           <section aria-labelledby="ranking" className="mt-8">
             <h2 id="ranking" className="block-title mb-1">
-              {bodyLabel
-                ? t('Most complaints about the {area}: {body}', {
+              {model
+                ? t('Which {model} years owners complained of most about the {area}', {
+                    model: modelName,
                     area: areaName(area.slug).toLowerCase(),
-                    body: t(bodyLabel),
                   })
-                : t('Most complaints about the {area}', {
-                    area: areaName(area.slug).toLowerCase(),
-                  })}
+                : bodyLabel
+                  ? t('Most complaints about the {area}: {body}', {
+                      area: areaName(area.slug).toLowerCase(),
+                      body: t(bodyLabel),
+                    })
+                  : t('Most complaints about the {area}', {
+                      area: areaName(area.slug).toLowerCase(),
+                    })}
             </h2>
             {ranking && (
               <p className="text-sm text-zinc-400 mb-4">

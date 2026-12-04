@@ -432,6 +432,8 @@ export interface SearchInterpretation {
    * car whose page lists them, where the results are one model year.
    */
   records?: { carId?: string; label?: string };
+  /** "rav4 transmission problems": the part asked about, whose ranking of model years has a page. */
+  problem?: { slug: string; label: string };
   /** "suv with collision warning": kept to cars NHTSA lists with it (standard, if asked). */
   safetyTech?: { features: Array<'esc' | 'fcw' | 'ldw'>; standard: boolean };
   /**

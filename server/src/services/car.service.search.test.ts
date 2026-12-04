@@ -1342,4 +1342,14 @@ describe('car.service model pages', () => {
     const standard = searchCars({ query: 'suv with standard collision warning', limit: 50 });
     expect(standard.results.every((car) => car.safetyTech?.fcw === 'standard')).toBe(true);
   });
+
+  it('reads a part asked about with its problems, beside the model it names', () => {
+    const found = searchCars({ query: 'rav4 transmission problems', collapseByModel: 'auto' });
+    expect(found.interpretation?.problem).toEqual({
+      slug: 'transmission',
+      label: 'Transmission and drivetrain',
+    });
+    expect(found.interpretation?.modelPage?.path).toBe('/models/toyota/rav4');
+    expect(found.results.every((car) => /rav4/i.test(car.model))).toBe(true);
+  });
 });

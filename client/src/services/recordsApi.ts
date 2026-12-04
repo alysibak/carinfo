@@ -17,12 +17,13 @@ export async function getProblemAreas(options?: RequestOptions): Promise<Problem
 /** The model years owners complained of most about one problem area. */
 export async function getProblemRanking(
   area: string,
-  filters: { body?: string; from?: number },
+  filters: { body?: string; from?: number; model?: string },
   options?: RequestOptions,
 ): Promise<ProblemRanking> {
   const params = new URLSearchParams();
   if (filters.body) params.set('body', filters.body);
   if (filters.from) params.set('from', String(filters.from));
+  if (filters.model) params.set('model', filters.model);
   const query = params.toString();
   return api.get(`/problems/${encodeURIComponent(area)}${query ? `?${query}` : ''}`, options);
 }

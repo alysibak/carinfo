@@ -65,3 +65,46 @@ export function problemArea(slug: string): ProblemArea | undefined {
 export function areaOfPart(part: string): ProblemArea | undefined {
   return BY_PART.get(part.toUpperCase());
 }
+
+/**
+ * The words a buyer names a problem with, each to its area: "cvt" and
+ * "gearbox" are the transmission, "emergency braking" driver assistance
+ * before "braking" is the brakes. Read only beside a word for trouble
+ * ("rav4 transmission problems"), so "7 seats" stays a search for seats.
+ */
+const AREA_WORDS: Array<[RegExp, string]> = [
+  [
+    /\b(?:collision (?:avoidance|warning)|(?:automatic )?emergency braking|lane (?:keep(?:ing)?|departure)(?: assist)?|driver assist(?:ance)?|adas)\b/,
+    'driver-assistance',
+  ],
+  [
+    /\b(?:cruise control|accelerator|throttle|speed control|unintended acceleration)\b/,
+    'speed-control',
+  ],
+  [
+    /\b(?:transmissions?|gearbox(?:es)?|cvt|drivetrain|drive ?train|power ?train|shifting)\b/,
+    'transmission',
+  ],
+  [/\b(?:air ?bags?)\b/, 'air-bags'],
+  [/\b(?:seat ?belts?|seats?)\b/, 'seats-belts'],
+  [/\b(?:brakes?|braking)\b/, 'brakes'],
+  [/\b(?:steering)\b/, 'steering'],
+  [/\b(?:suspension|shocks?|struts?)\b/, 'suspension'],
+  [/\b(?:fuel (?:pumps?|system|leaks?|tanks?)|fuel)\b/, 'fuel-system'],
+  [/\b(?:engines?|oil consumption|burning oil|stalling|stalls)\b/, 'engine'],
+  [/\b(?:electrical|electronics|wiring)\b/, 'electrical'],
+  [/\b(?:rust|frame|body|doors?|latch(?:es)?)\b/, 'body'],
+  [/\b(?:windshields?|wipers?|visibility)\b/, 'visibility'],
+  [/\b(?:head ?lights?|head ?lamps?|tail ?lights?|lights?|lighting)\b/, 'lights'],
+  [/\b(?:tires?|tyres?|wheels?)\b/, 'tires-wheels'],
+];
+
+/** The problem area a query names, and the words naming it: "transmission" in "rav4 transmission problems". */
+export function problemAreaIn(text: string): { area: ProblemArea; words: string } | undefined {
+  for (const [pattern, slug] of AREA_WORDS) {
+    const match = pattern.exec(text.toLowerCase());
+    const area = match && problemArea(slug);
+    if (match && area) return { area, words: match[0] };
+  }
+  return undefined;
+}

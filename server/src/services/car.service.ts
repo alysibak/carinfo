@@ -67,6 +67,7 @@ import {
   stillOpen,
 } from './safety-records.service.js';
 import { yearRuns } from '../shared/year-runs.js';
+import { problemArea } from '../shared/problem-areas.js';
 import { yearStanding } from '../shared/year-verdict.js';
 import { splitRecalls } from '../shared/recall-scope.js';
 import { govModelIndex } from '../utils/gov-models.js';
@@ -2598,6 +2599,8 @@ function enrichSearchQuery(query: SearchQuery): SearchQuery {
     interpretation.safetyTech = modifiers.safetyTech;
   }
   if (modifiers.records) interpretation.records = {};
+  const problem = modifiers.problem ? problemArea(modifiers.problem) : undefined;
+  if (problem) interpretation.problem = { slug: problem.slug, label: problem.label };
   if (modifiers.theft) {
     // The list's models, or those off it; "camry theft", with the Camry off
     // it, is searched again without (searchOne) and says so.

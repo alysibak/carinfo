@@ -38,10 +38,27 @@ export function problemsIndexSeo(areas: ProblemAreaSummary[]): PageSeo {
 }
 
 /** /problems/transmission?body=suv: the model years with the most complaints about it. */
-export function problemSeo(ranking: ProblemRanking, body?: string): PageSeo {
+export function problemSeo(ranking: ProblemRanking, body?: string, model?: string): PageSeo {
   const label = ranking.area.label;
   const shape = body && BODY_WORDS[body] ? ` in ${BODY_WORDS[body]}` : '';
-  const top = ranking.rows.slice(0, 3).map((row) => `${row.year} ${row.make} ${row.name}`);
+  // One model's years ("toyota/rav4"): its name as its rows give it.
+  const first = ranking.rows[0];
+  const modelName = model
+    ? first
+      ? `${first.make} ${first.name}`
+      : model
+          .split('/')
+          .map((part) =>
+            part.replace(
+              /(^|-)([a-z])/g,
+              (_, dash, letter) => `${dash ? ' ' : ''}${letter.toUpperCase()}`,
+            ),
+          )
+          .join(' ')
+    : undefined;
+  const top = ranking.rows
+    .slice(0, 3)
+    .map((row) => (modelName ? String(row.year) : `${row.year} ${row.make} ${row.name}`));
   const rows = ranking.rows
     .slice(0, 50)
     .map(
@@ -51,18 +68,24 @@ export function problemSeo(ranking: ProblemRanking, body?: string): PageSeo {
         `(<a href="${escapeHtml(row.modelPath)}">every year</a>)</li>`,
     )
     .join('');
+  const title = modelName
+    ? `${modelName} ${label.toLowerCase()} problems: the years with the most complaints`
+    : `${label} problems${shape}: the model years with the most complaints`;
+  const description = modelName
+    ? `The ${modelName} years owners complained of most to NHTSA about the ${label.toLowerCase()}` +
+      (top.length ? `: ${top.join(', ')} lead.` : ': none on file.')
+    : `The model years owners complained of most to NHTSA about the ${label.toLowerCase()}${shape}` +
+      (top.length ? `: ${top.join(', ')} lead.` : '.');
   return {
-    title: `${label} problems${shape}: the model years with the most complaints`,
-    description:
-      `The model years owners complained of most to NHTSA about the ${label.toLowerCase()}${shape}` +
-      (top.length ? `: ${top.join(', ')} lead.` : '.'),
-    canonicalPath: `/problems/${ranking.area.slug}`,
+    title,
+    description,
+    canonicalPath: `/problems/${ranking.area.slug}${model ? `?model=${model}` : ''}`,
     ogType: 'article',
     bodyHtml:
-      `<main class="seo-prerender"><h1>${escapeHtml(label)} problems${escapeHtml(shape)}</h1>` +
-      `<p>The model years owners complained of most to NHTSA about the ${escapeHtml(label.toLowerCase())}, worst first. ` +
+      `<main class="seo-prerender"><h1>${escapeHtml(modelName ? `${modelName}: ${label.toLowerCase()} problems` : `${label} problems${shape}`)}</h1>` +
+      `<p>The ${escapeHtml(modelName ? `${modelName} years` : 'model years')} owners complained of most to NHTSA about the ${escapeHtml(label.toLowerCase())}, worst first. ` +
       `Not adjusted for how many of each were sold.</p>` +
       `<ol>${rows}</ol>` +
-      `<p><a href="/problems">Every problem</a> · <a href="/methodology">How this data is sourced</a></p></main>`,
+      `<p><a href="/problems/${escapeHtml(ranking.area.slug)}">Every model</a> · <a href="/problems">Every problem</a> · <a href="/methodology#reading-the-records">How this is worked out</a></p></main>`,
   };
 }
