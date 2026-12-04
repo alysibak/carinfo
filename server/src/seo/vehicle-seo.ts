@@ -314,13 +314,15 @@ function recordsHtml(car: Car, records: ReturnType<typeof carRecords>): string {
     );
   }
   if (complaints) {
+    // Each part to the model's own years ranked by it, as the car's page links it.
+    const model = modelPageOf(car)?.path.replace(/^\/models\//, '');
     const parts = complaints.parts
       .map(([part, n]) => {
         const area = areaOfPart(part);
         const words = escapeHtml(partWords(part));
         // Each part to its ranking across every model year of this shape.
         const named = area
-          ? `<a href="/problems/${area.slug}?body=${encodeURIComponent(car.bodyStyle)}">${words}</a>`
+          ? `<a href="/problems/${area.slug}?${escapeHtml(model ? `model=${model}` : `body=${encodeURIComponent(car.bodyStyle)}`)}">${words}</a>`
           : words;
         return `<li>${named}: ${n.toLocaleString('en-CA')}</li>`;
       })

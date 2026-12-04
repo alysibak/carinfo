@@ -79,6 +79,29 @@ describe('SafetyRecords', () => {
       `/problems/transmission?body=${sparseDashboard.car.bodyStyle}`,
     );
     expect(screen.getByText('12 reporting a crash · 3 injuries')).toBeVisible();
+    // Where the model has a page: its own years ranked by the part.
+    rerender(
+      <SafetyRecords
+        dashboard={{
+          ...sparseDashboard,
+          modelPage: { label: 'Toyota Camry', path: '/models/toyota/camry' },
+          recalls: [],
+          complaints: {
+            complaints: 776,
+            crashes: 12,
+            fires: 0,
+            injuries: 3,
+            deaths: 0,
+            parts: [['POWER TRAIN', 201]],
+          },
+        }}
+        name="2018 Toyota Camry"
+      />,
+    );
+    expect(screen.getByRole('link', { name: 'Transmission and drivetrain' })).toHaveAttribute(
+      'href',
+      '/problems/transmission?model=toyota/camry',
+    );
     expect(screen.getByText(/not confirmed defects/)).toBeVisible();
   });
 

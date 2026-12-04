@@ -74,6 +74,16 @@ function CarRecall({ recall, forOther }: { recall: CanadianRecall; forOther?: st
  * the government's records for the model are matched to the site's: "no
  * recalls listed" from a model whose name never matched would be false.
  */
+/**
+ * A part's ranking from a car's page: the model's own years ranked by it,
+ * which says whether this year's complaints about it stand out; cars of its
+ * shape where the model has no page.
+ */
+function problemHref(slug: string, bodyStyle: string, modelPath?: string): string {
+  const model = modelPath?.replace(/^\/models\//, '');
+  return `/problems/${slug}?${model ? `model=${model}` : `body=${bodyStyle}`}`;
+}
+
 export default function SafetyRecords({
   dashboard,
   name,
@@ -199,7 +209,11 @@ export default function SafetyRecords({
                               other model year of its shape. */}
                           {areaOfPart(part) ? (
                             <Link
-                              to={`/problems/${areaOfPart(part)!.slug}?body=${car.bodyStyle}`}
+                              to={problemHref(
+                                areaOfPart(part)!.slug,
+                                car.bodyStyle,
+                                dashboard.modelPage?.path,
+                              )}
                               className="text-zinc-300 min-w-0 hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-400"
                             >
                               {complaintPart(part)}
