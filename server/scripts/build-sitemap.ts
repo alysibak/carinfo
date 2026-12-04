@@ -35,6 +35,7 @@ import { COLLECTIONS } from '../src/shared/collections.js';
 import { vehicleSitemapPages } from '../src/services/vehicles.service.js';
 import { PROBLEM_AREAS } from '../src/shared/problem-areas.js';
 import { recallMonths } from '../src/services/record-feeds.service.js';
+import { allCanadianRecalls, recordDates } from '../src/services/safety-records.service.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const DIST = resolve(here, '..', '..', 'client', 'dist');
@@ -58,25 +59,37 @@ if (!origin) {
 const { lastUpdated } = getStatistics();
 /** A month's recalls page changes while recalls for it still come in: the last few months. */
 const RECENT_MONTH = new Date(Date.now() - 92 * 86_400_000).toISOString().slice(0, 7);
+/** When the records pages last changed: their newest recall, the day the records were fetched. */
+const records = recordDates();
+const newestRecallOf = new Map<string, string>();
+for (const recall of allCanadianRecalls()) {
+  // Newest first: a month's first is its newest.
+  const month = recall.date.slice(0, 7);
+  if (!newestRecallOf.has(month)) newestRecallOf.set(month, recall.date);
+}
+const newestRecall = allCanadianRecalls()[0]?.date;
+const when = (date?: string): Partial<SitemapEntry> => (date ? { lastmod: date } : {});
 
 const pages: SitemapEntry[] = [
   { path: '/', changefreq: 'weekly', priority: 1.0 },
   { path: '/home', changefreq: 'weekly', priority: 0.9 },
   { path: '/browse', changefreq: 'weekly', priority: 0.8 },
-  { path: '/problems', changefreq: 'weekly', priority: 0.7 },
+  { path: '/problems', changefreq: 'weekly', priority: 0.7, ...when(records.complaints) },
   ...PROBLEM_AREAS.map((area): SitemapEntry => ({
     path: `/problems/${area.slug}`,
     changefreq: 'weekly',
     priority: 0.6,
+    ...when(records.complaints),
   })),
   // The records as feeds: the latest recalls, every month's, the open investigations.
-  { path: '/recalls', changefreq: 'weekly', priority: 0.7 },
+  { path: '/recalls', changefreq: 'weekly', priority: 0.7, ...when(newestRecall) },
   ...recallMonths().map(({ month }): SitemapEntry => ({
     path: `/recalls/${month}`,
     changefreq: month >= RECENT_MONTH ? 'weekly' : 'yearly',
     priority: month >= RECENT_MONTH ? 0.6 : 0.3,
+    ...when(newestRecallOf.get(month)),
   })),
-  { path: '/investigations', changefreq: 'weekly', priority: 0.6 },
+  { path: '/investigations', changefreq: 'weekly', priority: 0.6, ...when(records.investigations) },
   { path: '/value-matrix', changefreq: 'monthly', priority: 0.6 },
   { path: '/vin', changefreq: 'yearly', priority: 0.5 },
   { path: '/methodology', changefreq: 'monthly', priority: 0.5 },

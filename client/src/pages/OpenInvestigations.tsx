@@ -208,6 +208,13 @@ export default function OpenInvestigations() {
         >
           {t('Latest recalls in Canada')}
         </Link>
+        {' · '}
+        <Link
+          to="/methodology#reading-the-records"
+          className="text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700"
+        >
+          {t('How this is worked out')}
+        </Link>
       </p>
     </div>
   );

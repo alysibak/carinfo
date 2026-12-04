@@ -271,6 +271,49 @@ export default function Methodology() {
           </ul>
         </section>
 
+        <section id="reading-the-records" className="scroll-mt-24">
+          <h2 className="block-title mb-3">{t('How we read the records')}</h2>
+          <ol className="space-y-4 text-sm text-zinc-400 leading-relaxed list-decimal list-inside marker:text-zinc-400">
+            <li>
+              {rich(
+                t(
+                  '<0>Which year to buy</0>: a model’s years are weighed against each other, never against other models. The last three model years are too new to judge: owners’ complaints keep coming in for about three years. A year with at least twice the model’s middle count of owner complaints, and at least 20, is one to watch out for (three at most, the worst first). A best bet is one of the last fifteen years with at most 60% of the middle count and no more recalls in Canada than the middle year (three at most, the newest first). The car and model-year pages say the same of their year.',
+                ),
+                [(c) => <strong className="text-zinc-200 font-medium">{c}</strong>],
+              )}
+            </li>
+            <li>
+              {rich(
+                t(
+                  '<0>Search by problem</0>: owners’ complaints to NHTSA by the part NHTSA files them under, grouped in a buyer’s words (its “POWER TRAIN” is the transmission and drivetrain). Each model year’s record keeps the five parts complained of most, so a count is of the years where the part is among those five.',
+                ),
+                [(c) => <strong className="text-zinc-200 font-medium">{c}</strong>],
+              )}
+            </li>
+            <li>
+              {rich(
+                t(
+                  '<0>Open investigations</0>: open until NHTSA closes them; one its file has left without a closing date for more than 15 years is not counted as open. Its audits of dealers’ and rental fleets’ paperwork are left out: they say nothing about the car.',
+                ),
+                [(c) => <strong className="text-zinc-200 font-medium">{c}</strong>],
+              )}
+            </li>
+            <li>
+              {rich(
+                t(
+                  '<0>Recalls by month</0>: Transport Canada’s recalls for the cars on the site, by the day it issued them. A recall covers only some vehicles of the years it names: the VIN says whether it is yours.',
+                ),
+                [(c) => <strong className="text-zinc-200 font-medium">{c}</strong>],
+              )}
+            </li>
+          </ol>
+          <p className="mt-4 text-sm text-zinc-400 leading-relaxed">
+            {t(
+              'None of the counts is adjusted for sales: a model or a year that sold more gathers more complaints. That is why a model’s years are compared with each other.',
+            )}
+          </p>
+        </section>
+
         <section>
           <h2 className="block-title mb-3">{t('What the labels mean')}</h2>
           <p className="text-sm text-zinc-400 leading-relaxed mb-4">

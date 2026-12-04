@@ -84,6 +84,11 @@ describe('YearVerdict', () => {
     const tooNew = within(column('Too new to judge')).getAllByRole('link');
     expect(tooNew.map((link) => link.textContent)).toEqual(['2026', '2025', '2024']);
     expect(section).toHaveTextContent('against the model’s 6 other years weighed');
+    // How it is worked out, a link away.
+    expect(within(section).getByRole('link', { name: 'How this is worked out' })).toHaveAttribute(
+      'href',
+      '/methodology#reading-the-records',
+    );
   });
 
   it('says so when no year stands out', () => {

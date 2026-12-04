@@ -302,7 +302,13 @@ export default function Problems() {
       <p className="mt-8 text-xs text-zinc-500 leading-relaxed max-w-3xl">
         {t(
           'From owners’ complaints to NHTSA in the United States, where the same models are sold. Counts are not adjusted for how many of each were sold: a best seller gathers more. A model page compares a model’s years with each other.',
-        )}
+        )}{' '}
+        <Link
+          to="/methodology#reading-the-records"
+          className="text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700"
+        >
+          {t('How this is worked out')}
+        </Link>
       </p>
     </div>
   );

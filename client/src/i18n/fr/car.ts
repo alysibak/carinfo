@@ -1207,5 +1207,6 @@ const fr: Record<string, string> = {
   'More than most years': 'Plus que la plupart des années',
   'one of its model’s best years to buy': 'une des meilleures années de son modèle à acheter',
   'one of its model’s years to watch out for': 'une des années à surveiller de son modèle',
+  'How this is worked out': 'Comment c’est établi',
 };
 export default fr;
