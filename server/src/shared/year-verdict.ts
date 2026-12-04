@@ -81,3 +81,27 @@ export function yearVerdict<T extends VerdictYearInput>(
 
   return { best, avoid, tooNew: tooNew.slice(0, 3), weighed: weighed.length };
 }
+
+/** Where one year stands in its model's verdict. */
+export type YearStanding = 'best' | 'avoid' | 'too-new' | 'even';
+
+/**
+ * Where one year stands in its model's verdict, as the model page lists it:
+ * one of its best bets, one to watch out for, too new to judge, or weighed
+ * and neither. Undefined where the model has no verdict or the year was not
+ * weighed (too old, or its records not matched).
+ */
+export function yearStanding<T extends VerdictYearInput>(
+  years: T[],
+  year: number,
+  options: { generationStarts?: number[]; now?: number } = {},
+): YearStanding | undefined {
+  const now = options.now ?? new Date().getFullYear();
+  const verdict = yearVerdict(years, options);
+  if (!verdict) return undefined;
+  if (year >= now - SETTLE_YEARS + 1) return 'too-new';
+  if (verdict.avoid.some(({ row }) => row.year === year)) return 'avoid';
+  if (verdict.best.some((row) => row.year === year)) return 'best';
+  const row = years.find((entry) => entry.year === year);
+  return row?.complaints != null && year > now - WEIGH_WITHIN_YEARS ? 'even' : undefined;
+}

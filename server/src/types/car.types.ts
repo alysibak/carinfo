@@ -1050,6 +1050,12 @@ export interface CarDashboard {
   bulletins?: BulletinSummary;
   /** Where the year stands among its model's years on file by complaints: 1st of 30. */
   complaintRank?: { position: number; of: number };
+  /**
+   * Where this year stands in its model's "Which year to buy" (the model
+   * page's verdict): one of its best bets, one to watch out for, too new to
+   * judge, or weighed and neither. Absent where the model page names none.
+   */
+  yearStanding?: 'best' | 'avoid' | 'too-new' | 'even';
   /** Each vehicle NHTSA tested that describes this car, where its ratings are matched. */
   nhtsaTests?: NhtsaRating[];
   /** Its model's place on Équité's list of Canada's most stolen vehicles, where it is on it. */

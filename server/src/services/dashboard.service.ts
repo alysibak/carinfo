@@ -25,6 +25,7 @@ import {
 import { nhtsaRatingsDate, nhtsaTestsFor } from '../utils/nhtsa-ratings.js';
 import { theftRankOf } from '../config/most-stolen.js';
 import { splitRecalls } from '../shared/recall-scope.js';
+import { yearStanding } from '../shared/year-verdict.js';
 
 export function getCarDashboard(
   id: string,
@@ -92,6 +93,14 @@ export function getCarDashboard(
     ? complaintRankFor(line, car.year, carService.lineYearsOf(car))
     : undefined;
   const investigations = investigationsFor(line, car.year);
+  // Where this year stands in the model page's verdict, so the two pages agree.
+  const [, , makeSlug, modelSlug] = modelPage?.path.split('/') ?? [];
+  const overview = makeSlug && modelSlug ? carService.getModelOverview(makeSlug, modelSlug) : null;
+  const standing = overview
+    ? yearStanding(overview.years, car.year, {
+        generationStarts: overview.generations.map((generation) => generation.from),
+      })
+    : undefined;
   const bulletins = bulletinsFor(line, car.year);
   const nhtsaTests = nhtsaTestsFor(car);
   const theft = theftRankOf(line);
@@ -121,6 +130,7 @@ export function getCarDashboard(
     ...(recalls ? { recalls } : {}),
     ...(complaints ? { complaints } : {}),
     ...(complaintRank ? { complaintRank } : {}),
+    ...(standing ? { yearStanding: standing } : {}),
     ...(investigations.length ? { investigations } : {}),
     ...(bulletins ? { bulletins } : {}),
     ...(nhtsaTests.length ? { nhtsaTests } : {}),

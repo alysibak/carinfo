@@ -123,7 +123,7 @@ function safetyCell(figure: KeyFigure): Cell {
 }
 
 function complaintsCell(dashboard: CarDashboard): Cell | null {
-  const { complaints, complaintRank, car } = dashboard;
+  const { complaints, complaintRank, car, yearStanding: standing } = dashboard;
   if (!complaints) return null;
   const count = complaints.complaints;
   const parts = complaints.parts
@@ -133,9 +133,16 @@ function complaintsCell(dashboard: CarDashboard): Cell | null {
   const recent = car.year >= new Date().getFullYear() - 2;
   let grade: Cell['grade'];
   if (count === 0) grade = { word: t('None on file'), tone: 'good' };
+  // The model page's verdict first, so the two pages say the same of a year.
+  else if (standing === 'avoid') grade = { word: t('A year to watch out for'), tone: 'bad' };
+  else if (standing === 'best') grade = { word: t('One of its best bets'), tone: 'good' };
+  else if (standing === 'too-new') grade = { word: t('Too soon to tell'), tone: 'even' };
   else if (complaintRank && complaintRank.of >= 4) {
     const { position, of } = complaintRank;
-    if (position <= Math.max(1, Math.round(of * 0.2)))
+    const worst = position <= Math.max(1, Math.round(of * 0.2));
+    // Near the top of the count but not one the verdict warns of: said evenly.
+    if (worst && standing) grade = { word: t('More than most years'), tone: 'even' };
+    else if (worst)
       grade = {
         word: position === 1 ? t('Its model’s worst year') : t('Among its model’s worst years'),
         tone: 'bad',

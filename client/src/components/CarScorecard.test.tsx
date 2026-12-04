@@ -1,0 +1,56 @@
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, expect, it } from 'vitest';
+import CarScorecard from './CarScorecard';
+import { sparseDashboard } from '../test/fixtures';
+import type { CarDashboard } from '../types/car.types';
+
+const withComplaints = (extra: Partial<CarDashboard>): CarDashboard => ({
+  ...sparseDashboard,
+  car: { ...sparseDashboard.car, year: 2014 },
+  complaints: {
+    complaints: 1795,
+    crashes: 10,
+    fires: 0,
+    injuries: 2,
+    deaths: 0,
+    parts: [['POWER TRAIN', 1008]],
+  },
+  complaintRank: { position: 2, of: 10 },
+  ...extra,
+});
+
+const renderCard = (dashboard: CarDashboard) =>
+  render(
+    <MemoryRouter>
+      <CarScorecard dashboard={dashboard} />
+    </MemoryRouter>,
+  );
+
+describe('CarScorecard owner complaints', () => {
+  it('says what the model page says of the year', () => {
+    renderCard(withComplaints({ yearStanding: 'avoid' }));
+    expect(screen.getByText('A year to watch out for')).toBeVisible();
+  });
+
+  it('calls a best bet one, and a new year too soon to tell', () => {
+    const { unmount } = renderCard(
+      withComplaints({ yearStanding: 'best', complaintRank: undefined }),
+    );
+    expect(screen.getByText('One of its best bets')).toBeVisible();
+    unmount();
+    renderCard(withComplaints({ yearStanding: 'too-new' }));
+    expect(screen.getByText('Too soon to tell')).toBeVisible();
+  });
+
+  it('does not call a year the model page leaves alone one of its worst', () => {
+    renderCard(withComplaints({ yearStanding: 'even' }));
+    expect(screen.getByText('More than most years')).toBeVisible();
+    expect(screen.queryByText(/worst/)).toBeNull();
+  });
+
+  it('ranks by count alone where the model has no verdict', () => {
+    renderCard(withComplaints({ complaintRank: { position: 1, of: 10 } }));
+    expect(screen.getByText('Its model’s worst year')).toBeVisible();
+  });
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { yearVerdict } from './year-verdict.js';
+import { yearStanding, yearVerdict } from './year-verdict.js';
 
 const row = (year: number, complaints?: number, extra: Record<string, unknown> = {}) => ({
   year,
@@ -56,5 +56,16 @@ describe('yearVerdict', () => {
   it('flags nothing under 20 complaints, however a quiet model’s years compare', () => {
     const quiet = [row(2020, 1), row(2019, 0), row(2018, 12), row(2017, 1)];
     expect(yearVerdict(quiet, { now: 2026 })!.avoid).toEqual([]);
+  });
+
+  it('says where one year stands, as the model page lists it', () => {
+    const options = { now: 2026, generationStarts: [2017] };
+    expect(yearStanding(years, 2017, options)).toBe('avoid');
+    expect(yearStanding(years, 2023, options)).toBe('best');
+    expect(yearStanding(years, 2025, options)).toBe('too-new');
+    expect(yearStanding(years, 2019, options)).toBe('even');
+    // Not on file, or a model with no verdict: nothing to say.
+    expect(yearStanding(years, 1990, options)).toBeUndefined();
+    expect(yearStanding([row(2020, 10), row(2019, 20)], 2020, options)).toBeUndefined();
   });
 });

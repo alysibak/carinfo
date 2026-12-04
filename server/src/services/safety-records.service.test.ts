@@ -61,4 +61,17 @@ describe('safety records', () => {
     expect(dashboard.bulletins?.total).toBeGreaterThan(0);
     expect(dashboard.recordDates?.bulletins).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
+
+  it('says where the year stands in its model page’s verdict', () => {
+    // The 2014 Cherokee's transmission: one of the Cherokee years to watch out for.
+    const [cherokee] = searchCars({ query: '2014 jeep cherokee', limit: 1 }).results;
+    expect(getCarDashboard(cherokee.id)!.yearStanding).toBe('avoid');
+    const [newest] = searchCars({
+      query: `${new Date().getFullYear()} toyota rav4`,
+      limit: 1,
+    }).results;
+    if (newest?.year === new Date().getFullYear()) {
+      expect(getCarDashboard(newest.id)!.yearStanding).toBe('too-new');
+    }
+  });
 });
