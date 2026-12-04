@@ -79,4 +79,17 @@ describe('model page for search engines', () => {
       `<p>${sentence} <a href="/models/jeep/cherokee#which-year">Which year to buy</a></p>`,
     );
   });
+
+  it('lists what owners complain of across the model’s years, each to its ranking', () => {
+    const seo = modelSeo({
+      ...overview,
+      problems: [
+        { slug: 'transmission', label: 'Transmission and drivetrain', complaints: 5609, years: 18 },
+      ],
+    });
+    expect(seo.bodyHtml).toContain('<h2>What Acura MDX owners complain of</h2>');
+    expect(seo.bodyHtml).toContain(
+      '<li><a href="/problems/transmission?model=acura/mdx">Transmission and drivetrain</a>: 5,609 owner complaints over 18 model years</li>',
+    );
+  });
 });

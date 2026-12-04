@@ -735,6 +735,11 @@ export interface ModelOverview {
    * with the years each covers; absent where none are.
    */
   investigations?: OpenModelInvestigation[];
+  /**
+   * What owners complained of most across its years: NHTSA's complaints by
+   * problem area (shared/problem-areas.ts), most first; absent where none.
+   */
+  problems?: Array<{ slug: string; label: string; complaints: number; years: number }>;
 }
 
 /** One of NHTSA's open investigations into a model: what, since when, which of its years. */

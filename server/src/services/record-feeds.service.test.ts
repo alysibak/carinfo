@@ -115,3 +115,15 @@ describe('open investigations on model pages', () => {
     expect(seen).toBeGreaterThan(0);
   });
 });
+
+describe('what owners complain of, by model', () => {
+  it('sums each model’s complaints by problem area, most first', async () => {
+    const { getModelOverview } = await import('./car.service.js');
+    const problems = getModelOverview('jeep', 'cherokee')!.problems!;
+    expect(problems[0].slug).toBe('transmission');
+    expect(problems.length).toBeLessThanOrEqual(5);
+    for (let i = 1; i < problems.length; i++) {
+      expect(problems[i].complaints).toBeLessThanOrEqual(problems[i - 1].complaints);
+    }
+  });
+});

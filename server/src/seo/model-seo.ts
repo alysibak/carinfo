@@ -194,6 +194,21 @@ function investigationsHtml(overview: ModelOverview): string {
   );
 }
 
+/** As ModelPage lists it: what owners complained of most across the model's years. */
+function problemsHtml(overview: ModelOverview, name: string): string {
+  const list = overview.problems ?? [];
+  if (!list.length) return '';
+  const model = escapeHtml(overview.path.replace(/^\/models\//, ''));
+  const items = list
+    .map(
+      (problem) =>
+        `<li><a href="/problems/${problem.slug}?model=${model}">${escapeHtml(problem.label)}</a>: ` +
+        `${problem.complaints.toLocaleString('en-CA')} owner complaints over ${problem.years} model year${problem.years === 1 ? '' : 's'}</li>`,
+    )
+    .join('');
+  return `<h2>What ${escapeHtml(name)} owners complain of</h2><ul>${items}</ul>`;
+}
+
 function modelSummaryHtml(
   overview: ModelOverview,
   name: string,
@@ -251,6 +266,7 @@ function modelSummaryHtml(
     `Each year's span or best across its versions: EPA ratings and NHTSA stars; Transport Canada's recalls and NHTSA's owner complaints for the model year, not adjusted for sales.</p>` +
     verdictHtml(overview, name) +
     investigationsHtml(overview) +
+    problemsHtml(overview, name) +
     theft +
     sections +
     rivals +

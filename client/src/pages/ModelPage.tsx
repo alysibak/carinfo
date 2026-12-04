@@ -30,6 +30,7 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import { rich } from '../i18n/rich';
 import YearVerdict from '../components/YearVerdict';
 import ModelInvestigations from '../components/ModelInvestigations';
+import ModelProblems from '../components/ModelProblems';
 
 type Status = 'loading' | 'ready' | 'missing' | 'error';
 
@@ -393,6 +394,8 @@ export default function ModelPage() {
         <YearVerdict overview={overview} className="mb-8" />
         {/* Then what NHTSA is looking into now, and in which of its years. */}
         <ModelInvestigations overview={overview} className="mb-8" />
+        {/* What owners complain of across its years, each to the years ranked by it. */}
+        <ModelProblems overview={overview} className="mb-8" />
         {overview.years.filter((row) => row.complaints != null || row.recalls != null).length >=
           3 && <ModelYearChart years={overview.years} name={name!} modelPath={overview.path} />}
 

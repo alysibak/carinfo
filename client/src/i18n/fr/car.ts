@@ -1214,5 +1214,10 @@ const fr: Record<string, string> = {
     'Les années de {model} les plus visées par les plaintes ({area})',
   'The model years owners complained of most about the {area}':
     'Les années-modèles les plus visées par les plaintes ({area})',
+  'What owners complain of': 'Ce dont se plaignent les propriétaires',
+  'over {count} model year': 'sur {count} année-modèle',
+  'over {count} model years': 'sur {count} années-modèles',
+  'Owners’ complaints to NHTSA about each, over the model’s years on file. Each opens the years ranked by it.':
+    'Les plaintes des propriétaires à la NHTSA pour chacun, sur les années du modèle au dossier. Chacun ouvre les années classées selon ce problème.',
 };
 export default fr;

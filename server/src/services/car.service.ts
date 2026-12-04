@@ -67,7 +67,7 @@ import {
   stillOpen,
 } from './safety-records.service.js';
 import { yearRuns } from '../shared/year-runs.js';
-import { problemArea } from '../shared/problem-areas.js';
+import { areaOfPart, problemArea } from '../shared/problem-areas.js';
 import { yearStanding } from '../shared/year-verdict.js';
 import { splitRecalls } from '../shared/recall-scope.js';
 import { govModelIndex } from '../utils/gov-models.js';
@@ -2028,6 +2028,10 @@ function buildModelOverview(path: string): ModelOverview | null {
     family.key,
     years.map((row) => row.year),
   );
+  const problems = commonProblemsOf(
+    family.key,
+    years.map((row) => row.year),
+  );
   const rivals: ModelOverview['rivals'] = [];
   const seen = new Set([family.key]);
   for (const rival of findSimilarCars(base, cachedCars, 24)) {
@@ -2053,7 +2057,38 @@ function buildModelOverview(path: string): ModelOverview | null {
     rivals,
     ...(theft ? { theft } : {}),
     ...(investigations.length ? { investigations } : {}),
+    ...(problems.length ? { problems } : {}),
   };
+}
+
+/** How many problem areas a model page lists. */
+const COMMON_PROBLEMS = 5;
+
+/**
+ * What owners complained of most across a model's years: each year's
+ * complaint parts (the five it keeps) summed by problem area, most first.
+ */
+function commonProblemsOf(line: string, years: number[]): NonNullable<ModelOverview['problems']> {
+  const byArea = new Map<string, { complaints: number; years: Set<number> }>();
+  for (const year of years) {
+    for (const [part, count] of complaintsFor(line, year)?.parts ?? []) {
+      const area = areaOfPart(part);
+      if (!area || !count) continue;
+      const entry = byArea.get(area.slug) ?? { complaints: 0, years: new Set<number>() };
+      entry.complaints += count;
+      entry.years.add(year);
+      byArea.set(area.slug, entry);
+    }
+  }
+  return [...byArea]
+    .sort((a, b) => b[1].complaints - a[1].complaints)
+    .slice(0, COMMON_PROBLEMS)
+    .map(([slug, entry]) => ({
+      slug,
+      label: problemArea(slug)!.label,
+      complaints: entry.complaints,
+      years: entry.years.size,
+    }));
 }
 
 /** NHTSA's investigations still open into any of a model's years, newest first, with the years each covers. */
