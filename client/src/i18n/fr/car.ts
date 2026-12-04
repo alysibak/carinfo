@@ -1205,5 +1205,7 @@ const fr: Record<string, string> = {
   'A year to watch out for': 'Une année à surveiller',
   'One of its best bets': 'Un de ses meilleurs choix',
   'More than most years': 'Plus que la plupart des années',
+  'one of its model’s best years to buy': 'une des meilleures années de son modèle à acheter',
+  'one of its model’s years to watch out for': 'une des années à surveiller de son modèle',
 };
 export default fr;

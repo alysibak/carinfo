@@ -64,6 +64,16 @@ describe('summarizeComparison', () => {
     ]);
   });
 
+  it('says what each model page’s verdict says of the year', () => {
+    const [civicLine, rav4Line] = summarizeComparison([
+      { car: civic, dashboard: { ...dash(civic, 34000, 5800), yearStanding: 'avoid' } },
+      { car: rav4, dashboard: { ...dash(rav4, 35000, 6400), yearStanding: 'best' } },
+    ]);
+    // Read after its label on the page: "Watch for: one of its model’s years…".
+    expect(civicLine.watch).toBe('one of its model’s years to watch out for.');
+    expect(rav4Line.sentence).toContain('one of its model’s best years to buy');
+  });
+
   it('crowns nobody on a near-tie', () => {
     const twin = car('twin', { ...civic, id: 'twin', make: 'Acura', model: 'Integra' });
     const lines = summarizeComparison([

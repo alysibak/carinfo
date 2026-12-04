@@ -279,7 +279,11 @@ export function summarizeComparison(pairs: ComparePair[]): CompareLine[] {
 
   return pairs.map(({ car, dashboard }) => {
     const found = (strengths.get(car.id) ?? []).slice(0, 3);
+    // What its model page's verdict says of the year, where it says something.
+    if (dashboard?.yearStanding === 'best' && found.length < 3)
+      found.push(t('one of its model’s best years to buy'));
     const watch = [
+      dashboard?.yearStanding === 'avoid' ? t('one of its model’s years to watch out for') : null,
       dashboard?.theft
         ? t('{rank} on Canada’s most-stolen list ({year})', {
             rank: ordinal(dashboard.theft.rank),
