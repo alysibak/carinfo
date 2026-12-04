@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { ModelOverview, ModelYearSummary } from '../types/car.types';
 import { yearVerdict } from '@carinfo/shared/year-verdict';
 import { complaintPart } from '../utils/recalls';
+import { areaOfPart } from '@carinfo/shared/problem-areas';
 import { t, tp } from '../i18n';
 import { fmtNumber } from '../i18n/format';
 
@@ -41,7 +42,35 @@ function Column({ tone, title, children }: { tone: Tone; title: string; children
   );
 }
 
-function YearItem({ href, year, note }: { href: string; year: number; note: string }) {
+/** Notes in a line, " · " between them. */
+function joinNotes(notes: ReactNode[]): ReactNode {
+  return notes.filter(Boolean).map((note, i) => (
+    <Fragment key={i}>
+      {i > 0 ? ' · ' : ''}
+      {note}
+    </Fragment>
+  ));
+}
+
+/**
+ * "mostly the transmission and drivetrain": the model's years ranked by that
+ * part's complaints, where the part has a ranking.
+ */
+export function PartLink({ part, modelPath }: { part: string; modelPath: string }) {
+  const words = t('mostly the {part}', { part: complaintPart(part).toLowerCase() });
+  const area = areaOfPart(part);
+  if (!area) return <>{words}</>;
+  return (
+    <Link
+      to={`/problems/${area.slug}?model=${modelPath.replace(/^\/models\//, '')}`}
+      className="underline underline-offset-4 decoration-zinc-700 hover:text-white hover:decoration-zinc-400"
+    >
+      {words}
+    </Link>
+  );
+}
+
+function YearItem({ href, year, note }: { href: string; year: number; note: ReactNode }) {
   return (
     <li className="min-w-0">
       <Link
@@ -110,17 +139,13 @@ export default function YearVerdict({
                   key={row.year}
                   href={yearHref(overview, row)}
                   year={row.year}
-                  note={[
+                  note={joinNotes([
                     complaintsLine(row),
-                    row.complaintPart
-                      ? t('mostly the {part}', {
-                          part: complaintPart(row.complaintPart).toLowerCase(),
-                        })
-                      : null,
+                    row.complaintPart ? (
+                      <PartLink part={row.complaintPart} modelPath={overview.path} />
+                    ) : null,
                     firstOfGeneration ? t('first year of a generation') : null,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
+                  ])}
                 />
               ))
             ) : (

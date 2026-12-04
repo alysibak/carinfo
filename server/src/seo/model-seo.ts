@@ -1,6 +1,7 @@
 import type { ModelOverview, ModelYearOverview, ModelYearSummary } from '../types/car.types.js';
 import { escapeHtml } from './html.js';
 import { yearVerdict } from '../shared/year-verdict.js';
+import { areaOfPart } from '../shared/problem-areas.js';
 import { partWords } from './vehicle-seo.js';
 import { absoluteUrl } from './site.js';
 import { COMMONS_FILE } from '../utils/car-photos.js';
@@ -105,6 +106,15 @@ function verdictOf(overview: ModelOverview) {
   });
 }
 
+/** "mostly the transmission and drivetrain", to the model's years ranked by that part where it has a ranking. */
+function partNote(part: string, modelPath: string): string {
+  const words = `mostly the ${escapeHtml(partWords(part).toLowerCase())}`;
+  const area = areaOfPart(part);
+  return area
+    ? `<a href="/problems/${area.slug}?model=${escapeHtml(modelPath.replace(/^\/models\//, ''))}">${words}</a>`
+    : words;
+}
+
 function verdictHtml(overview: ModelOverview, name: string): string {
   const verdict = verdictOf(overview);
   if (!verdict || (!verdict.best.length && !verdict.avoid.length)) return '';
@@ -124,9 +134,7 @@ function verdictHtml(overview: ModelOverview, name: string): string {
           .map(({ row, firstOfGeneration }) => {
             const notes = [
               count(row),
-              row.complaintPart
-                ? `mostly the ${escapeHtml(partWords(row.complaintPart).toLowerCase())}`
-                : '',
+              row.complaintPart ? partNote(row.complaintPart, overview.path) : '',
               firstOfGeneration ? 'first year of a generation' : '',
             ].filter(Boolean);
             return `${link(row)} (${notes.join(', ')})`;

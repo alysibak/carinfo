@@ -245,6 +245,13 @@ describe('SEO routes', () => {
     );
   });
 
+  it('links a year to watch out for to the model’s years ranked by its part', async () => {
+    const res = await request(app).get('/models/jeep/cherokee');
+    expect(res.text).toContain(
+      '<a href="/problems/transmission?model=jeep/cherokee">mostly the transmission and drivetrain</a>',
+    );
+  });
+
   it('answers an unknown model with a real 404, marked noindex', async () => {
     const res = await request(app).get('/models/toyota/flying-car');
     expect(res.status).toBe(404);

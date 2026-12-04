@@ -80,6 +80,10 @@ describe('YearVerdict', () => {
     expect(watch).toHaveTextContent(
       '500 complaints · mostly the transmission and drivetrain · first year of a generation',
     );
+    // The part, to the model's years ranked by it.
+    expect(
+      within(watch).getByRole('link', { name: 'mostly the transmission and drivetrain' }),
+    ).toHaveAttribute('href', '/problems/transmission?model=toyota/rav4');
 
     const tooNew = within(column('Too new to judge')).getAllByRole('link');
     expect(tooNew.map((link) => link.textContent)).toEqual(['2026', '2025', '2024']);

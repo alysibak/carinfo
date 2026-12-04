@@ -63,9 +63,13 @@ describe('ModelYearPage', () => {
     });
     renderAt('/models/honda/civic/2024');
     expect(await screen.findByText('A year to watch out for')).toBeVisible();
+    expect(screen.getByText(/^1,795 complaints ·/)).toHaveTextContent(
+      '1,795 complaints · mostly the transmission and drivetrain',
+    );
+    // The part, to the model's years ranked by it.
     expect(
-      screen.getByText('1,795 complaints · mostly the transmission and drivetrain'),
-    ).toBeVisible();
+      screen.getByRole('link', { name: 'mostly the transmission and drivetrain' }),
+    ).toHaveAttribute('href', '/problems/transmission?model=honda/civic');
     expect(screen.getByRole('link', { name: 'Which year to buy' })).toHaveAttribute(
       'href',
       '/models/honda/civic#which-year',

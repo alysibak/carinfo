@@ -14,7 +14,7 @@ import { differentiateCars } from '../utils/differentiateCars';
 import { modelYearKey, takePrefetched } from '../utils/prefetch';
 import { t, tp } from '../i18n';
 import { fmtNumber } from '../i18n/format';
-import { complaintPart } from '../utils/recalls';
+import { PartLink } from '../components/YearVerdict';
 import Breadcrumbs from '../components/Breadcrumbs';
 import VersionChooser from '../components/VersionChooser';
 import { CHOICE_IDS, matchVersions, type Picks } from '../utils/versionChoice';
@@ -41,9 +41,13 @@ function YearStandingLine({ overview }: { overview: ModelYearOverview }) {
     standing === 'avoid'
       ? {
           word: t('A year to watch out for'),
-          note: part
-            ? `${count} · ${t('mostly the {part}', { part: complaintPart(part).toLowerCase() })}`
-            : count,
+          note: part ? (
+            <>
+              {count} · <PartLink part={part} modelPath={overview.modelPath} />
+            </>
+          ) : (
+            count
+          ),
           tone: 'text-amber-300',
           mark: 'bg-amber-300',
         }
