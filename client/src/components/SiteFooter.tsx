@@ -59,6 +59,12 @@ export default function SiteFooter() {
               'Each car’s recalls in Canada, owners’ complaints, crash ratings and fuel use, from public records. CarInfo sells no cars and lists none for sale.',
             )}
           </p>
+          <Link
+            to="/install"
+            className="mt-2 inline-flex items-center min-h-[36px] text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700"
+          >
+            {t('Put CarInfo on your phone')}
+          </Link>
         </div>
         <nav aria-label={t('Find a car')}>
           <p className="text-[13px] font-semibold text-zinc-300 mb-2">{t('Find a car')}</p>

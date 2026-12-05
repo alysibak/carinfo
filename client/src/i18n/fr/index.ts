@@ -1,6 +1,7 @@
 import account from './account';
 import car from './car';
 import common from './common';
+import install from './install';
 import legal from './legal';
 import pages from './pages';
 import parts from './parts';
@@ -19,6 +20,7 @@ const fr: Record<string, string> = {
   ...legal,
   ...vehicles,
   ...parts,
+  ...install,
 };
 
 export default fr;

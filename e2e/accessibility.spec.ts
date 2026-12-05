@@ -74,6 +74,8 @@ for (const { name, viewport } of VIEWPORTS) {
         '/garage',
         '/account',
         '/methodology',
+        // Putting the site on a phone: a code to scan at desktop width.
+        '/install',
         '/privacy',
         '/terms',
         '/no-such-page',

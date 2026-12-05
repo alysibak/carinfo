@@ -34,6 +34,7 @@ const MakePage = lazy(() => import('./pages/MakePage'));
 const SharedGarage = lazy(() => import('./pages/SharedGarage'));
 const VinDecoder = lazy(() => import('./pages/VinDecoder'));
 const Methodology = lazy(() => import('./pages/Methodology'));
+const InstallApp = lazy(() => import('./pages/InstallApp'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Terms = lazy(() => import('./pages/Terms'));
 const Unsubscribe = lazy(() => import('./pages/Unsubscribe'));
@@ -122,6 +123,7 @@ function App() {
                     }
                   />
                   <Route path="/vin" element={<VinDecoder />} />
+                  <Route path="/install" element={<InstallApp />} />
                   <Route path="/vehicles" element={<Vehicles />} />
                   {/* Each kind at its own address: /motorcycles/harley-davidson/street-glide/2014.
                       Any other first word is a page not found (pages/VehicleRoute.tsx). */}

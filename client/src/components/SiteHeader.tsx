@@ -9,6 +9,7 @@ import { useSlashToSearch } from '../hooks/useSlashToSearch';
 import { useMenuStore } from '../stores/menuStore';
 import LanguageSwitch from './LanguageSwitch';
 import { msg, t } from '../i18n';
+import { isInstalledApp } from '../utils/installPrompt';
 
 interface NavLinkItem {
   to: string;
@@ -309,6 +310,15 @@ export default function SiteHeader({ trailing, transparentUntilScroll = false }:
             >
               {t('Methodology')}
             </NavLink>
+            {!isInstalledApp() && (
+              <NavLink
+                to="/install"
+                onClick={() => setMenuOpen(false)}
+                className="hover:text-white"
+              >
+                {t('Put CarInfo on your phone')}
+              </NavLink>
+            )}
           </div>
         </nav>
       </div>,

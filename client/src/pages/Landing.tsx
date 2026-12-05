@@ -15,6 +15,8 @@ import MobileTabBar from '../components/MobileTabBar';
 import { useCarStore } from '../stores/carStore';
 import { msg, t } from '../i18n';
 import { useLastSearchStore } from '../stores/lastSearchStore';
+import { isInstalledApp } from '../utils/installPrompt';
+import { onPhone, thisDevice } from '../utils/installPlatform';
 
 const VIN_PATTERN = /^[A-HJ-NPR-Z0-9]{17}$/i;
 
@@ -72,6 +74,8 @@ export default function Landing() {
   );
   const [heroQuery, setHeroQuery] = useState('');
   const navigate = useNavigate();
+  // On a phone, in the browser: how to put CarInfo on its home screen.
+  const [offerInstall] = useState(() => onPhone(thisDevice()) && !isInstalledApp());
 
   // Links to the old 3-question quiz land on its successor.
   useEffect(() => {
@@ -210,6 +214,33 @@ export default function Landing() {
                   </Link>
                 </li>
               ))}
+              {/* Phones only: the row above is three across from a tablet's width up. */}
+              {offerInstall && (
+                <li className="min-w-0 md:hidden">
+                  <Link to="/install" className="choice-tile h-full">
+                    <span className="flex items-center gap-3 min-w-0">
+                      <img
+                        src="/apple-touch-icon.png"
+                        alt=""
+                        width={36}
+                        height={36}
+                        className="w-9 h-9 rounded-[9px] shrink-0"
+                      />
+                      <span className="min-w-0">
+                        <span className="block text-[15px] font-semibold text-white">
+                          {t('Put CarInfo on your phone')}
+                        </span>
+                        <span className="block mt-0.5 text-[13px] text-zinc-400 leading-snug">
+                          {t('On your home screen it opens like an app. No app store.')}
+                        </span>
+                      </span>
+                    </span>
+                    <span aria-hidden className="text-zinc-500 shrink-0">
+                      →
+                    </span>
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
         </section>

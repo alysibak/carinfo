@@ -6,6 +6,7 @@ import { prefetchForPath } from './utils/prefetch';
 import { installStaleBuildRecovery } from './utils/staleBuildRecovery';
 import { installSpotlight } from './utils/spotlight';
 import { installErrorReporting } from './utils/errorReporting';
+import { listenForInstallPrompt } from './utils/installPrompt';
 import LocaleRoot from './i18n/LocaleRoot';
 import { detectLocale, useLocaleStore } from './i18n/store';
 // Fonts are self-hosted: loading them from Google sent every visitor's IP to a
@@ -24,6 +25,8 @@ import './index.css';
 installErrorReporting();
 installStaleBuildRecovery();
 installSpotlight();
+// The browser offers to install the app once, early: kept for the Install page's button.
+listenForInstallPrompt();
 // The page's data starts on its way alongside the page's code.
 prefetchForPath(window.location.pathname);
 

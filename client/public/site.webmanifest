@@ -1,11 +1,16 @@
 {
+  "id": "/",
   "name": "CarInfo",
   "short_name": "CarInfo",
   "description": "Compare cars with facts you can check: EPA fuel use, NHTSA crash ratings, recalls in Canada and owners’ complaints.",
+  "lang": "en-CA",
+  "dir": "ltr",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0c0c0e",
   "theme_color": "#0c0c0e",
+  "categories": ["utilities", "shopping"],
   "icons": [
     { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
     { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512" },
@@ -14,6 +19,32 @@
       "type": "image/png",
       "sizes": "512x512",
       "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Check a VIN",
+      "short_name": "Scan a VIN",
+      "url": "/vin",
+      "icons": [{ "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Search cars",
+      "short_name": "Search",
+      "url": "/home",
+      "icons": [{ "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Latest recalls in Canada",
+      "short_name": "Recalls",
+      "url": "/recalls",
+      "icons": [{ "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Your garage",
+      "short_name": "Garage",
+      "url": "/garage",
+      "icons": [{ "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" }]
     }
   ]
 }
