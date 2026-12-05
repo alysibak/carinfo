@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { installStaleBuildRecovery, type RecoveryHost } from './staleBuildRecovery';
+import {
+  installStaleBuildRecovery,
+  isReloading,
+  reloadFresh,
+  type RecoveryHost,
+} from './staleBuildRecovery';
 
 function makeHost(overrides: Partial<RecoveryHost> = {}) {
   const target = new EventTarget();
@@ -66,5 +71,67 @@ describe('installStaleBuildRecovery', () => {
     const { host, chunkFails } = makeHost({ sessionStorage: blocked });
     expect(chunkFails()).toBe(false);
     expect(host.location.reload).not.toHaveBeenCalled();
+  });
+});
+
+describe('reloadFresh', () => {
+  /** A page whose service worker may have a newer build to take over with. */
+  function withWorker(update: (registration: { installing: object | null }) => void) {
+    const workers = new EventTarget();
+    const registration = {
+      installing: null as object | null,
+      waiting: null as object | null,
+      update: vi.fn(async () => update(registration)),
+    };
+    const host = {
+      addEventListener: () => {},
+      sessionStorage: { getItem: () => null, setItem: () => {} },
+      location: { reload: vi.fn() },
+      navigator: {
+        onLine: true,
+        serviceWorker: {
+          getRegistration: async () => registration,
+          addEventListener: workers.addEventListener.bind(workers),
+        },
+      },
+    } as unknown as RecoveryHost;
+    return {
+      host,
+      registration,
+      takeOver: () => workers.dispatchEvent(new Event('controllerchange')),
+    };
+  }
+
+  it('updates the service worker first and reloads once the new one is in charge', async () => {
+    const { host, registration, takeOver } = withWorker((r) => {
+      r.installing = {};
+    });
+    reloadFresh(host);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(registration.update).toHaveBeenCalledTimes(1);
+    // The older worker would open the same old shell: no reload until the new one takes over.
+    expect(host.location.reload).not.toHaveBeenCalled();
+    takeOver();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(host.location.reload).toHaveBeenCalledTimes(1);
+    expect(isReloading()).toBe(true);
+  });
+
+  it('reloads straight away when there is no newer worker', async () => {
+    const { host } = withWorker(() => {});
+    reloadFresh(host);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(host.location.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('reloads all the same when the new worker never takes over', async () => {
+    const { host } = withWorker((r) => {
+      r.installing = {};
+    });
+    reloadFresh(host);
+    await vi.advanceTimersByTimeAsync(7_000);
+    expect(host.location.reload).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1_500);
+    expect(host.location.reload).toHaveBeenCalledTimes(1);
   });
 });

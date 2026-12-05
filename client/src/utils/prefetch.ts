@@ -1,7 +1,7 @@
 import * as api from '../services/apiCore';
 import { useRegionStore } from '../stores/regionStore';
 import type { CarSpecs } from '../types/car.types';
-import { PAGE_PHOTO_SIZES, photoImageAttributes } from './carImages';
+import { PAGE_PHOTO_SIZES, photoImageAttributes } from './carPhotos';
 
 /**
  * A page's data asked for while its code is still on the way. The car and

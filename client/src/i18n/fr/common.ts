@@ -79,6 +79,13 @@ const fr: Record<string, string> = {
   'This page hit an unexpected error. Your garage and compare list on this device are unchanged. Try again, or go back to search.':
     'Cette page a rencontré une erreur inattendue. Votre garage et votre liste de comparaison sur cet appareil sont inchangés. Réessayez, ou revenez à la recherche.',
   'Try again': 'Réessayer',
+  Reload: 'Recharger',
+  'Updating CarInfo': 'Mise à jour de CarInfo',
+  'A newer version of CarInfo is out. Loading it now.':
+    'Une version plus récente de CarInfo est sortie. Chargement en cours.',
+  'This page didn’t load': 'Cette page ne s’est pas chargée',
+  'CarInfo may have been updated since this page opened. Reload to get the newest version.':
+    'CarInfo a peut-être été mis à jour depuis l’ouverture de cette page. Rechargez pour obtenir la version la plus récente.',
   'Sign in': 'Se connecter',
   'Sign up': 'Créer un compte',
   'Sign out': 'Se déconnecter',

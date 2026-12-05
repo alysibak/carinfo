@@ -3,9 +3,13 @@
  * no signal, as on a dealer's lot. vite.config.ts writes this build's file
  * list over BUILD and serves it as /sw.js; the app registers it in main.tsx.
  *
- * - Pages: the network's, fresh. With no network, or none within four
- *   seconds, the app's shell, which opens any page; the app says what needs a
- *   connection.
+ * - Pages: the network's, fresh. With no network, the app's shell, which
+ *   opens any page; the app says what needs a connection. A slow network
+ *   (nothing in four seconds) gets the shell only for the pages whose code
+ *   is stored, the VIN page and saved cars: the shell is this worker's
+ *   build, and once a newer one is out the server no longer has that build's
+ *   other pages, so a slow phone opened the shell and then failed to load
+ *   the page it was asked for.
  * - Code, styles and fonts (/assets/, named by their content): the shell's
  *   as it installs, the VIN page's once that page asks (it does on opening),
  *   anything else once read. Kept for this build and the one before, so a
@@ -33,12 +37,10 @@ const PAGE_WAIT_MS = 4000;
 const ANY_VARY = { ignoreVary: true };
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches
-      .open(SHELL)
-      .then((cache) => cache.addAll(BUILD.shell))
-      .then(() => self.skipWaiting()),
-  );
+  // In charge as soon as the shell is stored: the worker before this one
+  // serves an older build's shell.
+  self.skipWaiting();
+  event.waitUntil(caches.open(SHELL).then((cache) => cache.addAll(BUILD.shell)));
 });
 
 self.addEventListener('activate', (event) => {
@@ -107,14 +109,40 @@ self.addEventListener('fetch', (event) => {
   else event.respondWith(stored(request));
 });
 
-/** The network's page unless it is down or slow; then the shell, which opens any page. */
+/**
+ * The network's page. The shell stands in when the network is down, and when
+ * it is slow for a page the shell can open on its own (worksOffline); any
+ * other page waits for the network, however long it takes.
+ */
 async function page(request) {
   const network = fetch(request).catch(() => null);
-  const slow = new Promise((resolve) => setTimeout(resolve, PAGE_WAIT_MS, 'slow'));
-  const first = await Promise.race([network, slow]);
-  if (first && first !== 'slow') return first;
-  const shell = await caches.match('/index.html', ANY_VARY);
-  return shell ?? (await network) ?? Response.error();
+  const answer = (await worksOffline(new URL(request.url).pathname))
+    ? await Promise.race([network, new Promise((resolve) => setTimeout(resolve, PAGE_WAIT_MS))])
+    : await network;
+  return answer ?? (await shell()) ?? (await network) ?? Response.error();
+}
+
+/** This worker's own build's shell; an older kept one only if it has none. */
+async function shell() {
+  const own = await caches.open(SHELL).then((cache) => cache.match('/index.html', ANY_VARY));
+  return own ?? (await caches.match('/index.html', ANY_VARY));
+}
+
+/**
+ * Whether the shell opens this page with no network: the VIN page once its
+ * code is stored, and the garage and a car's page once saved cars' are.
+ */
+async function worksOffline(pathname) {
+  const files =
+    pathname === '/vin'
+      ? BUILD.vin
+      : pathname === '/garage' || /^\/car\/[^/]+$/.test(pathname)
+        ? BUILD.garage
+        : [];
+  if (!files.length) return false;
+  const cache = await caches.open(SHELL);
+  for (const file of files) if (!(await cache.match(file, ANY_VARY))) return false;
+  return true;
 }
 
 /** A stored copy first; otherwise the network's, stored for next time. */

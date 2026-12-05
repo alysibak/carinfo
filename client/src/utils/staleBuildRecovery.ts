@@ -1,13 +1,22 @@
 const STORAGE_KEY = 'carinfo-stale-build-reload';
 const LOOP_GUARD_MS = 10_000;
+/** The longest a reload waits for a newer service worker to take over. */
+const TAKE_OVER_MS = 8_000;
 
 /** The slice of `window` this needs, so tests can supply their own. */
 export interface RecoveryHost {
   addEventListener(type: 'vite:preloadError', listener: (event: Event) => void): void;
   sessionStorage: Pick<Storage, 'getItem' | 'setItem'>;
   location: Pick<Location, 'reload'>;
-  navigator: Pick<Navigator, 'onLine'>;
+  navigator: Pick<Navigator, 'onLine'> & {
+    serviceWorker?: Pick<ServiceWorkerContainer, 'getRegistration' | 'addEventListener'>;
+  };
 }
+
+let reloading = false;
+
+/** A reload into the newest build is under way: the error screen says so instead. */
+export const isReloading = (): boolean => reloading;
 
 /**
  * Reload once when a route's code fails to load after a deploy.
@@ -35,6 +44,35 @@ export function installStaleBuildRecovery(host: RecoveryHost = window): void {
       return;
     }
     event.preventDefault();
-    host.location.reload();
+    reloadFresh(host);
   });
+}
+
+/**
+ * Reloads into the build the server has now. The page may have opened from
+ * the shell an older service worker stored, whose other pages the server no
+ * longer has: a reload through that worker would open the same shell. So the
+ * worker is asked to update first, and the reload waits, eight seconds at
+ * most, for the new one to take over.
+ */
+export function reloadFresh(host: RecoveryHost = window): void {
+  reloading = true;
+  const workers = host.navigator.serviceWorker;
+  if (!workers) {
+    host.location.reload();
+    return;
+  }
+  const takenOver = new Promise((resolve) => {
+    workers.addEventListener('controllerchange', resolve, { once: true });
+    setTimeout(resolve, TAKE_OVER_MS);
+  });
+  workers
+    .getRegistration()
+    .then(async (registration) => {
+      if (!registration) return;
+      await registration.update().catch(() => {});
+      if (registration.installing || registration.waiting) await takenOver;
+    })
+    .catch(() => {})
+    .finally(() => host.location.reload());
 }
