@@ -157,6 +157,8 @@ server/data/cars-ready.json
 
 # Playwright
 test-results/
+# The live-site watch's notes on what failed (e2e/live/site.spec.ts).
+live-failures.md
 e2e/.auth/
 
 # Catch vercel env pull / stray dotenv files; keep the committed template.

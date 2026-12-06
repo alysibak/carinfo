@@ -4,13 +4,18 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ReactElement } from 'react';
 import ErrorBoundary from './ErrorBoundary';
 import { isReloading, reloadFresh } from '../utils/staleBuildRecovery';
+import { reportError } from '../utils/errorReporting';
 
 vi.mock('../utils/staleBuildRecovery', () => ({
   isReloading: vi.fn(() => false),
   reloadFresh: vi.fn(),
 }));
+vi.mock('../utils/errorReporting', () => ({ reportError: vi.fn() }));
 
-afterEach(() => vi.mocked(isReloading).mockReturnValue(false));
+afterEach(() => {
+  vi.mocked(isReloading).mockReturnValue(false);
+  vi.mocked(reportError).mockClear();
+});
 
 /** A page whose code did not arrive: a newer build is out, or the connection dropped. */
 function CodeMissing(): ReactElement {
@@ -89,5 +94,33 @@ describe('ErrorBoundary', () => {
     );
     expect(screen.getByRole('heading', { name: 'Updating CarInfo' })).toBeInTheDocument();
     expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('reports a page whose code did not load, named by its code file', () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(
+      <MemoryRouter>
+        <ErrorBoundary>
+          <CodeMissing />
+        </ErrorBoundary>
+      </MemoryRouter>,
+    );
+    // The browser's own words are left out of the reports; these are kept.
+    expect(vi.mocked(reportError).mock.calls[0][0]).toEqual(
+      new Error("A page's code did not load (VehicleRoute)"),
+    );
+    spy.mockRestore();
+  });
+
+  it('reports nothing while the newest build loads', () => {
+    vi.mocked(isReloading).mockReturnValue(true);
+    render(
+      <MemoryRouter>
+        <ErrorBoundary>
+          <CodeMissing />
+        </ErrorBoundary>
+      </MemoryRouter>,
+    );
+    expect(reportError).not.toHaveBeenCalled();
   });
 });

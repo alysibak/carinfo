@@ -1,0 +1,87 @@
+name: Live site
+
+# The live site as visitors get it, in Safari's engine on an iPhone and in
+# Chrome on a phone and a computer (playwright.live.config.ts): right after
+# each production deploy, and every four hours for what changes without one
+# (the data, the host). A failure opens an issue, or adds to the one open;
+# the next good run closes it.
+on:
+  deployment_status:
+  schedule:
+    - cron: '17 */4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: live-site
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '24'
+  LIVE_URL: https://carinfo-client.vercel.app
+
+jobs:
+  watch:
+    name: Live site in Safari and Chrome
+    # A production deploy that went live; previews are not the site.
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' &&
+      startsWith(github.event.deployment.environment, 'Production'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Cache Playwright browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-live-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npx playwright install --with-deps chromium webkit
+      # The site's address moves to a new deploy as it goes live: give it a minute.
+      - if: github.event_name == 'deployment_status'
+        run: sleep 60
+      - name: Open the live site
+        id: check
+        run: npx playwright test --config playwright.live.config.ts
+      - name: Upload screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: live-site-screenshots
+          path: test-results/
+          retention-days: 14
+      - name: Open, add to or close the issue
+        if: always() && (steps.check.outcome == 'success' || steps.check.outcome == 'failure')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.check.outcome }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create live-site --color B60205 \
+            --description "The live-site watch found a problem" --force > /dev/null
+          open=$(gh issue list --label live-site --state open --json number --jq '.[0].number // empty')
+          if [ "$OUTCOME" = failure ]; then
+            {
+              echo "The live site failed its check at $LIVE_URL:"
+              echo
+              cat live-failures.md 2> /dev/null || echo "- The run says what failed."
+              echo
+              echo "The run, with screenshots: $RUN"
+            } > body.md
+            if [ -n "$open" ]; then
+              gh issue comment "$open" --body-file body.md
+            else
+              gh issue create --title "The live site is failing" --label live-site --body-file body.md
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "Back to normal: every page opened in Safari and Chrome. $RUN"
+          fi

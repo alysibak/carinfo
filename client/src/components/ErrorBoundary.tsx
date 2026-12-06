@@ -34,7 +34,15 @@ export default class ErrorBoundary extends Component<Props, State> {
     // A page whose code is being fetched anew from the latest build is no crash.
     if (isReloading()) return;
     console.error('[CarInfo] uncaught render error', error, info.componentStack);
-    reportError(error, 'boundary', { componentStack: info.componentStack });
+    // The crash reports leave out the browser's own words for code that did
+    // not load: a reload fixes most. One that reached this screen was not
+    // fixed, so it goes in, named by the page's code file.
+    const failed = CODE_FAILED.test(error.message)
+      ? new Error(
+          `A page's code did not load (${/\/assets\/([\w.-]+?)-[\w-]{8}\./.exec(error.message)?.[1] ?? 'unnamed'})`,
+        )
+      : error;
+    reportError(failed, 'boundary', { componentStack: info.componentStack });
   }
 
   render() {

@@ -34,6 +34,12 @@ describe('buildReport', () => {
     extension.stack = 'Error: their bug\n    at chrome-extension://abc/content.js:1:1';
     expect(buildReport(extension, 'window')).toBeNull();
   });
+
+  it('keeps a page whose code did not load once the reload did not fix it', () => {
+    // As the error screen words it (components/ErrorBoundary.tsx).
+    const report = buildReport(new Error("A page's code did not load (VehicleRoute)"), 'boundary');
+    expect(report?.message).toBe("A page's code did not load (VehicleRoute)");
+  });
 });
 
 describe('reportError', () => {

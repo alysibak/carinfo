@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: 'e2e',
+  // The live site's watch has a config of its own: playwright.live.config.ts.
+  testIgnore: 'live/**',
   // Signs in a test member where the server has accounts; see the file.
   globalSetup: './e2e/global-setup.ts',
   timeout: 120_000,
