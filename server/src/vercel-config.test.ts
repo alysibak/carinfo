@@ -49,6 +49,8 @@ describe('vercel.json', () => {
       '/investigations',
       '/years-to-avoid',
       '/best-used',
+      '/recall-report',
+      '/recall-report/2025',
       '/best-used/suvs-under-15000',
       '/years-to-avoid/toyota/rav4',
     ];

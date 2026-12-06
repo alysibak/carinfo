@@ -3,8 +3,8 @@ import { gotoReady } from './load';
 
 /**
  * The records as a buyer reaches them: search by problem down to a model
- * year, the latest recalls and a month's, NHTSA's open investigations, and a
- * model page's verdict on which year to buy.
+ * year, the latest recalls and a month's, the year's recall report, NHTSA's
+ * open investigations, and a model page's verdict on which year to buy.
  */
 test.describe('Records', () => {
   test('search by problem ranks model years and opens one', async ({ page }) => {
@@ -110,6 +110,36 @@ test.describe('Records', () => {
     await every.getByRole('link', { name: 'Civic' }).first().click();
     await expect(page).toHaveURL(/\/years-to-avoid\/honda\/civic$/);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Honda Civic');
+  });
+
+  test('the recall report: the latest year, another year, then a month from its bar', async ({
+    page,
+  }) => {
+    await gotoReady(page, '/recalls');
+    await page.getByRole('link', { name: 'The year in recalls' }).click();
+    await expect(page).toHaveURL(/\/recall-report$/);
+    await expect(
+      page.getByRole('heading', { level: 1, name: /^Recall report \d{4}$/ }),
+    ).toBeVisible({ timeout: 30_000 });
+    const makes = page.getByRole('region', { name: 'Most recalled makes' });
+    await expect(makes.getByRole('listitem').first()).toBeVisible();
+
+    const chip = page.getByRole('navigation', { name: 'Years' }).getByRole('link').nth(1);
+    const year = (await chip.textContent())!.trim();
+    await chip.click();
+    await expect(page).toHaveURL(new RegExp(`/recall-report/${year}$`));
+    await expect(
+      page.getByRole('heading', { level: 1, name: `Recall report ${year}` }),
+    ).toBeVisible();
+
+    await page
+      .getByRole('region', { name: 'Recalls by month' })
+      .getByRole('link', { name: new RegExp(`^March ${year}: `) })
+      .click();
+    await expect(page).toHaveURL(new RegExp(`/recalls/${year}-03$`));
+    await expect(
+      page.getByRole('heading', { level: 1, name: `Recalls in Canada, March ${year}` }),
+    ).toBeVisible();
   });
 
   test('best used cars by budget: every list, then one, then another budget', async ({ page }) => {

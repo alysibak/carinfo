@@ -11,6 +11,8 @@ import { problemSeo, problemsIndexSeo } from './problems-seo.js';
 import { modelYearsToAvoidSeo, yearsToAvoidIndexSeo } from './years-to-avoid-seo.js';
 import { modelYearsToAvoid, yearsToAvoidIndex } from '../services/years-to-avoid.service.js';
 import { bestUsedIndexSeo, bestUsedSeo } from './best-used-seo.js';
+import { recallReportSeo } from './recall-report-seo.js';
+import { recallReport, recallReportYears } from '../services/recall-report.service.js';
 import { bestUsed, bestUsedIndex, parseBestUsedSlug } from '../services/best-used.service.js';
 import { problemAreas, problemRanking } from '../services/problems.service.js';
 import { modelParam } from '../routes/problems.routes.js';
@@ -210,6 +212,21 @@ const notFound = (path: string, description: string): PageSeo => ({
   canonicalPath: path,
   ogType: 'website',
   noindex: true,
+});
+
+// The latest year's report, its canonical the year's own address.
+router.get('/recall-report', (req, res) => {
+  const [latest] = recallReportYears();
+  const report = latest ? recallReport(latest) : null;
+  if (report) send(req, res, recallReportSeo(report));
+  else send(req, res, notFound(req.path, 'No recalls on file.'), 404);
+});
+
+router.get('/recall-report/:year', (req, res) => {
+  const year = /^\d{4}$/.test(req.params.year) ? Number(req.params.year) : NaN;
+  const report = Number.isInteger(year) ? recallReport(year) : null;
+  if (report) send(req, res, recallReportSeo(report));
+  else send(req, res, notFound(req.path, 'No recalls on file for that year.'), 404);
 });
 
 router.get('/best-used', (req, res) => {

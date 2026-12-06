@@ -68,6 +68,10 @@ describe('recallHeadline', () => {
     expect(
       recallHeadline('On certain vehicles. the fuel tank may contain a defect. Correction: ...'),
     ).toBe('The fuel tank may contain a defect.');
+    // And some with nothing there.
+    expect(
+      recallHeadline('On certain vehicles the repairs done during recall 18S32 may be wrong.'),
+    ).toBe('The repairs done during recall 18S32 may be wrong.');
   });
 
   it('drops the opening that names other vehicles, seats or tires, but not what it narrows', () => {

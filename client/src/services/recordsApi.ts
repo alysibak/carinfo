@@ -1,13 +1,19 @@
 import type { ProblemAreaSummary, ProblemRanking } from '@carinfo/types/problems.types';
-import type { InvestigationFeed, RecallFeed, RecallFeedItem } from '@carinfo/types/records.types';
+import type {
+  InvestigationFeed,
+  RecallFeed,
+  RecallFeedItem,
+  RecallReport,
+} from '@carinfo/types/records.types';
 import type { ModelYearsToAvoid, YearsToAvoidIndex } from '@carinfo/types/years-to-avoid.types';
 import type { BestUsedIndex, BestUsedList } from '@carinfo/types/best-used.types';
 import { API_BASE_URL, API_TIMEOUT_MS, createApiClient, type RequestOptions } from './http';
 
 /**
  * The records pages' calls: search by problem, the latest recalls in Canada,
- * NHTSA's open investigations, years to avoid. Kept apart from services/api.ts, which the
- * first page load carries, so they load with their pages.
+ * the yearly recall report, NHTSA's open investigations, years to avoid. Kept
+ * apart from services/api.ts, which the first page load carries, so they load
+ * with their pages.
  */
 const api = createApiClient({ baseUrl: API_BASE_URL, timeoutMs: API_TIMEOUT_MS });
 
@@ -36,6 +42,14 @@ export async function getRecallFeed(month?: string, options?: RequestOptions): P
     month ? `/records/recalls/${encodeURIComponent(month)}` : '/records/recalls',
     options,
   );
+}
+
+/** A year's recall report ("2025"), or the latest year's. */
+export async function getRecallReport(
+  year?: string,
+  options?: RequestOptions,
+): Promise<RecallReport> {
+  return api.get(year ? `/records/report/${encodeURIComponent(year)}` : '/records/report', options);
 }
 
 /** NHTSA's open investigations, and those closed in the last year. */

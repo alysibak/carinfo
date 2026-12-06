@@ -37,6 +37,7 @@ import { PROBLEM_AREAS } from '../src/shared/problem-areas.js';
 import { recallMonths } from '../src/services/record-feeds.service.js';
 import { yearsToAvoidIndex } from '../src/services/years-to-avoid.service.js';
 import { bestUsedIndex, bestUsedSlug } from '../src/services/best-used.service.js';
+import { recallReportYears } from '../src/services/recall-report.service.js';
 import { allCanadianRecalls, recordDates } from '../src/services/safety-records.service.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -92,6 +93,13 @@ const pages: SitemapEntry[] = [
     ...when(newestRecallOf.get(month)),
   })),
   { path: '/investigations', changefreq: 'weekly', priority: 0.6, ...when(records.investigations) },
+  // A year of recalls each: the year going weekly, the years before yearly.
+  ...recallReportYears().map((year, i): SitemapEntry => ({
+    path: `/recall-report/${year}`,
+    changefreq: i === 0 ? 'weekly' : 'yearly',
+    priority: i === 0 ? 0.7 : 0.4,
+    ...(i === 0 ? when(newestRecall) : {}),
+  })),
   // The budget lists that hold models, and the index of them.
   { path: '/best-used', changefreq: 'monthly', priority: 0.7, ...when(records.complaints) },
   ...(() => {

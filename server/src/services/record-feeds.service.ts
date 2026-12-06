@@ -53,6 +53,13 @@ function siteModels() {
   return lookup;
 }
 
+/** The site's model for a line ("toyota|rav4"), where it has a page for it. */
+export function siteModelOf(
+  line: string,
+): { make: string; name: string; modelPath: string } | undefined {
+  return siteModels().models.get(line);
+}
+
 /** "toyota|land cruiser" → Toyota, Land Cruiser: where the site has no page for the line. */
 const titleCase = (text: string) => text.replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
 

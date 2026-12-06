@@ -47,3 +47,57 @@ export interface InvestigationFeed {
   /** The day the records were fetched from NHTSA. */
   asOf?: string;
 }
+
+/** A ranked count on the recall report: a make, a model, a system. */
+export interface ReportCount {
+  label: string;
+  /** Its page: a make's or a model's, where the site has one. */
+  path?: string;
+  recalls: number;
+}
+
+/** One of a year's biggest recalls, by vehicles affected in Canada. */
+export interface ReportRecall extends CanadianRecall {
+  models: CoveredModel[];
+  moreModels: number;
+}
+
+/** A year of recalls in Canada and NHTSA's investigations: /api/records/report/2026. */
+export interface RecallReport {
+  year: number;
+  /** A year still going: the counts are so far. */
+  partial: boolean;
+  recalls: number;
+  /** Vehicles affected in Canada, summed over the year's recalls. */
+  units: number;
+  /**
+   * The year before, to set the counts against: its recalls, the vehicles they
+   * covered and the investigations NHTSA opened, over the whole year, or for a
+   * year still going, to the same day ("2025-11-14").
+   */
+  before?: { recalls: number; units: number; opened: number; to?: string };
+  /** Each month's recalls, January first, to the latest month on file. */
+  byMonth: Array<{ month: string; count: number }>;
+  makes: ReportCount[];
+  models: ReportCount[];
+  systems: ReportCount[];
+  biggest: ReportRecall[];
+  investigations: {
+    opened: number;
+    /** Closed that year, those that led to a recall among them. */
+    closed: number;
+    closedWithRecall: number;
+    latest: Array<
+      Pick<
+        NhtsaInvestigation,
+        'id' | 'kind' | 'opened' | 'closed' | 'component' | 'subject' | 'recall'
+      > & {
+        models: CoveredModel[];
+        moreModels: number;
+      }
+    >;
+  };
+  /** Every year with a report, newest first. */
+  years: number[];
+  asOf?: string;
+}

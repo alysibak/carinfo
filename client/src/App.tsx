@@ -27,6 +27,7 @@ const ValueMatrix = lazy(() => import('./pages/ValueMatrix'));
 const Browse = lazy(() => import('./pages/Browse'));
 const Problems = lazy(() => import('./pages/Problems'));
 const Recalls = lazy(() => import('./pages/Recalls'));
+const RecallReport = lazy(() => import('./pages/RecallReport'));
 const OpenInvestigations = lazy(() => import('./pages/OpenInvestigations'));
 const YearsToAvoid = lazy(() => import('./pages/YearsToAvoid'));
 const ModelYearsToAvoid = lazy(() => import('./pages/ModelYearsToAvoid'));
@@ -88,6 +89,8 @@ function App() {
                   <Route path="/problems/:area" element={<Problems />} />
                   <Route path="/recalls" element={<Recalls />} />
                   <Route path="/recalls/:month" element={<Recalls />} />
+                  <Route path="/recall-report" element={<RecallReport />} />
+                  <Route path="/recall-report/:year" element={<RecallReport />} />
                   <Route path="/investigations" element={<OpenInvestigations />} />
                   <Route path="/years-to-avoid" element={<YearsToAvoid />} />
                   <Route path="/years-to-avoid/:make/:model" element={<ModelYearsToAvoid />} />

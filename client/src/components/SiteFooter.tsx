@@ -15,6 +15,7 @@ const FIND = [
   { to: '/best-used', label: msg('Best used by budget') },
   { to: '/years-to-avoid', label: msg('Years to avoid') },
   { to: '/recalls', label: msg('Latest recalls') },
+  { to: '/recall-report', label: msg('Recall report') },
   { to: '/investigations', label: msg('Open investigations') },
   { to: '/compare', label: msg('Compare') },
   { to: '/vin', label: msg('VIN lookup') },

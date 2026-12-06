@@ -294,6 +294,13 @@ export default function Recalls() {
           {t('Open investigations')}
         </Link>
         {' · '}
+        <Link
+          to="/recall-report"
+          className="text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700"
+        >
+          {t('The year in recalls')}
+        </Link>
+        {' · '}
         <a
           href="/recalls.xml"
           type="application/rss+xml"

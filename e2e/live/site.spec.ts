@@ -23,6 +23,7 @@ const PAGES: Array<[path: string, heading: string | RegExp]> = [
   ['/vin', 'VIN lookup'],
   ['/models/toyota/rav4', /RAV4/],
   ['/recalls', 'Latest recalls in Canada'],
+  ['/recall-report', /^Recall report \d{4}$/],
   ['/investigations', 'Open investigations'],
   ['/problems', 'Search by problem'],
   ['/years-to-avoid/toyota/rav4', 'Toyota RAV4 years to avoid'],
