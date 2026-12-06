@@ -48,6 +48,8 @@ describe('vercel.json', () => {
       '/recalls/2026-10',
       '/investigations',
       '/years-to-avoid',
+      '/best-used',
+      '/best-used/suvs-under-15000',
       '/years-to-avoid/toyota/rav4',
     ];
     for (const path of pages) {

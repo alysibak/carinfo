@@ -9,6 +9,7 @@ import search from './search';
 import tools from './tools';
 import vehicles from './vehicles';
 import years from './years';
+import bestUsed from './bestUsed';
 
 /** Every French entry, one file per part of the site so each can be worked on alone. */
 const fr: Record<string, string> = {
@@ -23,6 +24,7 @@ const fr: Record<string, string> = {
   ...parts,
   ...install,
   ...years,
+  ...bestUsed,
 };
 
 export default fr;

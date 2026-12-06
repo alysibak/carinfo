@@ -73,6 +73,9 @@ for (const { name, viewport } of VIEWPORTS) {
         // Years to avoid: every model's, and one model's with its reasons.
         '/years-to-avoid',
         '/years-to-avoid/toyota/rav4',
+        // Best used cars by budget: every list, and one.
+        '/best-used',
+        '/best-used/suvs-under-15000',
         '/vin',
         '/garage',
         '/account',

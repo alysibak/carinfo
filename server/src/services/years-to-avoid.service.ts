@@ -4,7 +4,7 @@
  * (shared/year-verdict.ts). The index weighs every model at once from the
  * records alone; a model's own page adds what each year to avoid was about.
  */
-import { yearVerdict, type VerdictYearInput } from '../shared/year-verdict.js';
+import { yearVerdict, type VerdictYearInput, type YearVerdict } from '../shared/year-verdict.js';
 import { getModelOverview, modelFamilyYears, type ModelFamilyYear } from './car.service.js';
 import { canadianRecallsFor, complaintsFor, recordDates } from './safety-records.service.js';
 import type { ModelOverview, ModelYearSummary } from '../types/car.types.js';
@@ -41,18 +41,29 @@ const asOf = () => {
   return day ? { asOf: day } : {};
 };
 
-interface IndexRow extends VerdictYearInput {
+/** A model year with its records, for the verdict. */
+export interface VerdictRow extends VerdictYearInput {
   entry: ModelFamilyYear;
 }
 
-let indexCache: { source: ModelFamilyYear[]; value: YearsToAvoidIndex } | null = null;
+/** A model page's years with their records, and its verdict where it has enough years. */
+export interface ModelVerdict {
+  modelPath: string;
+  rows: VerdictRow[];
+  verdict: YearVerdict<VerdictRow> | null;
+}
 
-/** Every model with a verdict, A to Z, and the worst years on record across them. */
-export function yearsToAvoidIndex(): YearsToAvoidIndex {
+let verdictCache: { source: ModelFamilyYear[]; value: ModelVerdict[] } | null = null;
+
+/**
+ * Every model page's years with their owner complaints and recalls, and its
+ * verdict, weighed from the records alone (no rivals, no overview): for the
+ * pages across every model. Built once a load of the data.
+ */
+export function modelVerdicts(): ModelVerdict[] {
   const source = modelFamilyYears();
-  if (indexCache?.source === source) return indexCache.value;
-
-  const byModel = new Map<string, IndexRow[]>();
+  if (verdictCache?.source === source) return verdictCache.value;
+  const byModel = new Map<string, VerdictRow[]>();
   for (const entry of source) {
     const record = complaintsFor(entry.key, entry.year);
     const recalls = canadianRecallsFor(entry.key, entry.year)?.length;
@@ -65,11 +76,25 @@ export function yearsToAvoidIndex(): YearsToAvoidIndex {
     });
     byModel.set(entry.modelPath, rows);
   }
+  const value = [...byModel].map(([modelPath, rows]) => ({
+    modelPath,
+    rows,
+    verdict: yearVerdict(rows),
+  }));
+  verdictCache = { source, value };
+  return value;
+}
+
+let indexCache: { source: ModelVerdict[]; value: YearsToAvoidIndex } | null = null;
+
+/** Every model with a verdict, A to Z, and the worst years on record across them. */
+export function yearsToAvoidIndex(): YearsToAvoidIndex {
+  const source = modelVerdicts();
+  if (indexCache?.source === source) return indexCache.value;
 
   const models: AvoidIndexModel[] = [];
   const worst: WorstYear[] = [];
-  for (const [modelPath, rows] of byModel) {
-    const verdict = yearVerdict(rows);
+  for (const { modelPath, rows, verdict } of source) {
     if (!verdict || (!verdict.avoid.length && !verdict.best.length)) continue;
     const { make, name } = rows[0].entry;
     const page = avoidPageOf(modelPath);

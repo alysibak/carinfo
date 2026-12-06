@@ -30,6 +30,7 @@ const Recalls = lazy(() => import('./pages/Recalls'));
 const OpenInvestigations = lazy(() => import('./pages/OpenInvestigations'));
 const YearsToAvoid = lazy(() => import('./pages/YearsToAvoid'));
 const ModelYearsToAvoid = lazy(() => import('./pages/ModelYearsToAvoid'));
+const BestUsed = lazy(() => import('./pages/BestUsed'));
 const Find = lazy(() => import('./pages/Find'));
 const MakesIndex = lazy(() => import('./pages/MakesIndex'));
 const MakePage = lazy(() => import('./pages/MakePage'));
@@ -90,6 +91,8 @@ function App() {
                   <Route path="/investigations" element={<OpenInvestigations />} />
                   <Route path="/years-to-avoid" element={<YearsToAvoid />} />
                   <Route path="/years-to-avoid/:make/:model" element={<ModelYearsToAvoid />} />
+                  <Route path="/best-used" element={<BestUsed />} />
+                  <Route path="/best-used/:slug" element={<BestUsed />} />
                   <Route path="/explore/:category" element={<Explore />} />
                   <Route path="/vehicles/:category/:subcategory" element={<VehicleGrid />} />
                   <Route path="/car/:id" element={<CarDetail />} />

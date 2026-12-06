@@ -1,6 +1,7 @@
 import type { ProblemAreaSummary, ProblemRanking } from '@carinfo/types/problems.types';
 import type { InvestigationFeed, RecallFeed, RecallFeedItem } from '@carinfo/types/records.types';
 import type { ModelYearsToAvoid, YearsToAvoidIndex } from '@carinfo/types/years-to-avoid.types';
+import type { BestUsedIndex, BestUsedList } from '@carinfo/types/best-used.types';
 import { API_BASE_URL, API_TIMEOUT_MS, createApiClient, type RequestOptions } from './http';
 
 /**
@@ -65,4 +66,14 @@ export async function getModelYearsToAvoid(
     `/years-to-avoid/${encodeURIComponent(make)}/${encodeURIComponent(model)}`,
     options,
   );
+}
+
+/** Every budget list, with how many models each holds. */
+export async function getBestUsedIndex(options?: RequestOptions): Promise<BestUsedIndex> {
+  return api.get('/best-used', options);
+}
+
+/** One budget list: "suvs-under-15000". */
+export async function getBestUsed(slug: string, options?: RequestOptions): Promise<BestUsedList> {
+  return api.get(`/best-used/${encodeURIComponent(slug)}`, options);
 }

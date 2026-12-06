@@ -111,4 +111,28 @@ test.describe('Records', () => {
     await expect(page).toHaveURL(/\/years-to-avoid\/honda\/civic$/);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Honda Civic');
   });
+
+  test('best used cars by budget: every list, then one, then another budget', async ({ page }) => {
+    await gotoReady(page, '/best-used');
+    const table = page.getByRole('table', { name: 'Every list, by body and budget' });
+    await table
+      .getByRole('row', { name: /SUVs/ })
+      .getByRole('link')
+      .nth(2)
+      .click({ timeout: 60_000 });
+    await expect(page).toHaveURL(/\/best-used\/suvs-under-15000$/);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Best used SUVs under $15,000' }),
+    ).toBeVisible();
+    const first = page.getByRole('main').locator('ol > li').first();
+    await expect(first.getByRole('link').first()).toBeVisible({ timeout: 30_000 });
+    await expect(first).toContainText('from $');
+
+    await page
+      .getByRole('list', { name: 'Budget' })
+      .getByRole('link', { name: 'under $25,000' })
+      .click();
+    await expect(page).toHaveURL(/\/best-used\/suvs-under-25000$/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('$25,000');
+  });
 });

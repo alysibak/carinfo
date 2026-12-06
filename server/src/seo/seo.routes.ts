@@ -10,6 +10,8 @@ import { makeIndexSeo, makeSeo } from './make-seo.js';
 import { problemSeo, problemsIndexSeo } from './problems-seo.js';
 import { modelYearsToAvoidSeo, yearsToAvoidIndexSeo } from './years-to-avoid-seo.js';
 import { modelYearsToAvoid, yearsToAvoidIndex } from '../services/years-to-avoid.service.js';
+import { bestUsedIndexSeo, bestUsedSeo } from './best-used-seo.js';
+import { bestUsed, bestUsedIndex, parseBestUsedSlug } from '../services/best-used.service.js';
 import { problemAreas, problemRanking } from '../services/problems.service.js';
 import { modelParam } from '../routes/problems.routes.js';
 import { investigationsSeo, recallsSeo } from './records-seo.js';
@@ -208,6 +210,17 @@ const notFound = (path: string, description: string): PageSeo => ({
   canonicalPath: path,
   ogType: 'website',
   noindex: true,
+});
+
+router.get('/best-used', (req, res) => {
+  send(req, res, bestUsedIndexSeo(bestUsedIndex()));
+});
+
+router.get('/best-used/:slug', (req, res) => {
+  const wanted = parseBestUsedSlug(req.params.slug);
+  const list = wanted && bestUsed(wanted.body, wanted.budget);
+  if (list) send(req, res, bestUsedSeo(list));
+  else send(req, res, notFound(req.path, 'No such list on CarInfo.'), 404);
 });
 
 router.get('/years-to-avoid', (req, res) => {
