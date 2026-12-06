@@ -33,6 +33,8 @@ export interface YearVerdict<T extends VerdictYearInput = VerdictYearInput> {
   tooNew: T[];
   /** How many years were weighed. */
   weighed: number;
+  /** A typical year's owner complaints: the middle of the years weighed. */
+  typical: number;
 }
 
 /** Complaints keep coming in for about three years after a model year goes on sale. */
@@ -79,7 +81,7 @@ export function yearVerdict<T extends VerdictYearInput>(
     .sort((a, b) => b.year - a.year)
     .slice(0, 3);
 
-  return { best, avoid, tooNew: tooNew.slice(0, 3), weighed: weighed.length };
+  return { best, avoid, tooNew: tooNew.slice(0, 3), weighed: weighed.length, typical: mid };
 }
 
 /** Where one year stands in its model's verdict. */

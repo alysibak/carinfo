@@ -117,6 +117,22 @@
       "destination": "/api/index"
     },
     {
+      "source": "/years-to-avoid",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/years-to-avoid/",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/years-to-avoid/([^/]+)/([^/]+)",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/years-to-avoid/([^/]+)/([^/]+)/",
+      "destination": "/api/index"
+    },
+    {
       "source": "/investigations/",
       "destination": "/api/index"
     },

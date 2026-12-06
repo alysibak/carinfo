@@ -35,6 +35,7 @@ import { COLLECTIONS } from '../src/shared/collections.js';
 import { vehicleSitemapPages } from '../src/services/vehicles.service.js';
 import { PROBLEM_AREAS } from '../src/shared/problem-areas.js';
 import { recallMonths } from '../src/services/record-feeds.service.js';
+import { yearsToAvoidIndex } from '../src/services/years-to-avoid.service.js';
 import { allCanadianRecalls, recordDates } from '../src/services/safety-records.service.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -90,6 +91,14 @@ const pages: SitemapEntry[] = [
     ...when(newestRecallOf.get(month)),
   })),
   { path: '/investigations', changefreq: 'weekly', priority: 0.6, ...when(records.investigations) },
+  // Each model's years to avoid, and the index of them.
+  { path: '/years-to-avoid', changefreq: 'weekly', priority: 0.7, ...when(records.complaints) },
+  ...yearsToAvoidIndex().models.map((model): SitemapEntry => ({
+    path: model.page,
+    changefreq: 'monthly',
+    priority: model.avoid.length ? 0.6 : 0.4,
+    ...when(records.complaints),
+  })),
   { path: '/value-matrix', changefreq: 'monthly', priority: 0.6 },
   { path: '/vin', changefreq: 'yearly', priority: 0.5 },
   { path: '/install', changefreq: 'yearly', priority: 0.4 },

@@ -70,6 +70,9 @@ for (const { name, viewport } of VIEWPORTS) {
         '/recalls',
         '/investigations',
         '/problems/transmission?body=suv',
+        // Years to avoid: every model's, and one model's with its reasons.
+        '/years-to-avoid',
+        '/years-to-avoid/toyota/rav4',
         '/vin',
         '/garage',
         '/account',

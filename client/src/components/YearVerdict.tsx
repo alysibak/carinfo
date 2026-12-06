@@ -173,6 +173,17 @@ export default function YearVerdict({
           'Each year’s owner complaints to NHTSA and recalls in Canada against the model’s {count} other years weighed, not other models; not adjusted for how many of each year were sold.',
           { count: weighed - 1 },
         )}{' '}
+        {avoid.length > 0 && (
+          <>
+            <Link
+              to={overview.path.replace(/^\/models\//, '/years-to-avoid/')}
+              className="text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700"
+            >
+              {t('Why these years')}
+            </Link>
+            {' · '}
+          </>
+        )}
         <Link
           to="/methodology#reading-the-records"
           className="text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700"

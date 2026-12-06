@@ -8,6 +8,8 @@ import { modelSeo, modelYearSeo } from './model-seo.js';
 import { vsSeo } from './vs-seo.js';
 import { makeIndexSeo, makeSeo } from './make-seo.js';
 import { problemSeo, problemsIndexSeo } from './problems-seo.js';
+import { modelYearsToAvoidSeo, yearsToAvoidIndexSeo } from './years-to-avoid-seo.js';
+import { modelYearsToAvoid, yearsToAvoidIndex } from '../services/years-to-avoid.service.js';
 import { problemAreas, problemRanking } from '../services/problems.service.js';
 import { modelParam } from '../routes/problems.routes.js';
 import { investigationsSeo, recallsSeo } from './records-seo.js';
@@ -206,6 +208,18 @@ const notFound = (path: string, description: string): PageSeo => ({
   canonicalPath: path,
   ogType: 'website',
   noindex: true,
+});
+
+router.get('/years-to-avoid', (req, res) => {
+  send(req, res, yearsToAvoidIndexSeo(yearsToAvoidIndex()));
+});
+
+router.get('/years-to-avoid/:make/:model', (req, res) => {
+  const { make, model } = req.params;
+  const slug = /^[a-z0-9-]{1,60}$/;
+  const found = slug.test(make) && slug.test(model) ? modelYearsToAvoid(make, model) : null;
+  if (found) send(req, res, modelYearsToAvoidSeo(found));
+  else send(req, res, notFound(req.path, 'No such model on CarInfo.'), 404);
 });
 
 router.get('/recalls', (req, res) => {

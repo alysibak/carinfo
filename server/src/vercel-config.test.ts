@@ -47,6 +47,8 @@ describe('vercel.json', () => {
       '/recalls',
       '/recalls/2026-10',
       '/investigations',
+      '/years-to-avoid',
+      '/years-to-avoid/toyota/rav4',
     ];
     for (const path of pages) {
       expect(destination(path), path).toBe('/api/index');

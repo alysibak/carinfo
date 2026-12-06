@@ -91,4 +91,24 @@ test.describe('Records', () => {
     await expect(verdict).toBeVisible({ timeout: 60_000 });
     await expect(verdict.getByRole('heading', { name: 'Best bets' })).toBeVisible();
   });
+
+  test('a model’s verdict leads to why its years are ones to avoid', async ({ page }) => {
+    await gotoReady(page, '/models/toyota/rav4');
+    const verdict = page.getByRole('region', { name: 'Which year to buy' });
+    await verdict.getByRole('link', { name: 'Why these years' }).click({ timeout: 60_000 });
+    await expect(page).toHaveURL(/\/years-to-avoid\/toyota\/rav4$/);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Toyota RAV4 years to avoid' }),
+    ).toBeVisible();
+    const avoid = page.getByRole('region', { name: 'Years to avoid' });
+    await expect(avoid.getByText('What owners complained of').first()).toBeVisible();
+
+    await page.getByRole('link', { name: 'Every model’s years to avoid' }).click();
+    await expect(page).toHaveURL(/\/years-to-avoid$/);
+    await page.getByRole('searchbox', { name: 'Find a model' }).fill('civic');
+    const every = page.getByRole('region', { name: 'Every model' });
+    await every.getByRole('link', { name: 'Civic' }).first().click();
+    await expect(page).toHaveURL(/\/years-to-avoid\/honda\/civic$/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Honda Civic');
+  });
 });

@@ -12,6 +12,7 @@ const FIND = [
   { to: '/home', label: msg('Search') },
   { to: '/browse', label: msg('Browse') },
   { to: '/problems', label: msg('Search by problem') },
+  { to: '/years-to-avoid', label: msg('Years to avoid') },
   { to: '/recalls', label: msg('Latest recalls') },
   { to: '/investigations', label: msg('Open investigations') },
   { to: '/compare', label: msg('Compare') },

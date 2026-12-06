@@ -1,10 +1,11 @@
 import type { ProblemAreaSummary, ProblemRanking } from '@carinfo/types/problems.types';
 import type { InvestigationFeed, RecallFeed, RecallFeedItem } from '@carinfo/types/records.types';
+import type { ModelYearsToAvoid, YearsToAvoidIndex } from '@carinfo/types/years-to-avoid.types';
 import { API_BASE_URL, API_TIMEOUT_MS, createApiClient, type RequestOptions } from './http';
 
 /**
  * The records pages' calls: search by problem, the latest recalls in Canada,
- * NHTSA's open investigations. Kept apart from services/api.ts, which the
+ * NHTSA's open investigations, years to avoid. Kept apart from services/api.ts, which the
  * first page load carries, so they load with their pages.
  */
 const api = createApiClient({ baseUrl: API_BASE_URL, timeoutMs: API_TIMEOUT_MS });
@@ -47,4 +48,21 @@ export async function getLatestRecalls(
   options?: RequestOptions,
 ): Promise<RecallFeedItem[]> {
   return api.get(`/records/recalls/latest?limit=${limit}`, options);
+}
+
+/** Every model's years to avoid and best years, and the worst years on record. */
+export async function getYearsToAvoid(options?: RequestOptions): Promise<YearsToAvoidIndex> {
+  return api.get('/years-to-avoid', options);
+}
+
+/** One model's years to avoid ("toyota", "rav4"), with what each was about. */
+export async function getModelYearsToAvoid(
+  make: string,
+  model: string,
+  options?: RequestOptions,
+): Promise<ModelYearsToAvoid> {
+  return api.get(
+    `/years-to-avoid/${encodeURIComponent(make)}/${encodeURIComponent(model)}`,
+    options,
+  );
 }
