@@ -78,6 +78,7 @@ for (const { name, viewport } of VIEWPORTS) {
         '/best-used',
         '/best-used/suvs-under-15000',
         '/vin',
+        '/rental-check',
         '/garage',
         '/account',
         '/methodology',

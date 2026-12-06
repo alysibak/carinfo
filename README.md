@@ -1243,7 +1243,8 @@ Highlights:
 
 Route pages are code-split; the sign-in client, Recharts and the VIN scanner load only where
 used. `scripts/check-bundle-size.mjs` fails CI if the critical path (entry chunk
-plus modulepreloads) exceeds **95 KB gzip**; it is ~84 KB today. After a deploy,
+plus modulepreloads) exceeds **102 KB gzip**; it is ~99.5 KB today, most of it
+React 19 and React Router, and each page adds about 0.1 KB. After a deploy,
 a tab still running the previous build reloads once instead of failing on a
 renamed chunk (`utils/staleBuildRecovery.ts`).
 

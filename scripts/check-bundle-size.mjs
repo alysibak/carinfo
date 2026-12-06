@@ -9,7 +9,7 @@
  * total against a budget. Lazy route chunks are reported but not gated: they
  * only cost the pages that use them.
  *
- * Usage: node scripts/check-bundle-size.mjs [--budget-kb=100]
+ * Usage: node scripts/check-bundle-size.mjs [--budget-kb=102]
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -23,9 +23,11 @@ const budgetArg = process.argv.find((a) => a.startsWith('--budget-kb='));
 // larger than 18's; the landing page, footer, compare tray and regional
 // figures left the entry to make room. It holds crash reporting and the
 // English/French switch (the French dictionary itself loads only for French
-// readers). The budget leaves headroom for normal growth while still
-// catching a whole SDK or HTTP library landing on the critical path.
-const BUDGET_KB = budgetArg ? Number(budgetArg.split('=')[1]) : 100;
+// readers). Each page adds about 0.1 KB to it, its lazy import and the list
+// of what to preload with it: 102 KB leaves room for pages, while still
+// catching a whole SDK or HTTP library landing on the critical path. (Merging
+// small shared chunks to shorten those lists moved code into the entry.)
+const BUDGET_KB = budgetArg ? Number(budgetArg.split('=')[1]) : 102;
 
 function gzipKb(path) {
   return gzipSync(readFileSync(path), { level: 9 }).length / 1024;

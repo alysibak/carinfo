@@ -125,6 +125,7 @@ const pages: SitemapEntry[] = [
   })),
   { path: '/value-matrix', changefreq: 'monthly', priority: 0.6 },
   { path: '/vin', changefreq: 'yearly', priority: 0.5 },
+  { path: '/rental-check', changefreq: 'yearly', priority: 0.5 },
   { path: '/install', changefreq: 'yearly', priority: 0.4 },
   { path: '/methodology', changefreq: 'monthly', priority: 0.5 },
   { path: '/privacy', changefreq: 'yearly', priority: 0.2 },
