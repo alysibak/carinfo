@@ -1,11 +1,16 @@
 const STORAGE_KEY = 'carinfo-stale-build-reload';
 const LOOP_GUARD_MS = 10_000;
+/** How long a page counts as being left: a navigation can yet be called off. */
+const LEAVING_MS = 3_000;
 /** The longest a reload waits for a newer service worker to take over. */
 const TAKE_OVER_MS = 8_000;
 
 /** The slice of `window` this needs, so tests can supply their own. */
 export interface RecoveryHost {
-  addEventListener(type: 'vite:preloadError', listener: (event: Event) => void): void;
+  addEventListener(
+    type: 'vite:preloadError' | 'beforeunload' | 'pagehide',
+    listener: (event: Event) => void,
+  ): void;
   sessionStorage: Pick<Storage, 'getItem' | 'setItem'>;
   location: Pick<Location, 'reload'>;
   navigator: Pick<Navigator, 'onLine'> & {
@@ -30,11 +35,20 @@ export const isReloading = (): boolean => reloading;
  * It never reloads offline (the browser's offline page is worse than ours),
  * nor twice within ten seconds, so a failure a reload cannot fix still reaches
  * the error boundary instead of looping. Without session storage there is no
- * loop guard, so it does nothing.
+ * loop guard, so it does nothing. Nor while the page is being left: Safari
+ * cancels the code a page was still loading (the VIN reader, fetched once the
+ * page settles), and a reload then took the navigation back to that page.
  */
 export function installStaleBuildRecovery(host: RecoveryHost = window): void {
+  let leaving = false;
+  const leave = () => {
+    leaving = true;
+    setTimeout(() => (leaving = false), LEAVING_MS);
+  };
+  host.addEventListener('beforeunload', leave);
+  host.addEventListener('pagehide', leave);
   host.addEventListener('vite:preloadError', (event) => {
-    if (!host.navigator.onLine) return;
+    if (leaving || !host.navigator.onLine) return;
     const now = Date.now();
     try {
       const last = Number(host.sessionStorage.getItem(STORAGE_KEY)) || 0;

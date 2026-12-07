@@ -23,7 +23,9 @@ function makeHost(overrides: Partial<RecoveryHost> = {}) {
   /** Fire the event Vite dispatches when a dynamic import fails; true if handled. */
   const chunkFails = () =>
     !target.dispatchEvent(new Event('vite:preloadError', { cancelable: true }));
-  return { host, chunkFails };
+  /** The page starts to be left: a link away, a typed address. */
+  const leaves = () => target.dispatchEvent(new Event('beforeunload'));
+  return { host, chunkFails, leaves };
 }
 
 beforeEach(() => {
@@ -53,6 +55,18 @@ describe('installStaleBuildRecovery', () => {
     vi.advanceTimersByTime(60_000);
     expect(chunkFails()).toBe(true);
     expect(host.location.reload).toHaveBeenCalledTimes(2);
+  });
+
+  it('stays put while the page is being left, whose loads the browser cancels', () => {
+    const { host, chunkFails, leaves } = makeHost();
+    // Leaving: Safari cancels what the page was still loading.
+    leaves();
+    expect(chunkFails()).toBe(false);
+    expect(host.location.reload).not.toHaveBeenCalled();
+    // A navigation called off: the page is still here, and recovers as before.
+    vi.advanceTimersByTime(3_000);
+    expect(chunkFails()).toBe(true);
+    expect(host.location.reload).toHaveBeenCalledTimes(1);
   });
 
   it('stays put when offline, where a reload would lose the page', () => {

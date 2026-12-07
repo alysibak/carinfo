@@ -30,6 +30,11 @@ describe('buildReport', () => {
     ).toBeNull();
     const aborted = new DOMException('The user aborted a request.', 'AbortError');
     expect(buildReport(aborted, 'promise')).toBeNull();
+    // Safari's word for a request cut off, by leaving the page among other things.
+    const cutOff = new TypeError(
+      'Fetch API cannot load https://carinfo.example/api/cars/popular due to access control checks.',
+    );
+    expect(buildReport(cutOff, 'promise')).toBeNull();
     const extension = new Error('their bug');
     extension.stack = 'Error: their bug\n    at chrome-extension://abc/content.js:1:1';
     expect(buildReport(extension, 'window')).toBeNull();

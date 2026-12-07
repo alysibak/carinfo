@@ -20,7 +20,7 @@ export interface ClientErrorReport {
 
 /** Noise no fix on this site can remove, or failures handled elsewhere. */
 const IGNORED =
-  /^Script error\.?$|ResizeObserver loop|dynamically imported module|Importing a module script failed|^Failed to fetch$|^Load failed$|^NetworkError when attempting to fetch resource\.?$/i;
+  /^Script error\.?$|ResizeObserver loop|dynamically imported module|Importing a module script failed|^Failed to fetch$|^Load failed$|^NetworkError when attempting to fetch resource\.?$|due to access control checks\.?$/i;
 const EXTENSION = /(?:chrome|moz|safari(?:-web)?)-extension:\/\//;
 const MAX_REPORTS = 5;
 

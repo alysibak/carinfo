@@ -14,8 +14,12 @@ const ERROR_SCREEN =
   /^(Something went wrong|This page didn’t load|No connection|Updating CarInfo)$/;
 /** The terminal colours in an error's message. */
 const COLOUR = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g');
-/** Noise no visitor sees, as the site's own crash reports leave it out. */
-const NOISE = /ResizeObserver loop/;
+/**
+ * Noise no visitor sees, as the site's own crash reports leave it out: and
+ * Safari's word for a request cut off by leaving the page, which the test does
+ * at once, its requests often still out.
+ */
+const NOISE = /ResizeObserver loop|due to access control checks/;
 
 const PAGES: Array<[path: string, heading: string | RegExp]> = [
   ['/', 'Compare cars with facts you can check'],
