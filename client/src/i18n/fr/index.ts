@@ -13,6 +13,7 @@ import bestUsed from './bestUsed';
 import report from './report';
 import rental from './rental';
 import windowCard from './windowCard';
+import myCar from './myCar';
 
 /** Every French entry, one file per part of the site so each can be worked on alone. */
 const fr: Record<string, string> = {
@@ -31,6 +32,7 @@ const fr: Record<string, string> = {
   ...report,
   ...rental,
   ...windowCard,
+  ...myCar,
 };
 
 export default fr;

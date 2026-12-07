@@ -28,6 +28,7 @@ import { makePath } from '@carinfo/shared/make-path';
 import PinnedCarBar from '../components/PinnedCarBar';
 import KeySpecs from '../components/KeySpecs';
 import SimilarCars from '../components/SimilarCars';
+import YourCarVsThis from '../components/YourCarVsThis';
 import VersionPicker from '../components/VersionPicker';
 import HybridPayback from '../components/HybridPayback';
 import DataTrustPanel from '../components/DataTrustPanel';
@@ -1066,6 +1067,7 @@ export default function CarDetail() {
       </PageChapter>
 
       <PageChapter id="chapter-alternatives" label={t('Alternatives')}>
+        <YourCarVsThis dashboard={dashboard} />
         <SimilarCars car={car} />
         <NearPrice car={car} />
         <RivalFigures dashboard={dashboard} />
