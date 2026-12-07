@@ -91,8 +91,18 @@ function makesOf(file: VehiclesFile): MakeWanted[] {
   return [...bySlug.values()].filter((make) => make.name.length >= 2);
 }
 
+/**
+ * Makers whose name is first another company's: Graco Inc. makes paint
+ * sprayers, and its article stood on the car seats' pages. By make slug.
+ */
+const KNOWN_TITLES: Record<string, string> = {
+  graco: 'Graco (baby products)',
+};
+
 /** Titles a maker's article may be at, most likely first. */
-function makerTitles(name: string): string[] {
+function makerTitles(name: string, slug?: string): string[] {
+  const known = slug ? KNOWN_TITLES[slug] : undefined;
+  if (known) return [known];
   const titles = [
     name,
     `${name} (company)`,
@@ -116,11 +126,11 @@ export async function makerArticles(
   console.log(`Makers: ${makes.length} makes to look up`);
   const resolved = await resolveTitles(
     get,
-    makes.flatMap((make) => makerTitles(make.name)),
+    makes.flatMap((make) => makerTitles(make.name, make.slug)),
   );
   const candidates = new Map<string, string[]>();
   for (const make of makes) {
-    const titles = makerTitles(make.name)
+    const titles = makerTitles(make.name, make.slug)
       .map((title) => resolved.get(title)?.title)
       .filter((title): title is string => !!title);
     candidates.set(make.slug, [...new Set(titles)]);
