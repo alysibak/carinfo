@@ -9,6 +9,54 @@ const dashboard = {
 } as unknown as CarDashboard;
 
 describe('ListingCheck', () => {
+  it('puts the odometer against the distance the year’s most complained-about part gives trouble', () => {
+    render(
+      <ListingCheck
+        car={car}
+        dashboard={
+          {
+            ...dashboard,
+            complaints: {
+              complaints: 300,
+              crashes: 0,
+              fires: 0,
+              injuries: 0,
+              deaths: 0,
+              parts: [
+                ['AIR BAGS', 120],
+                ['POWER TRAIN', 100],
+              ],
+              // Too few airbag complaints give a distance: the transmission's are used.
+              partKm: { 'POWER TRAIN': [0, 0, 4, 10, 20, 6, 2, 0] },
+            },
+          } as CarDashboard
+        }
+      />,
+    );
+    const km = screen.getByRole('textbox', { name: 'Odometer' });
+    expect(screen.queryByText(/half of owners’ complaints/)).toBeNull();
+    fireEvent.change(km, { target: { value: '90000' } });
+    expect(
+      screen.getByText(
+        'Transmission and drivetrain: half of owners’ complaints came under 120,000 km, which this one has yet to reach.',
+      ),
+    ).toBeInTheDocument();
+    fireEvent.change(km, { target: { value: '150000' } });
+    expect(
+      screen.getByText(
+        /came under 120,000 km, which this one is past: ask whether it was repaired/,
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('says nothing of the distance where no part’s complaints give enough', () => {
+    render(<ListingCheck car={car} dashboard={dashboard} />);
+    fireEvent.change(screen.getByRole('textbox', { name: 'Odometer' }), {
+      target: { value: '150000' },
+    });
+    expect(screen.queryByText(/half of owners’ complaints/)).toBeNull();
+  });
+
   it('groups the digits as they are typed', () => {
     render(<ListingCheck car={car} dashboard={dashboard} />);
     const km = screen.getByRole('textbox', { name: 'Odometer' });

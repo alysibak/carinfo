@@ -671,6 +671,13 @@ export interface ComplaintSummary {
   deaths: number;
   /** The parts complained of most, by NHTSA's names, with their counts. */
   parts: Array<[string, number]>;
+  /**
+   * Complaints by the distance on the clock when the fault came, in the bands
+   * of shared/km-bands.ts, of those that give one; absent where too few do.
+   */
+  km?: number[];
+  /** The same for each of the three parts complained of most, by NHTSA's names. */
+  partKm?: Record<string, number[]>;
 }
 
 /** One model year of a model, across its configurations: a row of the model's page. */

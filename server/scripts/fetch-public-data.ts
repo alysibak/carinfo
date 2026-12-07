@@ -27,6 +27,7 @@ import { fileURLToPath } from 'url';
 import { parse } from 'csv-parse/sync';
 import { parse as parseStream } from 'csv-parse';
 import { fetchBuffer, fetchJson, fetchText, HttpError } from './lib/fetch.js';
+import { KM_BAND_COUNT, kmBand, kmFromMiles } from '../src/shared/km-bands.js';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const OUT = resolve(scriptDir, '..', 'data', 'public');
@@ -295,6 +296,10 @@ interface ComplaintCount {
   deaths: number;
   /** Complaints naming each part, by NHTSA's component name ("ENGINE", "ELECTRICAL SYSTEM"). */
   parts: Record<string, number>;
+  /** Complaints by the distance on the clock, in the bands of shared/km-bands.ts: those that give one. */
+  km?: number[];
+  /** The same for each part. */
+  partKm?: Record<string, number[]>;
 }
 
 /** NHTSA owner complaints since 1995, counted by make, model, year and the part complained of. */
@@ -317,6 +322,9 @@ async function complaints(flatPath: string, layoutPath: string): Promise<void> {
       parts: {},
     });
     const id = `${key}|${row.ODINO}`;
+    // The distance on the clock when the fault came, where the complaint gives one.
+    const km = kmFromMiles(row.MILES);
+    const band = km == null ? null : kmBand(km);
     if (!seen.has(id)) {
       seen.add(id);
       count.complaints++;
@@ -324,6 +332,7 @@ async function complaints(flatPath: string, layoutPath: string): Promise<void> {
       if (row.FIRE === 'Y') count.fires++;
       count.injuries += Number(row.INJURED) || 0;
       count.deaths += Number(row.DEATHS) || 0;
+      if (band != null) (count.km ??= new Array<number>(KM_BAND_COUNT).fill(0))[band]++;
     }
     // "ENGINE AND ENGINE COOLING:ENGINE" counts under its system, "ENGINE AND
     // ENGINE COOLING", once a complaint however many of its parts it names.
@@ -332,6 +341,10 @@ async function complaints(flatPath: string, layoutPath: string): Promise<void> {
       if (seen.has(`${id}|${system}`)) continue;
       seen.add(`${id}|${system}`);
       count.parts[system] = (count.parts[system] ?? 0) + 1;
+      if (band != null) {
+        const partKm = (count.partKm ??= {});
+        (partKm[system] ??= new Array<number>(KM_BAND_COUNT).fill(0))[band]++;
+      }
     }
   }
   write('nhtsa-complaints.json', {

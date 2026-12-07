@@ -1,8 +1,10 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import { getRegionalAssumptions } from '@carinfo/config/regional-assumptions';
-import type { CarDashboard, CarSpecs } from '../types/car.types';
+import { medianKm } from '@carinfo/shared/km-bands';
+import type { CarDashboard, CarSpecs, ComplaintSummary } from '../types/car.types';
 import { regionName, useRegionStore } from '../stores/regionStore';
 import { listingVerdict } from '../utils/listingCheck';
+import { complaintPart } from '../utils/recalls';
 import { formatCurrency } from '../utils/dataValue';
 import { DEFAULT_LOAN_RATE, monthlyPayment } from '../utils/tco';
 import { intlLocale, locale, t } from '../i18n';
@@ -139,10 +141,24 @@ function NumberField({
 }
 
 /**
+ * The part owners of the model year complain about most among those whose
+ * complaints give enough distances, and the distance under which half came.
+ */
+function troublePart(complaints: ComplaintSummary | undefined) {
+  for (const [part] of complaints?.parts ?? []) {
+    const bands = complaints?.partKm?.[part];
+    const half = bands && medianKm(bands);
+    if (half != null) return { part, half };
+  }
+  return null;
+}
+
+/**
  * The driveway check: the listing's asking price and odometer against our
- * estimated value for the region and the region's typical yearly distance.
- * Two fields, two plain sentences, and a reminder that an inspection beats
- * any number here.
+ * estimated value for the region and the region's typical yearly distance,
+ * and against the distance at which the year's most complained-about part
+ * tends to give trouble. Plain sentences, and a reminder that an inspection
+ * beats any number here.
  */
 export default function ListingCheck({
   car,
@@ -226,6 +242,25 @@ export default function ListingCheck({
         ),
       }[verdict.km.band]
     : null;
+  // Ahead of this car, or behind it and worth asking about.
+  const odometer = digits(km);
+  const trouble = troublePart(dashboard.complaints);
+  const troubleWords = trouble && {
+    part: complaintPart(trouble.part),
+    half: number.format(trouble.half),
+  };
+  const troubleLine =
+    trouble && troubleWords && odometer
+      ? odometer < trouble.half
+        ? t(
+            '{part}: half of owners’ complaints came under {half} km, which this one has yet to reach.',
+            troubleWords,
+          )
+        : t(
+            '{part}: half of owners’ complaints came under {half} km, which this one is past: ask whether it was repaired.',
+            troubleWords,
+          )
+      : null;
 
   return (
     <div
@@ -258,10 +293,11 @@ export default function ListingCheck({
           placeholder="km"
         />
       </div>
-      {(priceLine || kmLine) && (
+      {(priceLine || kmLine || troubleLine) && (
         <ul className="mt-3 space-y-1.5" aria-live="polite">
           {priceLine && <li className="text-sm text-zinc-200 leading-relaxed">{priceLine}</li>}
           {kmLine && <li className="text-sm text-zinc-200 leading-relaxed">{kmLine}</li>}
+          {troubleLine && <li className="text-sm text-zinc-200 leading-relaxed">{troubleLine}</li>}
         </ul>
       )}
       {(digits(price) ?? 0) > 0 && <LoanLine asking={digits(price) ?? 0} />}

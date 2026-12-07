@@ -9,6 +9,7 @@ import { yearStanding } from '../shared/year-verdict.js';
 import { canadianRecallsFor, complaintsFor } from '../services/safety-records.service.js';
 import { splitRecalls } from '../shared/recall-scope.js';
 import { areaOfPart } from '../shared/problem-areas.js';
+import { medianKm } from '../shared/km-bands.js';
 import type { CanadianRecall, ComplaintSummary } from '../types/car.types.js';
 
 const TECH_WORDS = {
@@ -324,11 +325,18 @@ function recordsHtml(car: Car, records: ReturnType<typeof carRecords>): string {
         const named = area
           ? `<a href="/problems/${area.slug}?${escapeHtml(model ? `model=${model}` : `body=${encodeURIComponent(car.bodyStyle)}`)}">${words}</a>`
           : words;
-        return `<li>${named}: ${n.toLocaleString('en-CA')}</li>`;
+        // How far the cars had gone: what searchers ask of a part ("at what mileage").
+        const partBands = complaints.partKm?.[part];
+        const half = partBands && medianKm(partBands);
+        return `<li>${named}: ${n.toLocaleString('en-CA')}${half ? `, half of them under ${half.toLocaleString('en-CA')} km` : ''}</li>`;
       })
       .join('');
+    const half = complaints.km && medianKm(complaints.km);
     items.push(
       `<li>Owner complaints to NHTSA (U.S.): ${complaints.complaints.toLocaleString('en-CA')}` +
+        (half
+          ? `; of those that give the distance on the clock, half had gone less than ${half.toLocaleString('en-CA')} km`
+          : '') +
         (parts ? `<ul>${parts}</ul>` : '') +
         `</li>`,
     );

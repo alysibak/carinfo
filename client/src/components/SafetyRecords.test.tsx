@@ -79,6 +79,8 @@ describe('SafetyRecords', () => {
       `/problems/transmission?body=${sparseDashboard.car.bodyStyle}`,
     );
     expect(screen.getByText('12 reporting a crash · 3 injuries')).toBeVisible();
+    // How far the cars had gone shows only where enough complaints give a distance.
+    expect(screen.queryByRole('heading', { name: 'How far the cars had gone' })).toBeNull();
     // Where the model has a page: its own years ranked by the part.
     rerender(
       <SafetyRecords
@@ -93,6 +95,8 @@ describe('SafetyRecords', () => {
             injuries: 3,
             deaths: 0,
             parts: [['POWER TRAIN', 201]],
+            km: [10, 20, 30, 40, 30, 10, 5, 0],
+            partKm: { 'POWER TRAIN': [0, 5, 10, 20, 30, 10, 5, 0] },
           },
         }}
         name="2018 Toyota Camry"
@@ -102,6 +106,8 @@ describe('SafetyRecords', () => {
       'href',
       '/problems/transmission?model=toyota/camry',
     );
+    expect(screen.getByRole('heading', { name: 'How far the cars had gone' })).toBeVisible();
+    expect(screen.getByText('Half had gone less than 85,000 km.')).toBeVisible();
     expect(screen.getByText(/not confirmed defects/)).toBeVisible();
   });
 

@@ -31,6 +31,7 @@ import {
   bulletinSystem,
   type BulletinKind,
 } from '../src/shared/bulletins.js';
+import { addBands, kmCounted } from '../src/shared/km-bands.js';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const DATA = resolve(scriptDir, '..', 'data');
@@ -134,6 +135,10 @@ export interface ComplaintSummary {
   deaths: number;
   /** The parts complained of most, by NHTSA's names, with their counts. */
   parts: Array<[string, number]>;
+  /** Complaints by the distance on the clock (shared/km-bands.ts), where enough give one. */
+  km?: number[];
+  /** The same for each of the three parts complained of most, where enough give one. */
+  partKm?: Record<string, number[]>;
 }
 
 function complaints(index: ReturnType<typeof govModelIndex>) {
@@ -178,12 +183,28 @@ function complaints(index: ReturnType<typeof govModelIndex>) {
     for (const [part, n] of Object.entries(count.parts))
       parts.set(part, (parts.get(part) ?? 0) + n);
     summary.parts = [...parts];
+    if (count.km) summary.km = addBands(summary.km, count.km);
+    for (const [part, bands] of Object.entries(count.partKm ?? {})) {
+      const partKm = (summary.partKm ??= {});
+      partKm[part] = addBands(partKm[part], bands);
+    }
   }
   for (const summary of Object.values(byLine)) {
     summary.parts = summary.parts
       .filter(([part]) => part !== 'UNKNOWN OR OTHER' && part !== 'UNKNOWN')
       .sort((a, b) => b[1] - a[1])
       .slice(0, 5);
+    // The distances are kept only where enough complaints give one: for the
+    // year's complaints as a whole and for its three parts complained of most.
+    if (!kmCounted(summary.km)) delete summary.km;
+    const partKm = Object.fromEntries(
+      summary.parts
+        .slice(0, 3)
+        .map(([part]) => [part, summary.partKm?.[part]] as const)
+        .filter((entry): entry is readonly [string, number[]] => kmCounted(entry[1])),
+    );
+    if (Object.keys(partKm).length) summary.partKm = partKm;
+    else delete summary.partKm;
   }
   writeFileSync(
     join(DATA, 'complaints.json'),

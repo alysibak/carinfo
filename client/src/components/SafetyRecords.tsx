@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { areaOfPart } from '@carinfo/shared/problem-areas';
 import type { CarDashboard } from '../types/car.types';
 import { ordinal } from '@carinfo/shared/theft';
+import ComplaintKm from './ComplaintKm';
 import Investigations from './Investigations';
 import { CountHeading } from './RecordRow';
 import RecallItem from './RecallItem';
@@ -16,6 +17,8 @@ import { fmtNumber } from '../i18n/format';
 const CANADA_RECALLS = 'https://recalls-rappels.canada.ca/en';
 const NHTSA_LOOKUP = 'https://www.nhtsa.gov/recalls';
 const SHOWN = 3;
+/** Model years this recent have not had time to go far: about 20,000 km a year in Canada. */
+const RECENT_YEARS = 5;
 
 const linkClass =
   'text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-500';
@@ -259,6 +262,10 @@ export default function SafetyRecords({
                       .join(' · ')}
                   </p>
                 )}
+                <ComplaintKm
+                  complaints={complaints}
+                  recent={car.year >= new Date().getFullYear() - RECENT_YEARS}
+                />
               </>
             )}
             <p className="text-xs text-zinc-500 mt-4 leading-relaxed">
