@@ -71,9 +71,17 @@ test.describe('Install on a phone', () => {
     }
     expect(manifest.shortcuts.map((shortcut: { url: string }) => shortcut.url)).toEqual([
       '/vin',
+      '/check-ad',
       '/home',
       '/recalls',
       '/garage',
     ]);
+    // A screenshot shared from another app opens the ad check (the service worker keeps it).
+    expect(manifest.share_target).toMatchObject({
+      action: '/check-ad',
+      method: 'POST',
+      enctype: 'multipart/form-data',
+      params: { files: [{ name: 'screenshot', accept: ['image/*'] }] },
+    });
   });
 });
