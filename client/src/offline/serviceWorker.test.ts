@@ -90,12 +90,31 @@ function worker(network: Network) {
     });
     return { done, now: () => text };
   };
+  /** Shares a form to the site from another app, as Android's share sheet does. */
+  const share = (form: FormData) => {
+    let answer: Promise<Response> | undefined;
+    listeners.fetch({
+      request: {
+        url: `${ORIGIN}/check-ad`,
+        method: 'POST',
+        mode: 'navigate',
+        formData: async () => form,
+      },
+      respondWith: (response: Promise<Response>) => {
+        answer = response;
+      },
+      waitUntil: () => {},
+    });
+    return answer!;
+  };
+  /** What a store holds for a path. */
+  const kept = async (cache: string, path: string) => (await caches.open(cache)).match(path);
   /** Stores files as the worker does: the shell as it installs, the rest as asked. */
   const holds = async (cache: string, files: string[], body = 'stored') => {
     const opened = await caches.open(cache);
     for (const file of files) await opened.put(file, new Response(body));
   };
-  return { open, holds };
+  return { open, holds, share, kept };
 }
 
 /** A network that answers after `ms`, or never, or not at all. */
@@ -169,5 +188,28 @@ describe('service worker pages', () => {
     const page = phone.open('/vin');
     await vi.advanceTimersByTimeAsync(500);
     expect(await page.done).toBe('fresh');
+  });
+});
+
+describe('a screenshot shared from another app', () => {
+  it('is kept on the phone for the ad check, which it is sent on to', async () => {
+    const phone = worker(down);
+    const form = new FormData();
+    form.append('screenshot', new Blob(['picture'], { type: 'image/png' }), 'ad.png');
+    const response = await phone.share(form);
+    expect(response.status).toBe(303);
+    expect(response.headers.get('location')).toBe(`${ORIGIN}/check-ad?shared=1`);
+    const picture = await phone.kept('carinfo-shared', '/shared-ad');
+    expect(await picture?.text()).toBe('picture');
+    expect(picture?.headers.get('content-type')).toBe('image/png');
+  });
+
+  it('still opens the ad check when nothing usable came', async () => {
+    const phone = worker(down);
+    const form = new FormData();
+    form.append('text', 'a link, not a picture');
+    const response = await phone.share(form);
+    expect(response.headers.get('location')).toBe(`${ORIGIN}/check-ad?shared=1`);
+    expect(await phone.kept('carinfo-shared', '/shared-ad')).toBeUndefined();
   });
 });

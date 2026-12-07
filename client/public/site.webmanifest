@@ -11,6 +11,12 @@
   "background_color": "#0c0c0e",
   "theme_color": "#0c0c0e",
   "categories": ["utilities", "shopping"],
+  "share_target": {
+    "action": "/check-ad",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": { "files": [{ "name": "screenshot", "accept": ["image/*"] }] }
+  },
   "icons": [
     { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
     { "src": "/icon-512.png", "type": "image/png", "sizes": "512x512" },
@@ -26,6 +32,12 @@
       "name": "Check a VIN",
       "short_name": "Scan a VIN",
       "url": "/vin",
+      "icons": [{ "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Check an ad from a screenshot",
+      "short_name": "Check an ad",
+      "url": "/check-ad",
       "icons": [{ "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" }]
     },
     {

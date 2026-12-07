@@ -26,6 +26,7 @@ const PAGES: Array<[path: string, heading: string | RegExp]> = [
   ['/install', 'Put CarInfo on your phone'],
   ['/vin', 'VIN lookup'],
   ['/rental-check', 'Rental check'],
+  ['/check-ad', 'Check an ad'],
   ['/models/toyota/rav4', /RAV4/],
   ['/recalls', 'Latest recalls in Canada'],
   ['/recall-report', /^Recall report \d{4}$/],

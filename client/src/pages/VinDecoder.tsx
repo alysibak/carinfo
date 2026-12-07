@@ -342,6 +342,13 @@ export default function VinDecoder() {
             className="text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700"
           >
             {t('Picking up a rental? Rental check')}
+          </Link>{' '}
+          ·{' '}
+          <Link
+            to="/check-ad"
+            className="text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700"
+          >
+            {t('No VIN in the ad? Check it from a screenshot')}
           </Link>
         </p>
 

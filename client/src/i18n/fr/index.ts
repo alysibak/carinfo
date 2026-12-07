@@ -14,6 +14,7 @@ import report from './report';
 import rental from './rental';
 import windowCard from './windowCard';
 import myCar from './myCar';
+import checkAd from './checkAd';
 
 /** Every French entry, one file per part of the site so each can be worked on alone. */
 const fr: Record<string, string> = {
@@ -33,6 +34,7 @@ const fr: Record<string, string> = {
   ...rental,
   ...windowCard,
   ...myCar,
+  ...checkAd,
 };
 
 export default fr;

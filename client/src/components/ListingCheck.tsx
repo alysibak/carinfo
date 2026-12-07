@@ -147,14 +147,19 @@ function NumberField({
 export default function ListingCheck({
   car,
   dashboard,
+  initialPrice,
+  initialKm,
 }: {
   car: CarSpecs;
   dashboard: CarDashboard;
+  /** What an ad read from a screenshot asks, and its kilometres, to start from. */
+  initialPrice?: number;
+  initialKm?: number;
 }) {
   const region = useRegionStore((s) => s.region);
   const id = useId();
-  const [price, setPrice] = useState('');
-  const [km, setKm] = useState('');
+  const [price, setPrice] = useState(initialPrice ? grouped(String(initialPrice)) : '');
+  const [km, setKm] = useState(initialKm != null ? grouped(String(initialKm)) : '');
   const value = dashboard.ownership.unvalued ? null : dashboard.ownership.marketValue;
   const annualKm = getRegionalAssumptions(region).annualKm;
   const verdict = useMemo(

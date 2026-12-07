@@ -28,6 +28,8 @@ const SHELL = `carinfo-shell-${BUILD.version}`;
 const READER = 'carinfo-ocr';
 const VERSIONS = 'carinfo-versions';
 const DATA = 'carinfo-saved-cars';
+/** A screenshot shared from another app, until the ad check has read it. */
+const SHARED = 'carinfo-shared';
 /** A saved car's page data or records: what its page and the garage ask for. */
 const SAVED_CAR_DATA = /^\/api\/cars\/[^/]+\/(dashboard|records)$/;
 const PAGE_WAIT_MS = 4000;
@@ -95,6 +97,11 @@ async function keepGarage(urls) {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
+  // A screenshot of an ad shared from another app (the manifest's share_target).
+  if (request.method === 'POST' && new URL(request.url).pathname === '/check-ad') {
+    event.respondWith(sharedAd(request));
+    return;
+  }
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
@@ -108,6 +115,27 @@ self.addEventListener('fetch', (event) => {
   else if (url.pathname.startsWith('/assets/')) event.respondWith(kept(request, SHELL, event));
   else event.respondWith(stored(request));
 });
+
+/**
+ * A screenshot shared to the site from another app, kept for the ad check to
+ * read (pages/CheckAd.tsx), which it is sent on to. Nothing leaves the device:
+ * the share never reaches the server.
+ */
+async function sharedAd(request) {
+  try {
+    const file = (await request.formData()).get('screenshot');
+    if (file && typeof file !== 'string') {
+      const cache = await caches.open(SHARED);
+      await cache.put(
+        '/shared-ad',
+        new Response(file, { headers: { 'Content-Type': file.type || 'image/png' } }),
+      );
+    }
+  } catch {
+    // Nothing usable was shared: the page opens to choose a screenshot.
+  }
+  return Response.redirect(new URL('/check-ad?shared=1', self.location.origin).href, 303);
+}
 
 /**
  * The network's page. The shell stands in when the network is down, and when

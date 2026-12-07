@@ -20,6 +20,7 @@ const FIND = [
   { to: '/compare', label: msg('Compare') },
   { to: '/vin', label: msg('VIN lookup') },
   { to: '/rental-check', label: msg('Rental check') },
+  { to: '/check-ad', label: msg('Check an ad') },
   { to: '/vehicles', label: msg('Recall check') },
 ] as const;
 
