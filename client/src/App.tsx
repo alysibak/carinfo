@@ -12,6 +12,7 @@ const Explore = lazy(() => import('./pages/Explore'));
 const VehicleGrid = lazy(() => import('./pages/VehicleGrid'));
 const CarDetail = lazy(() => import('./pages/CarDetail'));
 const CarChecklist = lazy(() => import('./pages/CarChecklist'));
+const WindowCard = lazy(() => import('./pages/WindowCard'));
 const ModelPage = lazy(() => import('./pages/ModelPage'));
 const ModelYearPage = lazy(() => import('./pages/ModelYearPage'));
 // Its own chunk like every page: a visit that starts on a car page from a
@@ -101,6 +102,7 @@ function App() {
                   <Route path="/vehicles/:category/:subcategory" element={<VehicleGrid />} />
                   <Route path="/car/:id" element={<CarDetail />} />
                   <Route path="/car/:id/checklist" element={<CarChecklist />} />
+                  <Route path="/car/:id/window-card" element={<WindowCard />} />
                   <Route path="/makes" element={<MakesIndex />} />
                   <Route path="/makes/:make" element={<MakePage />} />
                   <Route path="/models/:make/:model/:year" element={<ModelYearPage />} />

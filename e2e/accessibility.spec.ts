@@ -60,6 +60,7 @@ for (const { name, viewport } of VIEWPORTS) {
         '/browse',
         `/car/${a}`,
         `/car/${a}/checklist`,
+        `/car/${a}/window-card`,
         // Every year of a model, with its theft and records sections.
         '/models/toyota/rav4',
         // A year with several configurations side by side.

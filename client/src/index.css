@@ -785,13 +785,28 @@ a[aria-disabled='true']:is(.btn-primary, .bg-accent) {
   select,
   .skip-link,
   [role='status'],
-  [role='img'] {
+  [role='img']:not(.print-keep) {
     display: none !important;
+  }
+
+  /* A page made to print (the window card) keeps its own rules and code. */
+  .print-keep {
+    display: block !important;
   }
 
   .sticky,
   .fixed {
     position: static !important;
+  }
+
+  /*
+   * A screen's height, and the room kept below for the tab bar, mean nothing
+   * on paper: together they pushed a one-page card onto a second sheet.
+   */
+  main,
+  .min-h-screen {
+    min-height: 0 !important;
+    padding-bottom: 0 !important;
   }
 
   h1,
