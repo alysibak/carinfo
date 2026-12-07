@@ -40,6 +40,7 @@ const SharedGarage = lazy(() => import('./pages/SharedGarage'));
 const VinDecoder = lazy(() => import('./pages/VinDecoder'));
 const RentalCheck = lazy(() => import('./pages/RentalCheck'));
 const CheckAd = lazy(() => import('./pages/CheckAd'));
+const SeatCheck = lazy(() => import('./pages/SeatCheck'));
 const Methodology = lazy(() => import('./pages/Methodology'));
 const InstallApp = lazy(() => import('./pages/InstallApp'));
 const Privacy = lazy(() => import('./pages/Privacy'));
@@ -139,6 +140,7 @@ function App() {
                   <Route path="/vin" element={<VinDecoder />} />
                   <Route path="/rental-check" element={<RentalCheck />} />
                   <Route path="/check-ad" element={<CheckAd />} />
+                  <Route path="/car-seat-check" element={<SeatCheck />} />
                   <Route path="/install" element={<InstallApp />} />
                   <Route path="/vehicles" element={<Vehicles />} />
                   {/* Each kind at its own address: /motorcycles/harley-davidson/street-glide/2014.

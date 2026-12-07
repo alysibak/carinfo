@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import CheckAd from './CheckAd';
 import * as api from '../services/api';
-import { readScreenshot } from '../utils/adReader';
+import { readPictureText } from '../utils/pictureText';
 import type { CarDashboard, CarSpecs, ModelYearOverview } from '../types/car.types';
 
 vi.mock('../services/api', () => ({
@@ -12,7 +12,7 @@ vi.mock('../services/api', () => ({
   getModelYearOverview: vi.fn(),
   getCarDashboard: vi.fn(),
 }));
-vi.mock('../utils/adReader', () => ({ readScreenshot: vi.fn() }));
+vi.mock('../utils/pictureText', () => ({ readPictureText: vi.fn() }));
 
 const CIVIC: CarSpecs = {
   id: 'honda-civic-2018-civic-lx',
@@ -80,9 +80,9 @@ describe('checking an ad from a screenshot', () => {
       ],
       ownership: { unvalued: false, marketValue: { low: 15000, mid: 17000, high: 19000 } },
     } as unknown as CarDashboard);
-    vi.mocked(readScreenshot).mockResolvedValue(MARKETPLACE);
+    vi.mocked(readPictureText).mockResolvedValue(MARKETPLACE);
   });
-  afterEach(() => vi.mocked(readScreenshot).mockReset());
+  afterEach(() => vi.mocked(readPictureText).mockReset());
 
   it('reads the ad, names the car and checks its price and kilometres', async () => {
     open();
@@ -109,7 +109,7 @@ describe('checking an ad from a screenshot', () => {
   });
 
   it('offers the VIN an ad gives', async () => {
-    vi.mocked(readScreenshot).mockResolvedValue(`${MARKETPLACE}\nVIN 2HGFC2F59JH000001`);
+    vi.mocked(readPictureText).mockResolvedValue(`${MARKETPLACE}\nVIN 2HGFC2F59JH000001`);
     open();
     choose();
     const vin = await screen.findByRole('link', { name: 'Look it up' });
@@ -117,7 +117,7 @@ describe('checking an ad from a screenshot', () => {
   });
 
   it('asks for the car where none could be read', async () => {
-    vi.mocked(readScreenshot).mockResolvedValue('A photo of a beach');
+    vi.mocked(readPictureText).mockResolvedValue('A photo of a beach');
     open();
     choose();
     expect(await screen.findByText(/No car could be read in it/)).toBeInTheDocument();
@@ -125,7 +125,7 @@ describe('checking an ad from a screenshot', () => {
   });
 
   it('says so when the picture cannot be read', async () => {
-    vi.mocked(readScreenshot).mockRejectedValue(new Error('not a picture'));
+    vi.mocked(readPictureText).mockRejectedValue(new Error('not a picture'));
     open();
     choose();
     expect(await screen.findByRole('alert')).toHaveTextContent(/That picture could not be read/);

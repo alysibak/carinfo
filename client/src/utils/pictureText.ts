@@ -1,11 +1,11 @@
-/** What the screenshot reader is doing, for the page to say. */
-export type AdReaderStage = 'starting' | 'reading';
+/** What the picture reader is doing, for the page to say. */
+export type ReaderStage = 'starting' | 'reading';
 
-/** The longest side a screenshot is read at: text stays sharp, and a phone stays quick. */
+/** The longest side a picture is read at: text stays sharp, and a phone stays quick. */
 const LONGEST = 2200;
 
 /**
- * The screenshot as the reader takes it best: no larger than it needs, and
+ * The picture as the reader takes it best: no larger than it needs, and
  * dark text on a light ground. An app in dark mode shows light text on black,
  * which the reader misses much of, so a dark picture is turned negative.
  */
@@ -37,15 +37,16 @@ async function prepared(image: Blob): Promise<HTMLCanvasElement> {
 }
 
 /**
- * The text of a screenshot of a car ad, read on this device: Tesseract, the
- * reader the VIN scanner uses, from the same files (cached after the first
- * time), set to read any text rather than a VIN's characters alone. Started
- * for each screenshot and stopped after it: a phone has little memory to
- * spare. The picture never leaves the device.
+ * The text in a picture, read on this device: a screenshot of a car ad, the
+ * label on a child's car seat. Tesseract, the reader the VIN scanner uses,
+ * from the same files (cached after the first time), set to read any text
+ * rather than a VIN's characters alone. Started for each picture and stopped
+ * after it: a phone has little memory to spare. The picture never leaves the
+ * device.
  */
-export async function readScreenshot(
+export async function readPictureText(
   image: Blob,
-  onStage?: (stage: AdReaderStage) => void,
+  onStage?: (stage: ReaderStage) => void,
 ): Promise<string> {
   onStage?.('starting');
   const [{ createWorker, OEM, PSM }, canvas] = await Promise.all([

@@ -15,6 +15,7 @@ import rental from './rental';
 import windowCard from './windowCard';
 import myCar from './myCar';
 import checkAd from './checkAd';
+import seatCheck from './seatCheck';
 
 /** Every French entry, one file per part of the site so each can be worked on alone. */
 const fr: Record<string, string> = {
@@ -35,6 +36,7 @@ const fr: Record<string, string> = {
   ...windowCard,
   ...myCar,
   ...checkAd,
+  ...seatCheck,
 };
 
 export default fr;

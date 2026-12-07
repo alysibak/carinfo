@@ -74,6 +74,17 @@ export default function VehicleKind({ kind }: { kind: VehicleKindSlug }) {
           )}
         </p>
 
+        {kind === 'car-seats' && (
+          <p className="mt-4 text-sm">
+            <Link
+              to="/car-seat-check"
+              className="text-zinc-200 hover:text-white underline underline-offset-4 decoration-zinc-600"
+            >
+              {t('Check your seat from a photo of its label: recalls and expiry')}
+            </Link>
+          </p>
+        )}
+
         <div className="mt-6 max-w-xl">
           <VehicleSearch
             kind={kind}

@@ -127,6 +127,7 @@ const pages: SitemapEntry[] = [
   { path: '/vin', changefreq: 'yearly', priority: 0.5 },
   { path: '/rental-check', changefreq: 'yearly', priority: 0.5 },
   { path: '/check-ad', changefreq: 'yearly', priority: 0.5 },
+  { path: '/car-seat-check', changefreq: 'yearly', priority: 0.5 },
   { path: '/install', changefreq: 'yearly', priority: 0.4 },
   { path: '/methodology', changefreq: 'monthly', priority: 0.5 },
   { path: '/privacy', changefreq: 'yearly', priority: 0.2 },

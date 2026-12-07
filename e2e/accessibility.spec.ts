@@ -81,6 +81,7 @@ for (const { name, viewport } of VIEWPORTS) {
         '/vin',
         '/rental-check',
         '/check-ad',
+        '/car-seat-check',
         '/garage',
         '/account',
         '/methodology',

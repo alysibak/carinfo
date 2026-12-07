@@ -7,7 +7,7 @@ import { useRegionStore } from '../stores/regionStore';
 import { recentEntry } from '../stores/recentStore';
 import { usePageMeta } from '../utils/pageMeta';
 import { modelFrom, readAd, type AdReading, type ModelLine } from '../utils/adText';
-import { readScreenshot, type AdReaderStage } from '../utils/adReader';
+import { readPictureText, type ReaderStage } from '../utils/pictureText';
 import { splitRecalls } from '@carinfo/shared/recall-scope';
 import { t, tp } from '../i18n';
 
@@ -17,7 +17,7 @@ export const SHARED_PATH = '/shared-ad';
 
 type Reading =
   | { step: 'idle' }
-  | { step: 'reading'; image: string; stage: AdReaderStage }
+  | { step: 'reading'; image: string; stage: ReaderStage }
   | { step: 'read'; image: string; ad: AdReading }
   | { step: 'failed'; image?: string };
 
@@ -210,7 +210,7 @@ export default function CheckAd() {
       setReading({ step: 'reading', image, stage: 'starting' });
       try {
         const [text, known] = await Promise.all([
-          readScreenshot(file, (stage) =>
+          readPictureText(file, (stage) =>
             setReading((was) => (was.step === 'reading' ? { ...was, stage } : was)),
           ),
           makes.length ? Promise.resolve(makes) : getMakes(),
