@@ -1,0 +1,59 @@
+
+> carinfo-server@1.0.0 build-vehicle-info
+> tsx scripts/build-vehicle-info.ts
+
+EPA: 6 data files
+  recreational: Certified Off-Road Motorcycle, All-Terrain, Utility, and Recreational Vehicle Test Results Report Data (Model Years: 2006 – Present) (xlsx) https://www.epa.gov/system/files/documents/2026-03/off-road-mc-atv-utv-recveh-2006-present.xlsx
+  motorcycles: Certified Highway Motorcycle Test Results Report Data (Model Years: 2006 – Present) (xlsx) https://www.epa.gov/system/files/documents/2026-03/on-hwymc-2006-present.xlsx
+  motorcycles: Certified Electric Motorcycle Test Results Report Data (Model Years: 2015 – Present) (xlsx) https://www.epa.gov/system/files/documents/2026-03/electric-mc-2015-present.xlsx
+  recreational: Archive (Model Years: 1982 – 2007) (zip) https://www.epa.gov/sites/default/files/2018-01/on-hwymc-off-road-mc-atv-utv-recveh-archive1982-2007.zip
+  recreational: Snowmobile SI Engine Certification Data (Model Years: 2015 – Present) (xlsx) https://www.epa.gov/system/files/documents/2026-03/snowmobile-2015-present.xlsx
+  recreational: Archive (Model Years: 2004 – 2016) (xlsx) https://www.epa.gov/sites/default/files/2018-01/snowmobile-archive2004-2016.xlsx
+  as written: "Alterra 300, Tracker 300"
+  as written: "Alterra 300, Tracker 300"
+  as written: "Alterra 600, Alterra 600 HO Mud Pro, Alterra 600 TRV, Tracker 600"
+  as written: "Alterra 600, Alterra 600 HO Mud Pro, Alterra 600 TRV, Tracker 600"
+  as written: "Can-Am Renegade 110, Can-Am Renegade 70, Can-Am Renegade X XC 110"
+  as written: "Can-Am Outlander 500, Can-Am Outlander 500 2WD, Can-Am Outlander 700, Can-Am Outlander DPS 500, Can-Am Outlander DPS 700, Can-Am Outlander MAX DPS 500, Can-Am Outlander MAX DPS 700, Can-Am Outlander MAX PRO HUNTING EDITION HD7, Can-Am Outlander MAX PRO XU HD7, Can-Am Outlander MAX XT 700, Can-Am Outlander PRO HD5, Can-Am Outlander PRO HD7, Can-Am Outlander PRO HUNTING EDITION HD7, Can-Am Outlander PRO XU HD5, Can-Am Outlander PRO XU HD7, Can-Am Outlander X MR 700, Can-Am Outlander XT 700, Outlander MAX PRO DPS HD5, Outlander MAX PRO DPS HD7, Outlander MAX PRO XT HD7, Outlander PRO DPS HD5, Outlander PRO DPS HD7, Outlander PRO S HD5, Outlander PRO S HD7, Outlander PRO XT HD5, Outlander PRO XT HD7"
+EPA: https://www.epa.gov/system/files/documents/2026-03/off-road-mc-atv-utv-recveh-2006-present.xlsx: 8510 rows, 8504 engines; columns: Model Year | Category | Certificate No. | Engine Family | Permeation Family | Manufacturer Name | Engine OEM Manufacturer | Engine OEM Country | Vehicle OEM Manufacturer | Vehicle OEM Country | Small Volume Manufacturer Type | Application Type | Sales Area | Combustion Cycle | No. of Cylinders | Valve per Cylinder | Fuel Type | Engine Displacment(s) | Fuel System Type | Air/Fuel Feedback Sensor? | # of Carburetors | Air Aspiration Type | Air Injection Type | Charge Air Cooler Y/N | Electronic Control | EGR - Y/N | Catalytic Converter - Y/N | Catalyst Type | Models Certified | Exhaust Test Procedure | Emission Measurement Unit | ABT Engine Family | EDV Type | EDV Model | EDV VIN | EDV Engine Code | EDV Engine Displacement - cc | EDV Rated Power | Power Units | EDV EIM | EDV Rated RPM | EDV Road Load Force (N) | EDV Transmission Type | EDV Transmission - No. Speeds | EDV N/V Ratio | DF Type | DF-HC | DF-NOX | DF-HC+NOX | DF-CO | Low Hour GHG CO2 | Low Hour GHG CO2 Method | Low Hour GHG CH4 | Low Hour GHG CH4 Method | Low Hour GHG N2O | Low Hour GHG N2O Method | Certification Level - CO | Certification Level - HC+NOx | Fuel Tank Material
+  as written: "GP300S, TG300, TG300T"
+  as written: "SIXTIES 200, VIESTE 200, VIESTE 200XDV"
+  as written: "SIXTIES 300, VIESTE 300, VIESTE 300XDV"
+  as written: "TY200T-10B, TY200T-11B, TY200T-12B, TY200T-13B, TY200T-14B, TY200T-16B, TY200T-17B, TY200T-18B, TY200T-19B, TY200T-20E, TY200T-21E, TY200T-22E, TY200T-2A, TY200T-3A, TY200T-4A, TY200T-5A, TY200T-6A, TY200T-7A, TY200T-8A, TY200T-A"
+  as written: "TY250T-10D, TY250T-11D, TY250T-12D, TY250T-13D, TY250T-14D, TY250T-15D, TY250T-16D, TY250T-6C, TY250T-7C, TY250T-8C, TY250T-9C, TY250T-C"
+  as written: "TW200V1, TW200V1C (Cal model)"
+EPA: https://www.epa.gov/system/files/documents/2026-03/on-hwymc-2006-present.xlsx: 8258 rows, 8248 engines; columns: Model Year | Category | Certificate No. | Engine Family | Permeation Family | Manufacturer Name | Engine OEM Manufacturer | Engine OEM Country | Vehicle OEM Manufacturer | Vehicle OEM Country | Small Volume Manufacturer Type | Application Type | Sales Area | Combustion Cycle | No. of Cylinders | Valve per Cylinder | Fuel Type | Engine Displacment(s) | Fuel System Type | Air/Fuel Feedback Sensor? | Air Aspiration Type | Air Injection Type | Charge Air Cooler Y/N | Electronic Control | EGR - Y/N | Catalytic Converter - Y/N | Catalyst Type | Models Certified | Exhaust Test Procedure | Emission Measurement Unit | ABT Engine Family | EDV Type | EDV Model | EDV VIN | EDV Engine Code | EDV Engine Displacement - cc | EDV Rated Power | Power Units | EDV EIM | EDV Rated RPM | EDV Road Load Force (N) | EDV Transmission Type | EDV Transmission - No. Speeds | EDV N/V Ratio | DF Type | DF-HC | DF-NOX | DF-HC+NOX | DF-CO | Low Hour GHG CO2 | Low Hour GHG CO2 Method | Low Hour GHG CH4 | Low Hour GHG CH4 Method | Low Hour GHG N2O Method | Certification Level - CO | Certification Level - HC | Fuel Tank Material
+EPA: https://www.epa.gov/system/files/documents/2026-03/electric-mc-2015-present.xlsx: 250 rows, 0 engines; columns: Model Year | Manufacturer Name | Engine Family Name | Issue Date
+EPA: skipped https://www.epa.gov/sites/default/files/2018-01/on-hwymc-off-road-mc-atv-utv-recveh-archive1982-2007.zip: not a spreadsheet this reads
+  as written: "ZR 200, MXZ 200, Indy 200"
+  as written: "Jag 400, Jag 400 Pantera, Jag 400 M, Jag 400 Bearcat, Jag 400 XF"
+  as written: "ZR 858 (ZR RXC), Bearcat 858, XF 858, ZR 858 El Tigre, M 858, HCX 858, HCR 858, ZR 858 White Tiger"
+  as written: "MXZ Sport, Backcountry Sport, Expedition Sport, SUMMIT NEO+, Skandic LE, Skandic Sport, Tundra LE, Tundra Sport"
+  as written: "Summit NEO, MXZ NEO +"
+  as written: "Renegade Sport, Grand Touring Sport, Expedition Sport, Skandic LE, Tundra LE, Tundra Sport"
+EPA: https://www.epa.gov/system/files/documents/2026-03/snowmobile-2015-present.xlsx: 337 rows, 333 engines; columns: Engine Family | Model Year | Manufacturer Name | Certificate # | Application Type | Combustion cycle | # of Cylinders | Valve per Cylinder | Fuel Type | Engine Displacement (S) | Fuel System | Air Aspiration Type | Cooling System | Emission Control System | Models Certified | Exhaust Test Procedure | Exhaust FEL-HC | Exhaust FEL-CO | EDV Model | EDV VIN | EDV Engine Code | EDV Engine Displacement - CC | Max Test Torque (N-m) | Max Test Speed (rpm) | DF Type | DF-HC | DF-CO | Low Hour GHG CO2 (g/kW-hr) | Low Hour GHG CH4 (g/kW-hr) | Low Hour GHG N2O (g/kW-hr) | Low Hour (hrs) | Combined Percent Reduction
+EPA: https://www.epa.gov/sites/default/files/2018-01/snowmobile-archive2004-2016.xlsx: 2320 rows, 0 engines; columns: Manufacturer | Model Year | Engine Family | Process Code | Certificate Number | Carryover Y/S | Carryover Engine Family | Small Volume Manufacturer | Engine Family on Label | Engine Cycle | Valve Location | Cycle Number | Major Applications | Emission Control System | Fuel System
+Done: EPA engine sizes for 1191 models, from 17085 certificates
+Done: EPA catalog, 18602 more models (motorcycles 7697, off-road 10290, scooters 306, snowmobiles 301, three-wheelers 8), 648 makes
+Wikipedia: 24949 models to look up
+  1311 with an article to read (20971 searched)
+Done: Wikipedia, 1089 models from 464 articles, 1059 with a photo
+Kept: 323 of EPA's models, with an article; engines for 1514 models listed
+Makers: 507 makes to look up
+  434 articles to read (50 searched)
+Done: Wikipedia, 168 makers' articles
+Commons part failed: Error: cirrussearch-too-busy-error: Search is currently too busy. Please try again later.
+    at <anonymous> (/home/runner/work/carinfo/carinfo/server/scripts/lib/wiki-photos.ts:80:44)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async commonsPhotos (/home/runner/work/carinfo/carinfo/server/scripts/lib/vehicle-extras.ts:266:22)
+    at async main (/home/runner/work/carinfo/carinfo/server/scripts/build-vehicle-info.ts:510:18)
+Car seats: https://data.transportation.gov/api/views/7p7r-tcww/rows.csv?accessType=DOWNLOAD failed: GET https://data.transportation.gov/api/views/7p7r-tcww/rows.csv?accessType=DOWNLOAD answered 400
+Car seats: https://data.transportation.gov/resource/7p7r-tcww.csv?$limit=50000 failed: GET https://data.transportation.gov/resource/7p7r-tcww.csv?$limit=50000 answered 403
+UTQGS: https://data.transportation.gov/resource/rfqx-2vcg.csv?$limit=2000000 failed: GET https://data.transportation.gov/resource/rfqx-2vcg.csv?$limit=2000000 answered 403
+UTQGS: https://data.transportation.gov/api/views/rfqx-2vcg/rows.csv?accessType=DOWNLOAD failed: GET https://data.transportation.gov/api/views/rfqx-2vcg/rows.csv?accessType=DOWNLOAD answered 400
+UTQGS: https://data.transportation.gov/resource/7wch-zrff.csv?$limit=2000000 failed: GET https://data.transportation.gov/resource/7wch-zrff.csv?$limit=2000000 answered 403
+UTQGS: https://data.transportation.gov/api/views/7wch-zrff/rows.csv?accessType=DOWNLOAD failed: GET https://data.transportation.gov/api/views/7wch-zrff/rows.csv?accessType=DOWNLOAD answered 400
+Tire grades part failed: Error: UTQGS: no listing answered with the grades
+    at tireGrades (/home/runner/work/carinfo/carinfo/server/scripts/build-vehicle-info.ts:271:9)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async main (/home/runner/work/carinfo/carinfo/server/scripts/build-vehicle-info.ts:516:17)
