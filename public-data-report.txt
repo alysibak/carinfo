@@ -1,0 +1,191 @@
+Archive:  FLAT_RCL_PRE_2010.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+ 83786559  2026-12-08 08:02   FLAT_RCL_PRE_2010.txt
+---------                     -------
+ 83786559                     1 file
+Archive:  FLAT_RCL_POST_2010.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+314744843  2026-12-08 08:02   FLAT_RCL_POST_2010.txt
+---------                     -------
+314744843                     1 file
+Wrote nhtsa-recalls.json
+Done: 20504 recall campaigns over 57161 make, model and year listings
+Archive:  FLAT_CMPL.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+1630963690  2026-12-08 10:19   FLAT_CMPL.txt
+---------                     -------
+1630963690                     1 file
+Wrote nhtsa-complaints.json
+Done: complaints for 26588 make, model and year listings
+Archive:  FLAT_INV.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+390744474  2026-12-08 06:06   FLAT_INV.txt
+---------                     -------
+390744474                     1 file
+Wrote nhtsa-investigations.json
+Done: 2054 NHTSA investigations over 10215 make, model and year listings
+Layout: https://static.nhtsa.gov/nhtsa/downloads/Temp/MfrComms.txt
+Archive:  MFR_COMMS_RECEIVED_1995-1999.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+  3443142  2026-12-08 11:04   MFR_COMMS_RECEIVED_1995-1999.csv
+---------                     -------
+  3443142                     1 file
+Archive:  MFR_COMMS_RECEIVED_2000-2004.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+  8951529  2026-12-08 11:04   MFR_COMMS_RECEIVED_2000-2004.csv
+---------                     -------
+  8951529                     1 file
+Archive:  MFR_COMMS_RECEIVED_2005-2009.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+  5457434  2026-12-08 11:04   MFR_COMMS_RECEIVED_2005-2009.csv
+---------                     -------
+  5457434                     1 file
+Archive:  MFR_COMMS_RECEIVED_2010-2014.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+ 17325971  2026-12-08 11:04   MFR_COMMS_RECEIVED_2010-2014.csv
+---------                     -------
+ 17325971                     1 file
+Archive:  MFR_COMMS_RECEIVED_2015-2019.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+144528013  2026-12-08 11:05   MFR_COMMS_RECEIVED_2015-2019.csv
+---------                     -------
+144528013                     1 file
+Archive:  MFR_COMMS_RECEIVED_2020-2024.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+126362393  2026-12-08 11:05   MFR_COMMS_RECEIVED_2020-2024.csv
+---------                     -------
+126362393                     1 file
+Archive:  MFR_COMMS_RECEIVED_2025-2026.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+ 99245121  2026-12-08 11:05   MFR_COMMS_RECEIVED_2025-2026.csv
+---------                     -------
+ 99245121                     1 file
+  MFR_COMMS_RECEIVED_1995-1999.csv: 17443 rows; columns number, make, model, year, summary
+  MFR_COMMS_RECEIVED_2000-2004.csv: 45198 rows; columns number, make, model, year, summary
+  MFR_COMMS_RECEIVED_2005-2009.csv: 28518 rows; columns number, make, model, year, summary
+  MFR_COMMS_RECEIVED_2010-2014.csv: 65034 rows; columns number, make, model, year, summary
+  MFR_COMMS_RECEIVED_2015-2019.csv: 379649 rows; columns number, make, model, year, summary
+  MFR_COMMS_RECEIVED_2020-2024.csv: 405147 rows; columns number, make, model, year, summary
+  MFR_COMMS_RECEIVED_2025-2026.csv: 195195 rows; columns number, make, model, year, summary
+  Issued by year: ???? 209815
+  Kinds: none named
+  Newest issued unknown, newest added unknown
+Done: 209815 manufacturer communications (1136184 rows) over 50524 make, model and year listings, 19.9 MB gzipped
+Transport Canada recalls: Vehicle Recalls Database (1ec92326-47ef-4110-b7ca-959fab03f96d)
+  vrdb_full_monthly.csv: 204.8 MB
+Done: Transport Canada recall files
+Recalls and safety alerts: Recalls and Safety Alerts (d38de914-c94c-429b-8ab1-8776c31643e3)
+  HCRSAMOpenData.json: 15.9 MB
+  HCRSAMOpenData.csv: 10.8 MB
+Done: 2 recalls and safety alerts files
+Wrote fuel-prices.json
+Done: 1750 prices, 2024-10–2026-10
+Done: 7 NRCan files
+  500 of 3036
+  1000 of 3036
+  1500 of 3036
+  2000 of 3036
+  2500 of 3036
+  3000 of 3036
+Wrote canadian-specs.json
+Done: 27558 Canadian vehicle specifications for 92 makes (0 requests failed)
+NHTSA rates model years 2011–2027
+  500 of 653
+8566 rated models
+  500 of 8566
+  Failed: Error: GET https://api.nhtsa.gov/SafetyRatings/modelyear/2012/make/SUBARU/model/IMPREZA%20WRX%2FSTI answered 400
+  1000 of 8566
+  Failed: Error: GET https://api.nhtsa.gov/SafetyRatings/modelyear/2013/make/SUBARU/model/IMPREZA%20WRX%2FSTI answered 400
+  1500 of 8566
+  Failed: Error: GET https://api.nhtsa.gov/SafetyRatings/modelyear/2014/make/SUBARU/model/IMPREZA%20WRX%2FSTI answered 400
+  2000 of 8566
+  2500 of 8566
+  3000 of 8566
+  3500 of 8566
+  4000 of 8566
+  4500 of 8566
+  5000 of 8566
+  5500 of 8566
+  6000 of 8566
+  6500 of 8566
+  Failed: Error: GET https://api.nhtsa.gov/SafetyRatings/modelyear/2024/make/DODGE/model/HORNET%20R%2FT%20EAWD answered 400
+  7000 of 8566
+  Failed: Error: GET https://api.nhtsa.gov/SafetyRatings/modelyear/2024/make/PORSCHE/model/911%20S%2FT answered 400
+  Failed: Error: GET https://api.nhtsa.gov/SafetyRatings/modelyear/2025/make/DODGE/model/HORNET%20R%2FT%20EAWD answered 400
+  7500 of 8566
+  8000 of 8566
+  Failed: Error: GET https://api.nhtsa.gov/SafetyRatings/modelyear/2026/make/TOYOTA/model/TUNDRA%20HYBRID%20W%2F%20ISODYNAMIC%20PERFORMANCE%20SEAT answered 400
+  8500 of 8566
+  Failed: Error: GET https://api.nhtsa.gov/SafetyRatings/modelyear/2027/make/TOYOTA/model/TUNDRA%20HYBRID%20W%2F%20ISODYNAMIC%20PERFORMANCE%20SEAT answered 400
+13016 rated vehicles
+  500 of 13016
+  1000 of 13016
+  1500 of 13016
+  2000 of 13016
+  2500 of 13016
+  3000 of 13016
+  3500 of 13016
+  4000 of 13016
+  4500 of 13016
+  5000 of 13016
+  5500 of 13016
+  6000 of 13016
+  6500 of 13016
+  7000 of 13016
+  7500 of 13016
+  8000 of 13016
+  8500 of 13016
+  9000 of 13016
+  9500 of 13016
+  10000 of 13016
+  10500 of 13016
+  11000 of 13016
+  11500 of 13016
+  12000 of 13016
+  12500 of 13016
+  13000 of 13016
+Wrote nhtsa-ratings.json
+Done: 13016 NHTSA-rated vehicles, 2011–2027 (8 requests failed)
+[car.service] Loaded ready DB: 37,152 cars in 0.4s
+Canadian recalls: 5840 recalls over 6687 model years (39041 of 43741 passenger rows matched to the site's models)
+  Most often unmatched: RAM 3500 (256), RAM 2500 (247), FORD F-250 SUPER DUTY (217), FORD F-350 SUPER DUTY (210), FORD F-450 SUPER DUTY (170), RAM 4500 (159), RAM 5500 (157), FORD F-550 SUPER DUTY (131), FORD E350 (112), MERCEDES-BENZ SPRINTER (107), CHEVROLET SILVERADO HD (102), RAM PROMASTER (102), GMC SIERRA HD (100), RAM 1500 (74), FORD F-450 CHASSIS CAB (56), FORD E450 (55), FORD F-350 CHASSIS CAB (55), FORD F-350 (49), MAZDA B SERIES (49), FORD F-600 (43), FORD F-550 CHASSIS CAB (43), MERCEDES-BENZ GT CLASS (40), RANGE ROVER EVOQUE (40), FORD ECONOLINE (35), HUMMER H2 (35)
+NHTSA complaints: 1385536 of 1495103 matched to the site's models (92.7%), 8029 model years
+  Most often unmatched: FORD F-250 SD (6563), DODGE RAM 2500 (5633), RAM 2500 (5203), FORD F-350 SD (3665), CHEVROLET SILVERADO 2500 (3101), DODGE RAM 3500 (2981), FORD F-350 (2579), FORD F-250 (2477), RAM 3500 (2379), GMC SIERRA 2500 (1737), FORD EXCURSION (1146), CHEVROLET SILVERADO 3500 (1082), DODGE DART (1081), SATURN LS (1076), CHEVROLET SILVERADO (1000), CHEVROLET SILVERADO 1500 (926), SUBARU OUTBACK (926), FORD E-350 (872), CHRYSLER 300 (825), SUBARU WRX (688), RAM PROMASTER (679), GMC SIERRA 3500 (596), HONDA GL1800 (556), OLDSMOBILE 88 (551), MAZDA B-SERIES TRUCK (541)
+NHTSA investigations: 1356 over 3837 model years (5222 of 10215 make, model and year listings matched)
+  Most often unmatched: FORD F-250 SD (25), FORD F-350 SD (25), VOLVO VN (22), FORD F-350 (22), FREIGHTLINER CASCADIA (21), FREIGHTLINER COLUMBIA (21), WESTERN STAR 5700 (21), FORD F-450 SD (21), FORD F-550 SD (21), VOLVO VNL (20), VOLVO VNM (20), MCI D4000 (20), MCI D4500 (20), MCI D4505 (18), PREVOST H3-45 (18), DODGE RAM 3500 (17), FREIGHTLINER CENTURY (17), WESTERN STAR 4700 (17), WESTERN STAR 4900 (17), WESTERN STAR 6900 (17), VOLVO VHD (17), FORD ECONOLINE (17), FORD F-250 (17), FORD E-450 (17), MCI D4005 (17)
+NHTSA service bulletins: 10949 kept of 170893 over 8963 model years, 2825 warranty extensions or programs, 5.8 MB (15208 of 50524 make, model and year listings matched)
+  Most often unmatched: CHEVROLET SILVERADO 2500 (27025), GMC SIERRA 2500 (25621), CHEVROLET SILVERADO 3500 (16440), GMC SIERRA 3500 (15141), FREIGHTLINER CASCADIA (14136), WESTERN STAR 4700 (8284), FREIGHTLINER BUSINESS CLASS M2 (8160), CHEVROLET CAPRICE (8120), WESTERN STAR 4900 (8093), FREIGHTLINER 114SD (8004), RAM 3500 (7571), RAM 2500 (6869), HUMMER H2 (6775), FREIGHTLINER CORONADO (6610), FREIGHTLINER 122SD (6411), GMC TOPKICK (6237), FREIGHTLINER COLUMBIA (6182), WESTERN STAR 5700 (5766), RAM 4500 (5759), VOLVO VHD (5650), VOLVO VN (5529), INTERNATIONAL PROSTAR (5382), FREIGHTLINER 108SD (5192), RAM 5500 (4817), WESTERN STAR 6900 (4712)
+[car.service] Loaded ready DB: 37,152 cars in 0.4s
+Transport Canada: 69065 rows of other vehicles kept, 741 left to the car pages
+  Left as cars: FORD F-150 (67), FORD EXPEDITION (43), LINCOLN NAVIGATOR (41), RAM 1500 (38), FORD EXPLORER (27), FORD RANGER (24), CHEVROLET EXPRESS (18), FORD WINDSTAR (18), FORD E150 (18), FORD E250 (18), GMC SAVANA (16), JEEP CHEROKEE (16), FORD MUSTANG (15), FORD TRANSIT (15), DODGE DURANGO (14)
+NHTSA complaints: 67972 of 93303 for these makes matched (72.9%)
+  Most often unmatched: DODGE DART (1081), CHEVROLET SILVERADO (1000), CHEVROLET SILVERADO 1500 (926), CHEVROLET CHEVROLET TRUCK (335), CHEVROLET C/K PICKUPS (304), FORD FORD (257), DODGE DODGE TRUCK (244), VOLVO V70XC (240), HONDA VTX1300 (234), NISSAN D21 (230), CHEVROLET MALIBU CLASSIC (229), FORD FORD TRUCK (225), GRAND DESIGN MOMENTUM (212), FORD 500 (204), NISSAN TITAN XD (199), MERCEDES BENZ 320 (176), YAMAHA YAMAHA (169), SUZUKI XL-7 (163), CHEVROLET SUBURBAN 2500 (155), CHEVROLET 1500 (154), GRAND DESIGN SOLITUDE (152), GMC L SERIES (151), GRAND DESIGN REFLECTION (151), DODGE VAN (145), DUCATI SPORT CLASSIC (143)
+  motorcycles: 41 makes, 1068 models, 908 recalls, 9744 complaints
+  motorhomes: 104 makes, 1221 models, 1277 recalls, 7969 complaints
+  trailers: 172 makes, 1410 models, 1175 recalls, 1946 complaints
+  off-road: 33 makes, 559 models, 312 recalls, 38 complaints
+  snowmobiles: 12 makes, 481 models, 170 recalls, 6 complaints
+  three-wheelers: 6 makes, 43 models, 56 recalls, 695 complaints
+  scooters: 19 makes, 77 models, 43 recalls, 30 complaints
+  car-seats: 38 makes, 353 models, 136 recalls, 0 complaints
+  tires: 68 makes, 376 models, 177 recalls, 0 complaints
+  heavy-duty: 8 makes, 26 models, 448 recalls, 45372 complaints
+  commercial-trucks: 95 makes, 1032 models, 1830 recalls, 2034 complaints
+  buses: 85 makes, 675 models, 1360 recalls, 138 complaints
+Done: other vehicles, 7676 recalls, newest 2026-11-19, 7.0 MB
+[car.service] Loaded ready DB: 37,152 cars in 0.4s
+NHTSA ratings: 12982 tested vehicles (11501 matched to the site's models); 18135 of 21083 cars from 2011 on described by a test, 10252 with an overall rating
+Pump prices: 19 cities, 2025-11 to 2026-10; Toronto regular $1.599/L
+[car.service] Loaded ready DB: 37,152 cars in 0.4s
+Canadian specifications: 26150 measured vehicles by model year (1119 rows with a missing or implausible measure left out); 29443 of 37152 cars sized

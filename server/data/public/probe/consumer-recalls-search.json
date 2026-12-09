@@ -1,0 +1,675 @@
+[
+  {
+    "id": "d38de914-c94c-429b-8ab1-8776c31643e3",
+    "title": "Recalls and Safety Alerts",
+    "organization": "Health Canada | Santé Canada",
+    "resources": [
+      {
+        "name": "Recalls & Safety Alerts",
+        "format": "JSON",
+        "url": "https://recalls-rappels.canada.ca/sites/default/files/opendata-donneesouvertes/HCRSAMOpenData.json",
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "Recalls & Safety Alerts",
+        "format": "JSON",
+        "url": "https://recalls-rappels.canada.ca/sites/default/files/opendata-donneesouvertes/SCRSAMDonneesOuvertes.json",
+        "language": [
+          "fr"
+        ]
+      },
+      {
+        "name": "Recalls and Safety Alerts",
+        "format": "CSV",
+        "url": "https://recalls-rappels.canada.ca/sites/default/files/opendata-donneesouvertes/HCRSAMOpenData.csv",
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "Recalls and Safety Alerts",
+        "format": "CSV",
+        "url": "https://recalls-rappels.canada.ca/sites/default/files/opendata-donneesouvertes/SCRSAMDonneesOuvertes.csv",
+        "language": [
+          "fr"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "4901aeb7-1924-4999-aba6-a34666d12f9c",
+    "title": "Advisories and Recalls – MedEffect Canada",
+    "organization": "Health Canada | Santé Canada",
+    "resources": [
+      {
+        "name": "Advisories and Recalls – MedEffect Canada",
+        "format": "HTML",
+        "url": "https://www.canada.ca/en/health-canada/services/drugs-health-products/medeffect-canada/advisories-warnings-recalls.html",
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "Advisories and Recalls – MedEffect Canada",
+        "format": "HTML",
+        "url": "https://www.canada.ca/fr/sante-canada/services/medicaments-produits-sante/medeffet-canada/avis-mises-garde-retraits.html",
+        "language": [
+          "fr"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ceddd6fa-2ee9-48e2-9efd-6d6469e9cb94",
+    "title": "Advisories, Warnings and Recalls – Drugs and health products",
+    "organization": "Health Canada | Santé Canada",
+    "resources": [
+      {
+        "name": "Advisories, Warnings and Recalls – Drugs and health products",
+        "format": "HTML",
+        "url": "https://www.canada.ca/en/health-canada/services/drugs-health-products/advisories-warnings-recalls.html",
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "Advisories, Warnings and Recalls – Drugs and health products",
+        "format": "HTML",
+        "url": "https://www.canada.ca/fr/sante-canada/services/medicaments-produits-sante/avis-mise-garde-retrait.html",
+        "language": [
+          "fr"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a36ff706-d43f-46d6-9475-c4b468de86e6",
+    "title": "Class I Recalls with Public Warnings listing Recalling Firm (2018-2021)",
+    "organization": "Canadian Food Inspection Agency | Agence canadienne d'inspection des aliments",
+    "resources": [
+      {
+        "name": "Class I Recalls with Public Warnings listing Recalling Firm (2018-19)",
+        "format": "CSV",
+        "url": "https://open.canada.ca/data/dataset/a36ff706-d43f-46d6-9475-c4b468de86e6/resource/ff52731f-bf82-4896-ade7-feca9b1a5a94/download/class_1.csv",
+        "size": 22822,
+        "language": [
+          "en",
+          "fr"
+        ]
+      },
+      {
+        "name": "Class I Recalls with Public Warnings listing Recalling Firm (2019-2020)",
+        "format": "CSV",
+        "url": "https://open.canada.ca/data/dataset/a36ff706-d43f-46d6-9475-c4b468de86e6/resource/a121d5f1-f067-43fa-a2b4-dfcc334c0911/download/cfia_acia-881_2019-20_class_i_recalls_with_public_warning_avis-publics-concernant-les-rappels-de.csv",
+        "size": 37820,
+        "language": [
+          "en",
+          "fr"
+        ]
+      },
+      {
+        "name": "Class I Recalls with Public Warnings listing Recalling Firm (2020-2021)",
+        "format": "CSV",
+        "url": "https://open.canada.ca/data/dataset/a36ff706-d43f-46d6-9475-c4b468de86e6/resource/253ca26c-1a5c-4c45-bb76-99d43e6aef22/download/cfia_acia-881_2020-21_class_i_recalls_with_public_warning_avis-publics-concernant-les-rappels-de.csv",
+        "size": 11139,
+        "language": [
+          "en",
+          "fr"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "46a8e02d-6d47-49f6-a28b-3663e35ef896",
+    "title": "Consumer Product Recalls",
+    "organization": "Health Canada | Santé Canada",
+    "resources": [
+      {
+        "name": "Consumer Product Recalls",
+        "format": "CSV",
+        "url": "/data/dataset/46a8e02d-6d47-49f6-a28b-3663e35ef896/resource/1edb857d-1ad3-451e-ab0f-655615d91f45/download/pct-produ-cons-recall-rapples.csv",
+        "size": 4055,
+        "language": [
+          "en",
+          "fr"
+        ]
+      },
+      {
+        "name": "Data Dictionary - Consumer Product Recalls",
+        "format": "TXT",
+        "url": "/data/dataset/46a8e02d-6d47-49f6-a28b-3663e35ef896/resource/f009fe99-37ad-4100-bf46-b14a7cf3eb8c/download/pct-produ-cons-recall-rapples-data-dictionary-dictionnaire-donnees.txt",
+        "size": 2146,
+        "language": [
+          "en",
+          "fr"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1ec92326-47ef-4110-b7ca-959fab03f96d",
+    "title": "Vehicle Recalls Database",
+    "organization": "Transport Canada | Transports Canada",
+    "resources": [
+      {
+        "name": "Dataset",
+        "format": "CSV",
+        "url": "https://opendatatc.tc.canada.ca/vrdb_full_monthly.csv",
+        "language": [
+          "en",
+          "fr"
+        ]
+      },
+      {
+        "name": "Data Dictionary",
+        "format": "TXT",
+        "url": "https://opendatatc.blob.core.windows.net/opendatatc/recalls_variables.txt",
+        "language": [
+          "fr"
+        ]
+      },
+      {
+        "name": "Data Dictionary",
+        "format": "TXT",
+        "url": "https://opendatatc.blob.core.windows.net/opendatatc/recalls_variables.txt",
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "Dataset",
+        "format": "XML",
+        "url": "https://opendatatc.tc.canada.ca/vrdb_full_monthly.xml",
+        "language": [
+          "en",
+          "fr"
+        ]
+      },
+      {
+        "name": "Vehicle Recalls API",
+        "format": "JSON",
+        "url": "http://data.tc.gc.ca/v1.3/api/eng/vehicle-recall-database/recall?format=json",
+        "language": [
+          "en",
+          "fr"
+        ]
+      },
+      {
+        "name": "Vehicle Recalls API",
+        "format": "XML",
+        "url": "http://data.tc.gc.ca/v1.3/api/eng/vehicle-recall-database/recall?format=XML",
+        "language": [
+          "en",
+          "fr"
+        ]
+      },
+      {
+        "name": "API Guide",
+        "format": "DOCX",
+        "url": "https://open.canada.ca/data/dataset/1ec92326-47ef-4110-b7ca-959fab03f96d/resource/651cd076-d18c-49af-bd35-bfc89377e5cf/download/vehicle-recall-database-api-documentation.docx",
+        "size": 65387,
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "API Guide",
+        "format": "DOCX",
+        "url": "https://open.canada.ca/data/dataset/1ec92326-47ef-4110-b7ca-959fab03f96d/resource/a9e168d8-919c-4a4b-a9b8-11b10dddae9d/download/vehicle-recall-database-api-documentation-french.docx",
+        "size": 66556,
+        "language": [
+          "fr"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "da2d0b49-ce59-49d2-afc3-bdf350f60dec",
+    "title": "Download COVID Alert today",
+    "organization": "Public Health Agency of Canada | Agence de la santé publique du Canada",
+    "resources": [
+      {
+        "name": "Download COVID Alert today",
+        "format": "HTML",
+        "url": "https://www.canada.ca/en/public-health/services/diseases/coronavirus-disease-covid-19/covid-alert.html",
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "Download COVID Alert today",
+        "format": "HTML",
+        "url": "https://www.canada.ca/fr/sante-publique/services/maladies/maladie-coronavirus-covid-19/alerte-covid.html",
+        "language": [
+          "fr"
+        ]
+      },
+      {
+        "name": "COVID Alert: Canada’s COVID-19 exposure notification app",
+        "format": "HTML",
+        "url": "https://www.canada.ca/en/public-health/services/publications/diseases-conditions/covid-alert-app.html",
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "COVID Alert: Canada’s COVID-19 exposure notification app",
+        "format": "HTML",
+        "url": "https://www.canada.ca/fr/sante-publique/services/publications/maladies-et-affections/appli-alerte-covid.html",
+        "language": [
+          "fr"
+        ]
+      },
+      {
+        "name": "Help for COVID Alert",
+        "format": "HTML",
+        "url": "https://www.canada.ca/en/public-health/services/diseases/coronavirus-disease-covid-19/covid-alert/help.html",
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "Help for COVID Alert",
+        "format": "HTML",
+        "url": "https://www.canada.ca/fr/sante-publique/services/maladies/maladie-coronavirus-covid-19/alerte-covid/aide.html",
+        "language": [
+          "fr"
+        ]
+      },
+      {
+        "name": "COVID Alert Privacy Notice (Exposure Notification)",
+        "format": "HTML",
+        "url": "https://www.canada.ca/en/public-health/services/diseases/coronavirus-disease-covid-19/covid-alert/privacy-policy.html",
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "COVID Alert Privacy Notice (Exposure Notification)",
+        "format": "HTML",
+        "url": "https://www.canada.ca/fr/sante-publique/services/maladies/maladie-coronavirus-covid-19/alerte-covid/politique-confidentialite.html",
+        "language": [
+          "fr"
+        ]
+      },
+      {
+        "name": "COVID Alert: Exposure notification application privacy assessment",
+        "format": "HTML",
+        "url": "https://www.canada.ca/en/public-health/services/diseases/coronavirus-disease-covid-19/covid-alert/privacy-policy/assessment.html",
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "COVID Alert: Exposure notification application privacy assessment",
+        "format": "HTML",
+        "url": "https://www.canada.ca/fr/sante-publique/services/maladies/maladie-coronavirus-covid-19/alerte-covid/politique-confidentialite/evaluation.html",
+        "language": [
+          "fr"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "442f259b-ca9f-46c5-9678-ac5396a40721",
+    "title": "Download COVID Alert today",
+    "organization": "Public Health Agency of Canada | Agence de la santé publique du Canada",
+    "resources": [
+      {
+        "name": "Download COVID Alert today",
+        "format": "HTML",
+        "url": "https://www.canada.ca/en/public-health/services/diseases/coronavirus-disease-covid-19/covid-alert.html",
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "Download COVID Alert today",
+        "format": "HTML",
+        "url": "https://www.canada.ca/fr/sante-publique/services/maladies/maladie-coronavirus-covid-19/alerte-covid.html",
+        "language": [
+          "fr"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "f38216d8-f62c-4264-abc3-d1c215fb5d56",
+    "title": "Cannabis voluntary recall guide",
+    "organization": "Health Canada | Santé Canada",
+    "resources": [
+      {
+        "name": "Cannabis voluntary recall guide",
+        "format": "HTML",
+        "url": "https://www.canada.ca/en/health-canada/services/publications/drugs-health-products/cannabis-voluntary-recall/guide.html",
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "Cannabis voluntary recall guide",
+        "format": "HTML",
+        "url": "https://www.canada.ca/fr/sante-canada/services/publications/medicaments-et-produits-sante/rappels-volontaires-cannabis/guide.html",
+        "language": [
+          "fr"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d1287ca9-9889-4c43-bede-e604eee5d450",
+    "title": "Drug and natural health products recall guide",
+    "organization": "Health Canada | Santé Canada",
+    "resources": [
+      {
+        "name": "Drug and natural health products recall guide",
+        "format": "HTML",
+        "url": "https://www.canada.ca/en/health-canada/services/drugs-health-products/compliance-enforcement/recalls/guidance-drug-natural-health-products/document.html",
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "Drug and natural health products recall guide",
+        "format": "HTML",
+        "url": "https://www.canada.ca/fr/sante-canada/services/medicaments-produits-sante/conformite-application-loi/retraits/guide-drogues-produits-sante-naturels/document.html",
+        "language": [
+          "fr"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "0a2d0c67-adf6-4fcf-b674-66cf59df40ca",
+    "title": "Drug and natural health products recall guide",
+    "organization": "Health Canada | Santé Canada",
+    "resources": [
+      {
+        "name": "Drug and natural health products recall guide",
+        "format": "HTML",
+        "url": "https://www.canada.ca/en/health-canada/services/drugs-health-products/compliance-enforcement/recalls/guidance-drug-natural-health-products/document.html",
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "Drug and natural health products recall guide",
+        "format": "HTML",
+        "url": "https://www.canada.ca/fr/sante-canada/services/medicaments-produits-sante/conformite-application-loi/retraits/guide-drogues-produits-sante-naturels/document.html",
+        "language": [
+          "fr"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "7a0f4362-ee35-469b-92c3-7b77076f7212",
+    "title": "Heat alert and response systems (HARS) across Canada",
+    "organization": "Health Canada | Santé Canada",
+    "resources": [
+      {
+        "name": "Heat alert and response systems (HARS) across Canada",
+        "format": "HTML",
+        "url": "https://www.canada.ca/en/health-canada/services/climate-change-health/heat-alert-reponse-systems.html",
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "Heat alert and response systems (HARS) across Canada",
+        "format": "HTML",
+        "url": "https://www.canada.ca/fr/sante-canada/services/changements-climatiques-sante/systemes-avertissement-intervention-chaleur.html",
+        "language": [
+          "fr"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "1991fef6-9dfe-40e2-a0c6-19c60ddf4a02",
+    "title": "Vehicle Recalls- Last 60 Days",
+    "organization": "Transport Canada | Transports Canada",
+    "resources": [
+      {
+        "name": "Dataset",
+        "format": "CSV",
+        "url": "https://opendatatc.tc.canada.ca/vrdb_60days_daily.csv",
+        "language": [
+          "en",
+          "fr"
+        ]
+      },
+      {
+        "name": "Data Dictionary",
+        "format": "TXT",
+        "url": "https://opendatatc.blob.core.windows.net/opendatatc/recalls_variables.txt",
+        "language": [
+          "fr"
+        ]
+      },
+      {
+        "name": "Data Dictionary",
+        "format": "TXT",
+        "url": "https://opendatatc.blob.core.windows.net/opendatatc/recalls_variables.txt",
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "Dataset",
+        "format": "XML",
+        "url": "https://opendatatc.tc.canada.ca/vrdb_60days_daily.xml",
+        "language": [
+          "en",
+          "fr"
+        ]
+      },
+      {
+        "name": "Test Dataset",
+        "format": "CSV",
+        "url": "https://open.canada.ca/data/dataset/1991fef6-9dfe-40e2-a0c6-19c60ddf4a02/resource/0230f847-b1cd-4528-8584-b4b02ba9d76a/download/vrdb_60days_daily.csv",
+        "size": 11754171,
+        "language": [
+          "en",
+          "fr"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "df6e8f57-685a-42eb-b4d3-710dc8321e02",
+    "title": "Summary: Cannabis voluntary recall guide",
+    "organization": "Health Canada | Santé Canada",
+    "resources": [
+      {
+        "name": "Summary: Cannabis voluntary recall guide",
+        "format": "HTML",
+        "url": "https://www.canada.ca/en/health-canada/services/publications/drugs-health-products/cannabis-voluntary-recall.html",
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "Summary: Cannabis voluntary recall guide",
+        "format": "HTML",
+        "url": "https://www.canada.ca/fr/sante-canada/services/publications/medicaments-et-produits-sante/rappels-volontaires-cannabis.html",
+        "language": [
+          "fr"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "80650ebd-26c8-4144-88c6-eb4522ac6fec",
+    "title": "COVID Alert app: Spread the word",
+    "organization": "Public Health Agency of Canada | Agence de la santé publique du Canada",
+    "resources": [
+      {
+        "name": "COVID Alert app: Spread the word",
+        "format": "HTML",
+        "url": "https://www.canada.ca/en/public-health/services/diseases/coronavirus-disease-covid-19/covid-alert/public-health-workers.html",
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "COVID Alert app: Spread the word",
+        "format": "HTML",
+        "url": "https://www.canada.ca/fr/sante-publique/services/maladies/maladie-coronavirus-covid-19/alerte-covid/travailleurs-sante.html",
+        "language": [
+          "fr"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a7252dbf-6004-449a-8cf8-b5f13d866f3f",
+    "title": "Heat Alert and Response Systems to Protect Health: Best Practices Guidebook",
+    "organization": "Health Canada | Santé Canada",
+    "resources": [
+      {
+        "name": "Heat Alert and Response Systems to Protect Health: Best Practices Guidebook",
+        "format": "HTML",
+        "url": "https://www.canada.ca/en/health-canada/services/environmental-workplace-health/reports-publications/climate-change-health/heat-alert-response-systems-protect-health-best-practices-guidebook.html",
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "Heat Alert and Response Systems to Protect Health: Best Practices Guidebook",
+        "format": "HTML",
+        "url": "https://www.canada.ca/fr/sante-canada/services/sante-environnement-milieu-travail/rapports-publications/changement-climatique-sante/elaboration-systemes-avertissement-intervention-cas-chaleur-afin-proteger-sante-guide-pratiques-exemplaires.html",
+        "language": [
+          "fr"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "20af8195-5be7-4ca5-8fb6-d81cd705dc18",
+    "title": "Heat Alert and Response Systems to Protect Health: Best Practices Guidebook",
+    "organization": "Health Canada | Santé Canada",
+    "resources": [
+      {
+        "name": "Heat Alert and Response Systems to Protect Health: Best Practices Guidebook",
+        "format": "HTML",
+        "url": "https://www.canada.ca/en/health-canada/services/environmental-workplace-health/reports-publications/climate-change-health/heat-alert-response-systems-protect-health-best-practices-guidebook.html",
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "Heat Alert and Response Systems to Protect Health: Best Practices Guidebook",
+        "format": "HTML",
+        "url": "https://www.canada.ca/fr/sante-canada/services/sante-environnement-milieu-travail/rapports-publications/changement-climatique-sante/elaboration-systemes-avertissement-intervention-cas-chaleur-afin-proteger-sante-guide-pratiques-exemplaires.html",
+        "language": [
+          "fr"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ef6aa6eb-8c38-4a54-b8cf-469f810605ba",
+    "title": "2012 National Anti-Drug Strategy (NADS) Youth Advertising Recall and Tracking Survey",
+    "organization": "Health Canada | Santé Canada",
+    "resources": [
+      {
+        "name": "2012 National Anti-Drug Strategy (NADS) Youth Advertising Recall and Tracking Survey",
+        "format": "CSV",
+        "url": "/data/dataset/ef6aa6eb-8c38-4a54-b8cf-469f810605ba/resource/f738acb5-547d-485f-a8fe-99bac094198c/download/nads-youth-ad-recall-tracking_strat-nationale-antidrogue.csv",
+        "size": 2511371,
+        "language": [
+          "en",
+          "fr"
+        ]
+      },
+      {
+        "name": "2012 National Anti-Drug Strategy (NADS) Youth Advertising Recall and Tracking Survey - Data Dictionary",
+        "format": "TXT",
+        "url": "/data/dataset/ef6aa6eb-8c38-4a54-b8cf-469f810605ba/resource/63ea7086-3b04-4400-8a0a-fcde19016dc2/download/nads-ad-recall-tracking-survey-youth-data-dictionary-eng.txt",
+        "size": 25405,
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "2012 National Anti-Drug Strategy (NADS) Youth Advertising Recall and Tracking Survey - Data Dictionary",
+        "format": "TXT",
+        "url": "/data/dataset/ef6aa6eb-8c38-4a54-b8cf-469f810605ba/resource/970153f4-7a95-4365-80c9-2eae0799dedd/download/nads-ad-recall-tracking-survey-youth-data-dictionary-fra.txt",
+        "size": 28550,
+        "language": [
+          "fr"
+        ]
+      },
+      {
+        "name": "2012 National Anti-Drug Strategy (NADS) Youth advertising recall and tracking survey: methodology",
+        "format": "HTML",
+        "url": "/data/dataset/ef6aa6eb-8c38-4a54-b8cf-469f810605ba/resource/6ef65d24-1b72-4cc1-a6d0-4e39d66ea4c1/download/2012-national-anti-drug-strategy-nads-youth-advertising-recall-and-tracking-survey.html",
+        "size": 1230,
+        "language": [
+          "en",
+          "fr"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "439c6c46-b602-4b01-9f21-e04bf55d7b93",
+    "title": "National Anti-Drug Strategy (NADS) Ad Recall and Tracking Survey of Youth  ",
+    "organization": "Health Canada | Santé Canada",
+    "resources": [
+      {
+        "name": "National Anti-Drug Strategy (NADS) Ad Recall and Tracking Survey of Youth",
+        "format": "CSV",
+        "url": "/data/dataset/439c6c46-b602-4b01-9f21-e04bf55d7b93/resource/1fa5ec20-7806-44e6-a8cc-f5e5d10e7e61/download/nads-youth-ad-recall-tracking_3_strat-nationale-antidrogue.csv",
+        "size": 2305568,
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "National Anti-Drug Strategy (NADS) Ad Recall and Tracking Survey of Youth  - Data Dictionary",
+        "format": "TXT",
+        "url": "/data/dataset/439c6c46-b602-4b01-9f21-e04bf55d7b93/resource/e2415b13-8a38-4548-b138-8e222d81a940/download/nads-ad-recall-tracking-survey-youth-data-dictionary-eng.txt",
+        "size": 25405,
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "National Anti-Drug Strategy (NADS) Ad Recall and Tracking Survey of Youth  - Data Dictionary",
+        "format": "TXT",
+        "url": "/data/dataset/439c6c46-b602-4b01-9f21-e04bf55d7b93/resource/0157148c-0552-4d0e-8c27-6fda875f9620/download/nads-ad-recall-tracking-survey-youth-data-dictionary-fra.txt",
+        "size": 28550,
+        "language": [
+          "fr"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "4055c413-fd3e-48d4-a191-6b6c722ffe2a",
+    "title": "Adverse reactions, medical device incidents and health product recalls in Canada: 2019 summary report",
+    "organization": "Health Canada | Santé Canada",
+    "resources": [
+      {
+        "name": "Adverse reactions, medical device incidents and health product recalls in Canada: 2019 summary report",
+        "format": "HTML",
+        "url": "https://www.canada.ca/en/health-canada/services/drugs-health-products/reports-publications/medeffect-canada/adverse-reactions-incidents-recalls-2019-summary.html",
+        "language": [
+          "en"
+        ]
+      },
+      {
+        "name": "Adverse reactions, medical device incidents and health product recalls in Canada: 2019 summary report",
+        "format": "HTML",
+        "url": "https://www.canada.ca/fr/sante-canada/services/medicaments-produits-sante/rapports-publications/medeffet-canada/effets-indesirables-incidents-rappels-sommaire-2019.html",
+        "language": [
+          "fr"
+        ]
+      }
+    ]
+  }
+]

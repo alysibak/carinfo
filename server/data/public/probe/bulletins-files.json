@@ -1,0 +1,359 @@
+{
+  "MFR_COMMS_RECEIVED_1995-1999.csv": {
+    "header": [
+      "TSB/Document ID",
+      "Make",
+      "Model",
+      "Model Year",
+      "Concise Summary"
+    ],
+    "columns": {
+      "id": -1,
+      "number": 0,
+      "date": -1,
+      "added": -1,
+      "type": -1,
+      "component": -1,
+      "make": 1,
+      "model": 2,
+      "year": 3,
+      "summary": 4
+    },
+    "rows": [
+      [
+        "37721",
+        "BMW",
+        "735",
+        "1995",
+        " A CONVERTER CLUTCH CONTROL HAS BEEN ADDED TO THE ADAPTIVE TRANSMISSION CONTROL SYSTEM.   *TW"
+      ],
+      [
+        "37721",
+        "BMW",
+        "750",
+        "1995",
+        " A CONVERTER CLUTCH CONTROL HAS BEEN ADDED TO THE ADAPTIVE TRANSMISSION CONTROL SYSTEM.   *TW"
+      ],
+      [
+        "37720",
+        "BMW",
+        "735",
+        "1995",
+        " INSTALLATION OF NOISE SHIELD.   *TW"
+      ],
+      [
+        "37720",
+        "BMW",
+        "750",
+        "1995",
+        " INSTALLATION OF NOISE SHIELD.   *TW"
+      ]
+    ]
+  },
+  "MFR_COMMS_RECEIVED_2000-2004.csv": {
+    "header": [
+      "TSB/Document ID",
+      "Make",
+      "Model",
+      "Model Year",
+      "Concise Summary"
+    ],
+    "columns": {
+      "id": -1,
+      "number": 0,
+      "date": -1,
+      "added": -1,
+      "type": -1,
+      "component": -1,
+      "make": 1,
+      "model": 2,
+      "year": 3,
+      "summary": 4
+    },
+    "rows": [
+      [
+        "6088709",
+        "ISUZU",
+        "CV",
+        "9999",
+        "WARRANTY PARTS RETURN PROGRAM RELOCATION INFORMATION.   *TT"
+      ],
+      [
+        "6088726",
+        "MITSUBISHI",
+        "MIRAGE",
+        "1994,1995,1996,1997,1998,1999,2000",
+        "THIS BULLETIN CONTAINS RECOMMENDED MANUAL TRANSMISSION / TRANSAXLE MAINTENANCE INFORMATION.  *TT"
+      ],
+      [
+        "6088726",
+        "MITSUBISHI",
+        "MONTERO",
+        "1994,1995,1996,1997,1998",
+        "THIS BULLETIN CONTAINS RECOMMENDED MANUAL TRANSMISSION / TRANSAXLE MAINTENANCE INFORMATION.  *TT"
+      ],
+      [
+        "6088726",
+        "MITSUBISHI",
+        "MONTERO SPORT",
+        "1997,1998,1999",
+        "THIS BULLETIN CONTAINS RECOMMENDED MANUAL TRANSMISSION / TRANSAXLE MAINTENANCE INFORMATION.  *TT"
+      ]
+    ]
+  },
+  "MFR_COMMS_RECEIVED_2005-2009.csv": {
+    "header": [
+      "TSB/Document ID",
+      "Make",
+      "Model",
+      "Model Year",
+      "Concise Summary"
+    ],
+    "columns": {
+      "id": -1,
+      "number": 0,
+      "date": -1,
+      "added": -1,
+      "type": -1,
+      "component": -1,
+      "make": 1,
+      "model": 2,
+      "year": 3,
+      "summary": 4
+    },
+    "rows": [
+      [
+        "10011110",
+        "UNKNOWN",
+        "UNKNOWN",
+        "9999",
+        "VEHICLE ALIGNMENT SPECIFICATIONS AVAILABLE ON SOFTWARE CD.  MERCEDES-BENZ MODELS 124/126/129/140/163/168/170/201/202/203/208/210/211/215/220/230/240/463.        *T"
+      ],
+      [
+        "10011111",
+        "HYUNDAI",
+        "SONATA",
+        "2002,2003",
+        "DRIVABILITY CONDITIONS.      *TT"
+      ],
+      [
+        "10011111",
+        "HYUNDAI",
+        "SANTA FE",
+        "2001,2002,2003,2004",
+        "DRIVABILITY CONDITIONS.      *TT"
+      ],
+      [
+        "10011112",
+        "HONDA",
+        "CIVIC",
+        "1999,2000",
+        "(HEALTHY) DISTRIBUTOR ASSEMBLY.  REQUEST FOR PARTS.     *TT"
+      ]
+    ]
+  },
+  "MFR_COMMS_RECEIVED_2010-2014.csv": {
+    "header": [
+      "TSB/Document ID",
+      "Make",
+      "Model",
+      "Model Year",
+      "Concise Summary"
+    ],
+    "columns": {
+      "id": -1,
+      "number": 0,
+      "date": -1,
+      "added": -1,
+      "type": -1,
+      "component": -1,
+      "make": 1,
+      "model": 2,
+      "year": 3,
+      "summary": 4
+    },
+    "rows": [
+      [
+        "10031024",
+        "MERITOR",
+        "CAM BRAKE",
+        "9999",
+        "MERITOR (ARVINMERITOR):  PROCEDURES TO REPLACE STANDARD V STYLE BRAKE CHAMBER BRACKETS.  ALL MERITOR TRAILER AXLES WITH CAM BRAKES.  NO MODEL OR MODEL YEARS LISTED.         *PE"
+      ],
+      [
+        "10031044",
+        "FORD",
+        "FUSION",
+        "2010",
+        "FORD/MERCURY:  SOME VEHICLES MAY EXPERIENCE ELECTRONIC NOISE ON THE MAIN POWER FEED CIRCUIT TO THE BRAKE CONTROL MODULE WITHIN THE 14290 WIRING HARNESS.                   *PE"
+      ],
+      [
+        "10031044",
+        "MERCURY",
+        "MILAN",
+        "2010",
+        "FORD/MERCURY:  SOME VEHICLES MAY EXPERIENCE ELECTRONIC NOISE ON THE MAIN POWER FEED CIRCUIT TO THE BRAKE CONTROL MODULE WITHIN THE 14290 WIRING HARNESS.                   *PE"
+      ],
+      [
+        "10031064",
+        "PETERBILT",
+        "PETERBILT",
+        "9999",
+        "PETERBILT:  THE OIL SLINGER THREADS ON THE INPUT SHAFT ARE MACHINED WITH AN INCORRECT THREAD DIRECTION (RIGHT HAND INSTEAD OF LEFT HAND).  THE ISSUE CAUSES A VERY SMALL, SLOW, FLUID LEAK ABOUT THE LOCATION OF THE INPUT SHAFT AND THE INTERFACE TO THE TRANSMISSION.  THE LEAK DOES NOT CAUSE A CONCERN FOR LOW LUBE TYPE FAILURES OR SECONDARY OIL CONTAMINATION TYPE DAMAGE.  NO MODEL OR MODEL YEARS LISTED.           *PE"
+      ]
+    ]
+  },
+  "MFR_COMMS_RECEIVED_2015-2019.csv": {
+    "header": [
+      "TSB/Document ID",
+      "Make",
+      "Model",
+      "Model Year",
+      "Concise Summary"
+    ],
+    "columns": {
+      "id": -1,
+      "number": 0,
+      "date": -1,
+      "added": -1,
+      "type": -1,
+      "component": -1,
+      "make": 1,
+      "model": 2,
+      "year": 3,
+      "summary": 4
+    },
+    "rows": [
+      [
+        "10056579",
+        "DETROIT DIESEL",
+        "DD13",
+        "9999",
+        "DETROIT:  A SERVICE KIT, WITH MOUNTING BRACKET AND P CLIPS, AND INSTRUCTIONS OF REMOVAL AND INSTALLATION, HAS BEEN ISSUED FOR TWO FILTER FUEL SYSTEM HIGH PRESSURE FUEL FEED LINES.          *PE   UPDATED 02/27/15*LJ"
+      ],
+      [
+        "10056580",
+        "TOYOTA",
+        "TACOMA",
+        "2005,2006,2007,2008",
+        "TOYOTA:   SEE DOCUMENT SEARCH BUTTON FOR OWNER LETTER.  DUE TO SIGNIFICANT RUST PERFORATION AND BASED UPON INSPECTION CRITERIA, A LIMITED SERVICE CAMPAIGN HAS BEEN ISSUED REGARDING THE APPLICATION OF CORROSION RESISTANT COMPOUNDS (CRC) TO KEY AREAS OF FRAME ASSEMBLY.   MODEL 2005-2008 TACOMA.       *PE"
+      ],
+      [
+        "10056581",
+        "VOLVO",
+        "VHD",
+        "2011,2012,2013,2014",
+        "VOLVO:  TO RESOLVE CONDITION OF BRAKE SHOES, SHOWING SIGNS OF PROTRUSION OF BRAKE SHOE BEYOND BRAKE DRUM, BY INSTALLING NEW DUST SHIELDS, WIDE BRAKE DRUMS (178 MM) (7.0) AND BRAKE SHOES (152 MM) (6.0).  MODEL 2011-2014 VAH, VHD, VN.    *PE"
+      ],
+      [
+        "10056581",
+        "VOLVO",
+        "VAH",
+        "2011,2012,2013,2014",
+        "VOLVO:  TO RESOLVE CONDITION OF BRAKE SHOES, SHOWING SIGNS OF PROTRUSION OF BRAKE SHOE BEYOND BRAKE DRUM, BY INSTALLING NEW DUST SHIELDS, WIDE BRAKE DRUMS (178 MM) (7.0) AND BRAKE SHOES (152 MM) (6.0).  MODEL 2011-2014 VAH, VHD, VN.    *PE"
+      ]
+    ]
+  },
+  "MFR_COMMS_RECEIVED_2020-2024.csv": {
+    "header": [
+      "TSB/Document ID",
+      "Make",
+      "Model",
+      "Model Year",
+      "Concise Summary"
+    ],
+    "columns": {
+      "id": -1,
+      "number": 0,
+      "date": -1,
+      "added": -1,
+      "type": -1,
+      "component": -1,
+      "make": 1,
+      "model": 2,
+      "year": 3,
+      "summary": 4
+    },
+    "rows": [
+      [
+        "10074305",
+        "CHEVROLET",
+        "CORVETTE",
+        "2014,2015,2016",
+        "Front Lower Ball Joint and Knuckle Inspection After Road Hazard Tire/Wheel Damage and/or Noise from  Front End    Some customers may comment on a ticking/clicking/metallic grinding noise heard from front suspension  area or lash in steering wheel after a severe road or track front suspension impact.  This condition may be due to damage on the lower ball joint to steering knuckle connection."
+      ],
+      [
+        "10074312",
+        "CHEVROLET",
+        "CRUZE",
+        "2014,2015",
+        "Diagnostic Tips for Engine Running Rough, Poor Acceleration, Smell of Exhaust Inside Cabin, Possible P0101, P0299, P2002, P2263 or P2463 DTCs Set    Some customers may comment on one or more of the following conditions:   Engine runs rough.   Poor acceleration.   Smell of exhaust within vehicle.  During diagnosis, a technician may find one or more of the following DTCs set:   P0101  Mass Air Flow Sensor Performance   P0299  Turbocharger Engine Underboost   P2002  Diesel Particulate Filter (DPF) Low Efficiency   P2263  Turbocharger Boost System Performance   P2463  Diesel Particulate Filter (DPF) Soot Accumulation"
+      ],
+      [
+        "10074303",
+        "CHEVROLET",
+        "VOLT",
+        "2016,2017",
+        "Squeak, Squawk, Creak or Popping Noise Originating from Rear Axle     Some customers may comment on a squeak, squawk, creak or popping noise in the rear of the vehicle  when cornering or pulling into driveways.    The creak noise is created from the manufacturing process when the rear axle round tube is compressed to a U shape pattern. When the rear axle twists, the inner axle tube wall rubs on the outer wall. To fix the creak noise, a dry lubricant has been added during manufacturing. See the red arrows in the illustration above for rubbing areas.  "
+      ],
+      [
+        "10169675",
+        "VAN HOOL",
+        "TX45",
+        "9999",
+        "Introduction of a DEF tank filler cap unit with integrated de-aeration valve. Van Hool has switched over to a new type of DEF tank filler cap unit from MY2020 vehicles onwards. The new DEF tank filler cap unit is equipped with an integrated de-aeration valve and prevents tank ventilation problems in case the standard installed tank in-line de-aeration valve is clogged due to DEF crystallization. The new DEF tank filler cap unit fits earlier vehciles and will be supplied as kit 91082547."
+      ]
+    ]
+  },
+  "MFR_COMMS_RECEIVED_2025-2026.csv": {
+    "header": [
+      "TSB/Document ID",
+      "Make",
+      "Model",
+      "Model Year",
+      "Concise Summary"
+    ],
+    "columns": {
+      "id": -1,
+      "number": 0,
+      "date": -1,
+      "added": -1,
+      "type": -1,
+      "component": -1,
+      "make": 1,
+      "model": 2,
+      "year": 3,
+      "summary": 4
+    },
+    "rows": [
+      [
+        "11011217",
+        "KIA",
+        "FORTE",
+        "2017,2018",
+        "PRODUCT IMPROVEMENT CAMPAIGN: OWNER RENOTIFICATION (PI2106) - This document is the owner renotification advising that Kia is conducting an important Product Improvement Campaign to perform a software update on 2017-2018 MY Kia Forte vehicles equipped with 2.0-liter Nu GDI engines to protect the engine from excessive connecting rod bearing damage."
+      ],
+      [
+        "11011232",
+        "KIA",
+        "SORENTO PHEV",
+        "2023,2024",
+        "TECHNICAL SERVICE BULLETIN: SERVICE ACTION: AVN 5.0 WIDE NON-RESPONSIVE RADIO ICON (AM, FM, SXM) (SA582) - This bulletin has been revised to include additional information. New/revised sections of this bulletin are indicated by a black bar in the margin area. This bulletin provides information to update the software on 5th Generation AVN wide on certain 2023-2024MYKia vehicles (refer to model list on page 8) to remedy a non-responsive or inoperative radio (FM, AM, SXM, etc.) concern. The affected AVN unit on the vehicles may not respond when pressing the RADIO hard key/button on the AVN unit or when selecting the RADIO icon on the AVN menu screen."
+      ],
+      [
+        "11011232",
+        "KIA",
+        "SOUL",
+        "2023,2024",
+        "TECHNICAL SERVICE BULLETIN: SERVICE ACTION: AVN 5.0 WIDE NON-RESPONSIVE RADIO ICON (AM, FM, SXM) (SA582) - This bulletin has been revised to include additional information. New/revised sections of this bulletin are indicated by a black bar in the margin area. This bulletin provides information to update the software on 5th Generation AVN wide on certain 2023-2024MYKia vehicles (refer to model list on page 8) to remedy a non-responsive or inoperative radio (FM, AM, SXM, etc.) concern. The affected AVN unit on the vehicles may not respond when pressing the RADIO hard key/button on the AVN unit or when selecting the RADIO icon on the AVN menu screen."
+      ],
+      [
+        "11011232",
+        "KIA",
+        "SORENTO",
+        "2023,2024",
+        "TECHNICAL SERVICE BULLETIN: SERVICE ACTION: AVN 5.0 WIDE NON-RESPONSIVE RADIO ICON (AM, FM, SXM) (SA582) - This bulletin has been revised to include additional information. New/revised sections of this bulletin are indicated by a black bar in the margin area. This bulletin provides information to update the software on 5th Generation AVN wide on certain 2023-2024MYKia vehicles (refer to model list on page 8) to remedy a non-responsive or inoperative radio (FM, AM, SXM, etc.) concern. The affected AVN unit on the vehicles may not respond when pressing the RADIO hard key/button on the AVN unit or when selecting the RADIO icon on the AVN menu screen."
+      ]
+    ]
+  }
+}
