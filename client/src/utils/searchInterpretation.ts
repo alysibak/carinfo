@@ -392,7 +392,10 @@ export function describeSearchInterpretation(
     );
     if (
       !interpretation.records &&
-      interpretation.unmeasured.some((w) => /^(?:reliable|dependable|quality)$/.test(w))
+      // "fiable" as typed: the server names French words back as they were.
+      interpretation.unmeasured.some((w) =>
+        /^(?:reliable|dependable|quality|(?:plus )?fiables?)$/i.test(w),
+      )
     ) {
       lines.push(
         t(

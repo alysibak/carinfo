@@ -23,6 +23,7 @@ import { readFileSync } from 'fs';
 import { computeEvScore } from '../utils/ev-scoring.js';
 import { normalizeCarRecord } from '../utils/car-normalize.js';
 import { cleanCorpusHorsepower } from '../utils/horsepower-plausibility.js';
+import { readFrench } from '../utils/french-query.js';
 import { dataFileCandidates, resolveDataFile } from '../utils/data-paths.js';
 import {
   bestFuzzyScore,
@@ -438,7 +439,35 @@ function withModelPage(found: SearchResults): SearchResults {
 
 function searchSpelt(query: SearchQuery): SearchResults {
   ensureDatabase();
-  if (query.query) query = { ...query, query: withoutSentencePunctuation(query.query) };
+  const asTyped = query.query ? withoutSentencePunctuation(query.query) : '';
+  // "VUS hybride", "berline allemande": French, read in the English the reader knows.
+  const french = readFrench(asTyped);
+  if (query.query) query = { ...query, query: french.text };
+  const found = searchSpeltAsRead(query, asTyped);
+  return french.typed.size ? withWordsAsTyped(found, french.typed) : found;
+}
+
+/**
+ * The words the results page names back, as the shopper typed them: "fiable"
+ * was read as "reliable", and the page said no data measures “reliable”.
+ */
+function withWordsAsTyped(found: SearchResults, typed: Map<string, string>): SearchResults {
+  const interpretation = found.interpretation;
+  if (!interpretation) return found;
+  const asTyped = (words: string[]) => [...new Set(words.map((w) => typed.get(w) ?? w))];
+  const { unmeasured, ignored, unmatched } = interpretation;
+  return {
+    ...found,
+    interpretation: {
+      ...interpretation,
+      ...(unmeasured ? { unmeasured: asTyped(unmeasured) } : {}),
+      ...(ignored ? { ignored: asTyped(ignored) } : {}),
+      ...(unmatched ? { unmatched: asTyped(unmatched) } : {}),
+    },
+  };
+}
+
+function searchSpeltAsRead(query: SearchQuery, asTyped: string): SearchResults {
   // Words in quotes are searched as typed: the results page's "search instead for".
   const quoted = /^"([^"]+)"$/.exec(query.query ?? '');
   if (quoted) return searchAsTyped({ ...query, query: quoted[1].trim() });
@@ -459,7 +488,7 @@ function searchSpelt(query: SearchQuery): SearchResults {
         ...found,
         interpretation: {
           ...found.interpretation,
-          corrected: { from: typed.trim(), to: corrected },
+          corrected: { from: asTyped.trim(), to: corrected },
         },
       };
     }
@@ -2208,7 +2237,9 @@ const RIVALS_PREFIX =
 
 export function getSearchSuggestions(rawQuery: string, limit = 8): SearchSuggestion[] {
   ensureDatabase();
-  const qRaw = withoutSentencePunctuation(rawQuery.replace(/"/g, ' ')).toLowerCase();
+  const qRaw = readFrench(
+    withoutSentencePunctuation(rawQuery.replace(/"/g, ' ')).toLowerCase(),
+  ).text;
 
   // "cars like a civ": complete the name, keeping the phrase, so the choice
   // opens the Civic's rivals rather than the Civic.
@@ -2536,7 +2567,12 @@ function extractPricePhrases(raw: string): {
   max?: number;
   cheapest: boolean;
 } {
-  let text = ` ${raw.toLowerCase()} `;
+  // "moins de 20 000 $", "under 25k$": the sign after the amount, as written
+  // in Quebec, found nothing.
+  let text = ` ${raw.toLowerCase()} `.replace(
+    /(?<![\d,.])(\d{1,3}(?:[,\s]\d{3})+|\d+(?:\.\d+)?)(\s*(?:k|thousand|grand))?\s*\$(?=\s)/g,
+    '$$$1$2',
+  );
   // "under 20000 dollars", "under 25k cad": "dollars" was read as a name and
   // found nothing, "cad" as Cadillac. The word marks an amount as money.
   const CURRENCY = '(?:\\s*(dollars?|bucks|cad|canadian|usd))?';
@@ -2552,7 +2588,7 @@ function extractPricePhrases(raw: string): {
   let max: number | undefined;
   let min: number | undefined;
   // "between 20k and 30k", "20-30k", "$20,000 to $30,000": it found nothing.
-  const number = '\\d{1,3}(?:,\\d{3})+|\\d+(?:\\.\\d+)?';
+  const number = '\\d{1,3}(?:[,\\s]\\d{3})+|\\d+(?:\\.\\d+)?';
   const range = new RegExp(
     `\\s(?:between\\s+|from\\s+)?(\\$)?\\s*(${number})\\s*(k|thousand|grand)?\\s*(?:-|–|to|and)\\s*(\\$)?\\s*(${number})\\s*(k|thousand|grand)?${CURRENCY}(?=\\s)`,
   ).exec(text);

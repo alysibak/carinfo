@@ -19,6 +19,7 @@ import {
   urlSlug,
 } from '../services/car.service.js';
 import { ORIGIN_WORDS, PLACE_NAMES } from '../utils/search-modifiers.js';
+import { FRENCH_PHRASES } from '../utils/french-query.js';
 
 describe('car.service search smoke', () => {
   it('loads the full committed database (not fallback-only)', () => {
@@ -1128,6 +1129,58 @@ describe('car.service search: places and words nothing matches', () => {
     expect(searchCars({ query: '2019 zzqxv', limit: 1 }).total).toBe(0);
     // A filter already set is no kind of car the words asked for.
     expect(searchCars({ query: 'zzqxv', filters: { bodyStyle: ['suv'] }, limit: 1 }).total).toBe(0);
+  });
+});
+
+describe('car.service search: in French', () => {
+  const relevance = { field: 'relevance', order: 'desc' } as const;
+  const search = (query: string) => searchCars({ query, sort: relevance, limit: 20 });
+
+  it('reads French car words, as the English they mean', () => {
+    // "VUS hybride" was respelt as "vue hybrid" and listed Saturn Vues.
+    const suvs = search('VUS hybride');
+    expect(suvs.interpretation?.corrected).toBeUndefined();
+    expect(suvs.total).toBeGreaterThan(20);
+    expect(suvs.results.every((c) => c.bodyStyle === 'suv')).toBe(true);
+    expect(suvs.results.every((c) => /hybrid/.test(c.engine.fuelType))).toBe(true);
+    // These found nothing.
+    const sedans = search('berline hybride');
+    expect(sedans.total).toBeGreaterThan(20);
+    expect(sedans.results.every((c) => c.bodyStyle === 'sedan')).toBe(true);
+    expect(search('camionnette').results.every((c) => c.bodyStyle === 'truck')).toBe(true);
+    const cheap = search('voiture électrique pas chère');
+    expect(cheap.total).toBeGreaterThan(20);
+    expect(cheap.results.every((c) => c.engine.fuelType === 'electric')).toBe(true);
+    expect(cheap.interpretation?.sortedBy).toBe('price');
+  });
+
+  it('says the words it could not use as they were typed', () => {
+    // Read as "reliable", and named back as such.
+    expect(search('le VUS le plus fiable').interpretation?.unmeasured).toEqual(['plus fiable']);
+  });
+
+  it('reads amounts as written in Quebec', () => {
+    expect(search('berline moins de 20 000 $').interpretation?.price).toEqual({ max: 20000 });
+    expect(search('VUS entre 20 000 $ et 30 000 $').interpretation?.price).toEqual({
+      min: 20000,
+      max: 30000,
+    });
+    // The sign after the amount, in English too.
+    expect(search('car under 20000$').interpretation?.price).toEqual({ max: 20000 });
+    expect(search('suv under 25k$').interpretation?.price).toEqual({ max: 25000 });
+    // "canadian" after an amount is the currency, not where the shopper is.
+    const canadian = search('suv under 20k canadian');
+    expect(canadian.interpretation?.price).toEqual({ max: 20000 });
+    expect(canadian.interpretation?.places).toBeUndefined();
+  });
+
+  it('translates no word that names a car on file', () => {
+    const names = [...new Set(getAllCars().map((c) => `${c.make} ${c.model}`.toLowerCase()))];
+    const naming = FRENCH_PHRASES.filter(([re]) => {
+      const once = new RegExp(re.source, 'iu');
+      return names.some((name) => once.test(name));
+    }).map(([re]) => re.source);
+    expect(naming).toEqual([]);
   });
 });
 

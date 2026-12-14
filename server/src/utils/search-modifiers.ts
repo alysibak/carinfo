@@ -984,11 +984,16 @@ export function extractQueryModifiers(
 
   // Before "new" is read as the newest ("new brunswick") and the classes
   // ("quebec city" asks for no city car).
-  const places = text.match(PLACES);
-  if (places) {
-    out.places = [...new Set(places.map((place) => place.replace(/\s+/g, ' ')))];
-    text = text.replace(PLACES, ' ');
-  }
+  const places: string[] = [];
+  text = text.replace(PLACES, (place: string, at: number, whole: string) => {
+    // "under 20k canadian": the currency, read with the amount.
+    if (/^canadi/.test(place) && /\d\s*(?:k|thousand|grand)?\s*\$?\s*$/.test(whole.slice(0, at))) {
+      return place;
+    }
+    places.push(place.replace(/\s+/g, ' '));
+    return ' ';
+  });
+  if (places.length) out.places = [...new Set(places)];
 
   // After the places: "british columbia" is a province, not British cars.
   const origins = [...text.matchAll(ORIGINS)].flatMap(

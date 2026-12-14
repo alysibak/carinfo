@@ -19,6 +19,13 @@ describe('describeSearchInterpretation', () => {
     ]);
   });
 
+  it('points to the records for reliability, asked in French too', () => {
+    expect(describeSearchInterpretation({ unmeasured: ['plus fiable'] })).toEqual([
+      'No data on file measures “plus fiable”, so it was not used.',
+      'For reliability, each car’s page lists its model year’s recalls in Canada and owner complaints to NHTSA, and each model’s page compares its years.',
+    ]);
+  });
+
   it('says the brands’ countries searched', () => {
     expect(describeSearchInterpretation({ origins: ['Japan'] })).toEqual([
       'Brand origin: Japan. That is where the brand is from, not where each car was built.',
