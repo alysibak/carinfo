@@ -64,7 +64,223 @@ export interface QueryModifiers {
    * stolen; "least stolen", "low theft": those off it.
    */
   theft?: 'most' | 'least';
+  /** "suv for canadian winters", "reliable car in ontario": places, as typed, set aside. */
+  places?: string[];
+  /** "japanese suv", "berline allemande": the brands' countries, as on file. */
+  origins?: string[];
 }
+
+/**
+ * Where the shopper is, not what they want: "car for winter in canada",
+ * "reliable car in ontario", "cheap car toronto". Searched as words of a name,
+ * a place found nothing ("canada"), or was respelt as one ("toronto" as the
+ * Sorento). The figures on file are Canada's already, and car pages give costs
+ * by province. Names on file stay out: Yukon (a GMC), Victoria (the Crown
+ * Victoria), the GTA (Ferrari's 456 GT/GTA), Columbia and London. A test checks
+ * no other place names a model.
+ */
+export const PLACE_NAMES = [
+  // The country, in both languages.
+  'canada',
+  'canadian',
+  'canadians',
+  'canadien',
+  'canadienne',
+  'canadiens',
+  'canadiennes',
+  // Provinces and the territories, but the Yukon.
+  'ontario',
+  'quebec',
+  'québec',
+  'british columbia',
+  'colombie-britannique',
+  'alberta',
+  'manitoba',
+  'saskatchewan',
+  'nova scotia',
+  'nouvelle-écosse',
+  'nouvelle-ecosse',
+  'new brunswick',
+  'nouveau-brunswick',
+  'prince edward island',
+  'île-du-prince-édouard',
+  'ile-du-prince-edouard',
+  'pei',
+  'newfoundland and labrador',
+  'newfoundland',
+  'terre-neuve',
+  'labrador',
+  'northwest territories',
+  'nunavut',
+  // The larger cities.
+  'toronto',
+  'quebec city',
+  'québec city',
+  'montreal',
+  'montréal',
+  'vancouver',
+  'calgary',
+  'edmonton',
+  'ottawa',
+  'winnipeg',
+  'halifax',
+  'mississauga',
+  'brampton',
+  'hamilton',
+  'markham',
+  'vaughan',
+  'laval',
+  'gatineau',
+  'longueuil',
+  'sherbrooke',
+  'trois-rivières',
+  'trois-rivieres',
+  'saguenay',
+  'surrey',
+  'burnaby',
+  'kelowna',
+  'saskatoon',
+  'regina',
+  'kitchener',
+  'waterloo',
+  'guelph',
+  'oshawa',
+  'barrie',
+  'sudbury',
+  'thunder bay',
+  'moncton',
+  'fredericton',
+  'charlottetown',
+  'whitehorse',
+  'yellowknife',
+  'iqaluit',
+] as const;
+
+/** Longest first, so "newfoundland and labrador" is read whole. */
+const PLACES = new RegExp(
+  String.raw`(?<![\p{L}\d-])(?:${[...PLACE_NAMES]
+    .sort((a, b) => b.length - a.length)
+    .map((name) => name.replace(/[-\s]/g, '[-\\s]'))
+    .join('|')})(?![\p{L}\d-])`,
+  'gu',
+);
+
+const EUROPE = ['Germany', 'UK', 'Sweden', 'Italy', 'France', 'Netherlands', 'Croatia'];
+const ASIA = ['Japan', 'South Korea', 'China', 'Vietnam', 'India'];
+const madeIn = (countries: string[], ...words: string[]) =>
+  words.map((word) => [word, countries] as const);
+
+/**
+ * "japanese suv", "german sedan", "voiture coréenne": the country of the
+ * brand, as on file. Toyota is Japan's, though the RAV4 is built in Ontario.
+ * "german" was respelt as "gran" and listed Grand Marquis, and "japanese suv"
+ * searched for a name. "canadian" is a place: the one Canadian brand on file
+ * is Azure Dynamics. "America" names a Ferrari (the F60 America).
+ */
+export const ORIGIN_WORDS: ReadonlyMap<string, readonly string[]> = new Map([
+  ...madeIn(['Japan'], 'japanese', 'japan', 'japonais', 'japonaise', 'japonaises', 'japon'),
+  ...madeIn(
+    ['Germany'],
+    'german',
+    'germany',
+    'allemand',
+    'allemande',
+    'allemands',
+    'allemandes',
+    'allemagne',
+  ),
+  ...madeIn(
+    ['South Korea'],
+    'korean',
+    'south korean',
+    'korea',
+    'south korea',
+    'coréen',
+    'coréenne',
+    'coréens',
+    'coréennes',
+    'coreen',
+    'coreenne',
+    'coreens',
+    'coreennes',
+    'corée',
+    'coree',
+  ),
+  ...madeIn(
+    ['USA'],
+    'american',
+    'usa',
+    'américain',
+    'américaine',
+    'américains',
+    'américaines',
+    'americain',
+    'americaine',
+    'americains',
+    'americaines',
+    'états unis',
+    'etats unis',
+  ),
+  ...madeIn(['UK'], 'british', 'britain', 'uk', 'england', 'britannique', 'britanniques'),
+  ...madeIn(
+    ['Sweden'],
+    'swedish',
+    'sweden',
+    'suédois',
+    'suédoise',
+    'suédoises',
+    'suedois',
+    'suedoise',
+    'suedoises',
+  ),
+  ...madeIn(
+    ['Italy'],
+    'italian',
+    'italy',
+    'italien',
+    'italienne',
+    'italiens',
+    'italiennes',
+    'italie',
+  ),
+  ...madeIn(
+    ['France'],
+    'french',
+    'france',
+    'français',
+    'française',
+    'françaises',
+    'francais',
+    'francaise',
+    'francaises',
+  ),
+  ...madeIn(['China'], 'chinese', 'china', 'chinois', 'chinoise', 'chinoises', 'chine'),
+  ...madeIn(['Netherlands'], 'dutch', 'néerlandais', 'néerlandaise', 'neerlandais', 'neerlandaise'),
+  ...madeIn(['Vietnam'], 'vietnamese', 'vietnamien', 'vietnamienne'),
+  ...madeIn(
+    EUROPE,
+    'european',
+    'europe',
+    'européen',
+    'européenne',
+    'européens',
+    'européennes',
+    'europeen',
+    'europeenne',
+    'europeens',
+    'europeennes',
+  ),
+  ...madeIn(ASIA, 'asian', 'asia', 'asiatique', 'asiatiques'),
+]);
+
+/** With what says it: "made in japan", "cars from korea", "korean-made", "german brands", "marque japonaise". */
+const ORIGINS = new RegExp(
+  String.raw`(?<![\p{L}\d-])(?:(?:made|built) in\s+|from\s+|marques?\s+)?(${[...ORIGIN_WORDS.keys()]
+    .sort((a, b) => b.length - a.length)
+    .map((word) => word.replace(/\s/g, '[-\\s]'))
+    .join('|')})(?:[-\s](?:made|built|brands?|makes?))?(?![\p{L}\d-])`,
+  'gu',
+);
 
 /**
  * What shoppers ask about a car's troubles. No source rates reliability; the
@@ -764,6 +980,23 @@ export function extractQueryModifiers(
       out.year = read(Number(hit[1]), hit[2] ? Number(hit[2]) : undefined);
       break;
     }
+  }
+
+  // Before "new" is read as the newest ("new brunswick") and the classes
+  // ("quebec city" asks for no city car).
+  const places = text.match(PLACES);
+  if (places) {
+    out.places = [...new Set(places.map((place) => place.replace(/\s+/g, ' ')))];
+    text = text.replace(PLACES, ' ');
+  }
+
+  // After the places: "british columbia" is a province, not British cars.
+  const origins = [...text.matchAll(ORIGINS)].flatMap(
+    (hit) => ORIGIN_WORDS.get(hit[1].replace(/[-\s]+/g, ' ')) ?? [],
+  );
+  if (origins.length) {
+    out.origins = [...new Set(origins)];
+    text = text.replace(ORIGINS, ' ');
   }
 
   // Before the filler words go: "sports car" and "compact car" need their "car".

@@ -375,6 +375,15 @@ export interface SearchInterpretation {
    * does not record ("TRD Pro", "EX-L", "Platinum").
    */
   ignored?: string[];
+  /**
+   * "suv for yellowknife winters": words nothing on file matched, beside a
+   * kind of car the query did ask for, left out so that kind could be found.
+   */
+  unmatched?: string[];
+  /** "reliable car in ontario": places, which narrow no search, as typed. */
+  places?: string[];
+  /** "japanese suv": the brands' countries searched, as on file. */
+  origins?: string[];
   /** A price limit read from the query ("under 30k"), estimated CAD value. */
   price?: { min?: number; max?: number };
   /** An order read from the query: "cheapest", "most fuel efficient", "fastest", "safest". */

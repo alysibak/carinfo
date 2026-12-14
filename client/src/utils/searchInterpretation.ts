@@ -2,6 +2,7 @@ import { ordinal } from '@carinfo/shared/theft';
 import type { SearchInterpretation } from '../types/car.types';
 import { locale, t } from '../i18n';
 import { fmtMoney, fmtNumber } from '../i18n/format';
+import { countryName } from './countries';
 
 const LITRES_AT_1_MPG = 235.215;
 
@@ -115,6 +116,37 @@ export function describeSearchInterpretation(
       t('EPA records no trim levels, so “{words}” was left out of the search.', {
         words: interpretation.ignored.join(' '),
       }),
+    );
+  }
+  if (interpretation.unmatched?.length) {
+    lines.push(
+      t('Nothing on file matched “{words}”, so the search went on without it.', {
+        words: interpretation.unmatched.join(' '),
+      }),
+    );
+  }
+  if (interpretation.origins?.length) {
+    lines.push(
+      t(
+        'Brand origin: {countries}. That is where the brand is from, not where each car was built.',
+        {
+          countries: joinAnd(interpretation.origins.map(countryName)),
+        },
+      ),
+    );
+  }
+  if (interpretation.places?.length) {
+    const words = joinAnd(interpretation.places.map((w) => `“${w}”`));
+    lines.push(
+      interpretation.places.length > 1
+        ? t(
+            'Places narrow no search, so {words} were left out: each car’s page gives costs for the province you choose.',
+            { words },
+          )
+        : t(
+            'Places narrow no search, so {words} was left out: each car’s page gives costs for the province you choose.',
+            { words },
+          ),
     );
   }
   const price = interpretation.price;

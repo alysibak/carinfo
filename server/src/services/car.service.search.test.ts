@@ -18,6 +18,7 @@ import {
   searchCars,
   urlSlug,
 } from '../services/car.service.js';
+import { ORIGIN_WORDS, PLACE_NAMES } from '../utils/search-modifiers.js';
 
 describe('car.service search smoke', () => {
   it('loads the full committed database (not fallback-only)', () => {
@@ -1055,6 +1056,78 @@ describe('car.service natural language search', () => {
     expect(labels('muscle')).toContain('Muscle cars');
     const typeR = labels('civic type r');
     expect(typeR.filter((l) => l === 'Honda Civic Type R')).toHaveLength(1);
+  });
+});
+
+describe('car.service search: places and words nothing matches', () => {
+  const relevance = { field: 'relevance', order: 'desc' } as const;
+
+  it('reads a place as where the shopper is: it narrows nothing', () => {
+    // "canada" was searched as a word of a name, and found nothing.
+    const winter = searchCars({ query: 'car for winter in canada', sort: relevance, limit: 20 });
+    expect(winter.total).toBeGreaterThan(100);
+    expect(winter.results.every((c) => c.driveType === 'AWD' || c.driveType === '4WD')).toBe(true);
+    expect(winter.interpretation?.places).toEqual(['canada']);
+    for (const query of ['reliable car in ontario', 'suv quebec', 'family car canada']) {
+      expect(searchCars({ query, limit: 1 }).total, query).toBeGreaterThan(0);
+    }
+    // "toronto" was respelt as the Sorento, and listed Sorentos.
+    const toronto = searchCars({ query: 'cheap car toronto', sort: relevance, limit: 20 });
+    expect(toronto.interpretation?.corrected).toBeUndefined();
+    expect(toronto.results.some((c) => /sorento/i.test(c.model))).toBe(false);
+  });
+
+  it('reads no place that names a car on file', () => {
+    const names = [...new Set(getAllCars().map((c) => `${c.make} ${c.model}`.toLowerCase()))];
+    const namesACar = (place: string) => {
+      const words = place.replace(/[-\s]+/g, '[-\\s]+');
+      const re = new RegExp(`(?<![\\p{L}\\d])${words}(?![\\p{L}\\d])`, 'u');
+      return names.some((name) => re.test(name));
+    };
+    // The check finds the names kept off the list.
+    expect(namesACar('yukon')).toBe(true);
+    expect(namesACar('victoria')).toBe(true);
+    expect(namesACar('gta')).toBe(true);
+    expect(PLACE_NAMES.filter(namesACar)).toEqual([]);
+    expect([...ORIGIN_WORDS.keys()].filter(namesACar)).toEqual([]);
+  });
+
+  it('reads where a brand is from as the country on file', () => {
+    const countries = new Set(getAllCars().map((c) => c.countryOfOrigin));
+    // Each country a word reads is one on file: "UK", not "United Kingdom".
+    expect([...ORIGIN_WORDS.values()].flat().filter((c) => !countries.has(c))).toEqual([]);
+    // "japanese suv" was searched as a name, and listed nothing.
+    const japanese = searchCars({ query: 'japanese suv', sort: relevance, limit: 20 });
+    expect(japanese.total).toBeGreaterThan(50);
+    expect(japanese.results.every((c) => c.countryOfOrigin === 'Japan')).toBe(true);
+    expect(japanese.results.every((c) => c.bodyStyle === 'suv')).toBe(true);
+    expect(japanese.interpretation?.origins).toEqual(['Japan']);
+    // "german" was respelt as "gran", and listed Grand Marquis.
+    const german = searchCars({ query: 'german sedan', sort: relevance, limit: 20 });
+    expect(german.interpretation?.corrected).toBeUndefined();
+    expect(german.results.length).toBeGreaterThan(0);
+    expect(german.results.every((c) => c.countryOfOrigin === 'Germany')).toBe(true);
+    // A country chosen in the filters stands.
+    const chosen = searchCars({
+      query: 'japanese suv',
+      filters: { countryOfOrigin: ['South Korea'] },
+      limit: 20,
+    });
+    expect(chosen.total).toBeGreaterThan(0);
+    expect(chosen.results.every((c) => c.countryOfOrigin === 'South Korea')).toBe(true);
+  });
+
+  it('searches the kind of car asked for when other words match nothing', () => {
+    // "personality" was searched as a word of a name, and emptied the search.
+    const suvs = searchCars({ query: 'suv with personality', sort: relevance, limit: 20 });
+    expect(suvs.total).toBeGreaterThan(100);
+    expect(suvs.results.every((c) => c.bodyStyle === 'suv')).toBe(true);
+    expect(suvs.interpretation?.unmatched).toEqual(['personality']);
+    // Without a kind of car asked for, unread words still find nothing.
+    expect(searchCars({ query: 'zzqxv flying boat', limit: 5 }).total).toBe(0);
+    expect(searchCars({ query: '2019 zzqxv', limit: 1 }).total).toBe(0);
+    // A filter already set is no kind of car the words asked for.
+    expect(searchCars({ query: 'zzqxv', filters: { bodyStyle: ['suv'] }, limit: 1 }).total).toBe(0);
   });
 });
 

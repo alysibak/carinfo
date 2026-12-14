@@ -8,6 +8,7 @@ import { efficiencyUnit } from '../utils/fuelLabels';
 import { formatCo2 } from '../utils/efficiency';
 import { formatVolume, luggageLabel } from '../utils/space';
 import { formatFeet, formatMetres } from '../utils/size';
+import { countryName } from '../utils/countries';
 import { fiveYearFuelSavings, fuelSavingsShort, phevModes } from '../utils/epaContent';
 import { formatAnnualEnergyCost } from '../utils/fuelLabels';
 import type { SpecGlossaryKey } from '../utils/specGlossary';
@@ -175,7 +176,7 @@ function buildSpecGroups(dashboard: CarDashboard): SpecGroup[] {
     pushIf(vehicle, {
       key: 'origin',
       label: t('Brand origin'),
-      value: car.countryOfOrigin,
+      value: countryName(car.countryOfOrigin),
       glossary: 'countryOfOrigin',
     });
   }

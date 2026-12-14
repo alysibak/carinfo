@@ -9,6 +9,7 @@ import type {
   ModelYearChoice,
   ModelYearOverview,
   ModelYearSummary,
+  CarFilter,
   SearchQuery,
   SearchResults,
   VsPage,
@@ -450,7 +451,8 @@ function searchSpelt(query: SearchQuery): SearchResults {
     // "zzqxv flying boat" was read as "bolt" with the other two words set
     // aside: a guess resting on a third of what was typed. A respelling
     // stands only when most of the words were used.
-    const setAside = found.interpretation?.ignored?.length ?? 0;
+    const setAside =
+      (found.interpretation?.ignored?.length ?? 0) + (found.interpretation?.unmatched?.length ?? 0);
     const used = corrected.split(/\s+/).filter(Boolean).length - setAside;
     if (found.total > 0 && setAside < used) {
       return {
@@ -720,9 +722,43 @@ function searchOne(query: SearchQuery): SearchResults {
   return (
     searchAsModelName(query) ??
     relaxTrailingWords(query) ??
+    searchKindWithoutUnreadWords(query) ??
     searchOtherYears(query, results) ??
     results
   );
+}
+
+/** Filters that name a car or a year, as against a kind of car. */
+const NAME_FILTERS = new Set<keyof CarFilter>(['make', 'model', 'modelLine', 'year']);
+
+/**
+ * A kind of car asked for beside words nothing on file matches: "suv for
+ * yellowknife winters", "family car with personality". The words left over
+ * were searched as part of a name and emptied the search. Search the kind
+ * alone and say which words went unused. A query that asks for no kind of car
+ * ("flying boat") or names a make or model (relaxTrailingWords) stays as it is.
+ */
+function searchKindWithoutUnreadWords(query: SearchQuery): SearchResults | null {
+  // What the words ask for: filters already set are no kind the words named.
+  const words = enrichSearchQuery({ ...query, filters: undefined, offset: 0 });
+  const unread = words.query?.trim();
+  if (!unread || !asksForAKind(words.filters)) return null;
+  const reading = enrichSearchQuery({ ...query, offset: 0 });
+  const found = runSearch({ ...reading, query: undefined, offset: query.offset });
+  if (found.total === 0) return null;
+  return {
+    ...found,
+    interpretation: { ...found.interpretation, unmatched: unread.split(/\s+/) },
+  };
+}
+
+function asksForAKind(filters: CarFilter = {}): boolean {
+  if (filters.make?.length || filters.model?.length || filters.modelLine?.length) return false;
+  return (Object.keys(filters) as Array<keyof CarFilter>).some((key) => {
+    const value = filters[key];
+    if (NAME_FILTERS.has(key) || value == null) return false;
+    return !Array.isArray(value) || value.length > 0;
+  });
 }
 
 /**
@@ -2691,6 +2727,11 @@ function enrichSearchQuery(query: SearchQuery): SearchQuery {
     interpretation.minRangeMiles = modifiers.minRangeMiles;
   }
   if (modifiers.unmeasured?.length) interpretation.unmeasured = modifiers.unmeasured;
+  if (modifiers.places?.length) interpretation.places = modifiers.places;
+  if (modifiers.origins?.length && !explicit?.countryOfOrigin?.length) {
+    filters.countryOfOrigin = modifiers.origins;
+    interpretation.origins = modifiers.origins;
+  }
   if (modifiers.vehicleClass) {
     const { sets, segments, luxury, drive, label } = modifiers.vehicleClass;
     if (sets?.length) filters.classes = sets;

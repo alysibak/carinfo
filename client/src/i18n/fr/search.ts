@@ -178,6 +178,14 @@ const fr: Record<string, string> = {
     'Autonomie EPA d’au moins {miles} miles ({km} km).',
   'EPA records no trim levels, so “{words}” was left out of the search.':
     'L’EPA n’enregistre pas les finitions, donc « {words} » a été exclu de la recherche.',
+  'Brand origin: {countries}. That is where the brand is from, not where each car was built.':
+    'Origine de la marque\u00a0: {countries}. C’est le pays de la marque, pas celui où chaque voiture a été construite.',
+  'Nothing on file matched “{words}”, so the search went on without it.':
+    'Rien au dossier ne correspond à «\u00a0{words}\u00a0»\u00a0: la recherche s’est faite sans.',
+  'Places narrow no search, so {words} were left out: each car’s page gives costs for the province you choose.':
+    'Un lieu ne restreint pas la recherche, donc {words} ont été exclus\u00a0: la page de chaque voiture donne les coûts pour la province de votre choix.',
+  'Places narrow no search, so {words} was left out: each car’s page gives costs for the province you choose.':
+    'Un lieu ne restreint pas la recherche, donc {words} a été exclu\u00a0: la page de chaque voiture donne les coûts pour la province de votre choix.',
   'EPA {basis} fuel consumption of {text}{leftOut}.':
     'Consommation {basis} EPA de {text}{leftOut}.',
   'EPA {basis} rating of {text}{leftOut}.': 'Cote {basis} EPA de {text}{leftOut}.',

@@ -7,6 +7,27 @@ describe('describeSearchInterpretation', () => {
     expect(describeSearchInterpretation({})).toEqual([]);
   });
 
+  it('says which words matched nothing and which were places', () => {
+    expect(describeSearchInterpretation({ unmatched: ['personality'] })).toEqual([
+      'Nothing on file matched “personality”, so the search went on without it.',
+    ]);
+    expect(describeSearchInterpretation({ places: ['ontario'] })).toEqual([
+      'Places narrow no search, so “ontario” was left out: each car’s page gives costs for the province you choose.',
+    ]);
+    expect(describeSearchInterpretation({ places: ['toronto', 'ontario'] })).toEqual([
+      'Places narrow no search, so “toronto” and “ontario” were left out: each car’s page gives costs for the province you choose.',
+    ]);
+  });
+
+  it('says the brands’ countries searched', () => {
+    expect(describeSearchInterpretation({ origins: ['Japan'] })).toEqual([
+      'Brand origin: Japan. That is where the brand is from, not where each car was built.',
+    ]);
+    expect(describeSearchInterpretation({ origins: ['Japan', 'South Korea', 'China'] })).toEqual([
+      'Brand origin: Japan, South Korea and China. That is where the brand is from, not where each car was built.',
+    ]);
+  });
+
   it('names the trim words set aside, the price limit and the order', () => {
     expect(
       describeSearchInterpretation({

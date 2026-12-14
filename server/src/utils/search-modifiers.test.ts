@@ -3,6 +3,59 @@ import { LATEST_FULL_MODEL_YEAR } from '../config/model-years.js';
 import { extractQueryModifiers } from './search-modifiers.js';
 
 describe('extractQueryModifiers', () => {
+  it('sets places aside: where the shopper is, not what they want', () => {
+    // "canada" was searched as a word of a name, and emptied the search.
+    expect(extractQueryModifiers('car for winter in canada')).toEqual({
+      text: '',
+      snow: true,
+      places: ['canada'],
+    });
+    // "toronto" was respelt as the Sorento.
+    expect(extractQueryModifiers('cheap car toronto').places).toEqual(['toronto']);
+    // New Brunswick's "new" asks for no newest year, Quebec City's "city" no city car.
+    const brunswick = extractQueryModifiers('suv in new brunswick');
+    expect(brunswick).toMatchObject({ text: 'suv', places: ['new brunswick'] });
+    expect(brunswick.newest).toBeUndefined();
+    expect(extractQueryModifiers('quebec city sedan')).toEqual({
+      text: 'sedan',
+      places: ['quebec city'],
+    });
+    expect(extractQueryModifiers('hybride montréal').places).toEqual(['montréal']);
+    expect(extractQueryModifiers('cars in british-columbia').places).toEqual(['british-columbia']);
+    // Names on file are no places: the GMC Yukon and the Crown Victoria.
+    expect(extractQueryModifiers('gmc yukon').places).toBeUndefined();
+    expect(extractQueryModifiers('crown victoria').places).toBeUndefined();
+    // Nor is a place inside a longer word.
+    expect(extractQueryModifiers('canadaline').places).toBeUndefined();
+  });
+
+  it('reads where a brand is from, in English and French', () => {
+    // "japanese suv" was searched as a name; "german" was respelt as "gran".
+    expect(extractQueryModifiers('japanese suv')).toMatchObject({
+      text: 'suv',
+      origins: ['Japan'],
+    });
+    expect(extractQueryModifiers('german sedan').origins).toEqual(['Germany']);
+    expect(extractQueryModifiers('made in korea')).toEqual({ text: '', origins: ['South Korea'] });
+    expect(extractQueryModifiers('korean-made suv').origins).toEqual(['South Korea']);
+    expect(extractQueryModifiers('cars from japan')).toEqual({ text: '', origins: ['Japan'] });
+    expect(extractQueryModifiers('german brands')).toEqual({ text: '', origins: ['Germany'] });
+    expect(extractQueryModifiers('berline allemande').origins).toEqual(['Germany']);
+    expect(extractQueryModifiers('voiture coréenne').origins).toEqual(['South Korea']);
+    expect(extractQueryModifiers('camion des états-unis').origins).toEqual(['USA']);
+    expect(extractQueryModifiers('european wagon').origins).toEqual(
+      expect.arrayContaining(['Germany', 'Sweden', 'Italy', 'UK']),
+    );
+    // British Columbia is a province, and "canadian" where the shopper is.
+    expect(extractQueryModifiers('british columbia suv')).toMatchObject({
+      places: ['british columbia'],
+    });
+    expect(extractQueryModifiers('british columbia suv').origins).toBeUndefined();
+    expect(extractQueryModifiers('canadian suv').origins).toBeUndefined();
+    // Suede is leather, not Sweden ("suède").
+    expect(extractQueryModifiers('suede seats').origins).toBeUndefined();
+  });
+
   it('reads year ranges and open-ended years', () => {
     expect(extractQueryModifiers('2015-2018 accord')).toEqual({
       text: 'accord',
