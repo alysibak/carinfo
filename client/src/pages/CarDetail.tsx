@@ -52,6 +52,7 @@ import OnThisPage from '../components/OnThisPage';
 import PageChapter from '../components/PageChapter';
 import KnownFixes from '../components/KnownFixes';
 import { usePageSections } from '../hooks/usePageSections';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import RecentlyViewed from '../components/RecentlyViewed';
 import CarPageSkeleton from '../components/CarPageSkeleton';
 import { recentEntry, useRecentStore } from '../stores/recentStore';
@@ -220,6 +221,9 @@ export default function CarDetail() {
   const [showTCO, setShowTCO] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [pinned, setPinned] = useState(false);
+  // Two columns at the head of the page, the name and its actions beside the
+  // photo; one column below this width, where the actions wait for the figures.
+  const twoColumns = useMediaQuery('(min-width: 1024px)');
   const [vinParams] = useSearchParams();
   const fromVin = /^[A-HJ-NPR-Z0-9]{11,17}$/i.test(vinParams.get('vin') ?? '')
     ? vinParams.get('vin')!.toUpperCase()
@@ -561,6 +565,31 @@ export default function CarDetail() {
     setToast(t('Added to garage'));
   };
 
+  // Compare, save, and the year's other versions: once on the page, under the
+  // name in two columns or after the figures in one.
+  const actions = (
+    <>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={handleAddToComparison}
+          className={isInCompare ? 'btn-secondary' : 'btn-primary'}
+        >
+          {isInCompare ? t('In compare') : t('Add to compare')}
+        </button>
+        <button
+          type="button"
+          onClick={handleAddToGarage}
+          aria-pressed={inGarage}
+          className={`btn-secondary ${inGarage ? 'text-accent!' : ''}`}
+        >
+          {inGarage ? t('✓ In your garage') : t('Save to garage')}
+        </button>
+      </div>
+      <VersionPicker car={car} modelPath={dashboard.modelPage?.path} />
+    </>
+  );
+
   return (
     <div className="bg-black text-white reveal-sections">
       <StatusToast message={toast} />
@@ -627,8 +656,9 @@ export default function CarDetail() {
             />
           )}
 
-          {/* A stage: the name large on the left, the car larger on the right.
-              On a phone the name comes first, then the car, then what to do. */}
+          {/* A stage: the name large on the left, the car larger on the right,
+              what to do under the name. In one column (a phone, a tablet): the
+              name, the car, what it is like, and only then what to do. */}
           <div
             className={`mt-1 grid min-w-0 ${
               hasPhoto
@@ -682,38 +712,24 @@ export default function CarDetail() {
                 <VehiclePlaceholder car={car} compact hideCaption />
               </div>
             )}
-            <div
-              className={
-                hasPhoto
-                  ? 'min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start'
-                  : 'min-w-0 col-start-2'
-              }
-            >
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={handleAddToComparison}
-                  className={isInCompare ? 'btn-secondary' : 'btn-primary'}
-                >
-                  {isInCompare ? t('In compare') : t('Add to compare')}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleAddToGarage}
-                  aria-pressed={inGarage}
-                  className={`btn-secondary ${inGarage ? 'text-accent!' : ''}`}
-                >
-                  {inGarage ? t('✓ In your garage') : t('Save to garage')}
-                </button>
+            {twoColumns && (
+              <div
+                className={
+                  hasPhoto
+                    ? 'min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start'
+                    : 'min-w-0 col-start-2'
+                }
+              >
+                {actions}
               </div>
-              <VersionPicker car={car} modelPath={dashboard.modelPage?.path} />
-            </div>
+            )}
           </div>
 
           {/* What it is like, first: each figure with a verdict, and what to check. */}
           <div className="mt-6 sm:mt-8">
             <CarScorecard dashboard={dashboard} fuelCost={fuelCostFigure} />
           </div>
+          {!twoColumns && <div className="mt-5">{actions}</div>}
         </div>
       </section>
 
