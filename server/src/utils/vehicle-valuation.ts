@@ -38,6 +38,8 @@ export interface MarketValueEstimate {
   retentionTier?: EvRetentionTier;
   msrpAnchor: number;
   retainedFraction: number;
+  /** A conversion's value, as the car it is built on: a floor. */
+  atLeast?: boolean;
 }
 
 const LUXURY_MAKES = new Set([
@@ -1911,10 +1913,61 @@ function conditionMultiplier(bhf: number): { poor: number; excellent: number } {
   return { poor: 0.8 - 0.3 * wear, excellent: 1.12 + 0.15 * wear };
 }
 
+/**
+ * Conversions a tuner sells under its own name, on another maker's car: a
+ * Roush Stage 3 Mustang is a Mustang GT with a supercharger, a Foose F150 an
+ * F-150. Priced by size class, a 2020 Roush came out at $22,250, below the
+ * $30,000 of the Mustang GT it is built on, and led "fast car under 30k".
+ */
+const CONVERSIONS: ReadonlyArray<{ make: RegExp; model: RegExp; base: [string, string] }> = [
+  {
+    make: /^(?:roush performance|saleen(?: performance)?|shelby)$/i,
+    model: /\b(?:mustang|s281)\b/i,
+    base: ['Ford', 'Mustang'],
+  },
+  {
+    make: /^(?:roush performance|saleen performance|tecstar, lp)$/i,
+    model: /\b(?:f-?150|s331)\b/i,
+    base: ['Ford', 'F150 Pickup'],
+  },
+  { make: /^quantum technologies$/i, model: /\bcavalier\b/i, base: ['Chevrolet', 'Cavalier'] },
+];
+
+export const CONVERSION_CONFIDENCE_LABEL =
+  'Valued as the car it is built on: the conversion’s premium is not on file, so it is likely worth more.';
+
+/** The car a conversion is built on, with the conversion's specs, or null for any other car. */
+export function conversionBase<T extends CarSpecs>(car: T): T | null {
+  const hit = CONVERSIONS.find((c) => c.make.test(car.make) && c.model.test(car.model));
+  if (!hit) return null;
+  const [make, model] = hit.base;
+  // The base's model rules read a convertible from the name.
+  const name = /convertible/i.test(car.model) ? `${model} Convertible` : model;
+  return { ...car, make, model: name, price: undefined };
+}
+
+/**
+ * What a car is worth used. A conversion is worth at least the car it is
+ * built on: what the conversion adds is not on file, so its value says so.
+ */
 export function estimateMarketValue(
   car: CarSpecs,
   region: RegionalAssumptions = getRegionalAssumptions(),
 ): MarketValueEstimate {
+  const own = marketValueOf(car, region);
+  const base = conversionBase(car);
+  if (!base) return own;
+  const asBase = marketValueOf(base, region);
+  if (asBase.mid <= own.mid) return own;
+  return {
+    ...asBase,
+    confidence: 'low',
+    confidenceLabel: CONVERSION_CONFIDENCE_LABEL,
+    atLeast: true,
+  };
+}
+
+function marketValueOf(car: CarSpecs, region: RegionalAssumptions): MarketValueEstimate {
   const msrpCad = Math.round(usdAnchorToCadValue(estimateNewVehicleMsrp(car), region));
   const age = Math.max(0, REFERENCE_YEAR - car.year);
   const segment = classifyMarketSegment(car);

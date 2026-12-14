@@ -3,6 +3,8 @@ import type { Car } from '../types/car.types.js';
 import {
   applyValuationReliabilityGuard,
   assessMsrpAnchor,
+  conversionBase,
+  CONVERSION_CONFIDENCE_LABEL,
   estimateMarketValue,
   estimateNewVehicleMsrp,
   isImplausibleResaleProjection,
@@ -66,6 +68,31 @@ describe('vehicle-valuation (Ontario/CAD)', () => {
     expect(mv.low).toBeLessThanOrEqual(mv.mid);
     expect(mv.mid).toBeLessThanOrEqual(mv.high);
     expect(mv.batteryHealth?.label).toBeTruthy();
+  });
+
+  it('values a tuner’s conversion at least as the car it is built on', () => {
+    // A Roush Stage 3 Mustang came out below the Mustang GT it is built on.
+    const roush = normalized(
+      (c) => c.make === 'Roush Performance' && /mustang/i.test(c.model) && c.year === 2019,
+    );
+    const gt = normalized(
+      (c) =>
+        c.make === 'Ford' &&
+        c.model === 'Mustang' &&
+        c.year === 2019 &&
+        (c.engine.cylinders ?? 0) >= 8,
+    );
+    const value = estimateMarketValue(roush);
+    expect(value.mid).toBeGreaterThanOrEqual(estimateMarketValue(gt).mid);
+    // What the conversion adds is not on file: a floor, and it says so.
+    expect(value).toMatchObject({
+      confidence: 'low',
+      confidenceLabel: CONVERSION_CONFIDENCE_LABEL,
+      atLeast: true,
+    });
+    expect(roush.price).toMatchObject({ atLeast: true });
+    expect(conversionBase(roush)).toMatchObject({ make: 'Ford', model: 'Mustang', year: 2019 });
+    expect(conversionBase(gt)).toBeNull();
   });
 
   it('prices EV trims apart instead of one price per line', () => {

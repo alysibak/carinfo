@@ -3896,7 +3896,8 @@ function singlePassFilter(cars: Car[], query: SearchQuery, allowFuzzy = true): C
       const msrp = car.price?.msrp;
       if (msrp == null || msrp <= 0) continue;
       if (hasPriceMin && msrp < priceMin!) continue;
-      if (hasPriceMax && msrp > priceMax!) continue;
+      // A conversion's value is a floor: no cap can say it is under.
+      if (hasPriceMax && (msrp > priceMax! || car.price?.atLeast)) continue;
     }
 
     result.push(car);
@@ -3962,7 +3963,8 @@ function getSortValue(car: Car, field: string): number | string | null {
     case 'horsepower':
       return car.engine.horsepower ?? null;
     case 'price':
-      return car.price?.msrp ?? null;
+      // A conversion's value is a floor: it sorts with the cars of no price.
+      return car.price?.atLeast ? null : (car.price?.msrp ?? null);
     case 'fuelEconomy':
       return car.fuelEconomy?.combined ?? null;
     case 'range':

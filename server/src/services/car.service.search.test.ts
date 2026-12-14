@@ -1132,6 +1132,23 @@ describe('car.service search: places and words nothing matches', () => {
   });
 });
 
+describe('car.service search: prices', () => {
+  it('lists no conversion under a price cap: its value is a floor', () => {
+    // "fast car under 30k" was led by a Roush Stage 3 Mustang, valued below
+    // the Mustang GT it is built on.
+    const fast = searchCars({
+      query: 'fast car under 30k',
+      sort: { field: 'relevance', order: 'desc' },
+      limit: 50,
+    });
+    expect(fast.total).toBeGreaterThan(0);
+    expect(fast.results.some((c) => c.price?.atLeast)).toBe(false);
+    // Searched by name, it is still found.
+    const roush = searchCars({ query: 'roush stage 3 mustang', limit: 5 });
+    expect(roush.results.some((c) => c.price?.atLeast)).toBe(true);
+  });
+});
+
 describe('car.service search: years to avoid', () => {
   // As the results page asks: a model's years row by row.
   const search = (query: string) =>

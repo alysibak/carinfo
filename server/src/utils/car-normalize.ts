@@ -46,6 +46,7 @@ function applyMarketValue(normalized: Car): Car {
       isEstimated: true,
       confidence: market.confidence,
       confidenceLabel: market.confidenceLabel,
+      ...(market.atLeast ? { atLeast: true } : {}),
     },
     provenance: {
       ...normalized.provenance,

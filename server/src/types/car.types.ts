@@ -195,6 +195,11 @@ export interface CarSpecs {
     isEstimated?: boolean;
     confidence?: 'low' | 'medium' | 'high';
     confidenceLabel?: string;
+    /**
+     * The value is a floor: a tuner's conversion valued as the car it is built
+     * on, what the conversion adds not on file. No price cap includes it.
+     */
+    atLeast?: boolean;
   };
 
   /**
@@ -944,6 +949,8 @@ export interface MarketValueEstimate {
   retentionTier?: 'A' | 'B' | 'C';
   msrpAnchor?: number;
   retainedFraction?: number;
+  /** A conversion's value, as the car it is built on: a floor. */
+  atLeast?: boolean;
 }
 
 export interface OwnershipEconomics {
