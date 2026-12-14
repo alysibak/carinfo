@@ -441,6 +441,8 @@ export interface SearchInterpretation {
    * car whose page lists them, where the results are one model year.
    */
   records?: { carId?: string; label?: string };
+  /** "civic years to avoid": the model's years-to-avoid page, or every model's. */
+  yearsToAvoid?: { path: string; label?: string };
   /** "rav4 transmission problems": the part asked about, whose ranking of model years has a page. */
   problem?: { slug: string; label: string };
   /** "suv with collision warning": kept to cars NHTSA lists with it (standard, if asked). */

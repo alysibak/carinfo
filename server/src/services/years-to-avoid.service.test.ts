@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { avoidPageOf, modelYearsToAvoid, yearsToAvoidIndex } from './years-to-avoid.service.js';
+import { modelYearsToAvoid, yearsToAvoidIndex } from './years-to-avoid.service.js';
+import { avoidPageOf } from '../shared/avoid-path.js';
 import { getModelOverview } from './car.service.js';
 import { yearVerdict } from '../shared/year-verdict.js';
 

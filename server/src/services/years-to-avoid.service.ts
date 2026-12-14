@@ -5,6 +5,7 @@
  * records alone; a model's own page adds what each year to avoid was about.
  */
 import { yearVerdict, type VerdictYearInput, type YearVerdict } from '../shared/year-verdict.js';
+import { avoidPageOf } from '../shared/avoid-path.js';
 import { getModelOverview, modelFamilyYears, type ModelFamilyYear } from './car.service.js';
 import { canadianRecallsFor, complaintsFor, recordDates } from './safety-records.service.js';
 import type { ModelOverview, ModelYearSummary } from '../types/car.types.js';
@@ -27,10 +28,6 @@ const WORST_MIN_TYPICAL = 15;
 const WORST_MIN_COMPLAINTS = 150;
 /** The parts of a year to avoid its page lists. */
 const PARTS_SHOWN = 5;
-
-/** "/models/toyota/rav4" → "/years-to-avoid/toyota/rav4". */
-export const avoidPageOf = (modelPath: string): string =>
-  modelPath.replace(/^\/models\//, '/years-to-avoid/');
 
 /** How many typical years' complaints, to one decimal: 4.2. None against a typical year of none. */
 const timesOf = (complaints: number, typical: number): number =>

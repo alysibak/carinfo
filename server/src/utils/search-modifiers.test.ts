@@ -56,6 +56,26 @@ describe('extractQueryModifiers', () => {
     expect(extractQueryModifiers('suede seats').origins).toBeUndefined();
   });
 
+  it('reads years to avoid as the records, weighed', () => {
+    // "years to avoid" found nothing; "worst years civic" set both words aside.
+    for (const query of [
+      'civic years to avoid',
+      'which years to avoid on the equinox',
+      'worst years for the rav4',
+      'best and worst years f150',
+      'best year to buy camry',
+    ]) {
+      expect(extractQueryModifiers(query), query).toMatchObject({
+        records: true,
+        yearsToAvoid: true,
+      });
+    }
+    expect(extractQueryModifiers('civic years to avoid').text).toBe('civic');
+    // Years asked for are no years to avoid.
+    expect(extractQueryModifiers('civic 2015 to 2018').yearsToAvoid).toBeUndefined();
+    expect(extractQueryModifiers('best suv').yearsToAvoid).toBeUndefined();
+  });
+
   it('reads year ranges and open-ended years', () => {
     expect(extractQueryModifiers('2015-2018 accord')).toEqual({
       text: 'accord',

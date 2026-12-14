@@ -9,7 +9,8 @@
  */
 import { familyYearPath } from './car.service.js';
 import { recordDates } from './safety-records.service.js';
-import { avoidPageOf, modelVerdicts, type VerdictRow } from './years-to-avoid.service.js';
+import { modelVerdicts, type VerdictRow } from './years-to-avoid.service.js';
+import { avoidPageOf } from '../shared/avoid-path.js';
 import type { BodyStyle, Car } from '../types/car.types.js';
 import type {
   BestUsedIndex,

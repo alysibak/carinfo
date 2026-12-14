@@ -24,6 +24,7 @@ import { computeEvScore } from '../utils/ev-scoring.js';
 import { normalizeCarRecord } from '../utils/car-normalize.js';
 import { cleanCorpusHorsepower } from '../utils/horsepower-plausibility.js';
 import { readFrench } from '../utils/french-query.js';
+import { avoidPageOf } from '../shared/avoid-path.js';
 import { dataFileCandidates, resolveDataFile } from '../utils/data-paths.js';
 import {
   bestFuzzyScore,
@@ -408,11 +409,25 @@ export function searchCars(query: SearchQuery): SearchResults {
  */
 function withModelPage(found: SearchResults): SearchResults {
   if (found.onePerModel !== false || !found.results.length) return found;
-  if (new Set(found.results.map(modelLineKey)).size !== 1) return found;
+  if (new Set(found.results.map(modelLineKey)).size !== 1) {
+    // "equinox years to avoid" found the Equinox EV's years too: the page of
+    // the model found first, the one named.
+    const first = found.models?.[0];
+    return found.interpretation?.yearsToAvoid && first
+      ? {
+          ...found,
+          interpretation: {
+            ...found.interpretation,
+            yearsToAvoid: { path: avoidPageOf(first.path), label: first.label },
+          },
+        }
+      : found;
+  }
   const modelPage = modelPageOf(found.results[0]);
   if (!modelPage) return found;
   const records = found.interpretation?.records;
   const theft = found.interpretation?.theft;
+  const avoid = found.interpretation?.yearsToAvoid;
   // "2017 cr-v problems": the year's recalls and complaints are on its page.
   const oneYear = new Set(found.results.map((car) => car.year)).size === 1;
   const lead = found.results[0];
@@ -423,6 +438,10 @@ function withModelPage(found: SearchResults): SearchResults {
       modelPage,
       ...(records && oneYear
         ? { records: { carId: lead.id, label: `${lead.year} ${modelPage.label}` } }
+        : {}),
+      // "civic years to avoid": its own page, not every model's.
+      ...(avoid
+        ? { yearsToAvoid: { path: avoidPageOf(modelPage.path), label: modelPage.label } }
         : {}),
       // "ram 1500 theft": where the list puts it, or that it is off it.
       ...(theft
@@ -2706,6 +2725,7 @@ function enrichSearchQuery(query: SearchQuery): SearchQuery {
     interpretation.safetyTech = modifiers.safetyTech;
   }
   if (modifiers.records) interpretation.records = {};
+  if (modifiers.yearsToAvoid) interpretation.yearsToAvoid = { path: '/years-to-avoid' };
   const problem = modifiers.problem ? problemArea(modifiers.problem) : undefined;
   if (problem) interpretation.problem = { slug: problem.slug, label: problem.label };
   if (modifiers.theft) {

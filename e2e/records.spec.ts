@@ -85,6 +85,15 @@ test.describe('Records', () => {
       .toBeLessThanOrEqual(all);
   });
 
+  test('a search for a model’s years to avoid leads to its page', async ({ page }) => {
+    await gotoReady(page, '/home?q=honda+civic+years+to+avoid');
+    const link = page.getByRole('link', { name: 'Honda Civic years to avoid' });
+    await expect(link).toBeVisible({ timeout: 60_000 });
+    await link.click();
+    await expect(page).toHaveURL(/\/years-to-avoid\/honda\/civic$/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Honda Civic');
+  });
+
   test('a model page says which year to buy', async ({ page }) => {
     await gotoReady(page, '/models/toyota/rav4');
     const verdict = page.getByRole('region', { name: 'Which year to buy' });

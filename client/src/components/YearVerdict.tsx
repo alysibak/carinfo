@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { ModelOverview, ModelYearSummary } from '../types/car.types';
 import { yearVerdict } from '@carinfo/shared/year-verdict';
+import { avoidPageOf } from '@carinfo/shared/avoid-path';
 import { complaintPart } from '../utils/recalls';
 import { areaOfPart } from '@carinfo/shared/problem-areas';
 import { t, tp } from '../i18n';
@@ -176,7 +177,7 @@ export default function YearVerdict({
         {avoid.length > 0 && (
           <>
             <Link
-              to={overview.path.replace(/^\/models\//, '/years-to-avoid/')}
+              to={avoidPageOf(overview.path)}
               className="text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700"
             >
               {t('Why these years')}

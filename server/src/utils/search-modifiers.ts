@@ -57,6 +57,8 @@ export interface QueryModifiers {
   safetyTech?: SafetyTechQuery;
   /** "problems", "recalls", "complaints": the records on file, recalls and owner complaints. */
   records?: boolean;
+  /** "civic years to avoid", "worst years": the years-to-avoid pages, which weigh those records. */
+  yearsToAvoid?: boolean;
   /** "transmission problems": the part asked about, a problem area's slug (shared/problem-areas.ts). */
   problem?: string;
   /**
@@ -288,6 +290,14 @@ const ORIGINS = new RegExp(
  */
 const RECORDS_WORDS =
   /\b(?:(?:known|common) )?(?:problems?|issues?|recalls?|complaints?|defects?|reliability)\b/g;
+
+/**
+ * "civic years to avoid", "worst years for the rav4", "best and worst years":
+ * a model's years weighed by their records, as its years-to-avoid page does.
+ * "years to avoid" found nothing, and "worst years civic" set both words aside.
+ */
+const YEARS_TO_AVOID =
+  /\b(?:(?:which|what) )?(?:model )?years? (?:to (?:avoid|stay away from|skip|not buy)|i should avoid)\b|\b(?:(?:best (?:and|or|&) worst|worst (?:and|or|&) best|worst|best|bad|good) (?:model )?years?(?: to buy)?)\b/g;
 
 /** "least stolen", "less likely to be stolen", "low theft", "theft-proof": the models off Équité's list. */
 const LEAST_STOLEN =
@@ -1069,6 +1079,11 @@ export function extractQueryModifiers(
   if (!out.sortedBy && out.vehicleClass?.sortedBy) out.sortedBy = out.vehicleClass.sortedBy;
   // No acceleration is on file: the most powerful cars come nearest.
   if (!out.sortedBy && setAside.some((name) => name.startsWith('0-'))) out.sortedBy = 'horsepower';
+  if (text.match(YEARS_TO_AVOID)) {
+    out.records = true;
+    out.yearsToAvoid = true;
+    text = text.replace(YEARS_TO_AVOID, ' ');
+  }
   if (text.match(RECORDS_WORDS)) {
     out.records = true;
     // "rav4 transmission problems": the part asked about, for its ranking; the

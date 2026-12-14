@@ -1132,6 +1132,44 @@ describe('car.service search: places and words nothing matches', () => {
   });
 });
 
+describe('car.service search: years to avoid', () => {
+  // As the results page asks: a model's years row by row.
+  const search = (query: string) =>
+    searchCars({
+      query,
+      sort: { field: 'relevance', order: 'desc' },
+      collapseByModel: 'auto',
+      limit: 20,
+    });
+
+  it('leads to the model’s years-to-avoid page, in English and French', () => {
+    // "civic years to avoid" found nothing.
+    for (const query of ['civic years to avoid', 'années à éviter civic']) {
+      const civic = search(query);
+      expect(civic.total, query).toBeGreaterThan(10);
+      expect(
+        civic.results.every((c) => c.model.startsWith('Civic')),
+        query,
+      ).toBe(true);
+      expect(civic.interpretation?.yearsToAvoid, query).toEqual({
+        path: '/years-to-avoid/honda/civic',
+        label: 'Honda Civic',
+      });
+    }
+    // "equinox" finds the Equinox EV's years too: the page is the Equinox's.
+    expect(search('which years to avoid on the equinox').interpretation?.yearsToAvoid).toEqual({
+      path: '/years-to-avoid/chevrolet/equinox',
+      label: 'Chevrolet Equinox',
+    });
+  });
+
+  it('leads to every model’s years to avoid when no model is named', () => {
+    expect(search('years to avoid').interpretation?.yearsToAvoid).toEqual({
+      path: '/years-to-avoid',
+    });
+  });
+});
+
 describe('car.service search: in French', () => {
   const relevance = { field: 'relevance', order: 'desc' } as const;
   const search = (query: string) => searchCars({ query, sort: relevance, limit: 20 });
