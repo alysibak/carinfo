@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react';
+import { useScrollLock } from './useScrollLock';
 
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
- * Trap focus inside a modal, close on Escape, and restore focus on close.
+ * Trap focus inside a modal, close on Escape, restore focus on close, and
+ * hold the page behind it still while it is open.
  *
  * `onClose` is read through a ref. It used to be an effect dependency, and
  * callers pass inline arrows, so any re-render of the parent re-ran the effect
@@ -15,6 +17,7 @@ export function useModalFocus(active: boolean, onClose: () => void) {
   const containerRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  useScrollLock(active);
 
   useEffect(() => {
     if (!active) return;

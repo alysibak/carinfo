@@ -1,8 +1,10 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import type { ProvenanceSource } from '../types/car.types';
+import { useAnchoredPanel } from '../hooks/useAnchoredPanel';
 import { useModalFocus } from '../hooks/useModalFocus';
+import { t } from '../i18n';
 import ProvenanceChip from './ProvenanceChip';
 
 /** Consistent trust label: sourced vs estimated, used on cards and detail rows. */
@@ -67,7 +69,7 @@ export function ErrorState({
   message,
   onRetry,
   backTo,
-  backLabel = 'Go to the home page',
+  backLabel = t('Go to the home page'),
 }: {
   title: string;
   message: string;
@@ -83,7 +85,7 @@ export function ErrorState({
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
           {onRetry && (
             <button type="button" onClick={onRetry} className="btn-primary">
-              Try again
+              {t('Try again')}
             </button>
           )}
           {backTo && (
@@ -118,7 +120,7 @@ export function Modal({
       <button
         type="button"
         className="absolute inset-0 bg-black/95 cursor-default"
-        aria-label="Close dialog"
+        aria-label={t('Close dialog')}
         onClick={onClose}
       />
       <div
@@ -136,7 +138,7 @@ export function Modal({
             type="button"
             onClick={onClose}
             className="text-zinc-400 hover:text-white transition-colors shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center -mr-2"
-            aria-label="Close"
+            aria-label={t('Close')}
           >
             <svg
               className="w-6 h-6"
@@ -167,8 +169,8 @@ export function ConfirmDialog({
   onConfirm,
   title,
   message,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
+  confirmLabel = t('Confirm'),
+  cancelLabel = t('Cancel'),
   danger = false,
 }: {
   open: boolean;
@@ -190,7 +192,7 @@ export function ConfirmDialog({
       <button
         type="button"
         className="absolute inset-0 bg-black/95 cursor-default"
-        aria-label="Close dialog"
+        aria-label={t('Close dialog')}
         onClick={onClose}
       />
       <div
@@ -238,49 +240,17 @@ export function InfoTip({
   children: React.ReactNode;
   wide?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
-  const [coords, setCoords] = useState({ top: 0, left: 0 });
-  const btnRef = useRef<HTMLButtonElement>(null);
+  const { open, toggle, anchorRef, panelRef, style } = useAnchoredPanel<
+    HTMLButtonElement,
+    HTMLDivElement
+  >('above');
   const panelId = useId();
-
-  useEffect(() => {
-    if (!open) return;
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    const onPointer = (e: MouseEvent | TouchEvent) => {
-      const target = e.target as Node;
-      if (btnRef.current?.contains(target)) return;
-      setOpen(false);
-    };
-
-    document.addEventListener('keydown', onKey);
-    document.addEventListener('mousedown', onPointer);
-    document.addEventListener('touchstart', onPointer);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.removeEventListener('mousedown', onPointer);
-      document.removeEventListener('touchstart', onPointer);
-    };
-  }, [open]);
-
-  const toggle = () => {
-    if (!open && btnRef.current) {
-      const rect = btnRef.current.getBoundingClientRect();
-      setCoords({
-        top: rect.top - 8,
-        left: rect.left + rect.width / 2,
-      });
-    }
-    setOpen((v) => !v);
-  };
 
   return (
     <span className="inline-flex items-center gap-1">
       <span>{label}</span>
       <button
-        ref={btnRef}
+        ref={anchorRef}
         type="button"
         onClick={toggle}
         aria-expanded={open}
@@ -290,19 +260,20 @@ export function InfoTip({
             ? 'border-zinc-400 text-white bg-zinc-800'
             : 'border-zinc-700 text-zinc-400 hover:text-white hover:border-zinc-500'
         }`}
-        aria-label={`What is ${label}?`}
+        aria-label={t('What is {label}?', { label })}
       >
         ?
       </button>
       {open &&
         createPortal(
           <div
+            ref={panelRef}
             id={panelId}
             role="dialog"
-            className={`fixed z-200 -translate-x-1/2 -translate-y-full px-3 py-2.5 bg-zinc-950 border border-zinc-700 shadow-xl text-xs leading-relaxed normal-case tracking-normal ${
+            className={`fixed z-200 px-3 py-2.5 bg-zinc-950 border border-zinc-700 shadow-xl text-xs leading-relaxed normal-case tracking-normal ${
               wide ? 'w-72 max-w-[calc(100vw-2rem)]' : 'w-56 max-w-[calc(100vw-2rem)]'
             }`}
-            style={{ top: coords.top, left: coords.left }}
+            style={style}
           >
             {children}
           </div>,

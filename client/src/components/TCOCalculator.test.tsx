@@ -125,13 +125,16 @@ describe('TCOCalculator', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('locks background scroll while open and restores it on close', () => {
-    document.body.style.overflow = 'auto';
+  it('holds the page still while open and lets it go on close', () => {
+    const root = document.documentElement;
     const { unmount } = render(
       <TCOCalculator car={camry} ownership={ownership} region="ontario" onClose={() => {}} />,
     );
-    expect(document.body.style.overflow).toBe('hidden');
+    // On <html>: <body>'s overflow never reached the window (index.css clips <html>).
+    expect(root.style.overflow).toBe('hidden');
+    expect(document.body.style.overflow).toBe('');
     unmount();
-    expect(document.body.style.overflow).toBe('auto');
+    expect(root.style.overflow).toBe('');
+    expect(root.hasAttribute('data-scroll-locked')).toBe(false);
   });
 });

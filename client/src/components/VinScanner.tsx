@@ -18,6 +18,7 @@ import { PASSES } from '../utils/vinPixels';
 import { holdVinReader, readText, watchVinReader, type ReaderStage } from '../utils/vinReader';
 import { barcodeIn, prepareForReading, slantIn, stopVinWork } from '../utils/vinWork';
 import { t } from '../i18n';
+import { useScrollLock } from '../hooks/useScrollLock';
 import {
   backLenses,
   clampZoom,
@@ -171,6 +172,8 @@ export default function VinScanner({ onDetected, onClose }: VinScannerProps) {
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const libraryInputRef = useRef<HTMLInputElement>(null);
   const useRefButton = useRef<HTMLButtonElement>(null);
+  // The page under the camera stays where it was.
+  useScrollLock(true);
 
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -307,11 +310,9 @@ export default function VinScanner({ onDetected, onClose }: VinScannerProps) {
       else if (e.key === '-') zoomTo(zoomRef.current - 0.5);
     };
     document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
     const pending = timers.current;
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
       window.clearTimeout(pending.refocus);
       window.clearTimeout(pending.mark);
     };

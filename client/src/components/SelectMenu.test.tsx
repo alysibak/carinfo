@@ -114,12 +114,39 @@ describe('SelectMenu', () => {
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 
-  it('closes on an outside click', () => {
+  it('closes on a press outside, a finger’s as well as a mouse’s', () => {
     render(<Harness />);
     fireEvent.click(trigger());
     expect(screen.getByRole('listbox')).toBeInTheDocument();
-    fireEvent.mouseDown(screen.getByRole('button', { name: 'outside' }));
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'outside' }));
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
+  it('stays open for a press on its own list', () => {
+    render(<Harness />);
+    fireEvent.click(trigger());
+    fireEvent.pointerDown(screen.getByRole('option', { name: /best mpg/i }));
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+  });
+
+  it('holds the page still while open, but not its own list', () => {
+    const root = document.documentElement;
+    render(<Harness />);
+    fireEvent.click(trigger());
+    expect(root.style.overflow).toBe('hidden');
+
+    const wheel = (target: Element) => {
+      const event = new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true });
+      target.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    // The filter column or a row of chips beside the list would still scroll.
+    expect(wheel(screen.getByRole('button', { name: 'outside' }))).toBe(true);
+    expect(wheel(screen.getByRole('option', { name: /best mpg/i }))).toBe(false);
+
+    key('Escape');
+    expect(root.style.overflow).toBe('');
+    expect(wheel(screen.getByRole('button', { name: 'outside' }))).toBe(false);
   });
 
   it('selects by click', () => {

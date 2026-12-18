@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useScrollLock } from '../hooks/useScrollLock';
 
 export interface SelectOption {
   value: string;
@@ -106,19 +107,26 @@ export default function SelectMenu({
     typeahead.current = { buffer: '', at: 0 };
   }, []);
 
+  // The page holds still while the list is open, as under a native <select>:
+  // it used to scroll on under the open list, which trailed after its button.
+  // The list itself still scrolls.
+  useScrollLock(open, listRef);
+
   useEffect(() => {
     if (!open) return;
 
-    const onDocClick = (e: MouseEvent) => {
+    // A press anywhere else shuts it, a finger's included: a drag on the page
+    // starts no mousedown, and left the list open over a page that would not move.
+    const onPointerDown = (e: Event) => {
       const target = e.target as Node;
       if (rootRef.current?.contains(target)) return;
       if ((target as Element).closest?.(`[data-select-menu-panel="${listId}"]`)) return;
       closeMenu();
     };
 
-    // Follow the trigger while the page moves, but give up once the trigger
-    // itself has left the viewport — otherwise the panel hangs on screen
-    // detached from the control that owns it.
+    // Follow the trigger if the page moves all the same (a resize, a scroll by
+    // script), but give up once the trigger itself has left the viewport —
+    // otherwise the panel hangs on screen detached from the control that owns it.
     const onScrollOrResize = () => {
       const rect = triggerRef.current?.getBoundingClientRect();
       if (!rect) return;
@@ -129,11 +137,11 @@ export default function SelectMenu({
       updateMenuPosition();
     };
 
-    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('scroll', onScrollOrResize, true);
     window.addEventListener('resize', onScrollOrResize);
     return () => {
-      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('scroll', onScrollOrResize, true);
       window.removeEventListener('resize', onScrollOrResize);
     };
@@ -252,7 +260,7 @@ export default function SelectMenu({
         role="listbox"
         aria-labelledby={listId}
         aria-activedescendant={activeIndex >= 0 ? optionId(activeIndex) : undefined}
-        className="fixed z-200 overflow-y-auto border border-zinc-700 bg-zinc-950 shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
+        className="fixed z-200 overflow-y-auto overscroll-contain border border-zinc-700 bg-zinc-950 shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
         style={{
           left: menuPosition.left,
           width: menuPosition.width,

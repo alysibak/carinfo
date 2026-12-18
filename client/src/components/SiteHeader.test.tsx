@@ -50,14 +50,19 @@ describe('SiteHeader mobile menu', () => {
     expect(panel.className).toContain('overflow-y-auto');
   });
 
-  it('closes on Escape, which otherwise leaves body scroll locked', () => {
+  it('holds the page still while open, and lets it go when Escape closes it', () => {
+    const root = document.documentElement;
     renderHeader();
     openMenu();
     expect(document.querySelector('nav.page-wrap')).toBeTruthy();
+    // On <html>, never <body>: an overflow on <body> made it the sticky
+    // header's scroller, and the header scrolled away under the open menu.
+    expect(root.style.overflow).toBe('hidden');
+    expect(document.body.style.overflow).toBe('');
 
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(document.querySelector('nav.page-wrap')).toBeNull();
-    expect(document.body.style.overflow).toBe('');
+    expect(root.style.overflow).toBe('');
   });
 });
 

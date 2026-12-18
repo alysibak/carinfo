@@ -6,6 +6,7 @@ import { useCarStore } from '../stores/carStore';
 import { useGarageStore } from '../stores/garageStore';
 import AuthHeaderSlot from './AuthHeaderSlot';
 import { useSlashToSearch } from '../hooks/useSlashToSearch';
+import { useScrollLock } from '../hooks/useScrollLock';
 import { useMenuStore } from '../stores/menuStore';
 import LanguageSwitch from './LanguageSwitch';
 import { msg, t } from '../i18n';
@@ -144,12 +145,8 @@ export default function SiteHeader({ trailing, transparentUntilScroll = false }:
     return () => window.removeEventListener('scroll', onScroll);
   }, [transparentUntilScroll]);
 
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [menuOpen]);
+  // The page under the open menu stays where it was, the header with it.
+  useScrollLock(menuOpen);
 
   useEffect(() => {
     if (!menuOpen) return;

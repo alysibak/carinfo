@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId } from 'react';
 import { createPortal } from 'react-dom';
 import type { ProvenanceSource } from '../types/car.types';
+import { useAnchoredPanel } from '../hooks/useAnchoredPanel';
 import { t } from '../i18n';
 
 const LABELS: Record<ProvenanceSource, string> = {
@@ -57,33 +58,16 @@ export default function ProvenanceChip({
   explain = false,
 }: ProvenanceChipProps) {
   // Fixed on the page and kept on screen: a card's blur would clip or
-  // misplace a panel positioned inside it.
-  const [at, setAt] = useState<{ top: number; left: number; width: number } | null>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLSpanElement>(null);
+  // misplace a panel positioned inside it. Under the chip, or over it near
+  // the bottom of the screen.
+  const {
+    open,
+    toggle,
+    anchorRef: button,
+    panelRef: panel,
+    style,
+  } = useAnchoredPanel<HTMLButtonElement, HTMLSpanElement>('below');
   const panelId = useId();
-  useEffect(() => {
-    if (!at) return;
-    const close = () => setAt(null);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close();
-    };
-    const onPointer = (e: PointerEvent) => {
-      const target = e.target as Node;
-      if (!button.current?.contains(target) && !panel.current?.contains(target)) close();
-    };
-    const scrolling = { passive: true, capture: true };
-    document.addEventListener('keydown', onKey);
-    document.addEventListener('pointerdown', onPointer);
-    window.addEventListener('scroll', close, scrolling);
-    window.addEventListener('resize', close);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.removeEventListener('pointerdown', onPointer);
-      window.removeEventListener('scroll', close, scrolling);
-      window.removeEventListener('resize', close);
-    };
-  }, [at]);
   if (!source) return null;
   const chip = `inline-block text-[11px] font-semibold uppercase tracking-[0.08em] leading-none ${STYLES[source]}`;
   if (!explain) {
@@ -93,36 +77,26 @@ export default function ProvenanceChip({
       </span>
     );
   }
-  const toggle = () => {
-    if (at || !button.current) return setAt(null);
-    const rect = button.current.getBoundingClientRect();
-    const width = Math.min(240, window.innerWidth - 32);
-    setAt({
-      top: rect.bottom + 4,
-      left: Math.max(16, Math.min(rect.right - width, window.innerWidth - width - 16)),
-      width,
-    });
-  };
   return (
     <span className={`inline-flex ${className}`}>
       <button
         ref={button}
         type="button"
-        aria-expanded={!!at}
-        aria-controls={at ? panelId : undefined}
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
         onClick={toggle}
         className={`${chip} tap-target -m-2 p-2 underline decoration-dotted underline-offset-[3px] decoration-zinc-600 hover:text-white`}
       >
         {LABELS[source]}
       </button>
-      {at &&
+      {open &&
         createPortal(
           <span
             ref={panel}
             id={panelId}
             role="note"
-            style={{ top: at.top, left: at.left, width: at.width }}
-            className="fixed z-200 block border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs leading-relaxed text-zinc-200 shadow-xl"
+            style={style}
+            className="fixed z-200 block w-60 max-w-[calc(100vw-2rem)] border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs leading-relaxed text-zinc-200 shadow-xl"
           >
             {explanation(source)}
           </span>,

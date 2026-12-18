@@ -1,4 +1,4 @@
-import { useEffect, useId } from 'react';
+import { useId } from 'react';
 import { createPortal } from 'react-dom';
 import FilterSidebar from './FilterSidebar';
 import { useModalFocus } from '../hooks/useModalFocus';
@@ -24,18 +24,9 @@ export default function FilterSheet({
   resultLabel: string | null;
   updating: boolean;
 }) {
+  // Also holds the page behind still while the sheet scrolls.
   const containerRef = useModalFocus(open, onClose);
   const titleId = useId();
-
-  // The page behind stays put while the sheet scrolls.
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [open]);
 
   if (!open) return null;
 

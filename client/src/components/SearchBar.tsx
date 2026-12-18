@@ -275,7 +275,7 @@ export default function SearchBar({
         id={listId}
         data-search-suggest={listId}
         role="listbox"
-        className="fixed z-200 overflow-y-auto border border-zinc-700 bg-zinc-950 shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
+        className="fixed z-200 overflow-y-auto overscroll-contain border border-zinc-700 bg-zinc-950 shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
         style={{
           top: listPosition.top,
           left: listPosition.left,
@@ -284,7 +284,9 @@ export default function SearchBar({
         }}
       >
         {fetching && suggestions.length === 0 && (
-          <li className="px-4 py-3 text-sm text-zinc-400 opacity-50">Loading suggestions…</li>
+          <li className="px-4 py-3 text-sm text-zinc-400 opacity-50">
+            {t('Loading suggestions…')}
+          </li>
         )}
         {suggestions.map((s, index) => (
           <li key={s.id} role="option" aria-selected={index === activeIndex}>

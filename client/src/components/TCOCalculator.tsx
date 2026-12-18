@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import type { CarSpecs, OwnershipEconomics } from '../types/car.types';
 import {
   getRegionalAssumptions,
@@ -118,15 +118,6 @@ export default function TCOCalculator({ car, ownership, region, onClose }: TCOCa
       ...('diesel' in prices ? { dieselPriceCadPerL: prices.diesel } : {}),
     }));
   };
-
-  // Background scroll would move the page behind a full-screen dialog.
-  useEffect(() => {
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, []);
 
   const set =
     <K extends keyof TcoInputs>(key: K) =>
