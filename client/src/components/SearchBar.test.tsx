@@ -100,6 +100,31 @@ describe('SearchBar suggestions', () => {
 
     expect(onSubmit).toHaveBeenCalledWith('honda accord');
   });
+
+  it('closes on a press outside, a finger’s included, and not on one in the list', async () => {
+    render(
+      <>
+        <Harness />
+        <p>Page</p>
+      </>,
+    );
+    const input = screen.getByRole('combobox', { name: 'Search cars' });
+    fireEvent.focus(input);
+    const initial = await requestFor('');
+    act(() => initial.resolve([suggestion('Honda Civic')]));
+    const list = await screen.findByRole('listbox');
+
+    // A finger on the list, to scroll it, keeps it open.
+    fireEvent.pointerDown(within(list).getByRole('option', { name: /honda civic/i }), {
+      pointerType: 'touch',
+    });
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+
+    // A finger on the page shuts it, though a touch sends no mousedown.
+    fireEvent.pointerDown(screen.getByText('Page'), { pointerType: 'touch' });
+    await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+  });
 });
 
 describe('SearchBar suggestions past the cars', () => {

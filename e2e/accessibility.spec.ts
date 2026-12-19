@@ -34,6 +34,17 @@ async function firstMultiConfigYear(page: Page, make: string, model: string): Pr
   return year.year;
 }
 
+/** Each page's violations, all named at once rather than the first page's. */
+async function auditPages(page: Page, paths: string[]): Promise<void> {
+  const failures: string[] = [];
+  for (const path of paths) {
+    await gotoReady(page, path);
+    const violations = await audit(page);
+    if (violations.length) failures.push(`${path}\n${describeViolations(violations)}`);
+  }
+  expect(failures, failures.join('\n\n')).toEqual([]);
+}
+
 const VIEWPORTS = [
   { name: 'desktop', viewport: { width: 1280, height: 900 } },
   { name: 'phone', viewport: { width: 375, height: 812 } },
@@ -96,13 +107,49 @@ for (const { name, viewport } of VIEWPORTS) {
         '/heavy-duty/ford/f-250/2012',
       ];
 
-      const failures: string[] = [];
-      for (const path of pages) {
-        await gotoReady(page, path);
-        const violations = await audit(page);
-        if (violations.length) failures.push(`${path}\n${describeViolations(violations)}`);
-      }
-      expect(failures, failures.join('\n\n')).toEqual([]);
+      await auditPages(page, pages);
+    });
+  });
+}
+
+/**
+ * The light theme (Settings, Display), on the pages that draw each kind of
+ * text it turns over: grey lines, chips switched on, tables, forms and feeds.
+ * Its grey text read 3.5:1 and its switched-on chips 4.4:1 on every page,
+ * the grey kept from the dark theme, where it was lifted to read on black.
+ */
+for (const { name, viewport } of VIEWPORTS) {
+  test.describe(`accessibility in the light theme (${name})`, () => {
+    test.use({ viewport, contextOptions: { reducedMotion: 'reduce' } });
+
+    test('pages have no WCAG A/AA violations', async ({ page }) => {
+      await page.addInitScript(() => {
+        localStorage.setItem(
+          'carinfo-display',
+          JSON.stringify({ state: { theme: 'light', textSize: 'standard' }, version: 0 }),
+        );
+      });
+      const a = await firstCarId(page, 'camry');
+      const b = await firstCarId(page, 'accord');
+
+      await gotoReady(page, '/');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+      await auditPages(page, [
+        '/',
+        '/home?q=suv&sort=relevance&nhtsaMin=5',
+        `/car/${a}`,
+        '/models/toyota/rav4',
+        `/compare?cars=${a},${b}`,
+        '/recalls',
+        '/recall-report',
+        '/problems/transmission?body=suv',
+        '/years-to-avoid/toyota/rav4',
+        '/best-used/suvs-under-15000',
+        '/vin',
+        '/garage',
+        '/account',
+        '/methodology',
+      ]);
     });
   });
 }

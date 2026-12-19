@@ -77,6 +77,20 @@ test.describe('on a phone', () => {
     expect(await scrollY(page)).toBeGreaterThan(0);
   });
 
+  test('the search suggestions close at a finger on the page', async ({ page }) => {
+    await gotoReady(page, '/home?q=suv');
+    await page.getByRole('combobox', { name: 'Search cars' }).tap();
+    const list = page.getByRole('listbox');
+    // Its full height, with the suggestions in: a drag under the list while
+    // it loads could land on it once they came.
+    await expect(list.getByRole('option').first()).toBeVisible();
+    // On the results under the list: a drag starts no mousedown, and the
+    // list stayed open over the page scrolling beneath it.
+    const box = (await list.boundingBox())!;
+    await drag(page, 200, box.y + box.height + 150, 100);
+    await expect(list).toBeHidden();
+  });
+
   test('the "?" panels open on the screen and close when it scrolls', async ({ page }) => {
     const res = await page.request.get('/api/cars/search?q=civic&limit=1');
     const id = (await res.json()).data.results[0].id;

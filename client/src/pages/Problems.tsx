@@ -64,6 +64,7 @@ export default function Problems() {
   const area = slug ? problemArea(slug) : undefined;
 
   const [areas, setAreas] = useState<ProblemAreaSummary[] | null>(null);
+  const [areasFailed, setAreasFailed] = useState(false);
   const [ranking, setRanking] = useState<ProblemRanking | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const areaRow = useRef<HTMLUListElement>(null);
@@ -88,7 +89,9 @@ export default function Problems() {
     api
       .getProblemAreas({ signal: controller.signal })
       .then(setAreas)
-      .catch(() => {});
+      .catch((error: unknown) => {
+        if ((error as { name?: string })?.name !== 'AbortError') setAreasFailed(true);
+      });
     return () => controller.abort();
   }, []);
 
@@ -160,12 +163,19 @@ export default function Problems() {
                 className={`chip relative min-h-[40px] gap-2 whitespace-nowrap ${a.slug === area?.slug ? 'chip-on' : ''}`}
               >
                 {areaName(a.slug)}
-                {count(a.slug) != null && (
+                {/* The count's room from the first paint, wide enough for
+                    "214,719": arriving, the counts widened every chip, the row
+                    wrapped a line further and the page dropped by a chip. */}
+                {!areasFailed && (
                   <span
-                    className={`tabular-nums text-xs ${a.slug === area?.slug ? '' : 'text-zinc-500'}`}
+                    className={`inline-block min-w-[7ch] text-right tabular-nums text-xs ${a.slug === area?.slug ? '' : 'text-zinc-500'}`}
                   >
-                    {/* Read out as "Engine, 38,001", not "Engine38,001". */}
-                    <span className="sr-only">,</span> {fmtNumber(count(a.slug)!)}
+                    {count(a.slug) != null && (
+                      <>
+                        {/* Read out as "Engine, 38,001", not "Engine38,001". */}
+                        <span className="sr-only">,</span> {fmtNumber(count(a.slug)!)}
+                      </>
+                    )}
                   </span>
                 )}
               </Link>
@@ -259,13 +269,15 @@ export default function Problems() {
                       area: areaName(area.slug).toLowerCase(),
                     })}
             </h2>
-            {ranking && (
-              <p className="text-sm text-zinc-400 mb-4">
-                {t('{count} model years with complaints about it on file.', {
-                  count: fmtNumber(ranking.matched),
-                })}
-              </p>
-            )}
+            {/* Its line is there before the first ranking, so the list does
+                not drop under it as the ranking comes. */}
+            <p className="text-sm text-zinc-400 mb-4">
+              {ranking
+                ? t('{count} model years with complaints about it on file.', {
+                    count: fmtNumber(ranking.matched),
+                  })
+                : '\u00a0'}
+            </p>
 
             {status === 'error' ? (
               <p className="text-sm text-amber-300">

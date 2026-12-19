@@ -144,6 +144,25 @@ describe('A model’s years to avoid', () => {
     expect(screen.queryByRole('region', { name: 'Complaints by year' })).toBeNull();
   });
 
+  it('holds the header’s room, unseen, while the records come', async () => {
+    let answer: (model: Model) => void = () => {};
+    vi.mocked(api.getModelYearsToAvoid).mockReturnValue(
+      new Promise((resolve) => (answer = resolve)),
+    );
+    const { container } = open();
+    // In the address's words until the records name the model.
+    const room = container.querySelector('[aria-hidden].invisible');
+    expect(room?.querySelector('h1')).toHaveTextContent('Toyota Rav4 years to avoid');
+    expect(room?.querySelector('a')).toHaveAttribute('href', '/models/toyota/rav4');
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+
+    answer(RAV4);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Toyota RAV4 years to avoid' }),
+    ).toBeVisible();
+    expect(container.querySelectorAll('h1')).toHaveLength(1);
+  });
+
   it('says a model is not on file', async () => {
     vi.mocked(api.getModelYearsToAvoid).mockRejectedValue(new HttpError('No such model', 404));
     open('/years-to-avoid/toyota/flux');

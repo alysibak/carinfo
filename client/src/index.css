@@ -1077,6 +1077,12 @@ html {
   --color-amber-400: #b45309;
   --color-red-300: #b91c1c;
   --color-red-400: #b91c1c;
+  /* The dark theme's grey text, lifted to read on black, read 3.5:1 here:
+     zinc-500's own grey reads 5.4:1. */
+  --text-color-zinc-500: #63636c;
+  --text-color-zinc-600: #63636c;
+  --placeholder-color-zinc-500: #63636c;
+  --placeholder-color-zinc-600: #63636c;
   --surface: #f4f4f6;
   --surface-raised: #ffffff;
   --text-primary: #141416;
@@ -1088,6 +1094,12 @@ html {
 
 :root[data-theme='light'] ::selection {
   color: #141416;
+}
+
+/* A chip switched on, in the darker accent: the accent on its own tint read
+   4.4:1, short of the 4.5:1 a chip's small text needs. */
+:root[data-theme='light'] .chip-on {
+  --color-accent: var(--color-accent-strong);
 }
 
 /* What stays dark in either theme: the camera's picture and a photo's stage. */
@@ -1116,6 +1128,10 @@ html {
   --color-amber-400: #fbbf24;
   --color-red-300: #fca5a5;
   --color-red-400: #f87171;
+  --text-color-zinc-500: #82828b;
+  --text-color-zinc-600: #82828b;
+  --placeholder-color-zinc-500: #82828b;
+  --placeholder-color-zinc-600: #82828b;
   --surface: #0c0c0e;
   --surface-raised: #141416;
   --text-primary: #eaeaec;

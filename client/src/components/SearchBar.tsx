@@ -123,7 +123,9 @@ export default function SearchBar({
   useEffect(() => {
     if (!open) return;
 
-    const onDocClick = (e: MouseEvent) => {
+    // A press anywhere else shuts the list, a finger's included: a touch
+    // starts no mousedown, so the list stayed open over a page scrolling under it.
+    const onPressOutside = (e: Event) => {
       const target = e.target as Node;
       if (rootRef.current?.contains(target)) return;
       if ((target as Element).closest?.(`[data-search-suggest="${listId}"]`)) return;
@@ -139,11 +141,11 @@ export default function SearchBar({
       updateListPosition();
     };
 
-    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('pointerdown', onPressOutside);
     window.addEventListener('scroll', onScrollOrResize, true);
     window.addEventListener('resize', onScrollOrResize);
     return () => {
-      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('pointerdown', onPressOutside);
       window.removeEventListener('scroll', onScrollOrResize, true);
       window.removeEventListener('resize', onScrollOrResize);
     };

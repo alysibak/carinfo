@@ -11,7 +11,19 @@ import { gotoReady } from './load';
  */
 const GOOD_CLS = 0.1;
 
+/** Pages already watching for shifts: a second watcher would count each shift twice. */
+const watching = new WeakSet<Page>();
+
 async function measureCls(page: Page, path: string): Promise<number> {
+  if (!watching.has(page)) await watchShifts(page);
+  await gotoReady(page, path);
+  // Late-arriving content (suggestions, similar cars) shifts after idle, too.
+  await page.waitForTimeout(1000);
+  return page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+}
+
+async function watchShifts(page: Page): Promise<void> {
+  watching.add(page);
   await page.addInitScript(() => {
     (window as unknown as { __cls: number }).__cls = 0;
     new PerformanceObserver((list) => {
@@ -23,10 +35,6 @@ async function measureCls(page: Page, path: string): Promise<number> {
       }
     }).observe({ type: 'layout-shift', buffered: true });
   });
-  await gotoReady(page, path);
-  // Late-arriving content (suggestions, similar cars) shifts after idle, too.
-  await page.waitForTimeout(1000);
-  return page.evaluate(() => (window as unknown as { __cls: number }).__cls);
 }
 
 test.describe('layout stability (phone)', () => {
@@ -55,3 +63,42 @@ test.describe('layout stability (phone)', () => {
     }
   });
 });
+
+/**
+ * The record pages draw before their data comes: each problem's count, the
+ * months on Recalls, the report's totals and a model's worst years came in
+ * after the first paint and pushed the page down. With a network's delay,
+ * one problem's page measured 0.36 at desktop width, the recall report 0.23
+ * on a phone and a model's years to avoid 0.20. Here the API answers late, as
+ * it does away from localhost, and these pages must hardly move at all.
+ */
+const STEADY_CLS = 0.02;
+const SLOW_PAGES = [
+  '/problems',
+  '/problems/engine',
+  '/recalls',
+  '/recall-report',
+  '/years-to-avoid/honda/civic',
+];
+
+for (const { name, viewport } of [
+  { name: 'phone', viewport: { width: 390, height: 844 } },
+  { name: 'desktop', viewport: { width: 1280, height: 800 } },
+]) {
+  test.describe(`layout stability on a slow connection (${name})`, () => {
+    test.use({ viewport });
+
+    test('record pages hold still while their data comes', async ({ page }) => {
+      await page.route('**/api/**', async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        await route.continue();
+      });
+      const moved: string[] = [];
+      for (const path of SLOW_PAGES) {
+        const cls = await measureCls(page, path);
+        if (cls >= STEADY_CLS) moved.push(`${path}: ${cls.toFixed(3)}`);
+      }
+      expect(moved, `CLS of ${STEADY_CLS} or more`).toEqual([]);
+    });
+  });
+}

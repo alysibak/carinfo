@@ -15,6 +15,33 @@ import { fmtDate, fmtNumber } from '../i18n/format';
 /** The newest years as chips; the rest in a list. */
 const CHIP_YEARS = 8;
 
+/**
+ * The year chips' room while the report comes: as many empty chips, four
+ * figures wide each, and the line for earlier years. The report dropped them
+ * all a chip row and a line further down when it arrived.
+ */
+function YearsPending() {
+  return (
+    <div aria-hidden className="-mt-2 mb-8 animate-pulse motion-reduce:animate-none">
+      <ul className={SWIPE_ROW}>
+        {Array.from({ length: CHIP_YEARS }, (_, i) => (
+          <li key={i} className="shrink-0">
+            <span className="chip min-h-[40px] tabular-nums">
+              <span className="invisible">0000</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <span className="mt-3 inline-flex items-center gap-2 text-sm invisible">
+        {t('Earlier years')}
+        <select disabled className="min-h-[40px] border border-zinc-700 px-2">
+          <option>{t('Choose a year')}</option>
+        </select>
+      </span>
+    </div>
+  );
+}
+
 const linkClass =
   'text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-400';
 
@@ -362,6 +389,7 @@ export default function RecallReport() {
     <div className="page-wrap pt-8 sm:pt-10 pb-16">
       <PageHeader title={title} subtitle={subtitle} />
 
+      {years.length === 0 && status === 'loading' && <YearsPending />}
       {years.length > 0 && (
         <nav aria-label={t('Years')} className="-mt-2 mb-8">
           <ul ref={yearRow} className={SWIPE_ROW}>
@@ -407,13 +435,15 @@ export default function RecallReport() {
       ) : status === 'error' ? (
         <p className="text-sm text-amber-300">{t('Could not load the records. Try again.')}</p>
       ) : !shown ? (
-        <div aria-hidden className="space-y-3">
+        // Its own element, not one the report takes over: React gave the third
+        // box to the rankings, which land lower, and counted that as a jump.
+        <div key="pending" aria-hidden className="space-y-3">
           <div className="h-28 border-y border-zinc-800 animate-pulse" />
           <div className="h-56 border-b border-zinc-800 animate-pulse" />
           <div className="h-72 border-b border-zinc-800 animate-pulse" />
         </div>
       ) : (
-        <div className="space-y-14">
+        <div key="report" className="space-y-14">
           <dl className="grid grid-cols-3 divide-x divide-zinc-800 border-y border-zinc-800">
             <Figure
               value={fmtNumber(shown.recalls)}

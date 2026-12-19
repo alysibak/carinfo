@@ -86,13 +86,14 @@ function YearTable({
           <th scope="col" className={th}>
             {t('Year')}
           </th>
-          <th scope="col" className={th} aria-label={t('Best fuel use')}>
+          {/* A phone shows the short name and reads out the whole; an
+              aria-label over hidden text left the column with no text at all
+              for a screen reader's table commands. */}
+          <th scope="col" className={th}>
             <span aria-hidden className="md:hidden">
               {t('Fuel use')}
             </span>
-            <span aria-hidden className="hidden md:inline">
-              {t('Best fuel use')}
-            </span>
+            <span className="sr-only md:not-sr-only">{t('Best fuel use')}</span>
           </th>
           <th scope="col" className={`${th} ${wide}`}>
             {t('Power')}
@@ -100,25 +101,17 @@ function YearTable({
           <th scope="col" className={th}>
             NHTSA
           </th>
-          <th scope="col" className={`${th} text-right`} aria-label={t('Recalls in Canada')}>
+          <th scope="col" className={`${th} text-right`}>
             <span aria-hidden className="md:hidden">
               {t('Recalls')}
             </span>
-            <span aria-hidden className="hidden md:inline">
-              {t('Recalls in Canada')}
-            </span>
+            <span className="sr-only md:not-sr-only">{t('Recalls in Canada')}</span>
           </th>
-          <th
-            scope="col"
-            className={`py-2 md:pr-4 font-normal text-right`}
-            aria-label={t('NHTSA complaints')}
-          >
+          <th scope="col" className="py-2 md:pr-4 font-normal text-right">
             <span aria-hidden className="md:hidden">
               {t('Complaints')}
             </span>
-            <span aria-hidden className="hidden md:inline">
-              {t('NHTSA complaints')}
-            </span>
+            <span className="sr-only md:not-sr-only">{t('NHTSA complaints')}</span>
           </th>
           <th scope="col" className={`${th} ${wide}`}>
             {t('Offered as')}

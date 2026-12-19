@@ -213,6 +213,28 @@ describe('the recall report', () => {
     expect(screen.getByTestId('where')).toHaveTextContent('/recall-report/2017');
   });
 
+  it('keeps the year chips’ room while the report comes, then puts the chips there', async () => {
+    let answer: (report: Report) => void = () => {};
+    vi.mocked(api.getRecallReport).mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { container } = open('/recall-report/2025');
+    const pending = container.querySelector('[aria-hidden] ul');
+    // As many chips as the report shows, unseen.
+    expect(pending?.querySelectorAll('li')).toHaveLength(8);
+    expect(screen.queryByRole('navigation', { name: 'Years' })).toBeNull();
+
+    answer(REPORT);
+    const years = await screen.findByRole('navigation', { name: 'Years' });
+    expect(within(years).getAllByRole('link')).toHaveLength(8);
+    expect(container.querySelector('[aria-hidden] ul')).toBeNull();
+  });
+
+  it('holds no room for the years where the report cannot be loaded', async () => {
+    vi.mocked(api.getRecallReport).mockRejectedValue(new Error('offline'));
+    const { container } = open('/recall-report/2025');
+    expect(await screen.findByText('Could not load the records. Try again.')).toBeVisible();
+    expect(container.querySelector('[aria-hidden] ul')).toBeNull();
+  });
+
   it('says so of a year without a report, and of a failure', async () => {
     vi.mocked(api.getRecallReport).mockRejectedValue(new HttpError('Not found', 404));
     open('/recall-report/1890');

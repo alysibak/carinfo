@@ -19,6 +19,48 @@ const monthName = (month: string, style: 'long' | 'short' = 'long') =>
 /** The newest months as chips; the rest in a list by year. */
 const CHIP_MONTHS = 12;
 
+/** The months before this one, newest first: the feed runs about a month behind. */
+function likelyMonths(count: number, now = new Date()): string[] {
+  return Array.from({ length: count }, (_, i) => {
+    const at = new Date(now.getFullYear(), now.getMonth() - 1 - i, 1);
+    return `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}`;
+  });
+}
+
+/**
+ * The month chips' room while the feed comes: the same chips, empty, and the
+ * line for earlier months. The list dropped a chip row or two and that line
+ * when they arrived with it. Any twelve months in a row have the same names,
+ * so the chips come out as wide as the ones that replace them.
+ */
+function MonthsPending() {
+  return (
+    <div aria-hidden className="-mt-2 animate-pulse motion-reduce:animate-none">
+      <ul className={SWIPE_ROW}>
+        <li className="shrink-0">
+          <span className="chip whitespace-nowrap min-h-[40px]">
+            <span className="invisible">{t('Latest')}</span>
+          </span>
+        </li>
+        {likelyMonths(CHIP_MONTHS).map((month) => (
+          <li key={month} className="shrink-0">
+            <span className="chip whitespace-nowrap min-h-[40px] gap-2">
+              <span className="invisible">{monthName(month, 'short')}</span>
+              <span className="invisible tabular-nums text-xs">00</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <span className="mt-3 inline-flex items-center gap-2 text-sm invisible">
+        {t('Earlier months')}
+        <select disabled className="min-h-[40px] border border-zinc-700 px-2">
+          <option>{t('Choose a month')}</option>
+        </select>
+      </span>
+    </div>
+  );
+}
+
 /** One recall: what, when, the models and their pages; the notice a tap away. */
 function RecallEntry({ recall }: { recall: RecallFeedItem }) {
   const notice = recallNotice(recall.summary);
@@ -164,6 +206,7 @@ export default function Recalls() {
         }
       />
 
+      {months.length === 0 && status === 'loading' && <MonthsPending />}
       {months.length > 0 && (
         <nav aria-label={t('Months')} className="-mt-2">
           <ul ref={monthRow} className={SWIPE_ROW}>

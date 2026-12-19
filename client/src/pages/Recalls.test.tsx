@@ -147,4 +147,27 @@ describe('Recalls', () => {
       '/recalls',
     );
   });
+
+  // The chips came with the feed and pushed the list down a row or two.
+  it('keeps the month chips’ room while the feed comes, then puts the chips there', async () => {
+    let answer: (feed: RecallFeed) => void = () => {};
+    vi.mocked(api.getRecallFeed).mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { container } = renderAt('/recalls');
+    const pending = container.querySelector('[aria-hidden] ul');
+    // "Latest" and the twelve months before this one, unseen.
+    expect(pending?.querySelectorAll('li')).toHaveLength(13);
+    expect(screen.queryByRole('navigation', { name: 'Months' })).toBeNull();
+
+    answer(latest);
+    const nav = await screen.findByRole('navigation', { name: 'Months' });
+    expect(within(nav).getAllByRole('listitem')).toHaveLength(13);
+    expect(container.querySelector('[aria-hidden] ul')).toBeNull();
+  });
+
+  it('holds no room where the feed cannot be loaded', async () => {
+    vi.mocked(api.getRecallFeed).mockRejectedValue(new Error('down'));
+    const { container } = renderAt('/recalls');
+    expect(await screen.findByText('Could not load the recalls. Try again.')).toBeVisible();
+    expect(container.querySelector('[aria-hidden] ul')).toBeNull();
+  });
 });

@@ -146,4 +146,38 @@ describe('Problems', () => {
     renderAt('/problems/engine');
     expect(await screen.findByText('Could not load the ranking. Try again.')).toBeVisible();
   });
+
+  // The counts arrive after the chips: they widened them, the row wrapped a
+  // line further and the page below dropped by a chip.
+  it('keeps each count’s room while the counts load, and fills it', async () => {
+    let answer: (areas: Awaited<ReturnType<typeof api.getProblemAreas>>) => void = () => {};
+    vi.mocked(api.getProblemAreas).mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    renderAt('/problems');
+    const nav = screen.getByRole('navigation', { name: 'Problems' });
+    const slot = (name: RegExp) => within(nav).getByRole('link', { name }).querySelector('span');
+    expect(slot(/^Engine/)).toHaveClass('min-w-[7ch]');
+    expect(slot(/^Engine/)).toHaveTextContent(/^$/);
+
+    answer([{ slug: 'engine', label: 'Engine', complaints: 214719, years: 4917 }]);
+    expect(await within(nav).findByRole('link', { name: /^Engine, 214,719$/ })).toBeVisible();
+    expect(slot(/^Engine/)).toHaveClass('min-w-[7ch]');
+  });
+
+  it('drops the counts’ room where the counts cannot be loaded', async () => {
+    vi.mocked(api.getProblemAreas).mockRejectedValue(new Error('down'));
+    renderAt('/problems');
+    const nav = screen.getByRole('navigation', { name: 'Problems' });
+    await vi.waitFor(() =>
+      expect(within(nav).getByRole('link', { name: 'Engine' }).querySelector('span')).toBeNull(),
+    );
+  });
+
+  it('holds the ranking’s line while the first ranking comes', async () => {
+    vi.mocked(api.getProblemRanking).mockReturnValue(new Promise(() => {}));
+    renderAt('/problems/engine');
+    const section = screen.getByRole('region', { name: 'Most complaints about the engine' });
+    const line = section.querySelector('h2 + p');
+    // A no-break space: a line's height before its words.
+    expect(line?.textContent).toBe('\u00a0');
+  });
 });

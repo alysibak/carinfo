@@ -274,10 +274,36 @@ export default function ModelYearsToAvoid() {
     );
   }
   if (!model) {
+    // The header's room, as tall as the one that comes: its back link, the
+    // title and a summary of the usual length, in the address's words and
+    // unseen, since "cr-v" reads "Cr V". A short bar stood in for it, and the
+    // page dropped a few lines when the records arrived.
+    const name = [make, modelSlug]
+      .map((part) => part.replace(/-/g, ' ').replace(/\b[a-z]/g, (c) => c.toUpperCase()))
+      .join(' ');
     return (
       <div className="page-wrap pt-8 sm:pt-10 pb-16" aria-busy="true">
-        <div className="h-12 w-2/3 bg-zinc-900 animate-pulse" />
-        <div className="mt-8 h-64 bg-zinc-950 border border-zinc-900 animate-pulse" />
+        <div aria-hidden className="invisible">
+          <PageHeader
+            title={t('{name} years to avoid', { name })}
+            subtitle={t(
+              'Owners complained most about the {years} {name}, against its other years.',
+              {
+                years: yearsWords([2006, 2007, 2016]),
+                name,
+              },
+            )}
+            backTo={`/models/${make}/${modelSlug}`}
+            backLabel={name}
+          />
+        </div>
+        {/* Its own element, not one the years take over: React gave the
+            pulsing box to them, and Chrome counted that as a jump of the
+            whole page (0.2) though nothing moved. */}
+        <div
+          key="pending"
+          className="h-64 bg-zinc-950 border border-zinc-900 animate-pulse motion-reduce:animate-none"
+        />
       </div>
     );
   }
