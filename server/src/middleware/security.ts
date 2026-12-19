@@ -1,5 +1,5 @@
 import type { CorsOptions } from 'cors';
-import rateLimit, { type RateLimitRequestHandler } from 'express-rate-limit';
+import { rateLimit, type RateLimitRequestHandler } from 'express-rate-limit';
 import type { Request, Response } from 'express';
 
 /**
