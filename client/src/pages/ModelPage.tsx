@@ -273,7 +273,7 @@ export default function ModelPage() {
           <p className="text-xs text-zinc-500 mt-2 leading-relaxed max-w-xl">
             {rich(
               t(
-                'A count, not a rate: models common on the road rank higher. Ask your insurer if it requires an anti-theft device. <0>Équité’s top {of}</0>',
+                'A count, not a rate: common models rank higher. Ask your insurer about premiums and anti-theft devices. <0>Équité’s top {of}</0>',
                 { of: overview.theft.of },
               ),
               [
@@ -460,7 +460,7 @@ export default function ModelPage() {
         <p className="text-xs text-zinc-500 leading-relaxed max-w-xl mt-6">
           {rich(
             t(
-              'Each figure is the year’s best or its range across versions (EPA, NHTSA, Transport Canada). A year opens its base version. <0>Search every {name} version</0>',
+              'Each year’s best figure, or its range across versions (EPA, NHTSA, Transport Canada). <0>Search every {name} version</0>',
               { name: name! },
             ),
             [

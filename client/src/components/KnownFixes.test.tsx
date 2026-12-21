@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import KnownFixes from './KnownFixes';
 import { sparseDashboard } from '../test/fixtures';
@@ -122,6 +122,19 @@ describe('KnownFixes', () => {
     expect(
       screen.getByText(/Bulletins also mention: engine and cooling \(6\), body and frame \(3\)\./),
     ).toBeVisible();
+  });
+
+  // NHTSA's summaries break off mid-sentence: six first lines to a page said
+  // little and ran a screen. A part's count says what there is.
+  it('gives each part a line and its count, its bulletins a tap away', () => {
+    render(<KnownFixes dashboard={dashboard(2019)} />);
+    const part = screen.getByText('Transmission and drivetrain');
+    expect(part).toBeVisible();
+    expect(part.parentElement).toHaveTextContent('12 bulletins mention it');
+    const bulletin = screen.getByText(/Shudder at low speed on the Civic\./);
+    expect(bulletin).not.toBeVisible();
+    fireEvent.click(part);
+    expect(bulletin).toBeVisible();
   });
 
   it('names CAMVAP for a recent car only', () => {

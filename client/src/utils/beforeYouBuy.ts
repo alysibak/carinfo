@@ -254,10 +254,9 @@ export function beforeYouBuy(dashboard: CarDashboard): BeforeYouBuyItem[] {
         theft.rank === 1
           ? t('Most stolen in Canada')
           : t('{ordinal} most stolen in Canada', { ordinal: ordinal(theft.rank) }),
-      detail: t(
-        'In {year}. Ask your insurer what it costs to insure and whether it needs an anti-theft device.',
-        { year: theft.year },
-      ),
+      detail: t('In {year}. Ask your insurer about premiums and anti-theft devices.', {
+        year: theft.year,
+      }),
       tone: 'check',
     });
   }

@@ -81,7 +81,7 @@ export default function HybridPayback({ car }: { car: CarSpecs }) {
       )}
       <p className="mt-2 text-xs text-zinc-500 leading-relaxed">
         {t(
-          'EPA fuel use at {region} pump prices and {km} km a year. Resale value, insurance and upkeep can tip it either way.',
+          'EPA fuel use, {region} pump prices, {km} km a year. Resale, insurance and upkeep not counted.',
           { region: t(regionName(region)), km },
         )}
       </p>

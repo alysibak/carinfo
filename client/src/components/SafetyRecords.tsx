@@ -273,7 +273,7 @@ export default function SafetyRecords({
               <a href={NHTSA_LOOKUP} target="_blank" rel="noreferrer" className={linkClass}>
                 NHTSA
               </a>{' '}
-              {t('(U.S.), not confirmed defects, and not adjusted for how many were sold')}
+              {t('(U.S.): not confirmed defects, not adjusted for sales')}
               {dashboard.recordDates?.complaints &&
                 t('; as of {date}', {
                   date: recallDate(dashboard.recordDates.complaints),

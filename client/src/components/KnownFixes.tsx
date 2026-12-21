@@ -1,5 +1,6 @@
 import type { CarDashboard, ServiceBulletin } from '../types/car.types';
 import RecordRow, { CountHeading } from './RecordRow';
+import { Chevron, foldSummaryClass } from './ui';
 import { bulletinGroups, bulletinReading } from '../utils/bulletins';
 import { complaintPart, recallDate } from '../utils/recalls';
 import { t, tp } from '../i18n';
@@ -44,10 +45,11 @@ function BulletinItem({ bulletin, names }: { bulletin: ServiceBulletin; names: s
   );
 }
 
-/** The parts shown before "Show more": the two owners complain about most. */
-const FIRST_PARTS = 2;
-
-/** One part's bulletins, under its name and how many bulletins name it. */
+/**
+ * One part's bulletins: its name and how many bulletins name it, the
+ * bulletins themselves a tap away. NHTSA's summaries break off mid-sentence,
+ * so their first lines, six to a page, said little and ran a screen.
+ */
 function PartBulletins({
   part,
   count,
@@ -60,21 +62,22 @@ function PartBulletins({
   names: string[];
 }) {
   return (
-    <div className="min-w-0">
-      <p className="flex items-baseline justify-between gap-3 text-sm py-1">
-        <span className="text-zinc-300">{complaintPart(part)}</span>
-        <span className="text-xs text-zinc-500 tabular-nums shrink-0">
+    <details className="group/part min-w-0 border-t border-zinc-900">
+      <summary className={`${foldSummaryClass} min-h-[44px] text-sm hover:bg-zinc-950 -mx-2 px-2`}>
+        <span className="text-zinc-200">{complaintPart(part)}</span>
+        <span className="ml-auto text-xs text-zinc-500 tabular-nums">
           {tp(count, '{count} bulletin mentions it', '{count} bulletins mention it', {
             count: fmtNumber(count),
           })}
         </span>
-      </p>
-      <ol>
+        <Chevron className="w-3.5 h-3.5 shrink-0 text-zinc-500 group-hover/part:text-white group-open/part:rotate-180" />
+      </summary>
+      <ol className="pl-3 border-l border-zinc-800 mb-3">
         {items.map((b) => (
           <BulletinItem key={b.id} bulletin={b} names={names} />
         ))}
       </ol>
-    </div>
+    </details>
   );
 }
 
@@ -94,9 +97,6 @@ export default function KnownFixes({ dashboard }: { dashboard: CarDashboard }) {
     bulletins,
     complaints?.parts.map(([part]) => part),
   );
-  const firstParts = byPart.slice(0, FIRST_PARTS);
-  const moreParts = byPart.slice(FIRST_PARTS);
-  const moreCount = moreParts.reduce((n, group) => n + group.items.length, 0);
   // CAMVAP takes a car in its current model year or the four before.
   const recent = car.year >= new Date().getFullYear() - 4;
 
@@ -136,26 +136,11 @@ export default function KnownFixes({ dashboard }: { dashboard: CarDashboard }) {
                   ? t('On the parts owners complain about most')
                   : t('On the parts with the most bulletins')}
               </h3>
-              <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-4">
-                {firstParts.map((group) => (
+              <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-x-10">
+                {byPart.map((group) => (
                   <PartBulletins key={group.part} {...group} names={names} />
                 ))}
               </div>
-              {/* The rest a tap away: a long list hid what the first parts say. */}
-              {moreParts.length > 0 && (
-                <details className="mt-4">
-                  <summary className="cursor-pointer select-none inline-flex items-center min-h-[44px] text-sm text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700">
-                    {tp(moreCount, 'Show {count} more bulletin', 'Show {count} more bulletins', {
-                      count: fmtNumber(moreCount),
-                    })}
-                  </summary>
-                  <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-4">
-                    {moreParts.map((group) => (
-                      <PartBulletins key={group.part} {...group} names={names} />
-                    ))}
-                  </div>
-                </details>
-              )}
             </div>
           )}
         </div>
@@ -176,7 +161,7 @@ export default function KnownFixes({ dashboard }: { dashboard: CarDashboard }) {
         {recent && (
           <p className="text-[13px] text-zinc-300 mt-5 max-w-3xl leading-relaxed border-l-2 border-accent/60 pl-3">
             {t(
-              'A defect the maker won’t fix? The Canadian Motor Vehicle Arbitration Plan (CAMVAP) settles it for free, for a car in its current model year or the four before, with under 160,000 km.',
+              'A defect the maker won’t fix? CAMVAP, Canada’s free arbitration plan, settles it for this model year or the four before, under 160,000 km.',
             )}{' '}
             <a href={CAMVAP} target="_blank" rel="noreferrer" className={linkClass}>
               {t('Check if it qualifies')}

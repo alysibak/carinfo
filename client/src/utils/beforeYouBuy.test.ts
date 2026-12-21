@@ -114,8 +114,7 @@ describe('beforeYouBuy', () => {
         href: '#theft',
         text: 'The Honda CR-V was the 3rd most stolen vehicle in Canada in 2024: ask your insurer what it would cost to insure and whether it requires an anti-theft device.',
         headline: '3rd most stolen in Canada',
-        detail:
-          'In 2024. Ask your insurer what it costs to insure and whether it needs an anti-theft device.',
+        detail: 'In 2024. Ask your insurer about premiums and anti-theft devices.',
         tone: 'check',
       },
     ]);

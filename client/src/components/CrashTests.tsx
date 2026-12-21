@@ -123,12 +123,8 @@ export default function CrashTests({ dashboard, car }: { dashboard: CarDashboard
             <h2 className="block-title mb-1">{t('Safety technology')}</h2>
             <p className="text-[13px] text-zinc-400 mb-3 leading-relaxed">
               {several
-                ? t(
-                    'What NHTSA lists for the versions it tested. “Not listed” means NHTSA does not list it, not that the car lacks it.',
-                  )
-                : t(
-                    'What NHTSA lists for the version it tested. “Not listed” means NHTSA does not list it, not that the car lacks it.',
-                  )}
+                ? t('NHTSA’s list for the versions it tested. “Not listed” does not mean missing.')
+                : t('NHTSA’s list for the version it tested. “Not listed” does not mean missing.')}
             </p>
             <dl className="divide-y divide-zinc-900 border-y border-zinc-900">
               {TECH.map(([key, label, glossaryKey]) => (

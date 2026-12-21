@@ -124,8 +124,8 @@ const fr: Record<string, string> = {
   'A brighter square holds more cars. Pick one to see them.':
     'Un carré plus clair contient plus de véhicules. Choisissez-en un pour les voir.',
   'A check on the ad': 'Une vérification de l’annonce',
-  'A count, not a rate: models common on the road rank higher. Ask your insurer if it requires an anti-theft device. <0>Équité’s top {of}</0>':
-    'Un décompte, pas un taux : les modèles nombreux sur la route se classent plus haut. Demandez à votre assureur s’il exige un antivol. <0>Les {of} premiers d’Équité</0>',
+  'A count, not a rate: common models rank higher. Ask your insurer about premiums and anti-theft devices. <0>Équité’s top {of}</0>':
+    'Un décompte, pas un taux : les modèles courants se classent plus haut. Demandez à votre assureur la prime et s’il faut un antivol. <0>Les {of} premiers d’Équité</0>',
   'A mark beside it was read as a character and left out; its check digit matches. Compare it with the car.':
     'Une marque à côté a été lue comme un caractère et écartée ; sa clé de contrôle concorde. Comparez-le avec le véhicule.',
   'A recall can cover only some cars of a model year. Enter this VIN on <0>Transport Canada’s recall site</0> or the maker’s to see whether it is affected and fixed.':
@@ -227,8 +227,8 @@ const fr: Record<string, string> = {
   EPA: 'EPA',
   'EPA, every seat up': 'EPA, tous sièges relevés',
   EV: 'VE',
-  'Each figure is the year’s best or its range across versions (EPA, NHTSA, Transport Canada). A year opens its base version. <0>Search every {name} version</0>':
-    'Chaque chiffre est le meilleur de l’année ou son écart entre versions (EPA, NHTSA, Transports Canada). Une année ouvre sa version de base. <0>Rechercher chaque version du {name}</0>',
+  'Each year’s best figure, or its range across versions (EPA, NHTSA, Transport Canada). <0>Search every {name} version</0>':
+    'Le meilleur chiffre de chaque année, ou son écart entre versions (EPA, NHTSA, Transports Canada). <0>Rechercher chaque version du {name}</0>',
   'Electric range runs {spread}': 'L’autonomie électrique va de {spread}',
   Engine: 'Moteur',
   'Engine (L)': 'Moteur (L)',

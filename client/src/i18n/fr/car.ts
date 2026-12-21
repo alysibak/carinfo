@@ -48,8 +48,8 @@ const fr: Record<string, string> = {
     'À {gap} de plus, il est rentabilisé en environ {years} an.',
   'At {gap} more, it pays for itself in about {years} years.':
     'À {gap} de plus, il est rentabilisé en environ {years} ans.',
-  'EPA fuel use at {region} pump prices and {km} km a year. Resale value, insurance and upkeep can tip it either way.':
-    'Consommation EPA, prix à la pompe ({region}) et {km} km par an. La valeur de revente, l’assurance et l’entretien peuvent faire pencher la balance.',
+  'EPA fuel use, {region} pump prices, {km} km a year. Resale, insurance and upkeep not counted.':
+    'Consommation EPA, prix à la pompe ({region}), {km} km par an. Revente, assurance et entretien non comptés.',
   'Hybrid or gas?': 'Hybride ou essence?',
   'Compare the two': 'Comparer les deux',
   'Full charge; about {km} km at −7 °C, heat on':
@@ -296,8 +296,8 @@ const fr: Record<string, string> = {
   'Important at intersections and in parking lots.':
     'Important aux intersections et dans les stationnements.',
   'In gas mode': 'En mode essence',
-  'In {year}. Ask your insurer what it costs to insure and whether it needs an anti-theft device.':
-    'En {year}. Demandez à votre assureur le coût d’assurance et s’il faut un antivol.',
+  'In {year}. Ask your insurer about premiums and anti-theft devices.':
+    'En {year}. Demandez à votre assureur la prime et s’il faut un antivol.',
   'Into its {part}, since {opened}: {subject}. A recall may follow.':
     'Sur son {part}, depuis le {opened} : {subject}. Un rappel peut suivre.',
   Investigation: 'Enquête',
@@ -583,8 +583,8 @@ const fr: Record<string, string> = {
   '{count} {noun}s': '{count} {noun}s',
   'Compared with {classCount}, {min}–{max}.': 'Comparé à {classCount}, {min}–{max}.',
   'Theft in Canada': 'Vol au Canada',
-  'Ask your insurer what it costs to insure and whether it needs an anti-theft device.':
-    'Demandez à votre assureur le coût d’assurance et s’il faut un antivol.',
+  'Ask your insurer about premiums and anti-theft devices.':
+    'Demandez à votre assureur la prime et s’il faut un antivol.',
   'Équité’s top {of}': 'Top {of} d’Équité',
   ': check yours by its VIN.': ' : vérifiez le vôtre par son NIV.',
   'The {model} was {place}': 'Le {model} était {place}',
@@ -760,10 +760,10 @@ const fr: Record<string, string> = {
   'Versions NHTSA tested': 'Versions essayées par la NHTSA',
   'Version NHTSA tested': 'Version essayée par la NHTSA',
   'Safety technology': 'Technologies de sécurité',
-  'What NHTSA lists for the versions it tested. “Not listed” means NHTSA does not list it, not that the car lacks it.':
-    'Ce que la NHTSA inscrit pour les versions essayées. « Non inscrit » signifie que la NHTSA ne l’inscrit pas, non que le véhicule en est dépourvu.',
-  'What NHTSA lists for the version it tested. “Not listed” means NHTSA does not list it, not that the car lacks it.':
-    'Ce que la NHTSA inscrit pour la version essayée. « Non inscrit » signifie que la NHTSA ne l’inscrit pas, non que le véhicule en est dépourvu.',
+  'NHTSA’s list for the versions it tested. “Not listed” does not mean missing.':
+    'La liste de la NHTSA pour les versions essayées. « Non inscrit » ne veut pas dire absent.',
+  'NHTSA’s list for the version it tested. “Not listed” does not mean missing.':
+    'La liste de la NHTSA pour la version essayée. « Non inscrit » ne veut pas dire absent.',
   'Rated higher among cars shopped against it':
     'Mieux coté parmi les véhicules auxquels on le compare',
   ': {reason}': ' : {reason}',
@@ -816,8 +816,8 @@ const fr: Record<string, string> = {
   '{count} reporting a crash': '{count} signalant une collision',
   '{count} reporting a fire': '{count} signalant un incendie',
   'Owners’ reports to': 'Signalements des propriétaires à',
-  '(U.S.), not confirmed defects, and not adjusted for how many were sold':
-    '(É.-U.), défauts non confirmés, et non ajustés selon le nombre vendu',
+  '(U.S.): not confirmed defects, not adjusted for sales':
+    '(É.-U.) : défauts non confirmés, non ajustés selon les ventes',
   '; as of {date}': ' ; au {date}',
   '{count} injury': '{count} blessure',
   '{count} injuries': '{count} blessures',
@@ -827,8 +827,6 @@ const fr: Record<string, string> = {
     'Par rapport à sa catégorie : {car}, valeur typique {typical}',
   'Year {position} of {of} by owner complaints, most first':
     'Année {position} sur {of} pour les plaintes des propriétaires, la pire d’abord',
-  'Show {count} more bulletin': 'Afficher {count} autre bulletin',
-  'Show {count} more bulletins': 'Afficher {count} autres bulletins',
   'Similar cars': 'Voitures semblables',
   'Repair instructions the maker sent its dealers. Not a recall: free only under warranty or a maker’s program.':
     'Les instructions de réparation du constructeur à ses concessionnaires. Pas un rappel : gratuit seulement sous garantie ou dans un programme du constructeur.',
@@ -847,8 +845,8 @@ const fr: Record<string, string> = {
   'bulletin {number}': 'bulletin {number}',
   'NHTSA item {id}': 'Élément {id} de la NHTSA',
   'Bulletins also mention: {parts}.': 'Des bulletins mentionnent aussi : {parts}.',
-  'A defect the maker won’t fix? The Canadian Motor Vehicle Arbitration Plan (CAMVAP) settles it for free, for a car in its current model year or the four before, with under 160,000 km.':
-    'Un défaut que le constructeur refuse de réparer ? Le Programme d’arbitrage pour les véhicules automobiles du Canada (PAVAC) le règle gratuitement, pour un véhicule de l’année-modèle en cours ou des quatre précédentes, ayant moins de 160 000 km.',
+  'A defect the maker won’t fix? CAMVAP, Canada’s free arbitration plan, settles it for this model year or the four before, under 160,000 km.':
+    'Un défaut que le constructeur refuse de réparer ? Le PAVAC, l’arbitrage gratuit du Canada, le règle pour l’année-modèle en cours ou les quatre précédentes, sous 160 000 km.',
   'Check if it qualifies': 'Vérifier s’il est admissible',
   'In the U.S., the maker extended a warranty or offers a free repair on the {parts}: ask a Canadian dealer whether it applies here, and whether this car has had the work.':
     'Aux États-Unis, le constructeur a prolongé une garantie ou offre une réparation gratuite pour : {parts}. Demandez à un concessionnaire canadien si cela s’applique ici, et si ce véhicule a déjà reçu la réparation.',
