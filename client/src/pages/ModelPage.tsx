@@ -382,7 +382,7 @@ export default function ModelPage() {
         </div>
       </div>
 
-      <PageBody className="reveal-sections">
+      <PageBody>
         {/* Which year to buy, first: the question the page answers. Full width,
             above the years' chart it is read from. */}
         <YearVerdict overview={overview} className="mb-8" />

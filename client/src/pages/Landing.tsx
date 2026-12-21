@@ -127,21 +127,21 @@ export default function Landing() {
             <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_25rem] lg:gap-12 xl:gap-16 lg:items-start">
               <div className="min-w-0">
                 <div className="max-w-3xl min-w-0">
-                  <p className="flex items-center gap-3 text-sm font-medium text-zinc-300 mb-5 animate-hero-rise">
+                  <p className="flex items-center gap-3 text-sm font-medium text-zinc-300 mb-5">
                     <span aria-hidden className="h-px w-10 bg-accent" />
                     {t('Public records, in plain words')}
                   </p>
                   {/* The promise, not the brand: the header already says CarInfo. */}
-                  <h1 className="display-text text-balance text-[2.6rem] sm:text-6xl lg:text-[3.4rem] xl:text-[4.6rem] pb-2 mb-5 animate-hero-rise [animation-delay:30ms]">
+                  <h1 className="display-text text-balance text-[2.6rem] sm:text-6xl lg:text-[3.4rem] xl:text-[4.6rem] pb-2 mb-5">
                     {t('Compare cars with facts you can check')}
                   </h1>
-                  <p className="text-base md:text-lg text-zinc-300 leading-relaxed mb-7 md:mb-9 max-w-2xl animate-hero-rise [animation-delay:60ms]">
+                  <p className="text-base md:text-lg text-zinc-300 leading-relaxed mb-7 md:mb-9 max-w-2xl">
                     {t(
                       'Any car or truck since 1995: what it costs to run where you live, how it did in crash tests, what owners complain about and its recalls in Canada. Every figure says where it came from.',
                     )}
                   </p>
 
-                  <div className="animate-hero-rise [animation-delay:80ms] max-w-2xl">
+                  <div className="max-w-2xl">
                     <SearchBar
                       value={heroQuery}
                       onChange={setHeroQuery}
@@ -162,10 +162,7 @@ export default function Landing() {
                 </div>
 
                 {/* Cars by shape and power, a tap from the box. */}
-                <nav
-                  aria-label={t('Browse cars')}
-                  className="mt-8 md:mt-10 animate-hero-rise [animation-delay:100ms]"
-                >
+                <nav aria-label={t('Browse cars')} className="mt-8 md:mt-10">
                   <h2 className="eyebrow mb-3">{t('Or browse cars')}</h2>
                   <ul className="flex flex-wrap gap-2">
                     {CAR_SHORTCUTS.map((shortcut) => (
@@ -186,17 +183,12 @@ export default function Landing() {
                   </ul>
                 </nav>
               </div>
-              {bestSellers && (
-                <FeaturedCluster
-                  list={bestSellers}
-                  className="hidden lg:block animate-hero-rise [animation-delay:140ms]"
-                />
-              )}
+              {bestSellers && <FeaturedCluster list={bestSellers} className="hidden lg:block" />}
             </div>
 
             {/* The other ways in, side by side and alike: they were two buttons
                 and a card, each its own shape. */}
-            <ul className="mt-10 md:mt-12 grid grid-cols-1 md:grid-cols-3 gap-2 animate-hero-rise [animation-delay:120ms]">
+            <ul className="mt-10 md:mt-12 grid grid-cols-1 md:grid-cols-3 gap-2">
               {WAYS_IN.map((way) => (
                 <li key={way.to} className="min-w-0">
                   <Link to={way.to} className="choice-tile h-full">
@@ -250,14 +242,14 @@ export default function Landing() {
         </div>
 
         {/* Rules between sections run edge to edge, as on every other page. */}
-        <div className="border-t border-zinc-900 reveal">
+        <div className="border-t border-zinc-900">
           <div className="page-wrap section-y">
             <BestSellers />
           </div>
         </div>
 
         {/* What changed lately: the newest recalls, so the front page is never the same for long. */}
-        <div className="border-t border-zinc-900 reveal">
+        <div className="border-t border-zinc-900">
           <div className="page-wrap section-y">
             <LatestRecalls />
           </div>

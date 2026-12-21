@@ -8,7 +8,6 @@ import { volumeVsClass } from '../utils/size';
 import { splitRecalls } from '@carinfo/shared/recall-scope';
 import RatingStars from './RatingStars';
 import Gauge, { SegmentMeter, type GaugeTone } from './Gauge';
-import CountUp from './CountUp';
 import { fmtNumber } from '../i18n/format';
 import { t, tp } from '../i18n';
 
@@ -341,7 +340,7 @@ export default function CarScorecard({
                         : 'text-[1.9rem] sm:text-[2.4rem] text-white'
                     }`}
                   >
-                    <CountUp value={cell.value} />
+                    {cell.value}
                   </span>
                   {cell.unit && <span className="text-sm text-zinc-400">{cell.unit}</span>}
                   {cell.stars != null && (

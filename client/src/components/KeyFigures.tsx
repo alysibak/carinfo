@@ -26,7 +26,7 @@ function AgainstClass({ scale, tone }: { scale: NonNullable<KeyFigure['scale']>;
   return (
     <div className="relative h-1.5 mt-3 bg-white/[0.07]" aria-hidden>
       <div
-        className={`absolute inset-y-0 left-0 origin-left animate-grow-x motion-reduce:animate-none ${BAR_TONE[tone]}`}
+        className={`absolute inset-y-0 left-0 ${BAR_TONE[tone]}`}
         style={{ width: `${(scale.car / top) * 100}%` }}
       />
       {/* The typical car's mark, standing proud of the bar. */}

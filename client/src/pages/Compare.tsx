@@ -1086,7 +1086,7 @@ export default function Compare() {
                                         className="block h-1 mt-2 bg-zinc-900 sm:max-w-40 sm:mx-auto"
                                       >
                                         <span
-                                          className={`block h-full origin-left animate-grow-x motion-reduce:animate-none ${
+                                          className={`block h-full ${
                                             isBest ? 'bg-accent' : 'bg-zinc-500'
                                           }`}
                                           style={{

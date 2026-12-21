@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import type { BestSellers as BestSellerList } from '../types/car.types';
 import { carPhotoSources } from '../utils/carImages';
 import Gauge, { type GaugeTone } from './Gauge';
-import CountUp from './CountUp';
 import RatingStars from './RatingStars';
 import BodyTypeIllustration from './BodyTypeIllustration';
 import { t } from '../i18n';
@@ -107,7 +106,7 @@ export default function FeaturedCluster({
             <span className="block text-xs text-zinc-400">{t('Fuel use')}</span>
             <span className="mt-1 flex items-baseline gap-1.5">
               <span className="text-[2rem] font-semibold leading-none tabular-nums tracking-[-0.03em] text-white">
-                <CountUp value={fuel.toFixed(1)} />
+                {fuel.toFixed(1)}
               </span>
               <span className="text-sm text-zinc-400">L/100 km</span>
             </span>
@@ -155,7 +154,7 @@ export default function FeaturedCluster({
           <span className="flex items-baseline justify-between gap-3">
             <span className="text-xs text-zinc-400">{t('Owner complaints')}</span>
             <span className="text-2xl font-semibold leading-none tabular-nums text-white">
-              {newest.complaints != null ? <CountUp value={newest.complaints} /> : '—'}
+              {newest.complaints != null ? fmtNumber(newest.complaints) : '—'}
             </span>
           </span>
         </span>

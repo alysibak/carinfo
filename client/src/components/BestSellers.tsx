@@ -5,8 +5,8 @@ import type { BestSellers as BestSellerList } from '../types/car.types';
 import { rangeKm } from '../utils/efficiency';
 import { carPhotoSources } from '../utils/carImages';
 import BodyTypeIllustration from './BodyTypeIllustration';
-import CountUp from './CountUp';
 import { t } from '../i18n';
+import { fmtNumber } from '../i18n/format';
 
 type BestSeller = BestSellerList['models'][number];
 
@@ -24,7 +24,7 @@ function newestFacts(newest: BestSeller['newest']): string[] {
 }
 
 /** One place on the board: rank, the car, its sales as a bar against the leader's. */
-function Row({ model, leader, index }: { model: BestSeller; leader: number; index: number }) {
+function Row({ model, leader }: { model: BestSeller; leader: number }) {
   // The small copy first, then none (a network that blocks Wikimedia): the car's shape instead.
   const sources = carPhotoSources(model.photo).slice().reverse();
   const [attempt, setAttempt] = useState(0);
@@ -65,15 +65,15 @@ function Row({ model, leader, index }: { model: BestSeller; leader: number; inde
               {model.sales}
             </span>
             <span className="shrink-0 text-sm tabular-nums text-zinc-200">
-              <CountUp value={model.sold} />
+              {fmtNumber(model.sold)}
               <span className="text-zinc-500"> {t('sold')}</span>
             </span>
           </span>
-          {/* Its sales against the leader's: a bar that fills as it comes into view. */}
+          {/* Its sales against the leader's. */}
           <span aria-hidden className="mt-2 block h-1.5 bg-zinc-900 overflow-hidden">
             <span
-              className="block h-full bg-accent origin-left meter-fill-animated motion-reduce:animate-none"
-              style={{ width: `${Math.max(2, share * 100)}%`, animationDelay: `${index * 70}ms` }}
+              className="block h-full bg-accent"
+              style={{ width: `${Math.max(2, share * 100)}%` }}
             />
           </span>
           {/* Seen, not read out: the link is named by its rank, name, sales and
@@ -148,9 +148,7 @@ export default function BestSellers({
       {/* One column on a phone; two of five on a wide screen, first to fifth on the left. */}
       <ol className="grid grid-cols-1 @3xl:grid-cols-2 @3xl:grid-flow-col @3xl:grid-rows-5 gap-x-10 border-t border-zinc-800">
         {data
-          ? data.models.map((model, index) => (
-              <Row key={model.path} model={model} leader={leader} index={index} />
-            ))
+          ? data.models.map((model) => <Row key={model.path} model={model} leader={leader} />)
           : Array.from({ length: 10 }, (_, i) => (
               <li
                 key={i}

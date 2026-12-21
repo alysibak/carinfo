@@ -591,7 +591,7 @@ export default function CarDetail() {
   );
 
   return (
-    <div className="bg-black text-white reveal-sections">
+    <div className="bg-black text-white">
       <StatusToast message={toast} />
 
       {isHydrogen && (

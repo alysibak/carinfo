@@ -1,5 +1,3 @@
-import { useEffect, useState } from 'react';
-
 export type GaugeTone = 'good' | 'bad' | 'even' | 'neutral';
 
 const TONE_STROKE: Record<GaugeTone, string> = {
@@ -35,14 +33,7 @@ export default function Gauge({
 }) {
   const ratio = typical > 0 ? car / typical : 1;
   const share = Math.min(1, Math.max(0, ratio - 0.5));
-  // Drawn at rest first, then moved, so the sweep is a transition.
-  const [armed, setArmed] = useState(false);
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => setArmed(true));
-    return () => cancelAnimationFrame(frame);
-  }, []);
-  const shown = armed ? share : 0;
-  const angle = -90 + shown * 180;
+  const angle = -90 + share * 180;
 
   return (
     <svg viewBox="0 0 100 56" role="img" aria-label={label} className={className}>
@@ -76,14 +67,11 @@ export default function Gauge({
         fill="none"
         stroke="currentColor"
         strokeWidth="5"
-        strokeDasharray={`${shown * ARC} ${ARC}`}
-        className={`${TONE_STROKE[tone]} transition-[stroke-dasharray] duration-[1100ms] ease-out motion-reduce:transition-none`}
+        strokeDasharray={`${share * ARC} ${ARC}`}
+        className={TONE_STROKE[tone]}
       />
       {/* The needle and its hub. */}
-      <g
-        style={{ transform: `rotate(${angle}deg)`, transformOrigin: '50px 50px' }}
-        className="transition-transform duration-[1100ms] ease-[cubic-bezier(0.22,1.2,0.36,1)] motion-reduce:transition-none"
-      >
+      <g style={{ transform: `rotate(${angle}deg)`, transformOrigin: '50px 50px' }}>
         <line
           x1="50"
           y1="50"

@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import Gauge, { SegmentMeter } from './Gauge';
-import CountUp from './CountUp';
 import CompareDials from './CompareDials';
 import { trustDashboard } from '../test/fixtures';
 import type { CarSpecs } from '../types/car.types';
@@ -21,37 +20,6 @@ describe('Gauge', () => {
     expect(segments).toHaveLength(10);
     expect(segments.filter((s) => s.className.includes('bg-amber-300'))).toHaveLength(1);
     expect(segments[1].className).toContain('bg-amber-300');
-  });
-});
-
-describe('CountUp', () => {
-  // jsdom has no IntersectionObserver: the figure is shown whole, as to
-  // anyone who asked for less motion.
-  it('shows a figure whole where it cannot count', () => {
-    render(
-      <p>
-        <CountUp value="$1,881" />
-      </p>,
-    );
-    expect(screen.getByText('$1,881')).toBeInTheDocument();
-  });
-
-  it('leaves a figure it can’t read as it is', () => {
-    render(
-      <p>
-        <CountUp value="1.5L I4" />
-      </p>,
-    );
-    expect(screen.getByText('1.5L I4')).toBeInTheDocument();
-  });
-
-  it('writes a number with its thousands', () => {
-    render(
-      <p>
-        <CountUp value={138470} />
-      </p>,
-    );
-    expect(screen.getByText('138,470')).toBeInTheDocument();
   });
 });
 

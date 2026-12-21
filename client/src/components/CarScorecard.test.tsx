@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import CarScorecard from './CarScorecard';
 import { sparseDashboard } from '../test/fixtures';
 import type { CarDashboard } from '../types/car.types';
@@ -52,5 +52,41 @@ describe('CarScorecard owner complaints', () => {
   it('ranks by count alone where the model has no verdict', () => {
     renderCard(withComplaints({ complaintRank: { position: 1, of: 10 } }));
     expect(screen.getByText('Its model’s worst year')).toBeVisible();
+  });
+});
+
+describe('CarScorecard figures', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  // The figures counted up from nothing over a second as they came into view:
+  // "0" owner complaints until the count caught up. They are there at once.
+  it('shows each figure whole from the first paint, motion allowed and in view', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(private callback: IntersectionObserverCallback) {}
+        observe(target: Element) {
+          this.callback(
+            [{ isIntersecting: true, target } as IntersectionObserverEntry],
+            this as unknown as IntersectionObserver,
+          );
+        }
+        disconnect() {}
+        unobserve() {}
+      },
+    );
+    renderCard(withComplaints({}));
+    // What is drawn, not what a screen reader hears.
+    const drawn = screen.getByRole('link', { name: /Owner complaints/ }).cloneNode(true) as Element;
+    drawn.querySelectorAll('.sr-only').forEach((hidden) => hidden.remove());
+    expect(drawn.textContent).toContain('1,795');
   });
 });
