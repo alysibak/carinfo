@@ -1,4 +1,8 @@
-const NHTSA_BASE_URL = 'https://vpic.nhtsa.dot.gov/api/vehicles';
+/**
+ * NHTSA's vPIC API. VPIC_URL points the decode somewhere else: the end-to-end
+ * tests' stand-in (e2e/stubs/vpic.mjs), so they don't depend on NHTSA's servers.
+ */
+const NHTSA_BASE_URL = process.env.VPIC_URL || 'https://vpic.nhtsa.dot.gov/api/vehicles';
 
 export interface VinEngine {
   /** Horsepower as published by NHTSA, or converted from NHTSA's kW figure. */

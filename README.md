@@ -1140,6 +1140,7 @@ allow alongside `headers`):
 | `VITE_API_BASE_URL` / `VITE_API_TIMEOUT_MS`                       | `/api` / `60000`                                                      | Client API origin and request timeout                                                                                          |
 | `SLOW_REQUEST_MS`                                                 | `1000`                                                                | Log requests slower than this                                                                                                  |
 | `DISABLE_RATE_LIMIT`                                              | `false`                                                               | Tests and load tests only                                                                                                      |
+| `VPIC_URL`                                                        | NHTSA's vPIC API                                                      | The end-to-end tests' stand-in for NHTSA's VIN decoder (`e2e/stubs/vpic.mjs`)                                                  |
 | `PORT`                                                            | `5000`                                                                | `npm start` port                                                                                                               |
 
 The public catalog needs none of these.

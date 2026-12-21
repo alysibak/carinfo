@@ -144,7 +144,7 @@ export default tseslint.config(
 
   // ─── Tests ──────────────────────────────────────────────────────────────────
   {
-    files: ['**/*.test.{ts,tsx}', 'e2e/**/*.ts', '**/test/**/*.ts'],
+    files: ['**/*.test.{ts,tsx}', 'e2e/**/*.{ts,mjs}', '**/test/**/*.ts'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',

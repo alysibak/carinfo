@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 
 /**
  * Text-path VIN decode (no camera): sample VIN → NHTSA decode → built-as
- * heading, then the car here it is → that car's own page.
+ * heading, then the car here it is → that car's own page. The server asks a
+ * stand-in for NHTSA here (e2e/stubs/vpic.mjs), not NHTSA itself.
  */
 test.describe('VIN decode', () => {
   test('decodes the sample VIN from the form and opens its car’s page', async ({ page }) => {

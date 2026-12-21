@@ -31,10 +31,20 @@ export default defineConfig({
   ],
   webServer: [
     {
+      // A stand-in for NHTSA's VIN decoder, so the VIN test doesn't depend on
+      // NHTSA's servers being up. See the file.
+      command: 'node e2e/stubs/vpic.mjs',
+      url: 'http://localhost:5055/health',
+      reuseExistingServer: !process.env.CI,
+    },
+    {
       command: 'npm run start --workspace=server',
-      // One browser loads dozens of pages a minute here (the accessibility
-      // sweep alone is 22), which the per-IP limits for real clients would 429.
-      env: { DISABLE_RATE_LIMIT: 'true' },
+      env: {
+        // One browser loads dozens of pages a minute here (the accessibility
+        // sweep alone is 22), which the per-IP limits for real clients would 429.
+        DISABLE_RATE_LIMIT: 'true',
+        VPIC_URL: 'http://localhost:5055/api/vehicles',
+      },
       url: 'http://localhost:5000/api/health',
       reuseExistingServer: !process.env.CI,
       timeout: 180_000,
