@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { ModelYearChoice } from '../types/car.types';
 import { generationParts } from '../utils/modelYearFacts';
 import { t, tp } from '../i18n';
+import { lastItem } from '@carinfo/shared/last';
 
 const span = (from: number, to: number) => (from === to ? `${from}` : `${from}â€“${to}`);
 
@@ -10,7 +11,7 @@ const span = (from: number, to: number) => (from === to ? `${from}` : `${from}â€
 function generationsOf(years: ModelYearChoice[]) {
   const groups: Array<{ label?: string; rows: ModelYearChoice[] }> = [];
   for (const row of years) {
-    const group = groups.at(-1);
+    const group = lastItem(groups);
     if (group && group.label === row.generation) group.rows.push(row);
     else groups.push({ label: row.generation, rows: [row] });
   }

@@ -1,4 +1,5 @@
 import type { FuelType } from '../types/car.types.js';
+import { lastItem } from './last.js';
 
 /**
  * Which powertrains a recall is for, from the scope Transport Canada's notice
@@ -91,7 +92,7 @@ export function powertrainNames(powertrains: RecallPowertrain[]): string {
   const names = powertrains.map((p) => NAMES[p]);
   return names.length <= 1
     ? (names[0] ?? '')
-    : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+    : `${names.slice(0, -1).join(', ')} and ${lastItem(names)}`;
 }
 
 /**

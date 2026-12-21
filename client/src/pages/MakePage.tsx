@@ -11,6 +11,7 @@ import { bodyStyleLabel } from '../utils/bodyStyleLabel';
 import { FUEL_TYPES } from '../config/browseTaxonomy';
 import { usePageMeta, useNoIndex } from '../utils/pageMeta';
 import { intlLocale, msg, t, tp } from '../i18n';
+import { lastItem } from '@carinfo/shared/last';
 
 /** What a shopper narrows a make's models by: its shape, or a battery. */
 const GROUPS: Array<{ id: string; label: string; bodies?: BodyStyle[]; electrified?: true }> = [
@@ -70,7 +71,7 @@ function ModelCard({ make, model }: { make: string; model: MakeModel }) {
         <span className="relative block aspect-[16/10] bg-zinc-900 overflow-hidden">
           {photo.length > 0 && !photoFailed ? (
             <img
-              src={photo.at(-1)}
+              src={lastItem(photo)}
               alt=""
               loading="lazy"
               decoding="async"

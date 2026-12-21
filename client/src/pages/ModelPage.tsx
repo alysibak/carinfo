@@ -31,6 +31,7 @@ import { rich } from '../i18n/rich';
 import YearVerdict from '../components/YearVerdict';
 import ModelInvestigations from '../components/ModelInvestigations';
 import ModelProblems from '../components/ModelProblems';
+import { lastItem } from '@carinfo/shared/last';
 
 type Status = 'loading' | 'ready' | 'missing' | 'error';
 
@@ -54,7 +55,7 @@ function Facts({ facts }: { facts: string[] }) {
 function byGeneration(years: ModelYearSummary[]) {
   const groups: Array<{ label?: string; rows: ModelYearSummary[] }> = [];
   for (const row of years) {
-    const group = groups.at(-1);
+    const group = lastItem(groups);
     if (group && group.label === row.generation) group.rows.push(row);
     else groups.push({ label: row.generation, rows: [row] });
   }

@@ -6,6 +6,7 @@ import { investigationPart, investigationText } from './investigations';
 import { ordinal, theftPlace } from '@carinfo/shared/theft';
 import { t, tp } from '../i18n';
 import { fmtNumber } from '../i18n/format';
+import { lastItem } from '@carinfo/shared/last';
 
 /**
  * A part's name in a sentence of several: "the electrical system,
@@ -54,7 +55,7 @@ function list(words: string[]): string {
   if (words.length <= 1) return words[0] ?? '';
   return t('{head} and {tail}', {
     head: words.slice(0, -1).join(', '),
-    tail: words.at(-1)!,
+    tail: lastItem(words)!,
   });
 }
 

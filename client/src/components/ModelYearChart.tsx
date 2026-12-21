@@ -5,6 +5,7 @@ import { generationParts } from '../utils/modelYearFacts';
 import { complaintPart } from '../utils/recalls';
 import { gridStep, labelStep } from '../utils/chartScale';
 import { t, tp } from '../i18n';
+import { lastItem } from '@carinfo/shared/last';
 
 function yearSentence(row: ModelYearSummary): string {
   const complaints =
@@ -77,7 +78,7 @@ export default function ModelYearChart({
   const [active, setActive] = useState<number | null>(null);
   const buttons = useRef(new Map<number, HTMLButtonElement>());
   const onFile = slots.filter((year) => byYear.has(year));
-  const focusable = active ?? worst ?? onFile.at(-1);
+  const focusable = active ?? worst ?? lastItem(onFile);
 
   const move = (event: KeyboardEvent<HTMLButtonElement>, year: number) => {
     const index = onFile.indexOf(year);
@@ -89,7 +90,7 @@ export default function ModelYearChart({
           : event.key === 'Home'
             ? onFile[0]
             : event.key === 'End'
-              ? onFile.at(-1)
+              ? lastItem(onFile)
               : undefined;
     if (to == null) return;
     event.preventDefault();

@@ -35,7 +35,7 @@ describe('Find', () => {
       'true',
     );
     expect(await screen.findByText('412 models fit')).toBeVisible();
-    expect(vi.mocked(api.searchCars).mock.calls.at(-1)![0]).toMatchObject({
+    expect(vi.mocked(api.searchCars).mock.lastCall![0]).toMatchObject({
       filters: { threeRow: true },
       collapseByModel: true,
       limit: 1,

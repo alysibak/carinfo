@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { lastItem } from '@carinfo/shared/last';
 
 const terminate = vi.fn(async () => {});
 const createWorker = vi.fn();
@@ -64,7 +65,7 @@ describe('the shared reader', () => {
     expect(stages).toEqual(['idle', 'downloading', 'setting up', 'ready']);
     release();
     await settle();
-    expect(stages.at(-1)).toBe('idle');
+    expect(lastItem(stages)).toBe('idle');
     stop();
   });
 
@@ -74,13 +75,13 @@ describe('the shared reader', () => {
     const stop = watchVinReader((stage) => stages.push(stage));
     const first = holdVinReader();
     await settle();
-    expect(stages.at(-1)).toBe('failed');
+    expect(lastItem(stages)).toBe('failed');
     first();
     await settle();
     startsFine();
     const second = holdVinReader();
     await settle();
-    expect(stages.at(-1)).toBe('ready');
+    expect(lastItem(stages)).toBe('ready');
     second();
     await settle();
     stop();

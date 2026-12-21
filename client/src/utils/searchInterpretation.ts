@@ -3,6 +3,7 @@ import type { SearchInterpretation } from '../types/car.types';
 import { locale, t } from '../i18n';
 import { fmtMoney, fmtNumber } from '../i18n/format';
 import { countryName } from './countries';
+import { lastItem } from '@carinfo/shared/last';
 
 const LITRES_AT_1_MPG = 235.215;
 
@@ -10,7 +11,7 @@ function joinAnd(parts: string[]): string {
   if (parts.length <= 1) return parts[0] ?? '';
   return t('{list} and {last}', {
     list: parts.slice(0, -1).join(', '),
-    last: parts.at(-1)!,
+    last: lastItem(parts)!,
   });
 }
 

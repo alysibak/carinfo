@@ -17,6 +17,7 @@ import { SpecLabel } from './SpecExplain';
 import { Chevron, foldSummaryClass } from './ui';
 import { msg, t } from '../i18n';
 import { fmtNumber } from '../i18n/format';
+import { lastItem } from '@carinfo/shared/last';
 
 const CM_PER_FOOT = 30.48;
 
@@ -60,7 +61,7 @@ function listWords(words: readonly string[]): string {
   if (words.length <= 1) return words[0] ?? '';
   return t('{list} and {last}', {
     list: words.slice(0, -1).join(', '),
-    last: words.at(-1)!,
+    last: lastItem(words)!,
   });
 }
 

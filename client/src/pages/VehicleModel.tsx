@@ -18,6 +18,7 @@ import { usePageMeta, useNoIndex } from '../utils/pageMeta';
 import { recallNumbers, useWatchedVehiclesStore, watchKey } from '../stores/watchedVehiclesStore';
 import { fmtNumber } from '../i18n/format';
 import { t, tp } from '../i18n';
+import { lastItem } from '@carinfo/shared/last';
 
 const CANADA_RECALLS = 'https://recalls-rappels.canada.ca/en';
 const NHTSA_LOOKUP = 'https://www.nhtsa.gov/recalls';
@@ -31,7 +32,7 @@ const linkClass =
 function yearRuns(years: number[]): string {
   const runs: Array<[number, number]> = [];
   for (const year of years) {
-    const run = runs.at(-1);
+    const run = lastItem(runs);
     if (run && year === run[1] + 1) run[1] = year;
     else runs.push([year, year]);
   }

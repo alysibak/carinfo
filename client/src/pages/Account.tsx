@@ -18,6 +18,7 @@ import { FREE_GARAGE_LIMIT, useGarageStore } from '../stores/garageStore';
 import { useNoIndex, usePageMeta } from '../utils/pageMeta';
 import { t } from '../i18n';
 import { rich } from '../i18n/rich';
+import { lastItem } from '@carinfo/shared/last';
 
 export default function AccountPage() {
   usePageMeta(t('Account'), t('Your CarInfo account, garage and plan.'));
@@ -355,7 +356,7 @@ function useSignInMethods(): { hasPassword: boolean | undefined; linked: string[
 function orList(names: string[]): string {
   return names.length < 2
     ? (names[0] ?? '')
-    : t('{list} or {last}', { list: names.slice(0, -1).join(', '), last: names.at(-1)! });
+    : t('{list} or {last}', { list: names.slice(0, -1).join(', '), last: lastItem(names)! });
 }
 
 /** Tells password managers which account a password form is for. */
