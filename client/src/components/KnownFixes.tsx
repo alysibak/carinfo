@@ -106,7 +106,7 @@ export default function KnownFixes({ dashboard }: { dashboard: CarDashboard }) {
         <CountHeading title={t('Known fixes')} count={bulletins.total} />
         <p className="text-[13px] text-zinc-400 mt-1 mb-4 max-w-3xl">
           {t(
-            'Service bulletins: the maker’s repair instructions to dealers, for problems it knows about. A bulletin is not a recall: the repair is free only under warranty, or in a program the maker runs.',
+            'Repair instructions the maker sent its dealers. Not a recall: free only under warranty or a maker’s program.',
           )}
         </p>
 
@@ -123,7 +123,7 @@ export default function KnownFixes({ dashboard }: { dashboard: CarDashboard }) {
               </ol>
               <p className="text-xs text-zinc-400 mt-2 leading-relaxed">
                 {t(
-                  'These are the maker’s U.S. programs. Ask a Canadian dealer whether the same applies here, and whether this car has had the work.',
+                  'U.S. programs: ask a Canadian dealer if they apply here, and if this car had the work.',
                 )}
               </p>
             </div>
@@ -185,13 +185,11 @@ export default function KnownFixes({ dashboard }: { dashboard: CarDashboard }) {
         )}
 
         <p className="text-xs text-zinc-500 mt-5 leading-relaxed">
-          {t('The makers’ communications on file with')}{' '}
+          {t('Source:')}{' '}
           <a href={NHTSA_LOOKUP} target="_blank" rel="noreferrer" className={linkClass}>
             NHTSA
           </a>{' '}
-          {t(
-            '(U.S.), a short summary each, matched to the parts by their words. Look one up there by its item number',
-          )}
+          {t('(U.S.), matched to parts by their words. Look one up by its item number')}
           {dashboard.recordDates?.bulletins
             ? t('; as of {date}.', { date: recallDate(dashboard.recordDates.bulletins) })
             : '.'}

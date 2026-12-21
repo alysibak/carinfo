@@ -2,6 +2,20 @@ import type { BulletinSummary, ServiceBulletin } from '../types/car.types';
 import { bulletinPartFamily, bulletinSplit, bulletinText } from '@carinfo/shared/bulletins';
 
 /**
+ * A line to scan, in characters: about a line on a computer, two on a phone.
+ * Titles ran to 30 words, a paragraph each down the list.
+ */
+const LINE = 72;
+
+/** The text cut at a word before `LINE`, with an ellipsis. */
+function clipLine(text: string): string {
+  if (text.length <= LINE) return text;
+  const cut = text.slice(0, LINE);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > LINE / 2 ? cut.slice(0, space) : cut).replace(/[\s,;:.–-]+$/, '')}…`;
+}
+
+/**
  * A bulletin as read on the page: its title (or first sentence) as the line
  * to scan, the rest a tap away. NHTSA's capitals are put in sentence case,
  * with the car's own names (make, model) spelled as the site spells them.
@@ -11,8 +25,14 @@ export function bulletinReading(
   names: string[] = [],
 ): { headline: string; rest: string } {
   // Split before the spacing is tidied: a wide gap marks where a title ends.
-  const { headline, rest } = bulletinSplit(bulletin.summary);
-  return { headline: bulletinText(headline, names), rest: bulletinText(rest, names) };
+  const split = bulletinSplit(bulletin.summary);
+  const headline = bulletinText(split.headline, names);
+  const rest = bulletinText(split.rest, names);
+  if (headline.length <= LINE) return { headline, rest };
+  // Too long to scan: a line of it, the whole a tap away. A title already
+  // cut from the text ("Some 2018–2021 model year…") has the whole in the rest.
+  const whole = headline.endsWith('…') ? rest : [headline, rest].filter(Boolean).join(' ');
+  return { headline: clipLine(whole), rest: whole };
 }
 
 export interface BulletinGroups {

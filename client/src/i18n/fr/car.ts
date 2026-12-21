@@ -830,11 +830,11 @@ const fr: Record<string, string> = {
   'Show {count} more bulletin': 'Afficher {count} autre bulletin',
   'Show {count} more bulletins': 'Afficher {count} autres bulletins',
   'Similar cars': 'Voitures semblables',
-  'Service bulletins: the maker’s repair instructions to dealers, for problems it knows about. A bulletin is not a recall: the repair is free only under warranty, or in a program the maker runs.':
-    'Bulletins de service : les instructions de réparation du constructeur aux concessionnaires, pour des problèmes qu’il connaît. Un bulletin n’est pas un rappel : la réparation n’est gratuite que sous garantie, ou dans un programme du constructeur.',
+  'Repair instructions the maker sent its dealers. Not a recall: free only under warranty or a maker’s program.':
+    'Les instructions de réparation du constructeur à ses concessionnaires. Pas un rappel : gratuit seulement sous garantie ou dans un programme du constructeur.',
   'Warranty extensions and free repairs': 'Garanties prolongées et réparations gratuites',
-  'These are the maker’s U.S. programs. Ask a Canadian dealer whether the same applies here, and whether this car has had the work.':
-    'Ce sont des programmes américains du constructeur. Demandez à un concessionnaire canadien si la même chose s’applique ici, et si ce véhicule a déjà reçu la réparation.',
+  'U.S. programs: ask a Canadian dealer if they apply here, and if this car had the work.':
+    'Programmes américains : demandez à un concessionnaire canadien s’ils s’appliquent ici, et si ce véhicule a reçu la réparation.',
   'On the parts owners complain about most':
     'Sur les pièces dont les propriétaires se plaignent le plus',
   'On the parts with the most bulletins': 'Sur les pièces qui ont le plus de bulletins',
@@ -867,10 +867,9 @@ const fr: Record<string, string> = {
     'Pour : {parts}, aux États-Unis. Demandez à un concessionnaire si cela s’applique au Canada.',
   'In the U.S. Ask a dealer if it applies in Canada.':
     'Aux États-Unis. Demandez à un concessionnaire si cela s’applique au Canada.',
-  'The makers’ communications on file with':
-    'Les communications des constructeurs déposées auprès de la',
-  '(U.S.), a short summary each, matched to the parts by their words. Look one up there by its item number':
-    '(É.-U.), un court résumé chacune, reliées aux pièces par leurs mots. Retrouvez-en une sur son site par son numéro',
+  'Source:': 'Source :',
+  '(U.S.), matched to parts by their words. Look one up by its item number':
+    '(É.-U.), reliés aux pièces par leurs mots. Retrouvez-en un par son numéro',
   '{count} death': '{count} décès',
   '{count} deaths': '{count} décès',
   'Fuel / energy per km: {value}': 'Carburant / énergie au km : {value}',

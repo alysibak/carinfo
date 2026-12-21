@@ -53,7 +53,7 @@ describe('KnownFixes', () => {
     render(<KnownFixes dashboard={dashboard(2019)} />);
     const heading = screen.getByRole('heading', { name: 'Known fixes' });
     expect(heading.parentElement).toHaveTextContent('41');
-    expect(screen.getByText(/A bulletin is not a recall/)).toBeVisible();
+    expect(screen.getByText(/Not a recall/)).toBeVisible();
     const programs = screen.getByRole('heading', {
       name: 'Warranty extensions and free repairs',
     }).parentElement!;
@@ -64,7 +64,7 @@ describe('KnownFixes', () => {
     expect(row).toHaveTextContent(
       'Transmission and drivetrain · Jun 1, 2021 · bulletin 19-120 · NHTSA item 10190001',
     );
-    expect(within(programs).getByText(/the maker’s U.S. programs/)).toBeVisible();
+    expect(within(programs).getByText(/U\.S\. programs/)).toBeVisible();
   });
 
   it('flags a free repair whose first line does not say so', () => {
@@ -148,6 +148,21 @@ describe('bulletin helpers', () => {
       headline: 'Radio display goes blank.',
       rest: 'Update the software.',
     });
+  });
+
+  // NHTSA's summaries often have no title: the first 150 characters stood in
+  // for one, 25 to 30 words a row.
+  it('cuts a long title to a line, with the whole a tap away', () => {
+    const summary =
+      'SOME 2018–2021 MODEL YEAR VEHICLES EQUIPPED WITH AN A25A-FKS ENGINE MAY EXHIBIT A WHINE NOISE FROM THE WATER PUMP AT IDLE. FOLLOW THE REPAIR PROCEDURE.';
+    const { headline, rest } = bulletinReading({ summary });
+    expect(headline).toBe(
+      'Some 2018–2021 model year vehicles equipped with an A25A-FKS engine may…',
+    );
+    expect(headline.length).toBeLessThanOrEqual(73);
+    expect(rest).toBe(
+      'Some 2018–2021 model year vehicles equipped with an A25A-FKS engine may exhibit a whine noise from the water pump at idle. Follow the repair procedure.',
+    );
   });
 
   it('falls back to the parts with most bulletins when complaints name none of them', () => {
