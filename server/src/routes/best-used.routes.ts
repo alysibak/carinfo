@@ -19,15 +19,19 @@ router.get('/', cacheData, (_req: Request, res: Response, next: NextFunction) =>
   }
 });
 
-router.get('/:slug', cacheData, (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const wanted = parseBestUsedSlug(req.params.slug);
-    const list = wanted && bestUsed(wanted.body, wanted.budget);
-    if (!list) throw new HttpError(404, 'No such list');
-    res.json({ success: true, data: list });
-  } catch (error) {
-    next(error);
-  }
-});
+router.get(
+  '/:slug',
+  cacheData,
+  (req: Request<{ slug: string }>, res: Response, next: NextFunction) => {
+    try {
+      const wanted = parseBestUsedSlug(req.params.slug);
+      const list = wanted && bestUsed(wanted.body, wanted.budget);
+      if (!list) throw new HttpError(404, 'No such list');
+      res.json({ success: true, data: list });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 export default router;

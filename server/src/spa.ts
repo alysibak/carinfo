@@ -23,7 +23,7 @@ export function serveSpa(app: Express, clientDistPath: string): void {
     },
   );
   app.use(express.static(clientDistPath));
-  app.get('*', (req, res) => {
+  app.get('/{*splat}', (req, res) => {
     if (FILE_LIKE_PATH.test(req.path)) {
       res.status(404).end();
       return;

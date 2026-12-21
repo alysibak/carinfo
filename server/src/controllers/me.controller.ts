@@ -232,7 +232,7 @@ export async function addMyGarageItem(req: Request, res: Response) {
   }
 }
 
-export async function removeMyGarageItem(req: Request, res: Response) {
+export async function removeMyGarageItem(req: Request<{ carId: string }>, res: Response) {
   try {
     if (storageUnavailable(res)) return;
     const auth = req.authUser!;

@@ -20,15 +20,19 @@ router.get('/', cacheData, (_req: Request, res: Response, next: NextFunction) =>
   }
 });
 
-router.get('/:make/:model', cacheData, (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const { make, model } = req.params;
-    const found = SLUG.test(make) && SLUG.test(model) ? modelYearsToAvoid(make, model) : null;
-    if (!found) throw new HttpError(404, 'No such model');
-    res.json({ success: true, data: found });
-  } catch (error) {
-    next(error);
-  }
-});
+router.get(
+  '/:make/:model',
+  cacheData,
+  (req: Request<{ make: string; model: string }>, res: Response, next: NextFunction) => {
+    try {
+      const { make, model } = req.params;
+      const found = SLUG.test(make) && SLUG.test(model) ? modelYearsToAvoid(make, model) : null;
+      if (!found) throw new HttpError(404, 'No such model');
+      res.json({ success: true, data: found });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 export default router;

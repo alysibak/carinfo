@@ -26,7 +26,7 @@ export function getMakes(_req: Request, res: Response, next: NextFunction) {
 /**
  * Get models by make
  */
-export function getModelsByMake(req: Request, res: Response, next: NextFunction) {
+export function getModelsByMake(req: Request<{ make: string }>, res: Response, next: NextFunction) {
   try {
     const { make } = req.params;
     const models = carService.getModelsByMake(make);
@@ -88,7 +88,7 @@ export function getSearchSuggestions(req: Request, res: Response, next: NextFunc
 /**
  * Debug pipeline dump: raw cars.json, after enrichment, after normalization.
  */
-export function getCarRawDebug(req: Request, res: Response, next: NextFunction) {
+export function getCarRawDebug(req: Request<{ id: string }>, res: Response, next: NextFunction) {
   try {
     const { id } = req.params;
     const pipeline = carService.getCarPipelineDebug(id);
@@ -102,7 +102,7 @@ export function getCarRawDebug(req: Request, res: Response, next: NextFunction) 
 /**
  * Get car by ID
  */
-export function getCarById(req: Request, res: Response, next: NextFunction) {
+export function getCarById(req: Request<{ id: string }>, res: Response, next: NextFunction) {
   try {
     const { id } = req.params;
     const car = carService.getCarById(id);
@@ -118,7 +118,11 @@ export function getCarById(req: Request, res: Response, next: NextFunction) {
 /**
  * A make's model lines, for the filter's model picker: /api/cars/makes/Honda/lines
  */
-export function getModelLinesByMake(req: Request, res: Response, next: NextFunction) {
+export function getModelLinesByMake(
+  req: Request<{ make: string }>,
+  res: Response,
+  next: NextFunction,
+) {
   try {
     res.json({ success: true, data: carService.getModelLinesByMake(req.params.make) });
   } catch (error) {
@@ -147,7 +151,7 @@ export function getMakeIndex(_req: Request, res: Response, next: NextFunction) {
 }
 
 /** A make's models, on sale first: /api/cars/makes/toyota/overview */
-export function getMakeOverview(req: Request, res: Response, next: NextFunction) {
+export function getMakeOverview(req: Request<{ make: string }>, res: Response, next: NextFunction) {
   try {
     const overview = carService.getMakeOverview(req.params.make);
     if (!overview) throw new HttpError(404, 'That make is not on file');
@@ -160,7 +164,7 @@ export function getMakeOverview(req: Request, res: Response, next: NextFunction)
 /**
  * Two models side by side: /api/cars/vs/toyota-rav4-vs-honda-cr-v
  */
-export function getVsPage(req: Request, res: Response, next: NextFunction) {
+export function getVsPage(req: Request<{ pair: string }>, res: Response, next: NextFunction) {
   try {
     const page = carService.getVsPage(req.params.pair);
     if (!page) throw new HttpError(404, 'Those two models are not on file');
@@ -184,7 +188,11 @@ export function getBestSellers(_req: Request, res: Response, next: NextFunction)
 /**
  * A model across every year on file: /api/cars/models/toyota/camry
  */
-export function getModelOverview(req: Request, res: Response, next: NextFunction) {
+export function getModelOverview(
+  req: Request<{ make: string; model: string }>,
+  res: Response,
+  next: NextFunction,
+) {
   try {
     const overview = carService.getModelOverview(req.params.make, req.params.model);
     if (!overview) throw new HttpError(404, 'Model not found');
@@ -197,7 +205,11 @@ export function getModelOverview(req: Request, res: Response, next: NextFunction
 /**
  * One model year with several configurations: /api/cars/models/honda/civic/2024
  */
-export function getModelYearOverview(req: Request, res: Response, next: NextFunction) {
+export function getModelYearOverview(
+  req: Request<{ make: string; model: string; year: string }>,
+  res: Response,
+  next: NextFunction,
+) {
   try {
     const year = parseInt(req.params.year, 10);
     const overview = carService.getModelYearOverview(req.params.make, req.params.model, year);
@@ -213,7 +225,8 @@ export function getModelYearOverview(req: Request, res: Response, next: NextFunc
  */
 export function compareCars(req: Request, res: Response, next: NextFunction) {
   try {
-    const { ids } = req.body;
+    // No JSON body leaves req.body undefined (Express 5): a 400, not a crash.
+    const ids: unknown = req.body?.ids;
 
     if (!Array.isArray(ids) || ids.length === 0) {
       throw new HttpError(400, 'Invalid car IDs');
@@ -232,7 +245,7 @@ export function compareCars(req: Request, res: Response, next: NextFunction) {
 /**
  * Get car dashboard with analytics and provenance
  */
-export function getCarDashboard(req: Request, res: Response, next: NextFunction) {
+export function getCarDashboard(req: Request<{ id: string }>, res: Response, next: NextFunction) {
   try {
     const { id } = req.params;
     const region = parseRegionId(req.query.region);
@@ -255,7 +268,7 @@ export function getCarDashboard(req: Request, res: Response, next: NextFunction)
 /**
  * Get similar / cross-shopped vehicles for a car
  */
-export function getSimilarCars(req: Request, res: Response, next: NextFunction) {
+export function getSimilarCars(req: Request<{ id: string }>, res: Response, next: NextFunction) {
   try {
     const { id } = req.params;
     const limitRaw = req.query.limit != null ? Number(req.query.limit) : 6;
@@ -270,7 +283,7 @@ export function getSimilarCars(req: Request, res: Response, next: NextFunction) 
 /**
  * A car's model-year recalls and complaints in brief, for the garage.
  */
-export function getCarRecords(req: Request, res: Response, next: NextFunction) {
+export function getCarRecords(req: Request<{ id: string }>, res: Response, next: NextFunction) {
   try {
     const records = dashboardService.getCarRecords(req.params.id);
     if (!records) throw new HttpError(404, 'Car not found');
@@ -283,7 +296,7 @@ export function getCarRecords(req: Request, res: Response, next: NextFunction) {
 /**
  * Same make/model/year EPA configurations (trims, transmissions).
  */
-export function getSiblingConfigs(req: Request, res: Response, next: NextFunction) {
+export function getSiblingConfigs(req: Request<{ id: string }>, res: Response, next: NextFunction) {
   try {
     const { id } = req.params;
     const limitRaw = req.query.limit != null ? Number(req.query.limit) : 24;

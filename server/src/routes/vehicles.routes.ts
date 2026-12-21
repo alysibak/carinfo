@@ -14,8 +14,12 @@ import * as vehicles from '../services/vehicles.service.js';
 const router = Router();
 const cacheData = dataCache(CACHE_IMMUTABLE_DATA);
 
-function answer<T>(find: (req: Request) => T | null, missing: string) {
-  return (req: Request, res: Response, next: NextFunction) => {
+/** A handler that answers with what `find` finds for the route's parameters, or a 404. */
+function answer<T, P = Record<string, never>>(
+  find: (req: Request<P>) => T | null,
+  missing: string,
+) {
+  return (req: Request<P>, res: Response, next: NextFunction) => {
     try {
       const data = find(req);
       if (!data) throw new HttpError(404, missing);
@@ -46,14 +50,18 @@ router.get('/search', searchLimiter(), cacheData, (req, res, next) => {
 router.get(
   '/:kind',
   cacheData,
-  answer((req) => vehicles.getVehicleKind(req.params.kind), 'That kind of vehicle is not on file'),
+  answer(
+    (req: Request<{ kind: string }>) => vehicles.getVehicleKind(req.params.kind),
+    'That kind of vehicle is not on file',
+  ),
 );
 
 router.get(
   '/:kind/:make',
   cacheData,
   answer(
-    (req) => vehicles.getVehicleMake(req.params.kind, req.params.make),
+    (req: Request<{ kind: string; make: string }>) =>
+      vehicles.getVehicleMake(req.params.kind, req.params.make),
     'That make is not on file',
   ),
 );
@@ -62,7 +70,8 @@ router.get(
   '/:kind/:make/:model',
   cacheData,
   answer(
-    (req) => vehicles.getVehicleModel(req.params.kind, req.params.make, req.params.model),
+    (req: Request<{ kind: string; make: string; model: string }>) =>
+      vehicles.getVehicleModel(req.params.kind, req.params.make, req.params.model),
     'That model is not on file',
   ),
 );

@@ -28,21 +28,25 @@ router.get('/', cacheData, (_req: Request, res: Response, next: NextFunction) =>
   }
 });
 
-router.get('/:area', cacheData, (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const body = typeof req.query.body === 'string' ? req.query.body.toLowerCase() : undefined;
-    const ranking = problemRanking(req.params.area, {
-      body: body && /^[a-z-]{2,20}$/.test(body) ? body : undefined,
-      from: yearParam(req.query.from),
-      to: yearParam(req.query.to),
-      limit: Number(req.query.limit) || undefined,
-      model: modelParam(req.query.model),
-    });
-    if (!ranking) throw new HttpError(404, 'No such problem area');
-    res.json({ success: true, data: ranking });
-  } catch (error) {
-    next(error);
-  }
-});
+router.get(
+  '/:area',
+  cacheData,
+  (req: Request<{ area: string }>, res: Response, next: NextFunction) => {
+    try {
+      const body = typeof req.query.body === 'string' ? req.query.body.toLowerCase() : undefined;
+      const ranking = problemRanking(req.params.area, {
+        body: body && /^[a-z-]{2,20}$/.test(body) ? body : undefined,
+        from: yearParam(req.query.from),
+        to: yearParam(req.query.to),
+        limit: Number(req.query.limit) || undefined,
+        model: modelParam(req.query.model),
+      });
+      if (!ranking) throw new HttpError(404, 'No such problem area');
+      res.json({ success: true, data: ranking });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 export default router;

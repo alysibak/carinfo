@@ -33,15 +33,19 @@ router.get('/recalls/latest', cacheData, (req: Request, res: Response, next: Nex
   }
 });
 
-router.get('/recalls/:month', cacheData, (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const feed = recallFeed(req.params.month);
-    if (!feed) throw new HttpError(404, 'No recalls on file for that month');
-    res.json({ success: true, data: feed });
-  } catch (error) {
-    next(error);
-  }
-});
+router.get(
+  '/recalls/:month',
+  cacheData,
+  (req: Request<{ month: string }>, res: Response, next: NextFunction) => {
+    try {
+      const feed = recallFeed(req.params.month);
+      if (!feed) throw new HttpError(404, 'No recalls on file for that month');
+      res.json({ success: true, data: feed });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 router.get('/investigations', cacheData, (_req: Request, res: Response, next: NextFunction) => {
   try {
@@ -62,15 +66,19 @@ router.get('/report', cacheData, (_req: Request, res: Response, next: NextFuncti
   }
 });
 
-router.get('/report/:year', cacheData, (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const year = /^\d{4}$/.test(req.params.year) ? Number(req.params.year) : NaN;
-    const report = Number.isInteger(year) ? recallReport(year) : null;
-    if (!report) throw new HttpError(404, 'No recalls on file for that year');
-    res.json({ success: true, data: report });
-  } catch (error) {
-    next(error);
-  }
-});
+router.get(
+  '/report/:year',
+  cacheData,
+  (req: Request<{ year: string }>, res: Response, next: NextFunction) => {
+    try {
+      const year = /^\d{4}$/.test(req.params.year) ? Number(req.params.year) : NaN;
+      const report = Number.isInteger(year) ? recallReport(year) : null;
+      if (!report) throw new HttpError(404, 'No recalls on file for that year');
+      res.json({ success: true, data: report });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 export default router;

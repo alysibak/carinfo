@@ -92,7 +92,7 @@ app.post(
 
 // Sign-in, sign-up, sign-out and the rest of Better Auth. It reads the body
 // itself, so it too goes before express.json().
-app.all('/api/auth/*', publicReadLimiter(), noStore, authHandler);
+app.all('/api/auth/{*any}', publicReadLimiter(), noStore, authHandler);
 
 app.use(express.json({ limit: '256kb' }));
 
