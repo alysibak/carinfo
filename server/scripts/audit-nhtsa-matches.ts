@@ -12,6 +12,7 @@ import { govModelIndex } from '../src/utils/gov-models.js';
 import {
   loadNhtsaTests,
   testedConfiguration,
+  testedLine,
   testsDescribing,
   withNhtsaRatings,
   type NhtsaTest,
@@ -177,7 +178,7 @@ function main(): void {
   let bodyDriveMiss = 0;
   let matchedNoOverall = 0;
   for (const car of from2015) {
-    const candidates = byLine.get(`${modelLineKey(car)}|${car.year}`);
+    const candidates = byLine.get(`${testedLine(modelLineKey(car))}|${car.year}`);
     if (!candidates) {
       lineNoTest++;
       continue;

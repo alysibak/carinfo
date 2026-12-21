@@ -50,6 +50,34 @@ describe('govModelIndex', () => {
     expect(match('TOYOTA', 'SCION TC', 2012)).toBe(match('SCION', 'TC', 2012));
     // A Super Duty's cab leaves a heavy-duty truck, which the site does not list.
     expect(match('FORD', 'F-250 SUPER CREW', 2016)).toBeNull();
+    // Seat counts, a run of the year, and a passenger version's "WAGON".
+    expect(match('TESLA', 'MODEL X (ALL VARIANTS 7PSGR)', 2020)).toBe('tesla|model x');
+    expect(match('TESLA', 'MODEL 3 EARLY RELEASE', 2026)).toBe('tesla|model 3');
+    expect(match('FORD', 'BRONCO SPORT EARLY RELEASE', 2025)).toBe('ford|bronco sport');
+    expect(match('FORD', 'TRANSIT CONNECT WAGON', 2023)).toBe('ford|transit connect');
+  });
+
+  it('files a Sportback under its own line, not a performance version’s', () => {
+    expect(match('AUDI', 'Q4 SPORTBACK E-TRON', 2024)).toBe('audi|q4 e-tron');
+    expect(match('AUDI', 'Q5 SPORTBACK', 2024)).toBe('audi|q5');
+    expect(match('AUDI', 'Q8 SPORTBACK E-TRON', 2024)).toBe('audi|q8 e-tron');
+    expect(match('AUDI', 'AUDI E-TRON SPORTBACK', 2022)).toBe('audi|e-tron');
+  });
+
+  it('finds a name inside a longer one only as whole words', () => {
+    // "GRAND CARAVAN" is in EPA's "Caravan/Grand Caravan 2WD"; "C40" is not in "XC40".
+    expect(match('DODGE', 'GRAND CARAVAN', 2005)).toBe('dodge|caravan');
+    expect(match('VOLVO', 'C40 RECHARGE', 2022)).toBe('volvo|c40');
+    expect(match('AUDI', 'AUDI E-TRON S', 2022)).toBe('audi|e-tron');
+    expect(match('AUDI', 'S E-TRON GT', 2025)).toBe('audi|e-tron gt');
+    expect(match('CHEVROLET', 'BLAZER', 2007)).not.toBe('chevrolet|trailblazer');
+  });
+
+  it('finds the 2011-2012 Ram 1500, which EPA lists under Dodge', () => {
+    expect(match('RAM', '1500 CREW', 2011)).toBe('dodge|ram');
+    expect(match('RAM', '1500', 2012)).toBe('dodge|ram');
+    expect(match('RAM', '2500', 2012)).toBeNull();
+    expect(match('RAM', '1500', 2013)).toBe('ram|1500');
   });
 
   it('maps NHTSA aliases that name the same vehicle the site lists', () => {

@@ -7,6 +7,7 @@ import {
   techSummary,
   testedConfiguration,
   testsDescribing,
+  withNhtsaRatings,
   type NhtsaVehicle,
 } from './nhtsa-ratings.js';
 
@@ -60,6 +61,14 @@ describe('testedConfiguration', () => {
       electrified: false,
       name: ['crv'],
     });
+  });
+
+  it('drops the make NHTSA writes again before the model', () => {
+    expect(
+      testedConfiguration(
+        vehicle('2022 Audi Audi e-tron Sportback SUV AWD', 'AUDI E-TRON SPORTBACK'),
+      ).name,
+    ).toEqual(['etron', 'sportback']);
   });
 
   it('marks a hybrid NHTSA names only in the description', () => {
@@ -229,6 +238,89 @@ describe('testsDescribing', () => {
       vehicle('2025 Ford Bronco 4dr SUV 4WD', 'BRONCO 4DR'),
     );
     expect(testsDescribing(car('Bronco Raptor 4WD', 'suv', '4WD'), bronco)).toEqual([]);
+  });
+
+  it('reads the car’s body as its name only where the name itself fits no version', () => {
+    const mustang = tested(
+      vehicle('2023 Ford Mustang Coupe 2 DR RWD', 'MUSTANG COUPE'),
+      vehicle('2023 Ford Mustang GT 500 2 DR RWD', 'MUSTANG GT 500'),
+    );
+    expect(
+      testsDescribing(car('Mustang Mach 1', 'coupe', 'RWD'), mustang).map((t) => t.tested),
+    ).toEqual(['2023 Ford Mustang Coupe 2 DR RWD']);
+    const civic = tested(
+      vehicle('2025 Honda CIVIC SEDAN 4 DR FWD', 'CIVIC SEDAN'),
+      vehicle('2025 Honda CIVIC SEDAN HYBRID 4 DR FWD', 'CIVIC SEDAN HYBRID'),
+      vehicle('2025 Honda CIVIC SEDAN SI 4 DR FWD', 'CIVIC SEDAN SI'),
+    );
+    expect(
+      testsDescribing(car('Civic 4Dr', 'sedan', 'FWD', 'hybrid'), civic).map((t) => t.tested),
+    ).toEqual(['2025 Honda CIVIC SEDAN HYBRID 4 DR FWD']);
+    expect(testsDescribing(car('Civic 4Dr', 'sedan', 'FWD'), civic).map((t) => t.tested)).toEqual([
+      '2025 Honda CIVIC SEDAN 4 DR FWD',
+    ]);
+    // A Sportback the site files as a sedan is NHTSA's Sportback, not its sedan.
+    const a5 = tested(
+      vehicle('2025 Audi A5 Sportback 4 DR AWD', 'A5 SPORTBACK'),
+      vehicle('2025 Audi A5 Sedan 4 DR AWD', 'A5 SEDAN'),
+    );
+    expect(
+      testsDescribing(car('A5 Sportback quattro', 'sedan', 'AWD'), a5).map((t) => t.tested),
+    ).toEqual(['2025 Audi A5 Sportback 4 DR AWD']);
+  });
+
+  it('takes a van named a wagon for the passenger version, not the cargo van', () => {
+    const connect = tested(
+      vehicle('2016 Ford Transit Connect VAN FWD', 'TRANSIT CONNECT'),
+      vehicle('2016 Ford Transit Connect Wagon FWD', 'TRANSIT CONNECT'),
+    );
+    expect(
+      testsDescribing(car('Transit Connect Wagon FWD', 'van', 'FWD'), connect).map((t) => t.tested),
+    ).toEqual(['2016 Ford Transit Connect Wagon FWD']);
+    expect(
+      testsDescribing(car('Transit Connect Van FWD', 'van', 'FWD'), connect).map((t) => t.tested),
+    ).toEqual(['2016 Ford Transit Connect VAN FWD']);
+    // Later years file the wagon as a passenger van ("PV"), named apart.
+    const later = tested(
+      vehicle('2023 Ford Transit Connect Van CV FWD', 'TRANSIT CONNECT'),
+      vehicle('2023 Ford Transit Connect Wagon PV FWD', 'TRANSIT CONNECT WAGON'),
+    );
+    expect(
+      testsDescribing(car('Transit Connect Wagon LWB FWD', 'van', 'FWD'), later).map(
+        (t) => t.tested,
+      ),
+    ).toEqual(['2023 Ford Transit Connect Wagon PV FWD']);
+  });
+});
+
+describe('withNhtsaRatings', () => {
+  it('rates a Canadian model from the tests of its American twin', () => {
+    const suv = (model: string) =>
+      ({
+        id: model,
+        make: 'Mitsubishi',
+        model,
+        year: 2020,
+        bodyStyle: 'suv',
+        driveType: 'AWD',
+        engine: { fuelType: 'gasoline' },
+      }) as Car;
+    const outlanderSport = {
+      id: 1,
+      make: 'MITSUBISHI',
+      model: 'OUTLANDER SPORT',
+      year: 2020,
+      tested: '2020 Mitsubishi OUTLANDER SPORT SUV AWD',
+      overall: 4,
+    };
+    const { cars } = withNhtsaRatings(
+      [suv('RVR'), suv('Outlander')],
+      [outlanderSport],
+      (c) => `${c.make}|${c.model}`.toLowerCase(),
+      () => 'mitsubishi|outlander sport',
+    );
+    expect(cars[0].safetyRating).toMatchObject({ overall: 4, nhtsaIds: [1] });
+    expect(cars[1].safetyRating).toBeUndefined();
   });
 });
 

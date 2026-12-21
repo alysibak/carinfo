@@ -85,6 +85,30 @@ const FUEL_WORDS: Partial<Record<Car['engine']['fuelType'], string[]>> = {
   hydrogen: ['fcev'],
 };
 
+/** What a car's body says its name would: "MUSTANG COUPE", "A5 CABRIOLET". */
+const BODY_WORDS: Partial<Record<Car['bodyStyle'], string[]>> = {
+  sedan: ['sedan'],
+  coupe: ['coupe'],
+  convertible: ['convertible', 'cabriolet', 'cabrio'],
+  hatchback: ['hatchback'],
+  wagon: ['wagon'],
+};
+
+/**
+ * Model lines NHTSA tests under their American names: Canada's Mitsubishi RVR
+ * is the Outlander Sport, its Nissan Qashqai the Rogue Sport. The same
+ * vehicles, built alike; the page names the version tested as NHTSA does.
+ */
+const TESTED_AS: Record<string, string> = {
+  'mitsubishi|rvr': 'mitsubishi|outlander sport',
+  'nissan|qashqai': 'nissan|rogue sport',
+};
+
+/** The model line whose tests describe a car of `line`: its own, or its American twin's. */
+export function testedLine(line: string): string {
+  return TESTED_AS[line] ?? line;
+}
+
 /** NHTSA's words for a powertrain, and those the site's names may use for it. */
 const HYBRID = ['hybrid', 'hv', 'hev'];
 const PLUG_IN = ['phev', 'plugin'];
@@ -168,7 +192,8 @@ export function testedConfiguration(vehicle: NhtsaVehicle): TestedConfiguration 
     name: modelWords
       .filter((w) => !DRIVES[w] && !NAME_NOISE.test(compact(w)) && !NAME_NOISE.test(w))
       .map(compact)
-      // "MAZDA3": the make written into the name.
+      // "AUDI E-TRON": the make written again. "MAZDA3": written into the name.
+      .filter((w) => w !== make)
       .map((w) => (w.startsWith(make) && w.length > make.length ? w.slice(make.length) : w))
       .filter(Boolean),
   };
@@ -218,25 +243,29 @@ function nearest<T, V>(items: T[], valueOf: (item: T) => V | undefined, own: V, 
  * nor "EXPRESS PASSENGER 1500").
  */
 function byName<T extends { config: TestedConfiguration }>(
-  car: Pick<Car, 'model' | 'engine'>,
+  car: Pick<Car, 'model' | 'engine' | 'bodyStyle'>,
   tests: T[],
   loose: boolean,
 ): T[] {
   const names = new Set(tests.map((test) => test.config.name.join(' ')));
   if (names.size < 2) return tests;
   const whole = compact(car.model);
-  const words = new Set([
+  const named = new Set([
     ...car.model.toLowerCase().split(/[^a-z0-9]+/),
     ...(FUEL_WORDS[car.engine.fuelType] ?? []),
   ]);
-  // "530i" is the 5 Series: a leading series digit in a numbered BMW/etc. name.
-  const has = (w: string) =>
-    words.has(w) ||
-    (!CODES.has(w) && w.length > 1 && whole.includes(w)) ||
-    (/^\d$/.test(w) && new RegExp(`^${w}\\d`).test(whole));
-  const fits = tests.filter((test) =>
-    test.config.name.every((w) => (SYNONYMS[w] ?? [w]).some(has)),
-  );
+  const fitting = (words: Set<string>) => {
+    // "530i" is the 5 Series: a leading series digit in a numbered BMW/etc. name.
+    const has = (w: string) =>
+      words.has(w) ||
+      (!CODES.has(w) && w.length > 1 && whole.includes(w)) ||
+      (/^\d$/.test(w) && new RegExp(`^${w}\\d`).test(whole));
+    return tests.filter((test) => test.config.name.every((w) => (SYNONYMS[w] ?? [w]).some(has)));
+  };
+  // The car's own name first, its body only where that fits none: a
+  // "Mustang" coupe is "MUSTANG COUPE", an "A5 Sportback" never "A5 SEDAN".
+  let fits = fitting(named);
+  if (!fits.length) fits = fitting(new Set([...named, ...(BODY_WORDS[car.bodyStyle] ?? [])]));
   if (fits.length) {
     const most = Math.max(...fits.map((test) => test.config.name.length));
     const specific = fits.filter((test) => test.config.name.length === most);
@@ -255,6 +284,13 @@ function byName<T extends { config: TestedConfiguration }>(
   // Measurements, unlike ratings, may span the versions: all of them, then.
   return loose ? tests : [];
 }
+
+/**
+ * A van its maker names a wagon is the passenger version, which NHTSA files as
+ * a wagon ("2016 Ford Transit Connect Wagon FWD") or a passenger van ("2023
+ * Ford Transit Connect Wagon PV FWD"), apart from the cargo van.
+ */
+const PASSENGER_VAN: { own: Body; near: Body[] } = { own: 'wagon', near: ['van'] };
 
 const ELECTRIFIED_FUELS = new Set(['electric', 'hybrid', 'plug-in hybrid', 'hydrogen']);
 
@@ -275,7 +311,10 @@ export function testsDescribing<T extends { config: TestedConfiguration }>(
 ): T[] {
   const electrified = isElectrified(car);
   const pool = electrified ? tests : tests.filter((test) => !test.config.electrified);
-  const body = BODY_OF[car.bodyStyle];
+  const body =
+    BODY_OF[car.bodyStyle].own === 'van' && /\bwagon\b/i.test(car.model)
+      ? PASSENGER_VAN
+      : BODY_OF[car.bodyStyle];
   const drive = DRIVE_OF[car.driveType];
   const byBody = nearest(pool, (test) => test.config.body, body.own, body.near);
   const byDrive = nearest(byBody, (test) => test.config.drive, drive.own, drive.near);
@@ -400,7 +439,7 @@ export function withNhtsaRatings(
   let rated = 0;
   let described = 0;
   const out = cars.map((car) => {
-    const candidates = byLine.get(`${lineOf(car)}|${car.year}`);
+    const candidates = byLine.get(`${testedLine(lineOf(car))}|${car.year}`);
     const chosen = candidates ? testsDescribing(car, candidates).map((t) => t.rating) : [];
     const { safetyRating: _old, safetyTech: _oldTech, ...rest } = car;
     if (!chosen.length) {

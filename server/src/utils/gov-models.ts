@@ -40,16 +40,21 @@ export function withoutCab(model: string): string {
 
 /**
  * What NHTSA's newest records add to a name: "CR-V ICE" (the engine car),
- * "F-150 (SUPER CAB) GAS", "MODEL Y (All Variants)", "MAZDA3 SEDAN",
- * "RANGE ROVER (SWB)". Body words are stripped before powertrain tags so
- * "MAZDA3 SEDAN ICE" becomes "MAZDA3", not "MAZDA3 SEDAN".
+ * "F-150 (SUPER CAB) GAS", "MODEL Y (All Variants)", "MODEL X (ALL VARIANTS
+ * 7PSGR)", "MAZDA3 SEDAN", "RANGE ROVER (SWB)", "MODEL 3 EARLY RELEASE" (one
+ * of two runs that year), and Audi's "Q4 SPORTBACK E-TRON", a body of the Q4
+ * e-tron. Body words are stripped before powertrain tags so "MAZDA3 SEDAN ICE"
+ * becomes "MAZDA3", not "MAZDA3 SEDAN".
  */
 const NOISE =
-  /\((?:\s*all variants\s*|swb|lwb|ewb)\s*\)|\(\s*\)|\s(?:sedan|hatchback)\b|\b(?:ice|gas)\b/gi;
+  /\(\s*(?:all variants[^)]*|swb|lwb|ewb)\s*\)|\(\s*\)|\s(?:sedan|hatchback)\b|\b(?:ice|gas)\b|\b(?:early|later) release\b|\bsportback\b/gi;
 
-/** Words after a line's name that leave it the same line: "SILVERADO 1500", "IONIQ HYBRID". */
+/**
+ * Words after a line's name that leave it the same line: "SILVERADO 1500",
+ * "IONIQ HYBRID", "TRANSIT CONNECT WAGON".
+ */
 const SAME_LINE_AFTER =
-  /^(?:\d|hybrid|plugin|phev|hev|bev|ev|electric|fcev|diesel|awd|4wd|2wd|fwd|rwd|4x4|4x2|coupe|convertible|gran|hardtop|clubman|countryman|paceman|roadster|lwb|swb|l(?:wb)?|p?\d{2,3}d)/;
+  /^(?:\d|hybrid|plugin|phev|hev|bev|ev|electric|fcev|diesel|awd|4wd|2wd|fwd|rwd|4x4|4x2|coupe|convertible|gran|hardtop|wagon|clubman|countryman|paceman|roadster|lwb|swb|l(?:wb)?|p?\d{2,3}d)/;
 /** Words that name a body, not a model. */
 const BODY_WORDS =
   /^(?:pickup|truck|van|wagon|sedan|coupe|convertible|hatchback|suv|cab|chassis|cargo|passenger)$/;
@@ -70,6 +75,10 @@ interface Line {
   name: string;
   /** Its EPA model names that year, compacted: "328i", "caravangrandcaravan2wd". */
   models: Set<string>;
+  /** Each of those names' words: "caravangrandcaravan2wd" → caravan, grand, caravan, 2wd. */
+  spelled: Map<string, string[]>;
+  /** Those names without their notes in brackets: "S e-tron GT (20 inch wheels)" → "setrongt". */
+  bare: Set<string>;
   /** The words of those names: "golf", "gti". */
   words: Set<string>;
 }
@@ -85,6 +94,22 @@ export interface GovModelIndex {
  * Chassis codes (C1500) and drive words (quattro) must not trip this.
  */
 const DISTINCT_SUBMODEL = /^(city|connect)$/;
+
+/**
+ * True when `name` is whole words of an EPA model name after its first:
+ * "grandcaravan" in "Caravan/Grand Caravan 2WD", but not "etrons" (the
+ * e-tron S) in "Q4 e-tron Sportback quattro".
+ */
+function wordsInside(words: string[], name: string): boolean {
+  for (let i = 1; i < words.length; i++) {
+    let run = '';
+    for (let j = i; j < words.length && run.length < name.length; j++) {
+      run += words[j];
+      if (run === name) return true;
+    }
+  }
+  return false;
+}
 
 /** True when every EPA model is this name plus a distinct submodel ("city"). */
 function onlyDistinctLonger(line: Line, n: string): boolean {
@@ -106,9 +131,24 @@ export function govModelIndex(cars: readonly Car[], lineOf: (car: Car) => string
       key,
       name: compact(key.slice(key.indexOf('|') + 1)),
       models: new Set<string>(),
+      spelled: new Map<string, string[]>(),
+      bare: new Set<string>(),
       words: new Set<string>(),
     };
-    line.models.add(compact(car.model));
+    const model = compact(car.model);
+    line.models.add(model);
+    const bare = compact(car.model.replace(/\([^)]*\)/g, ' '));
+    if (bare && bare !== model) line.bare.add(bare);
+    if (!line.spelled.has(model)) {
+      line.spelled.set(
+        model,
+        car.model
+          .toLowerCase()
+          .replace(/&/g, 'and')
+          .split(/[^a-z0-9]+/)
+          .filter(Boolean),
+      );
+    }
     for (const w of car.model.toLowerCase().split(/[^a-z0-9-]+/)) if (w) line.words.add(w);
     byKey.set(key, line);
   }
@@ -179,7 +219,7 @@ export function govModelIndex(cars: readonly Car[], lineOf: (car: Car) => string
       if (byName && !onlyDistinctLonger(byName, n)) return byName.key;
     }
     for (const n of names) {
-      const byModel = candidates.find((line) => line.models.has(n));
+      const byModel = candidates.find((line) => line.models.has(n) || line.bare.has(n));
       if (byModel) return byModel.key;
     }
     // Acura's "3.2TL", "1.6EL": the engine size before the name.
@@ -218,7 +258,7 @@ export function govModelIndex(cars: readonly Car[], lineOf: (car: Car) => string
     // Transit Connect), nor a body word ("PICKUP" is not the S10 Pickup).
     if (name.length >= 6 && !BODY_WORDS.test(name)) {
       const within = candidates.filter((line) =>
-        [...line.models].some((m) => m.includes(name) && !m.startsWith(name)),
+        [...line.spelled].some(([m, words]) => !m.startsWith(name) && wordsInside(words, name)),
       );
       if (within.length === 1) return within[0].key;
     }
@@ -250,10 +290,21 @@ export function govModelIndex(cars: readonly Car[], lineOf: (car: Car) => string
     return null;
   }
 
+  /**
+   * EPA lists the 2011-2012 Ram 1500 under Dodge, the make it had before Ram
+   * became its own: the records' "RAM 1500 CREW" of those years is the site's
+   * Dodge Ram. Only a numbered pickup: the Ram C/V is a van.
+   */
+  function asDodgeRam(make: string, model: string, year: number): string | null {
+    const pickup = withoutCab(model).replace(/^ram\s+/i, '');
+    if (!/^ram(?: trucks)?$/i.test(make.trim()) || !/^\d{4}\b/.test(pickup)) return null;
+    return find('Dodge', `Ram ${pickup}`, year);
+  }
+
   return {
     match(make, model, year) {
       const id = `${make}|${model}|${year}`;
-      if (!cache.has(id)) cache.set(id, find(make, model, year));
+      if (!cache.has(id)) cache.set(id, find(make, model, year) ?? asDodgeRam(make, model, year));
       return cache.get(id)!;
     },
   };
