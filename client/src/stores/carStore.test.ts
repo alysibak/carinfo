@@ -78,7 +78,12 @@ function search(query: string) {
 describe('carStore search', () => {
   beforeEach(() => {
     searchCars.mockReset();
-    useCarStore.setState({ searchResults: null, isSearching: false, searchError: null });
+    useCarStore.setState({
+      searchResults: null,
+      searchedFor: null,
+      isSearching: false,
+      searchError: null,
+    });
   });
 
   it('keeps the newest results when an older search answers last', async () => {
@@ -97,6 +102,8 @@ describe('carStore search', () => {
     const state = useCarStore.getState();
     expect(state.searchResults).toEqual(resultsFor('toyota'));
     expect(state.isSearching).toBe(false);
+    // What they answer, for a page to tell whether they answer its own.
+    expect(JSON.parse(state.searchedFor ?? 'null')).toMatchObject({ query: 'toyota' });
   });
 
   it('cancels the request it supersedes', async () => {

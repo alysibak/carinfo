@@ -259,7 +259,7 @@ export default function SiteHeader({ trailing, transparentUntilScroll = false }:
     typeof document !== 'undefined' &&
     createPortal(
       <div
-        className="lg:hidden fixed inset-x-0 z-40 overflow-y-auto overscroll-contain bg-black animate-fade-in"
+        className="lg:hidden fixed inset-x-0 z-40 overflow-y-auto overscroll-contain bg-black"
         // Between the header and the tab bar, both still in reach.
         style={{ top: 'var(--header-height, 64px)', bottom: 'var(--tabbar-height, 0px)' }}
         onClick={(e) => {

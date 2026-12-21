@@ -61,7 +61,6 @@
   --placeholder-color-zinc-500: #82828b;
   --placeholder-color-zinc-600: #82828b;
 
-  --animate-fade-in: fadeIn 0.5s ease-in-out;
   --animate-slide-up: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-scale-in: scaleIn 0.3s ease-out;
   --animate-float: float 7s ease-in-out infinite;
@@ -69,8 +68,6 @@
   --animate-shimmer: shimmer 2.4s linear infinite;
   /* A band of names drifting left, one copy's width, for ever. */
   --animate-marquee: marquee 90s linear infinite;
-  /* A page arriving: a quick fade, nothing moving, so nothing fixed inside it shifts. */
-  --animate-page-in: pageIn 0.2s ease-out backwards;
   /* Out from under the header, opaque all the way: a fade let the page show through. */
   --animate-pin-in: pinIn 0.18s ease-out both;
   /* The VIN scanner's line, sweeping its frame while it reads. */
@@ -136,28 +133,12 @@
     }
   }
 
-  @keyframes fadeIn {
-    0% {
-      opacity: 0;
-    }
-    100% {
-      opacity: 1;
-    }
-  }
   @keyframes marquee {
     0% {
       transform: translate3d(0, 0, 0);
     }
     100% {
       transform: translate3d(-50%, 0, 0);
-    }
-  }
-  @keyframes pageIn {
-    0% {
-      opacity: 0.01;
-    }
-    100% {
-      opacity: 1;
     }
   }
   @keyframes slideUp {
@@ -298,6 +279,19 @@
 
 @utility section-y-tight {
   @apply py-5 md:py-7;
+}
+
+/*
+ * Results still on screen while the next arrive. A quick answer replaces them
+ * in place; only a wait long enough to notice fades them.
+ */
+@utility updating {
+  opacity: 0.35;
+  transition: opacity 0.15s ease-out 0.3s;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0s;
+  }
 }
 
 @utility empty-panel {

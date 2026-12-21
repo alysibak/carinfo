@@ -11,6 +11,8 @@ export type CompareAddResult =
 interface CarStore {
   // Search state
   searchResults: SearchResults | null;
+  /** The search `searchResults` answer, as JSON: a page tells whether they answer its own. */
+  searchedFor: string | null;
   searchQuery: SearchQuery;
   isSearching: boolean;
   searchError: string | null;
@@ -49,6 +51,7 @@ export const useCarStore = create<CarStore>()(
     (set, get) => ({
       // Initial state
       searchResults: null,
+      searchedFor: null,
       searchQuery: {
         query: '',
         filters: {},
@@ -74,10 +77,16 @@ export const useCarStore = create<CarStore>()(
         const request = new AbortController();
         latestSearch = request;
         set({ isSearching: true, searchError: null });
+        const asked = get().searchQuery;
         try {
-          const results = await api.searchCars(get().searchQuery, { signal: request.signal });
+          const results = await api.searchCars(asked, { signal: request.signal });
           if (latestSearch !== request) return;
-          set({ searchResults: results, isSearching: false, searchError: null });
+          set({
+            searchResults: results,
+            searchedFor: JSON.stringify(asked),
+            isSearching: false,
+            searchError: null,
+          });
         } catch (error) {
           // Superseded: the newer search owns the loading and error state.
           if (latestSearch !== request) return;

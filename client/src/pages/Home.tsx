@@ -122,6 +122,9 @@ function DidYouMean({ query }: { query: string }) {
 
 const VIN_PATTERN = /^[A-HJ-NPR-Z0-9]{17}$/i;
 
+/** A pause in typing this long searches what is typed so far. */
+const TYPING_PAUSE_MS = 200;
+
 /** What a result row is: a model, a model year, or one version of a year. */
 /** "rav4 transmission problems": the ranking of that part's complaints, the model's years alone where one was named. */
 function problemRankingHref(slug: string, modelPath?: string): string {
@@ -145,13 +148,27 @@ export default function Home() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { pathname, state } = useLocation();
-  const { searchResults, searchQuery, setSearchQuery, performSearch, isSearching, searchError } =
-    useCarStore();
+  const {
+    searchResults: resultsOnHand,
+    searchedFor,
+    searchQuery,
+    setSearchQuery,
+    performSearch,
+    isSearching,
+    searchError,
+  } = useCarStore();
 
   // Seeded from the URL so a shared search renders its filter row on the first
   // paint instead of one effect later, which shifted the results down.
   const [searchText, setSearchText] = useState(() => searchParams.get('q') ?? '');
   const [hasSearched, setHasSearched] = useState(() => hasActiveSearch(searchParams));
+  // The results on hand where they answer this address: back from a car, the
+  // list is there at once. Another search's, from an earlier visit, never
+  // show under this one's words: the shapes of results stand in until its own.
+  const [anotherSearch] = useState(() =>
+    searchedFor === JSON.stringify(paramsToSearchQuery(searchParams).query) ? null : resultsOnHand,
+  );
+  const searchResults = resultsOnHand === anotherSearch ? null : resultsOnHand;
   // Nothing asked yet: the ways in, without the filter column.
   const startScreen = !hasSearched && !isSearching;
   // "Filter them by type…" on the home page lands here with the filters open
@@ -193,9 +210,15 @@ export default function Home() {
       setSearchText(query.query ?? '');
       setSearchQuery(query);
       setHasSearched(hasActiveSearch(params));
+      // Back from a car: the results on screen answer this address already.
+      // Hidden ones (an earlier visit's) are asked for again.
+      const store = useCarStore.getState();
+      const answered =
+        store.searchResults !== anotherSearch && store.searchedFor === JSON.stringify(query);
+      if (answered && !store.isSearching && !store.searchError) return;
       performSearch();
     },
-    [performSearch, setSearchQuery],
+    [performSearch, setSearchQuery, anotherSearch],
   );
 
   useEffect(() => {
@@ -221,6 +244,10 @@ export default function Home() {
   }, [searchParams]);
 
   const totalPages = searchResults ? Math.max(1, Math.ceil(searchResults.total / pageSize)) : 1;
+  // Nothing of this search's to show yet (or a search that found nothing,
+  // asked again): the shapes of results stand in.
+  const awaitingResults =
+    !searchError && (!searchResults || (isSearching && searchResults.results.length === 0));
 
   const pushSearch = useCallback(
     (nextQuery: typeof searchQuery, page = 1) => {
@@ -244,7 +271,7 @@ export default function Home() {
       // transition, so this page stays mounted (and this timer alive) while
       // the next page's chunk loads, though the URL has already changed.
       // Writing search params now would replace that URL and bounce them back
-      // here — clicking a result within 280 ms of typing used to do exactly that.
+      // here — clicking a result just after typing used to do exactly that.
       if (window.location.pathname !== pathname) return;
       const params = new URLSearchParams(window.location.search);
       const current = useCarStore.getState().searchQuery;
@@ -280,7 +307,7 @@ export default function Home() {
         sort: { field: 'relevance', order: 'desc' },
         offset: 0,
       });
-    }, 280);
+    }, TYPING_PAUSE_MS);
 
     return () => window.clearTimeout(timer);
   }, [searchText, pathname, pushSearch, setSearchParams]);
@@ -674,14 +701,10 @@ export default function Home() {
                 {/* An error says so below, with nothing above it to sort or count. */}
                 {!searchError && (
                   <div className="flex items-center justify-between flex-wrap gap-3 mb-5 pb-3 border-b border-zinc-900">
-                    {/* The last search's count and links, faded while the next
-                        one loads: they said "33 model years of the Civic" over
-                        a search for a RAV4. */}
-                    <div
-                      className={`min-w-0 transition-opacity duration-150 motion-reduce:transition-none ${
-                        isSearching ? 'opacity-30' : ''
-                      }`}
-                    >
+                    {/* The last search's count and links, faded when the next
+                        is slow to come: they said "33 model years of the Civic"
+                        over a search for a RAV4. */}
+                    <div className={`min-w-0 ${isSearching ? 'updating' : ''}`}>
                       {searchResults && !searchError && (
                         // A heading between the page's and the cards' (h3), so the
                         // outline does not skip a level.
@@ -898,7 +921,7 @@ export default function Home() {
                   </div>
                 )}
 
-                {isSearching ? (
+                {awaitingResults ? (
                   // The shape of the results on their way, softly pulsing: six
                   // empty lines read as a blank page on a slow connection.
                   <div
@@ -961,7 +984,9 @@ export default function Home() {
                     </button>
                   </div>
                 ) : searchResults && searchResults.results.length > 0 ? (
-                  <>
+                  // On screen until the next search's replace them: swapped for
+                  // grey shapes, the page jumped at every pause in typing.
+                  <div className={isSearching ? 'updating' : undefined}>
                     {/* A motorcycle, RV or the like the search names outright, before the cars. */}
                     {searchText.trim() && <NotACar query={searchText} empty={false} />}
                     {modelYears && (
@@ -1034,7 +1059,7 @@ export default function Home() {
                         </button>
                       </div>
                     )}
-                  </>
+                  </div>
                 ) : (
                   <div className="empty-panel">
                     <p className="text-base text-zinc-300 mb-2">

@@ -2,7 +2,7 @@ import './stores/displayStore';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
-import { prefetchForPath } from './utils/prefetch';
+import { installIntentPrefetch, prefetchForPath } from './utils/prefetch';
 import { installStaleBuildRecovery } from './utils/staleBuildRecovery';
 import { installSpotlight } from './utils/spotlight';
 import { installErrorReporting } from './utils/errorReporting';
@@ -27,8 +27,10 @@ installStaleBuildRecovery();
 installSpotlight();
 // The browser offers to install the app once, early: kept for the Install page's button.
 listenForInstallPrompt();
-// The page's data starts on its way alongside the page's code.
+// The page's data starts on its way alongside the page's code, and a link's
+// before it is followed.
 prefetchForPath(window.location.pathname);
+installIntentPrefetch();
 
 if (import.meta.env.PROD) {
   window.addEventListener(
