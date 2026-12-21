@@ -197,6 +197,47 @@ describe('parenthetical dispositions', () => {
   });
 });
 
+describe("EPA's 2026 and 2027 listings", () => {
+  // Rows the weekly refresh brought in, which the audits below then refused.
+  const listings: readonly VehicleIdentity[] = [
+    {
+      make: 'Toyota',
+      model: 'Tacoma 2WD 2-mode(Power/Normal) w/SS',
+      year: 2027,
+      drivetrain: 'RWD',
+    },
+    {
+      make: 'Toyota',
+      model: 'Tacoma 4WD 3-mode (Sport/Normal/Eco)',
+      year: 2027,
+      drivetrain: '4WD',
+    },
+    { make: 'Toyota', model: 'Tundra 4WD (3 drive mode)', year: 2027, drivetrain: '4WD' },
+    { make: 'GMC', model: 'Sierra 4WD (Municipal)', year: 2026, drivetrain: '4WD' },
+    { make: 'Mercedes-Benz', model: 'GLB 250 Plus electric (83R)', year: 2027, drivetrain: 'FWD' },
+    { make: 'Ford', model: 'Maverick AWD FX4', year: 2027, drivetrain: '4WD' },
+  ];
+
+  it('puts each on the page of the car it is, drive modes and fleet packages folded in', () => {
+    expect(listings.map((row) => buildModelYearSlug(row, 'section').path)).toEqual([
+      '/toyota/tacoma/2027',
+      '/toyota/tacoma/2027',
+      '/toyota/tundra/2027',
+      '/gmc/sierra/2026',
+      '/mercedes-benz/glb-250-plus-electric/2027',
+      // A package after the drivetrain is its own line, as the Tremor and Lobo are.
+      '/ford/maverick-fx4/2027',
+    ]);
+  });
+
+  it('raises no audit warning', () => {
+    expect(auditSlugQuality(listings, 'section')).toEqual([]);
+    expect(auditParentheticals(listings).filter((p) => p.disposition === 'unclassified')).toEqual(
+      [],
+    );
+  });
+});
+
 describe('audits on the full corpus', () => {
   // The fixture above pins behaviour; this catches a data import (such as the
   // 2026 restoration of EPA's van and SUV listings) bringing in a model name

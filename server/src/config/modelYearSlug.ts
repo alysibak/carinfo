@@ -125,10 +125,17 @@ const STRIP_PARENTHETICALS: ReadonlySet<string> = new Set([
   '3-mode-transmission',
   'normal-eco-modes',
   'sport-normal-eco-modes',
+  // EPA's 2027 Tacoma and Tundra: the drive modes a row was tested in.
+  'power-normal',
+  'sport-normal-eco',
+  '1-drive-mode',
+  '3-drive-mode',
 
   // Tyre, wheel and chassis codes.
   '2r',
   '3r',
+  // EPA's 2027 GLB 250+ electric lists its one row as "(83R)".
+  '83r',
   'r22',
   'x200',
   '285-35',
@@ -148,6 +155,8 @@ const STRIP_PARENTHETICALS: ReadonlySet<string> = new Set([
   '2006-new-model',
   'sporty',
   'over-6000-lbs-curb-weight',
+  // A fleet package on the same truck: EPA's 2026 "Sierra 4WD (Municipal)".
+  'municipal',
 ]);
 
 const KEEP_PARENTHETICALS: ReadonlySet<string> = new Set([
@@ -230,6 +239,7 @@ const BENIGN_DRIVETRAIN_TAILS: ReadonlySet<string> = new Set([
   'active',
   'at4',
   'at4x',
+  'fx4',
   'denali',
   'dynamic',
   'edition',
@@ -341,6 +351,14 @@ const MODEL_SLUG_OVERRIDES: ReadonlyMap<string, string> = new Map([
   ['silverado-mud-terrain-tires-4wd-4m', 'silverado'],
   ['tacoma-4wd-mt', 'tacoma'],
   ['tacoma-4wd-d-cab-mt-trd-orp-pro', 'tacoma-double-cab-trd-pro'],
+  // EPA's 2027 Tacoma: mode count and stop-start ("w/SS") outside the
+  // parentheses. A bare "N-mode" rule would also catch the Silverado EV's
+  // "6-mode charger".
+  ['tacoma-2wd-2-mode-power-normal-w-ss', 'tacoma'],
+  ['tacoma-2wd-3-mode-sport-normal-eco-w-ss', 'tacoma'],
+  ['tacoma-4wd-2-mode-power-normal', 'tacoma'],
+  ['tacoma-4wd-3-mode-sport-normal-eco', 'tacoma'],
+  ['tacoma-4wd-3-mode-sport-normal-eco-w-ss', 'tacoma'],
   [
     'charger-2-dr-daytona-scat-pack-track-pack-awd-a-s',
     'charger-2-dr-daytona-scat-pack-track-pack',
