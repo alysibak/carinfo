@@ -124,8 +124,8 @@ const fr: Record<string, string> = {
   'A brighter square holds more cars. Pick one to see them.':
     'Un carré plus clair contient plus de véhicules. Choisissez-en un pour les voir.',
   'A check on the ad': 'Une vérification de l’annonce',
-  'A count of thefts, so a model with many on the road ranks higher. Ask your insurer whether it requires an anti-theft device. <0>Équité’s top {of}</0>':
-    'Un décompte des vols, donc un modèle nombreux sur la route se classe plus haut. Demandez à votre assureur s’il exige un antivol. <0>Les {of} premiers d’Équité</0>',
+  'A count, not a rate: models common on the road rank higher. Ask your insurer if it requires an anti-theft device. <0>Équité’s top {of}</0>':
+    'Un décompte, pas un taux : les modèles nombreux sur la route se classent plus haut. Demandez à votre assureur s’il exige un antivol. <0>Les {of} premiers d’Équité</0>',
   'A mark beside it was read as a character and left out; its check digit matches. Compare it with the car.':
     'Une marque à côté a été lue comme un caractère et écartée ; sa clé de contrôle concorde. Comparez-le avec le véhicule.',
   'A recall can cover only some cars of a model year. Enter this VIN on <0>Transport Canada’s recall site</0> or the maker’s to see whether it is affected and fixed.':
@@ -209,8 +209,8 @@ const fr: Record<string, string> = {
     'Impossible d’enregistrer ces véhicules dans votre garage.',
   'Counts from NHTSA’s complaint records and Transport Canada’s recall database, not adjusted for how many of each year were sold.':
     'Chiffres tirés des plaintes de la NHTSA et de la base de rappels de Transports Canada, non ajustés selon le nombre vendu chaque année.',
-  'Counts from NHTSA’s complaint records and Transport Canada’s recall database, not adjusted for how many of each year were sold. Newer years have had less time for owners to report.':
-    'Chiffres tirés des plaintes de la NHTSA et de la base de rappels de Transports Canada, non ajustés selon le nombre vendu chaque année. Les années plus récentes ont eu moins de temps pour que les propriétaires signalent.',
+  'NHTSA complaints and Transport Canada recalls, not adjusted for sales. Newer years have had less time for reports.':
+    'Plaintes à la NHTSA et rappels de Transports Canada, non ajustés selon les ventes. Les années récentes ont eu moins de temps pour les signalements.',
   'Custom filters: I’ll choose everything myself':
     'Filtres personnalisés : je choisirai tout moi-même',
   'Daily driver, family hauler, first car': 'Quotidien, familial, première voiture',
@@ -227,8 +227,8 @@ const fr: Record<string, string> = {
   EPA: 'EPA',
   'EPA, every seat up': 'EPA, tous sièges relevés',
   EV: 'VE',
-  'Each figure is the year’s best or its span across its versions: EPA ratings, NHTSA stars, Transport Canada’s recalls and owners’ complaints to NHTSA. A year opens its base version. <0>Search every {name} version</0>':
-    'Chaque chiffre est le meilleur de l’année ou son écart entre versions : cotes EPA, étoiles NHTSA, rappels de Transports Canada et plaintes des propriétaires à la NHTSA. Une année ouvre sa version de base. <0>Rechercher chaque version du {name}</0>',
+  'Each figure is the year’s best or its range across versions (EPA, NHTSA, Transport Canada). A year opens its base version. <0>Search every {name} version</0>':
+    'Chaque chiffre est le meilleur de l’année ou son écart entre versions (EPA, NHTSA, Transports Canada). Une année ouvre sa version de base. <0>Rechercher chaque version du {name}</0>',
   'Electric range runs {spread}': 'L’autonomie électrique va de {spread}',
   Engine: 'Moteur',
   'Engine (L)': 'Moteur (L)',

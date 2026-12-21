@@ -357,7 +357,7 @@ export default function ModelYearsToAvoid() {
       <p className="mt-10 max-w-3xl text-xs text-zinc-500 leading-relaxed">
         {model.weighed > 0 &&
           `${t(
-            'Each year’s owner complaints to NHTSA and recalls in Canada against the model’s {count} other years weighed, not other models; not adjusted for how many of each year were sold.',
+            'Owner complaints (NHTSA) and recalls in Canada, against the model’s {count} other years. Not adjusted for sales.',
             { count: model.weighed - 1 },
           )} `}
         {model.asOf ? `${t('Records as of {date}.', { date: fmtDate(model.asOf) })} ` : ''}

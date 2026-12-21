@@ -767,8 +767,8 @@ const fr: Record<string, string> = {
   'Rated higher among cars shopped against it':
     'Mieux coté parmi les véhicules auxquels on le compare',
   ': {reason}': ' : {reason}',
-  '· Frontal crash ratings compare only vehicles of similar size and weight. NHTSA’s ratings before 2011 used other tests and are not shown.':
-    '· Les cotes de collision avant ne comparent que des véhicules de taille et de poids semblables. Les cotes de la NHTSA avant 2011 utilisaient d’autres essais et ne sont pas affichées.',
+  '· Frontal ratings compare only cars of similar size and weight. Pre-2011 ratings (other tests) are not shown.':
+    '· Les cotes frontales ne comparent que des véhicules de taille et de poids semblables. Les cotes d’avant 2011 (autres essais) ne sont pas affichées.',
   ' Ratings as of {date}.': ' Cotes au {date}.',
   ' · open': ' · ouverte',
   ' to {date}': ' au {date}',
@@ -1094,8 +1094,8 @@ const fr: Record<string, string> = {
     'Les {count} autres modèles de la catégorie {class} de {from} à {to}, du plus bas au plus haut, chacun dans sa version typique.',
   'Scan or type its VIN: what it is, what it costs to run, its crash rating and its record':
     'Balayez ou entrez son NIV : ce que c’est, ce qu’il coûte à utiliser, sa cote de sécurité et son dossier',
-  'Any car or truck since 1995: what it costs to run where you live, how it did in crash tests, what owners complain about and its recalls in Canada. Every figure says where it came from.':
-    'Toute voiture ou camionnette depuis 1995 : ce qu’elle coûte à utiliser chez vous, ses résultats aux tests de collision, les plaintes des propriétaires et ses rappels au Canada. Chaque chiffre indique sa source.',
+  'Any car or truck since 1995: running costs where you live, crash tests, complaints and recalls in Canada. Every figure shows its source.':
+    'Toute voiture ou camionnette depuis 1995 : coûts d’utilisation chez vous, essais de collision, plaintes et rappels au Canada. Chaque chiffre indique sa source.',
   // Search by problem.
   'Transmission and drivetrain': 'Transmission et rouage d’entraînement',
   'Electrical system': 'Système électrique',
@@ -1146,8 +1146,8 @@ const fr: Record<string, string> = {
   'Too new to judge': 'Trop récentes pour juger',
   'complaints still coming in': 'les plaintes arrivent encore',
   None: 'Aucune',
-  'Each year’s owner complaints to NHTSA and recalls in Canada against the model’s {count} other years weighed, not other models; not adjusted for how many of each year were sold.':
-    'Les plaintes des propriétaires à la NHTSA et les rappels au Canada de chaque année, comparés aux {count} autres années du modèle, pas à d’autres modèles; sans tenir compte du nombre vendu chaque année.',
+  'Owner complaints (NHTSA) and recalls in Canada, against the model’s {count} other years. Not adjusted for sales.':
+    'Plaintes des propriétaires (NHTSA) et rappels au Canada, comparés aux {count} autres années du modèle. Non ajustés selon les ventes.',
   'and {count} more model': 'et {count} autre modèle',
   'and {count} more models': 'et {count} autres modèles',
   'Latest recalls': 'Derniers rappels',

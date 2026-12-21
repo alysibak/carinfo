@@ -171,7 +171,7 @@ export default function YearVerdict({
       )}
       <p className="px-4 py-3 border-t border-white/10 text-xs text-zinc-500 leading-relaxed">
         {t(
-          'Each year’s owner complaints to NHTSA and recalls in Canada against the model’s {count} other years weighed, not other models; not adjusted for how many of each year were sold.',
+          'Owner complaints (NHTSA) and recalls in Canada, against the model’s {count} other years. Not adjusted for sales.',
           { count: weighed - 1 },
         )}{' '}
         {avoid.length > 0 && (

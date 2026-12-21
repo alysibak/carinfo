@@ -331,7 +331,7 @@ export default function ModelYearChart({
       </div>
       <p className="mt-2 ml-9 sm:ml-11 text-xs text-zinc-500 leading-relaxed max-w-2xl">
         {t(
-          'Counts from NHTSA’s complaint records and Transport Canada’s recall database, not adjusted for how many of each year were sold. Newer years have had less time for owners to report.',
+          'NHTSA complaints and Transport Canada recalls, not adjusted for sales. Newer years have had less time for reports.',
         )}
       </p>
     </section>

@@ -168,7 +168,7 @@ export default function CrashTests({ dashboard, car }: { dashboard: CarDashboard
             {t('NHTSA 5-Star Safety Ratings')}
           </a>{' '}
           {t(
-            '· Frontal crash ratings compare only vehicles of similar size and weight. NHTSA’s ratings before 2011 used other tests and are not shown.',
+            '· Frontal ratings compare only cars of similar size and weight. Pre-2011 ratings (other tests) are not shown.',
           )}
           {dashboard.recordDates?.ratings &&
             t(' Ratings as of {date}.', {

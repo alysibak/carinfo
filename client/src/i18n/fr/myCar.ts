@@ -4,8 +4,8 @@ const fr: Record<string, string> = {
   'Against your {name}': 'Contre votre {name}',
   'Not my car': 'Ce n’est pas ma voiture',
   'Change my car': 'Changer ma voiture',
-  'Say what you drive now, and every car page sets itself against it: fuel use, a year’s running costs, crash rating, power and value. Kept on this device.':
-    'Dites ce que vous conduisez, et chaque page de voiture s’y compare : consommation, coûts d’utilisation sur un an, cote de sécurité, puissance et valeur. Gardé sur cet appareil.',
+  'Add the car you drive now, and every car page compares against it. Kept on this device.':
+    'Ajoutez la voiture que vous conduisez, et chaque page de voiture s’y compare. Gardé sur cet appareil.',
   'This is my car': 'C’est ma voiture',
   'Or from your garage': 'Ou dans votre garage',
   'Choose a car': 'Choisir une voiture',

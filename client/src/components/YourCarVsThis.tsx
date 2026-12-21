@@ -86,7 +86,7 @@ export default function YourCarVsThis({ dashboard }: { dashboard: CarDashboard }
           <div className="mt-2 max-w-2xl">
             <p className="text-sm text-zinc-400 leading-relaxed">
               {t(
-                'Say what you drive now, and every car page sets itself against it: fuel use, a year’s running costs, crash rating, power and value. Kept on this device.',
+                'Add the car you drive now, and every car page compares against it. Kept on this device.',
               )}
             </p>
             <div className="mt-3 flex flex-col sm:flex-row sm:items-center gap-3">
