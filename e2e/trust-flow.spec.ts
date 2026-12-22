@@ -32,7 +32,12 @@ test.describe('Trust UI smoke path', () => {
     // Stay on the dossier: a debounced search-param write used to replace this
     // URL and bounce the user back to the results.
     await expect(page).toHaveURL(/\/car\//);
-    await expect(page.getByRole('button', { name: /where each figure comes from/i })).toBeVisible();
+    // Where the figures come from, in a line: how many are records, how many
+    // estimates, and how the estimates are made.
+    await expect(page.getByText(/figures on this page/)).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'How we estimate value and running costs' }),
+    ).toHaveAttribute('href', '/methodology');
     await expect(page.getByRole('heading', { name: 'Running costs' })).toBeVisible();
 
     await page
