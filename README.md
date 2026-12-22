@@ -22,31 +22,32 @@ A full-stack car discovery and comparison platform. **Specs-first** — EPA fuel
 9. [API reference](#api-reference)
 10. [Routes & pages](#routes--pages)
 11. [Navigation & user flows](#navigation--user-flows)
-12. [Curated collections](#curated-collections)
-13. [Browse taxonomy](#browse-taxonomy)
-14. [Landing page systems](#landing-page-systems)
-15. [Car detail / dossier UI](#car-detail--dossier-ui)
+12. [Shortlists](#shortlists)
+13. [Front page presets](#front-page-presets)
+14. [Front page](#front-page)
+15. [Car page](#car-page)
 16. [Compare page](#compare-page)
-17. [Smart search & persona quiz](#smart-search--persona-quiz)
+17. [Find a car in 3 questions](#find-a-car-in-3-questions)
 18. [Garage & sharing](#garage--sharing)
 19. [Spec glossary](#spec-glossary)
 20. [KeySpecs groups](#keyspecs-groups)
 21. [Ownership & valuation model](#ownership--valuation-model)
 22. [Similar vehicles](#similar-vehicles)
-23. [VIN decoder](#vin-decoder)
+23. [Check a car](#check-a-car)
 24. [Provenance system](#provenance-system)
 25. [Missing-data policy & labels](#missing-data-policy--labels)
-26. [Complete file inventory](#complete-file-inventory)
-27. [State management](#state-management)
-28. [Client utilities reference](#client-utilities-reference)
-29. [Server utilities reference](#server-utilities-reference)
-30. [Deployment](#deployment)
-31. [Scripts reference](#scripts-reference)
-32. [Dependencies](#dependencies)
-33. [Code reference](#code-reference)
+26. [Search engines and link previews](#search-engines-and-link-previews)
+27. [Shared code between client and server](#shared-code-between-client-and-server)
+28. [Where things are](#where-things-are)
+29. [Deployment](#deployment)
+30. [Scripts reference](#scripts-reference)
+31. [Dependencies](#dependencies)
+32. [Testing](#testing)
+33. [Client bundle](#client-bundle)
 34. [Known limitations](#known-limitations)
 35. [Outstanding work](#outstanding-work)
-36. [License](#license)
+36. [Git & deployment notes](#git--deployment-notes)
+37. [License](#license)
 
 ---
 
@@ -77,14 +78,6 @@ npm run test:e2e         # Playwright: trust path + axe accessibility sweep
 
 The Postgres-backed suites (accounts, billing webhook) run when `TEST_DATABASE_URL`
 points at a scratch database and skip otherwise.
-
-### Reading source files (not diffs)
-
-This README quotes **actual source** in [Code reference](#code-reference). To read or edit a file in the IDE:
-
-1. Open it from the file tree (e.g. `client/src/pages/CarDetail.tsx`) — that is the real file.
-2. If Cursor opens an **agent diff** (green/red) after a chat edit, click **Open File** or double-click the path in the explorer to see the full current code.
-3. Use **Search** (`Ctrl+P` / `Cmd+P`) and type the filename to jump straight to source.
 
 ---
 
@@ -443,22 +436,42 @@ Base: `/api` (Vite proxies to `:5000` in dev; Vercel routes to `api/index.ts`)
 
 ### Endpoints
 
-| Method | Path                       | Limits          | Description                                     |
-| ------ | -------------------------- | --------------- | ----------------------------------------------- |
-| GET    | `/health`                  | —               | `{ status, carsTotal, dbFound }`                |
-| GET    | `/cars/makes`              | —               | Sorted make list                                |
-| GET    | `/cars/makes/:make/models` | —               | Models for make                                 |
-| POST   | `/cars/search`             | max 500/request | Filtered search                                 |
-| GET    | `/cars/search/suggestions` | max 20          | Autocomplete                                    |
-| POST   | `/cars/compare`            | max 5 IDs       | Batch lookup                                    |
-| GET    | `/cars/stats/overview`     | —               | DB statistics: versions, model lines, makes, years, NHTSA coverage |
-| GET    | `/cars/stats/chart-points` | query params    | Scatter plot sample                             |
-| GET    | `/cars/collections/previews` | —             | First three picks of every curated shortlist    |
-| GET    | `/cars/:id`                | —               | Single vehicle                                  |
-| GET    | `/cars/:id/dashboard`      | —               | Full dossier                                    |
-| GET    | `/cars/:id/raw`            | —               | Debug: `{ raw, enriched, normalized }` pipeline |
-| GET    | `/cars/:id/similar`        | `?limit=6`      | Similar vehicles                                |
-| GET    | `/vin/:vin`                | `?year=YYYY`    | VIN decode                                      |
+Cars (`/api/cars`):
+
+| Method | Path | Limits | Description |
+| ------ | ---- | ------ | ----------- |
+| POST | `/search` | max 500/request | Filtered search |
+| GET | `/search` | max 500/request | The same, CDN-cacheable and linkable |
+| GET | `/search/suggestions` | max 20 | Autocomplete |
+| POST | `/compare` | max 5 IDs | Batch lookup |
+| GET | `/:id` | — | One car |
+| GET | `/:id/dashboard` | — | Everything the car page shows |
+| GET | `/:id/similar` | `?limit=6` | Similar cars |
+| GET | `/:id/siblings` | — | The model year's other configurations |
+| GET | `/:id/records` | — | The model year's recalls and complaints in brief |
+| GET | `/:id/raw` | — | Debug: `{ raw, enriched, normalized }` pipeline |
+| GET | `/makes` · `/makes/:make/models` · `/makes/:make/lines` | — | Makes, and a make's models and model lines |
+| GET | `/makes/:make/overview` · `/make-index` | — | A make's page; every make, A to Z |
+| GET | `/models/:make/:model` · `/models/:make/:model/:year` | — | A model's page; one model year |
+| GET | `/popular` | — | Canada's best sellers, with their newest year on file |
+| GET | `/matchups` · `/vs/:pair` | — | Rivals to compare in one tap; two models side by side |
+| GET | `/stats/overview` | — | What is on file: versions, model lines, makes, years, NHTSA coverage |
+| GET | `/collections/previews` | — | First three picks of every shortlist |
+
+Records and other vehicles:
+
+| Method | Path | Description |
+| ------ | ---- | ----------- |
+| GET | `/api/vin/:vin` | VIN decode (`?year=YYYY`) |
+| GET | `/api/records/recalls` · `/recalls/latest` · `/recalls/:month` | Transport Canada's recalls |
+| GET | `/api/records/report` · `/report/:year` | A year's recalls by maker |
+| GET | `/api/records/investigations` | NHTSA's open investigations |
+| GET | `/api/problems` · `/problems/:area` | Complaints by what went wrong |
+| GET | `/api/years-to-avoid` · `/years-to-avoid/:make/:model` | Model years with the most complaints |
+| GET | `/api/best-used` · `/best-used/:slug` | Used cars by budget |
+| GET | `/api/vehicles` · `/:kind` · `/:kind/:make` · `/:kind/:make/:model` · `/search` | Heavy-duty pickups and vans, car seats and tires |
+
+Accounts and the site: `/api/me` (status, profile, garage, alerts, export; see [Recall alerts](#recall-alerts)), `/api/billing/checkout` and `/portal` (Pro, where Stripe is configured), `/api/alerts/unsubscribe`, `/api/cron/recall-alerts` and `/crash-digest` (Vercel Cron, with `CRON_SECRET`), `/api/stats/site` and `/visit`, `/api/client-errors`, and `/api/health` (`{ status, carsTotal, dbFound }`).
 
 ### Search
 
@@ -494,10 +507,6 @@ Base: `/api` (Vite proxies to `:5000` in dev; Vercel routes to `api/index.ts`)
 
 **Badges and bare trims:** a trim typed after the model also finds names with words between them (`911 gts` found only the 2011–12 "911 GTS"; it now finds the Carrera, Carrera 4 and Targa 4 GTS, newest first, and `accord sport` the 2023-on Accord Hybrid Sport) when some name begins with the phrase; badge-first names match without the badge (`g63` finds 2013–15 "G63 AMG" and 2016+ "AMG G63"; `viper` finds the 2013–14 "SRT Viper"), and a trim that names one car on its own (`gt500`, `hellcat`, `type r`, `trackhawk`, `zl1`) is searched as a trim, so `gt500` includes the 2007–14 cars EPA files as plain "Mustang". Generic trims (`gt`, `ss`, `si`, `rt`, `sti`) are not. Typo tolerance applies only when the exact words find nothing: `gt500` used to include the Mercedes G500. Searches made only of body/fuel/drive words (`electric pickup`) list newest first.
 
-### Chart points query params
-
-`priceMin`, `priceMax`, `bodyStyles` (comma-separated), `yearMin`, `yearMax`, `limit`
-
 ### Response envelope
 
 ```json
@@ -522,40 +531,42 @@ Loaded once at startup into memory:
 
 ## Routes & pages
 
-| Route                              | File               | Layout | Description                                              |
-| ---------------------------------- | ------------------ | ------ | -------------------------------------------------------- |
-| `/`                                | `Landing.tsx`      | No     | Promise, search, quiz, sample car card, start paths, shortlist previews |
-| `/browse`                          | `Browse.tsx`       | Yes    | Situations, body styles, classes, budgets, years, makes, shortlists |
-| `/explore/:category`               | `Explore.tsx`      | Yes    | Category drill-down                                      |
-| `/vehicles/:category/:subcategory` | `VehicleGrid.tsx`  | Yes    | Filtered grid + sidebar                                  |
-| `/car/:id`                         | `CarDetail.tsx`    | Yes    | Vehicle dossier                                          |
-| `/home`                            | `Home.tsx`         | Yes    | Main search                                              |
-| `/compare`                         | `Compare.tsx`      | Yes    | Side-by-side table (members; dashboard API, provenance)  |
-| `/collection/:collectionId`        | `Collection.tsx`   | Yes    | Curated collection                                       |
-| `/smart-search`                    | → `/browse`        | Yes    | Old quiz URL; redirects to Browse                        |
-| `/garage`                          | `DreamGarage.tsx`  | Yes    | Saved garage (members)                                   |
-| `/shared-garage`                   | `SharedGarage.tsx` | Yes    | `?cars=id1,id2`                                          |
-| `/battle`                          | `BattleMode.tsx`   | Yes    | 2-car head-to-head (members)                             |
-| `/value-matrix`                    | `ValueMatrix.tsx`  | Yes    | Recharts scatter (members; lazy-loaded chunk)            |
-| `/methodology`                     | `Methodology.tsx`  | Yes    | Data pipeline, PHEV correction, valuation model          |
-| `/privacy`                         | `Privacy.tsx`      | Yes    | What is kept, where, how long; rights and contact        |
-| `/terms`                           | `Terms.tsx`        | Yes    | Terms of use: estimates, accounts, Pro, data licences    |
-| `/unsubscribe`                     | `Unsubscribe.tsx`  | Yes    | Turns recall alerts off from an email's link             |
-| `/vin`                             | `VinDecoder.tsx`   | Yes    | VIN lookup (open to everyone)                            |
-| `/models/:make/:model/:year`       | `ModelYearPage.tsx`| Yes    | One year of a family with several configurations         |
-| `/account`                         | `Account.tsx`      | Yes    | Garage sync, plan, password, sign-out, delete            |
-| `/sign-in` · `/sign-up`            | `SignIn.tsx` …     | Yes    | Google, Apple, Microsoft, a code by email, or a password |
-| `/forgot-password`                 | `ForgotPassword…`  | Yes    | Emails a reset link (when email is configured)           |
-| `/reset-password`                  | `ResetPassword…`   | Yes    | Where the reset link lands                               |
+| Route | File | What it is |
+| ----- | ---- | ---------- |
+| `/` | `Landing.tsx` | Search, ways in, presets, best sellers, latest recalls (outside the app shell: it never loads the sign-in client) |
+| `/search` | `Search.tsx` | Results with filters; `?q=` reads plain words |
+| `/car/:id` | `CarDetail.tsx` | One car: verdict, safety, problems, costs, specs, alternatives |
+| `/car/:id/checklist` | `CarChecklist.tsx` | The car's records as a list to take to a viewing, on a phone or printed |
+| `/models/:make/:model` | `ModelPage.tsx` | A model's years and records |
+| `/models/:make/:model/:year` | `ModelYearPage.tsx` | One model year's configurations |
+| `/makes` · `/makes/:make` | `MakesIndex.tsx` · `MakePage.tsx` | Every make; one make's models |
+| `/compare` · `/compare/:pair` | `Compare.tsx` | Up to five cars side by side; `/compare/toyota-rav4-vs-honda-cr-v` |
+| `/find` | `Find.tsx` | Three questions that become a search |
+| `/vin` | `VinDecoder.tsx` | Check a car: by VIN, or from a screenshot of its ad (`?by=ad`) |
+| `/recalls` · `/recalls/:month` | `Recalls.tsx` | Transport Canada's recalls by month |
+| `/recall-report` · `/recall-report/:year` | `RecallReport.tsx` | A year's recalls by maker |
+| `/investigations` | `OpenInvestigations.tsx` | NHTSA's open investigations |
+| `/problems` · `/problems/:area` | `Problems.tsx` | Owners' complaints by what went wrong |
+| `/years-to-avoid` · `/years-to-avoid/:make/:model` | `YearsToAvoid.tsx` · `ModelYearsToAvoid.tsx` | Model years with the most complaints |
+| `/best-used` · `/best-used/:slug` | `BestUsed.tsx` | Used cars by budget, on the records |
+| `/vehicles` | `Vehicles.tsx` | Recall check: heavy-duty pickups and vans, child car seats, tires |
+| `/heavy-duty`, `/car-seats`, `/tires`, then `/:make/:model/:year` | `VehicleRoute.tsx` | A kind, a make, a model's recalls |
+| `/car-seat-check` | `SeatCheck.tsx` | A car seat's label read from a photo: its recalls and its expiry |
+| `/garage` | `DreamGarage.tsx` | Saved cars (free account) |
+| `/shared-garage` | `SharedGarage.tsx` | `?cars=id1,id2` |
+| `/install` | `InstallApp.tsx` | Putting the site on a phone's home screen |
+| `/methodology` | `Methodology.tsx` | Sources, and how the estimates are made |
+| `/privacy` · `/terms` | `Privacy.tsx` · `Terms.tsx` | What is kept and for how long; terms of use |
+| `/unsubscribe` | `Unsubscribe.tsx` | Turns recall alerts off from an email's link |
+| `/account` | `Account.tsx` | Garage sync, plan, password, sign-out, delete |
+| `/sign-in` · `/sign-up` | `SignIn.tsx` · `SignUp.tsx` | Google, Apple, Microsoft, a code by email, or a password |
+| `/forgot-password` · `/reset-password` | `ForgotPassword.tsx` · `ResetPassword.tsx` | A reset link by email (when email is configured), and where it lands |
 
-`Layout.tsx` wraps all non-landing routes with `SiteHeader`.
+`Layout.tsx` gives every route but the front page `SiteHeader` and, on phones and tablets, `MobileTabBar`; the front page draws both itself.
 
-**Who sees what.** Car pages, search, browsing, collections, Compare, the VIN
-decoder and the methodology are open to everyone. Dream Garage and the Value
-chart ask for a free account (`RequireAccount.tsx`). Battle Mode redirects to
-Compare; the old smart-search quiz redirects to Browse. Pro lifts the garage's
-10-car limit, and is shown only where Stripe is configured. A deployment without
-accounts configured gates nothing.
+**Old addresses** of pages since cut or merged redirect (`App.tsx`): `/home` to `/search` (with its query), `/browse` to the front page's presets (`/#start`), `/collection/:id` to that shortlist's search (`CollectionMoved.tsx`), `/smart-search` to `/find`, `/rental-check` to `/vin` and `/check-ad` to `/vin?by=ad`, `/battle` to `/compare`, `/value-matrix` and `/vehicles/:category/:subcategory` to `/search`, `/explore/:category` to `/`, and `/car/:id/window-card` back to the car. The nine vehicle kinds no longer covered (motorcycles, motorhomes, trailers, off-road vehicles, snowmobiles, three-wheelers, scooters, commercial trucks, buses) show "No longer covered" with a link to the Government of Canada's recall search; the server answers their addresses with **410 Gone** so search engines drop them.
+
+**Who sees what.** Everything is open to visitors but the garage, which asks for a free account (`RequireAccount.tsx`). Pro lifts the garage's 10-car limit, and is shown only where Stripe is configured. A deployment without accounts configured gates nothing.
 
 ### UI conventions
 
@@ -564,7 +575,7 @@ accounts configured gates nothing.
 - **Type roles** in `index.css`: nothing under 12px; labels and buttons in sentence case; capitals only for `.eyebrow` section labels; figures in the text face with tabular numerals (`.tabular-nums`), not the monospace face.
 - **Canadian units first:** fuel use in L/100 km (kWh/100 km for EVs, kg/100 km for hydrogen) with EPA's MPG as the secondary line (`utils/efficiency.ts`); range in km; money in CAD, said once per section (`utils/money.ts`) rather than "CAD (est.)" on each figure.
 - **Results** (`CarCard.tsx`): a thumbnail, fuel use or EPA range, power and the NHTSA rating, the estimated value in small type beneath, a "why this matched" line (`utils/matchReasons.ts`) and a compare toggle, as a grid or a list (`useResultsView`; phones start on the list). The garage and shared garages use the same card.
-- **Filters** (`Home.tsx`): a bar under the search box, sticky while the results scroll, with a Filters button, the filters in use (tap to remove) and one-tap common filters (`utils/quickFilters.ts`: SUV, Sedan, Pickup, Hybrid, Electric, NHTSA 5 stars, AWD, 2020+, Three rows, Manual). On a phone or tablet the button opens every filter full screen (`FilterSheet`), applied as they are tapped, with a button that counts the results ("Show 49 models"); a wide screen shows them beside the results (`FilterSidebar`). Records first: vehicle type, make, model year, powertrain, EPA fuel use (and EPA range once Electric is picked), NHTSA stars (with the share of versions NHTSA has rated), power, drive, seats and gearbox, then the estimated value, then origin, engine size and shortcuts. On a phone the filters used to be a "Show" link above the results that scrolled away with them and opened a 6,000-pixel panel in front of them; Make was under "More filters", and there was no filter for crash ratings, power, seats or gearbox.
+- **Filters** (`Search.tsx`): a bar under the search box, sticky while the results scroll, with a Filters button, the filters in use (tap to remove) and one-tap common filters (`utils/quickFilters.ts`: SUV, Sedan, Pickup, Hybrid, Electric, NHTSA 5 stars, AWD, 2020+, Three rows, Manual). On a phone or tablet the button opens every filter full screen (`FilterSheet`), applied as they are tapped, with a button that counts the results ("Show 49 models"); a wide screen shows them beside the results (`FilterSidebar`). Records first: vehicle type, make, model year, powertrain, EPA fuel use (and EPA range once Electric is picked), NHTSA stars (with the share of versions NHTSA has rated), power, drive, seats and gearbox, then the estimated value, then origin, engine size and shortcuts. On a phone the filters used to be a "Show" link above the results that scrolled away with them and opened a 6,000-pixel panel in front of them; Make was under "More filters", and there was no filter for crash ratings, power, seats or gearbox.
 - **Visits** are still counted once per session (`useRecordVisit`, readable at `GET /api/stats`) but no longer printed in every footer.
 
 ---
@@ -573,31 +584,30 @@ accounts configured gates nothing.
 
 ### Site header links
 
-Search · Browse · Compare (badge) · VIN · Garage (badge). The phone menu adds the value chart and Methodology, and the footer links both. The region ("Costs for") is chosen where estimates are shown, in a car page's Estimated costs and compare's Estimates rows, not in the header. ("Guides" used to open a page titled "Start from a situation".)
+Search · Compare (badge) · Check a car · Recalls · Garage (badge). The menu adds "Find a car in 3 questions" and Methodology. On phones and tablets a bar along the bottom holds Home, Search, Scan (Check a car) and Garage, with the menu beside them; a phone held sideways uses the header's menu. The region ("Costs for") is chosen where estimates are shown, in a car page's costs and Compare's estimates, not in the header.
 
 ### Primary flows
 
-1. **Landing** → search / persona quiz → smart-search or `/home`
-2. **Browse** → lifestyle preset → VehicleGrid
-3. **Search** → filter/sort → CarDetail → compare/garage
-4. **CarDetail** → expandables, TCO calc, similar cars
-5. **Compare** → up to 5 cars; loads full `CarDashboard` per vehicle (provenance + confidence). Share copies `/compare?cars=id1,id2`.
-6. **Garage** → save locally → share URL → SharedGarage
-7. **Battle** → pick 2 fighters → stat duel
-8. **Value Matrix** → scatter plot with presets
-9. **VIN** → decode → link to search if match
+1. **Front page** → a search, a body-style chip or a preset → **Search** → filters and sort → **Car page**
+2. **Car page** → safety, problems, costs (the calculator for one's own figures), specs → an alternative, or **Compare**
+3. **Compare** → up to five cars, records first; Share copies `/compare?cars=id1,id2`
+4. **Find a car in 3 questions** → the search those answers make
+5. **Check a car** → a VIN typed, scanned or read from an ad's screenshot → what the car was built as, its model year's record, any recall that says not to drive it
+6. **Recalls** → this month's, a year's report by maker, NHTSA's open investigations
+7. **Garage** → save cars (free account) → share a link → Shared Garage; recall alerts by email
 
 ---
 
-## Curated collections
+## Shortlists
 
-Defined in `server/src/shared/collections.ts` (re-exported by `client/src/config/collections.ts`), with each list's ranking, so the home page's previews (`GET /api/cars/collections/previews`, the first three picks, worked out once per data version) are the first three of `/collection/:id`. Each list ranks one car per model on the records, by what it promises: EPA fuel economy, NHTSA stars, rated power, EPA range, newer model years among equals. An estimated price only bounds a list (its search); it never ranks one. The first score multiplied MPG by safety and divided by price, so EVs' MPGe led "Gas savers" and a 1995 Mitsubishi pickup led "Work horses"; the next ranked on price plus running costs. Beside each pick, previews and list pages show the record the list ranks on (`utils/rankedFigure.ts`), where the estimated price was.
+Defined in `server/src/shared/collections.ts` (re-exported by `client/src/config/collections.ts`), with each list's ranking. They no longer have pages of their own: an old `/collection/:id` address opens the list's search, one car per model (`CollectionMoved.tsx`), and an empty garage suggests each list's leading pick (`GET /api/cars/collections/previews`, the first three picks, worked out once per data version). Each list ranks one car per model on the records, by what it promises: EPA fuel economy, NHTSA stars, rated power, EPA range, newer model years among equals. An estimated price only bounds a list (its search); it never ranks one. The first score multiplied MPG by safety and divided by price, so EVs' MPGe led "Gas savers" and a 1995 Mitsubishi pickup led "Work horses"; the next ranked on price plus running costs. Beside each pick the garage shows the record the list ranks on (`utils/rankedFigure.ts`), where the estimated price was.
 
 | ID                 | Title              | Search                                                            | Ranked by                                   |
 | ------------------ | ------------------ | ----------------------------------------------------------------- | ------------------------------------------- |
 | `goldilocks`       | The Goldilocks zone | Gas/hybrid cars and SUVs, 2021+, $20–35k                         | NHTSA stars, then EPA combined MPG          |
 | `gas-savers`       | Gas savers         | Gas/hybrid, 2019+, 40+ MPG, under $40k                            | EPA combined MPG                            |
 | `luxury-less`      | Luxury for less    | Ten luxury makes, gas/hybrid/diesel, 2018–2023, under $50k        | Newest, then NHTSA stars                    |
+| `clean-record`     | Clean recall record | No recall in Canada for the powertrain, 2019–2023                | NHTSA stars, then EPA combined MPG          |
 | `family-fortress`  | Family fortress    | Three rows (`filters.threeRow`), 2020+                            | NHTSA stars, then EPA combined MPG          |
 | `weekend-warriors` | Weekend warriors   | "sports car", carmakers (not tuners), gasoline, 2018+, under $70k | Rated power                                 |
 | `work-horses`      | Work horses        | "full size pickup", six truck makes, 4WD/AWD, 2019+, under $70k   | Rated power                                 |
@@ -609,88 +619,61 @@ The search API reads `filters.threeRow` and `filters.rangeMiles` from a request 
 
 ---
 
-## Browse taxonomy
+## Front page presets
 
-Defined in `client/src/config/browseTaxonomy.ts`.
+Defined in `client/src/config/browseTaxonomy.ts`. Each opens a search with its filters.
 
-### Lifestyle presets (8)
+### Start from what it's for (8)
 
-| ID             | Label           | Filters                     |
-| -------------- | --------------- | --------------------------- |
-| `daily-driver` | Daily driver    | sedan+suv, <$35k, 26+ MPG   |
-| `first-car`    | First car       | <$18k, 28+ MPG, 2010+       |
-| `family`       | Family hauler   | suv, minivan, wagon         |
-| `commuter`     | Long commute    | 40+ MPG, <$45k              |
-| `work-truck`   | Work & tow      | truck, AWD/4WD              |
-| `weekend`      | Weekend fun     | coupe, 3.0L+                |
-| `eco`          | Go electric     | EV/hybrid/PHEV, 2018+       |
-| `luxury-value` | Luxury for less | premium makes, <$50k, 2015+ |
+| ID | Label | Search |
+| -- | ----- | ------ |
+| `daily-driver` | Daily driver | Sedans, hatchbacks and SUVs from 2020 on, 7.8 L/100 km or less |
+| `first-car` | First car | 2015 on, 4+ crash-test stars, not small or too powerful (`config/first-car.ts`) |
+| `family` | Family hauler | Minivans and three-row SUVs |
+| `commuter` | Long commute | 5.9 L/100 km or less |
+| `work-truck` | Work and tow | Full-size four-wheel-drive pickups |
+| `weekend` | Weekend fun | Sports cars, roadsters and muscle cars |
+| `eco` | Go electric | Electric, hybrid and plug-in, 2018 on |
+| `luxury-value` | Luxury, a few years old | Premium brands, 2018 to 2023 |
 
-### Buckets
+### A clean record (4)
 
-- **Price:** under $15k · $15–25k · $25–40k · $40–60k · $60k+
-- **Year:** 2024 · 2020+ · 2015+ · 2010–2019 · 2000–2009 · 1995–1999
-- **Efficiency:** under 9.4 · under 6.7 · under 5.2 L/100 km (25+, 35+, 45+ MPG) · electric (100+ MPGe)
+Five NHTSA crash-test stars · collision warning standard (as NHTSA lists it) · no recalls in Canada (model years 2019 to 2023) · not on Équité Association's list of the 10 most stolen.
 
-### Reference lists
-
-- **Body types:** sedan, hatchback, suv, truck, coupe, wagon, minivan, van
-- **Fuel types:** gasoline, hybrid, plug-in hybrid, electric, hydrogen, diesel
-- **Drive types:** FWD, RWD, AWD, 4WD
-- **Top makes:** Toyota, Honda, Ford, Chevrolet, BMW, Mercedes-Benz, Audi, Tesla, Nissan, Hyundai, Kia, Subaru, Mazda, Lexus, Jeep, Ram
-- **Popular searches:** newest-year Camry (from `LATEST_MODEL_YEAR`), Honda Civic, Ford F-150, Toyota RAV4
+The search's filter panel (`FilterSidebar`) uses the same file's price and year buckets, body types and top makes; the search page's empty state uses its popular searches.
 
 ---
 
-## Landing page systems
+## Front page
 
-### Hero (`Landing.tsx`)
+**File:** `client/src/pages/Landing.tsx`
 
-- The promise as the headline ("Car specs from the EPA and NHTSA"; the header already says CarInfo), a line on what is on record and that estimates are labelled, `SearchBar`, and the quiz
-- VIN detect: 17-char pattern → `/vin`
-- `CatalogueStats`: what is on file, live from `/cars/stats/overview` (36,936 versions tested, 1,127 models, 91 makes, 1995–2027), labelled for what each counts: EPA lists each engine, gearbox and drive of a model year separately, so "35,000 cars" would promise more than the models a shopper thinks of as cars. Rounded figures hold the space until the counts load. It ends in a link that opens search with the filters open (`/home?filters=open`).
-- `SampleCarCard`: a real car's page in miniature (the hero preview car's key figures: fuel use, crash rating, power and engine, each with its source), in place of a large grey drawing of the same car
-- Start paths as bordered panels of chips (I know the car · I'm still deciding · I have a VIN · I'm comparing options), not underlined words
-- `ShortlistCards`: each shortlist with its first three picks and the record each is ranked on
-
-### Persona quiz → `/smart-search?persona=...&minPrice=...&maxPrice=...&priority=...&usage=...`
-
-3 steps: budget · priority (mpg/power/safety/space) · usage (commute/family/fun/work)
-
-Personas: `commuter` · `gearhead` · `family` · `work`
-
-### Hero preview car (`landingShowcase.ts`)
-
-`isLandingShowcaseEligible()` requires price, MPG, and (safety or HP). **Priority:** Camry → Civic → Accord → RAV4 → F-150. (The fuel/power/safety showcase it replaced led with a 1,250 hp Corvette ZR1X.)
-
-### `AboutData.tsx`
-
-Modal explaining EPA vs estimated data. Dismissible per session (`sessionStorage`).
+- The headline ("Compare cars with facts you can check") and one box for a make, model or VIN; a 17-character VIN goes to Check a car. The last search is a link back.
+- Body-style and fuel chips (SUVs, Sedans, Pickups, Hatchbacks, Minivans, Electric, Hybrids) and every make A to Z; on a wide screen, Canada's best sellers beside them (`FeaturedCluster`).
+- Ways in: Check a car, Help me choose a car (`/find`), Recall check (`/vehicles`), and putting the site on a phone's home screen.
+- Recently viewed cars, kept on the device.
+- `#start`: the presets above, pages of records for when no name is known yet (Search by problem, Years to avoid, Best used by budget), Canada's best sellers, and the latest recalls.
 
 ---
 
-## Car detail / dossier UI
+## Car page
 
-**File:** `client/src/pages/CarDetail.tsx`
+**File:** `client/src/pages/CarDetail.tsx`. The chapters are linked under the verdict (`OnThisPage`, in the order `hooks/usePageSections.ts` gives); a chapter shows only when it has something in it.
 
-### Layout order
+1. **Top** — breadcrumbs; the name large beside the photo (or a drawing of its body type); Add to compare and Save to garage.
+2. **Verdict** (`CarScorecard`) — each figure with a verdict, and what to check. Once it scrolls away, `PinnedCarBar` keeps the name, fuel use, crash rating, compare and garage in reach.
+3. **Safety** — NHTSA's crash tests (`CrashTests`), then the model year's recalls (`SafetyRecords`): whether the work was done is a safety matter.
+4. **Problems** — owners' complaints (the model year's, not this configuration's), the makers' own fixes (`KnownFixes`), and thefts where the model is on the list.
+5. **Costs** — city and highway fuel use (energy use and charging for an EV; both modes for a plug-in), then running costs: the estimated value, yearly and five-year costs for the chosen region, and "Work out my own costs", the calculator (`TCOCalculator`). The calculator also prices a trip and, where the car has a hybrid twin, how long the hybrid takes to pay back, at its own fuel prices and distance.
+6. **Size and specs** — Transport Canada's measurements (`SizeAndSpace`), more specs (`KeySpecs`), and one line saying how many figures on the page are records and how many estimates, with a link to the methodology (`DataTrustPanel`).
+7. **Alternatives** (`SimilarCars`) — up to six similar cars, each with how it differs and a compare toggle; the car the visitor drives leads the list once they say "This is my car" on its page (`stores/myCarStore.ts`, kept on the device).
+8. Recently viewed.
 
-1. **Hydrogen banner** — FCEV disclaimer (amber) when applicable
-2. **Header** — back; the name as the page title and tab title (`displayVehicleTitle`: the top bar said "Civic 4Dr" while the heading said "Civic Si"); body, class and fuel; a spec line (gearbox, drive, and a 0–60 time only when one is measured: a predicted time waits with the estimates); Add to compare and Save to garage
-3. **KeyFigures** (`utils/keyFigures.ts`) — fuel use (L/100 km, the EPA MPG beneath), the NHTSA crash rating, power and engine, each with its source chip; an EV shows EPA range in km, energy use, crash rating and power. Fuel use is set against a typical car of its class from `classComparison` ("1.3 L/100 km less than a typical midsize car"; green better, amber worse) and power as a fact in grey ("23 hp more than…"). Power's chip says where the figure comes from (an EPA test-car or manufacturer rating is Curated; one borrowed from the same engine is Est.). One line names the rivals and links to the estimates further down.
-4. **PinnedCarBar** — once the figures scroll away: name, fuel use or range, crash rating, power, compare and garage
-5. **Ownership profile** — when taxonomy provides it
-6. **City and highway** (in L/100 km; a longer bar is a thirstier car), crash tests, tailpipe
-7. **Estimated costs** (`#costs`) — the estimated value range, yearly and five-year costs under one note ("Estimates in CAD for Ontario…"), not "CAD (est.)" on every row, with the region picker; the calculator as a button
-8. **More specs** (`KeySpecs`) — what the header does not already show; EPA's vehicle category ("Car") is gone
-9. **DataTrustPanel**, **Other configurations** (named by engine, fuel, gearbox and drive, since EPA lists configurations rather than trim names), **SimilarCars** (L/100 km)
-10. **TCOCalculator** modal
-
-### Missing-data rules on dossier
+### Missing-data rules
 
 - No NHTSA chip or KeySpecs group when unrated: the crash-rating figure says "Not rated"
 - No "not on file" rows in KeySpecs (`pushIf` skips empty)
-- Value expandable hidden entirely when no data
+- A car with no estimate (a collector car, one never sold to the public) says why in place of its value and costs
 
 ---
 
@@ -712,24 +695,11 @@ On load, fetches a full `CarDashboard` per compared car (same depth as the dossi
 
 ---
 
-## Smart search & persona quiz
+## Find a car in 3 questions
 
-**File:** `client/src/pages/SmartSearch.tsx`
+**File:** `client/src/pages/Find.tsx` (`/find`; the old quiz's `/smart-search` redirects here)
 
-### URL params
-
-`persona`, `minPrice`, `maxPrice`, `priority`, `usage`
-
-### Smart sort modes
-
-`best-value` · `bang-for-buck` · `lowest-tco` · `daily-driver` · `weekend` · `resale` · `eco` · `track`
-
-### Behavior
-
-- Fetches a bounded candidate pool with `searchCars()` (widening the query if the first pass is thin), then ranks it client-side
-- Client-side fuel type filter + persona defaults
-- Shows the top-ranked picks, not an infinite list
-- Each pick says why it fits the answers (`utils/quizReasons.ts`: its fuel use for a commuter, its NHTSA stars when safety comes first, its budget), then how it differs from the other two; the answers are restated in words ("For a daily commute · fuel economy matters most · $20k–$35k")
+Three questions on what the records hold: what it will carry, what it should run on, and how new, with optional must-haves. The count of models that fit follows the answers, and "Show them" opens the search with those filters; when nothing fits them all, it says so and asks to take one away. The quiz it replaced asked for price bands on an estimate.
 
 ---
 
@@ -842,13 +812,17 @@ Scores candidates first by competitive set (`utils/competitive-sets.ts`: about t
 
 Suggestions leave out the anchor's own model line (a Huracán Sterrato for a Huracán, a Model 3 Performance for a Model 3), collector cars and cars never sold to the public (they carry no estimate, and a leased Fit EV is no alternative to a Leaf) and tuners' versions of other makes' cars (a Roush F-150); keep one car per model line and two per make; and cross between exotics and other cars only at 60% of the price or closer.
 
+The car page shows six (`GET /api/cars/:id/similar`), each with its largest measured difference from the car (`utils/differentiateCars.ts`), and links to the rest as a search ("cars like …"). The car the visitor drives leads the list on every other car's page once they have said which it is.
+
 ---
 
-## VIN decoder
+## Check a car
 
 **Route:** `GET /api/vin/:vin?year=YYYY`  
 **Page:** `/vin`  
 **Source:** NHTSA vPIC (free)
+
+A VIN typed or pasted, scanned with the phone's camera, or read from a screenshot of the ad (`?by=ad`; a screenshot shared from another app arrives the same way). The page gives what the car was built as, its model year's record, and any recall that says not to drive it. The rental check and the ad check, once pages of their own, are these ways in now.
 
 ### Decoded fields
 
@@ -856,7 +830,7 @@ VIN, year, make, model, trim, series, body class, vehicle type, drive type, door
 
 HP often absent in VIN record — UI explains this is "not on file", not zero power.
 
-Landing detects 17-char VIN in search → redirects to `/vin`.
+The front page's search box sends a 17-character VIN to `/vin`.
 
 ---
 
@@ -872,7 +846,7 @@ Landing detects 17-char VIN in search → redirects to `/vin`.
 | `curated`   | EPA test-car or manufacturer HP |
 | `estimated` | Model/heuristic      |
 
-`ProvenanceChip.tsx` shows the source beside each key figure on car pages and the home page's sample car. Dashboard adds `fieldProvenance` for analytics fields (`analytics.annualCost`, `price.msrp`, etc.).
+`ProvenanceChip.tsx` shows the source beside key figures on car pages. Dashboard adds `fieldProvenance` for analytics fields (`analytics.annualCost`, `price.msrp`, etc.).
 
 ---
 
@@ -943,129 +917,25 @@ gasoline, so the dossier and its own TCO calculator showed different totals.
 
 ---
 
-## Complete file inventory
+## Where things are
 
-### Root
-
-| File                     | Purpose                                                               |
-| ------------------------ | --------------------------------------------------------------------- |
-| `package.json`           | Workspace root, `dev`/`build`/`start`                                 |
-| `vercel.json`            | Vercel build, routes, serverless config                               |
-| `api/index.ts`           | Vercel entry → `server/dist/app`                                      |
-| `.gitignore`             | Ignores `node_modules`, `dist`, `server/data/raw/`, `.env`, `.vercel` |
-| `.cursor/worktrees.json` | Cursor worktree config                                                |
-
-### Client — pages (21)
-
-`Landing.tsx` · `Browse.tsx` · `Explore.tsx` · `VehicleGrid.tsx` · `CarDetail.tsx` · `Home.tsx` · `Compare.tsx` · `Collection.tsx` · `SmartSearch.tsx` · `DreamGarage.tsx` · `SharedGarage.tsx` · `BattleMode.tsx` · `ValueMatrix.tsx` · `VinDecoder.tsx` · `Methodology.tsx` · `Account.tsx` · `NotFound.tsx` · `SignIn.tsx` · `SignUp.tsx` · `ForgotPassword.tsx` · `ResetPassword.tsx`
-
-### Client — components (42)
-
-`AboutData` · `AccountControls` · `AccountSync` · `AuthForm` · `AuthHeaderSlot` · `AuthProvider` · `BodyTypeIllustration` · `CarCard` · `CatalogueStats` · `CompareTray` · `DataTrustPanel` · `DataValue` · `ErrorBoundary` · `FilterPills` · `FilterSheet` · `FilterSidebar` · `KeyFigures` · `KeySpecs` · `Layout` · `PageHeader` · `PageShell` · `PinnedCarBar` · `ProvenanceChip` · `RegionSelect` · `RequireAccount` · `SampleCarCard` · `ScrollToTop` · `SearchBar` · `SelectMenu` · `ShortlistCards` · `SiblingConfigs` · `SimilarCars` · `SiteHeader` · `SpecExplain` · `TCOCalculator` · `ToolPageHeader` · `ui` · `ValuationLinks` · `ValueMatrixHeatmap` · `VehiclePlaceholder` · `VinScanner`
-
-### Client — utils (31)
-
-`bodyStyleLabel` · `carImages` · `collectionCuration` · `compareIds` · `compareSummary` · `currency` · `dataTrust` · `dataValue` · `differentiateCars` · `efficiency` · `epaContent` · `filterState` · `fuelDisplay` · `fuelEconomyUnits` · `fuelLabels` · `keyFigures` · `landingShowcase` · `matchReasons` · `money` · `pageMeta` · `quickFilters` · `quizReasons` · `rankedFigure` · `searchInterpretation` · `searchParams` · `specGlossary` · `staleBuildRecovery` · `tco` · `trimLabel` · `vin` · `visualTiers`
-
-### Client — config (2)
-
-`collections.ts` · `browseTaxonomy.ts`
-
-### Client — other
-
-`App.tsx` · `main.tsx` · `index.css` · `services/api.ts` · `stores/carStore.ts` · `stores/garageStore.ts` · `types/car.types.ts` · `vite.config.ts` · `postcss.config.js` · `tsconfig.json`
-
-### Client — assets
-
-Body-type PNGs: `sedan` · `suv` · `truck` · `coupe` · `hatchback` · `wagon` · `van` · `minivan`
-
-### Server — src (29 files)
-
-**Entry:** `index.ts` (listen + serve `client/dist`) · `app.ts` (Express setup)
-
-**Routes:** `car.routes.ts` · `vin.routes.ts`
-
-**Controllers:** `car.controller.ts` · `vin.controller.ts`
-
-**Services:** `car.service.ts` · `dashboard.service.ts` · `content-enrichment.ts` · `nhtsa.service.ts`
-
-**Utils:** `car-normalize.ts` · `data-paths.ts` · `ev-power-estimates.ts` · `ev-scoring.ts` · `fuel-cell-detection.ts` · `fuel-type-inference.ts` · `market-intelligence.ts` · `ownership-economics.ts` · `performance-hp-estimates.ts` · `search-validation.ts` · `similar-vehicles.ts` · `trim-label.ts` · `vehicle-taxonomy.ts` · `vehicle-taxonomy-apply.ts` · `vehicle-valuation.ts`
-
-**Config:** `regional-assumptions.ts`
-
-**Types:** `car.types.ts`
-
-### Server — scripts (13)
-
-| Script                           | Status                                   |
-| -------------------------------- | ---------------------------------------- |
-| `build-verified-database.ts`     | **Production**                           |
-| `build-content-enrichment.ts`    | **Production**                           |
-| `build-horsepower-enrichment.ts` | **Production**                           |
-| `build-nhtsa-backfill.ts`        | **Production** (new)                     |
-| `audit-nhtsa-coverage.mjs`       | Audit                                    |
-| `audit-content-sources.mjs`      | Audit                                    |
-| `audit-valuation-integrity.mjs`  | Audit                                    |
-| `verify-valuation-fixes.mjs`     | Audit                                    |
-| `measure-value-shift.mjs`        | Audit                                    |
-| `build-runtime-database.ts`      | **Production** (pre-enriches for deploy) |
-
-> Four deprecated generators — `generate-massive-database.ts`,
-> `generate-portfolio-database.ts`, `generate-comprehensive-database.cjs` and
-> `fetch-nhtsa-real-data.ts` — were removed. They synthesised horsepower,
-> 0–60 times, dimensions and MSRP with `Math.random()` and wrote the results
-> into `cars.json` with no provenance marker, which is the opposite of what
-> this project promises. They were still wired to `npm run generate-db`, so
-> running that command silently replaced the verified EPA database with
-> invented numbers.
-
----
-
-## State management
-
-### `carStore` (Zustand, memory)
-
-- `searchResults`, `searchQuery`, `isSearching`, `searchError`
-- `comparedCars` (max 5), `availableMakes`, `availableModels`
-- Actions: `performSearch`, `addCarToComparison`, `removeCarFromComparison`, `clearComparison`, `loadMakes`, `loadModels`
-
-### `garageStore` (Zustand + persist)
-
-- `cars[]` in `localStorage` key `dreamGarage`
-- Actions: `add` (duplicate check), `remove`, `clear`, `mergeMany`
-
----
-
-## Client utilities reference
-
-| File                    | Key exports                                                                                                                              |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `tco.ts`                | `computeTco`, `defaultTcoInputs`, `monthlyPayment` — the Custom TCO calculator; reproduces the dossier's 5-year figure at default inputs |
-| `epaContent.ts`         | `ghgFraming`, `phevModes`, `fiveYearFuelSavings`, `fuelSavingsSentence`                                                                  |
-| `fuelLabels.ts`         | `efficiencyUnit`, `annualFuelCostDetail`                                                                                                 |
-| `fuelDisplay.ts`        | `formatFuelBadge`, `formatPowertrainLabel`, `usesMpge`                                                                                   |
-| `trimLabel.ts`          | `displayModelLabel`, `displayTrimLabel`, `displayListingSubtitle`, `formatTransmissionLabel`                                             |
-| `collectionCuration.ts` | `dedupeByModel`, ranking for collections                                                                                                 |
-| `filterState.ts`        | `filtersMatchExactly`                                                                                                                    |
-| `searchParams.ts`       | URL ↔ `SearchQuery` conversion                                                                                                           |
-| `carImages.ts`          | Body type → image path                                                                                                                   |
-
----
-
-## Server utilities reference
-
-| File                          | Role                                                                       |
-| ----------------------------- | -------------------------------------------------------------------------- |
-| `ownership-economics.ts`      | `computeOwnershipEconomics`, `estimateMarketValue`, `correctedKWhPer100Mi` |
-| `vehicle-valuation.ts`        | MSRP estimation, depreciation, condition bands                             |
-| `market-intelligence.ts`      | Segments, `predictZeroToSixty`, `getSegment`                               |
-| `ev-scoring.ts`               | `computeEvScore` for search sort                                           |
-| `ev-power-estimates.ts`       | EV HP by trim and year from the makers' ratings (EPA publishes none); a name that does not say which version gets none |
-| `performance-hp-estimates.ts` | Performance HP heuristics                                                  |
-| `fuel-cell-detection.ts`      | FCEV pattern detection                                                     |
-| `data-paths.ts`               | `resolveDataFile()` — works locally and on Vercel                          |
-| `trim-label.ts`               | Server-side trim cleanup                                                   |
-| `search-validation.ts`        | `normalizeSearchQuery()` — validates POST body                             |
+| Path | Holds |
+| ---- | ----- |
+| `client/src/pages` | One file per route (see [Routes & pages](#routes--pages)) |
+| `client/src/components` | The pages' parts |
+| `client/src/utils` · `hooks` | Display logic and React hooks; each file says what it is for at the top |
+| `client/src/stores` | Zustand stores: compare (`carStore`, kept as `carinfo-compare`), garage (`dreamGarage`), region, recently viewed, the last search, the visitor's own car, recent VINs, watched vehicles |
+| `client/src/i18n` | `t()` and `msg()`, and the French strings (`fr/`) |
+| `client/src/config` | Shortlists (re-exported from the server) and the front page presets |
+| `server/src/routes` · `controllers` · `services` | The API: routing, request handling, the in-memory database and its queries |
+| `server/src/seo` | Server-rendered pages for search engines and link previews |
+| `server/src/utils` | Search, taxonomy, valuation, similar cars, class comparison |
+| `server/src/shared` · `config` · `types` | Code, settings and types the client uses too (see [Shared code](#shared-code-between-client-and-server)) |
+| `server/src/auth` · `db` | Better Auth and Postgres: accounts, garage sync, alerts |
+| `server/scripts` | Data builds and checks (see [Scripts reference](#scripts-reference)) |
+| `server/data` | The data the server loads (`cars-ready.json`, recalls, complaints, investigations, bulletins, NHTSA ratings, other vehicles) |
+| `e2e` | Playwright specs |
+| `api/index.ts` · `vercel.json` | Vercel's entry (the Express app) and its routes, rewrites and cron |
 
 ---
 
@@ -1208,10 +1078,10 @@ No `.env` required for local development of the public catalog.
 
 ## Dependencies
 
-- **Client:** React 18, React Router 7, Zustand, Recharts (Value Matrix only), the
+- **Client:** React 19, React Router 7, Zustand, the
   Better Auth client (lazy), `@zxing` (VIN scanner, lazy), self-hosted `@fontsource`
   fonts. HTTP is a small typed wrapper over `fetch` (`services/http.ts`).
-- **Server:** Express, helmet, express-rate-limit, compression, `pg`, Stripe,
+- **Server:** Express 5, helmet, express-rate-limit, compression, `pg`, Stripe,
   Better Auth. Data scripts use `csv-parse` and `exceljs`, and `fetch` for
   downloads.
 - **Tooling:** TypeScript 5.9, Vite 6, Vitest 4 (+ coverage), Playwright,
@@ -1242,7 +1112,7 @@ Highlights:
 
 ## Client bundle
 
-Route pages are code-split; the sign-in client, Recharts and the VIN scanner load only where
+Route pages are code-split; the sign-in client and the VIN scanner load only where
 used. `scripts/check-bundle-size.mjs` fails CI if the critical path (entry chunk
 plus modulepreloads) exceeds **102 KB gzip**; it is ~99.5 KB today, most of it
 React 19 and React Router, and each page adds about 0.1 KB. After a deploy,
