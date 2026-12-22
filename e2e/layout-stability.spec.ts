@@ -54,9 +54,9 @@ test.describe('layout stability (phone)', () => {
       '/search?q=toyota',
       `/models/honda/civic/${year}`,
       // Past the cars: a kind's makes, a make's models, a model's recalls by year.
-      '/motorcycles',
-      '/motorcycles/harley-davidson',
-      '/motorcycles/harley-davidson/street-glide/2014',
+      '/heavy-duty',
+      '/heavy-duty/ford',
+      '/heavy-duty/ford/f-250/2019',
     ]) {
       const cls = await measureCls(page, path);
       expect(cls, `CLS on ${path}`).toBeLessThan(GOOD_CLS);

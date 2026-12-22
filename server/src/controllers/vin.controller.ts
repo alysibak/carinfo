@@ -38,7 +38,7 @@ export async function decodeVinHandler(req: Request, res: Response) {
   try {
     const result = await decodeVin(raw, modelYear);
     // The cars here the VIN is, for a link straight to its page (see vin-match.service);
-    // or, for a motorcycle, a trailer or a bus, its page among the other vehicles.
+    // or, for a heavy-duty pickup or van, its page among the other vehicles.
     const catalog = catalogCarsForVin(result);
     const other = catalog ? null : vehicleForVin(result);
     res.json({ success: true, data: { ...result, catalog, ...(other ? { other } : {}) } });

@@ -22,10 +22,10 @@ const file: VehicleInfoFile = {
   source: 'https://en.wikipedia.org',
   tireSource: 'https://data.transportation.gov',
   models: {
-    '/motorcycles/harley-davidson/street-glide': {
-      title: 'Harley-Davidson Street Glide',
-      url: 'https://en.wikipedia.org/wiki/Harley-Davidson_Street_Glide',
-      facts: [['Engine', '1,746 cc V-twin']],
+    '/heavy-duty/ford/f-250': {
+      title: 'Ford Super Duty',
+      url: 'https://en.wikipedia.org/wiki/Ford_Super_Duty',
+      facts: [['Engine', '6.7 L Power Stroke V8']],
     },
   },
   tires: {
@@ -56,9 +56,9 @@ describe('what each vehicle is, where collected', () => {
 
   it('gives a model its article’s facts and a tire line its grades', () => {
     write(JSON.stringify(file));
-    const glide = getVehicleModel('motorcycles', 'harley-davidson', 'street-glide')!;
-    expect(glide.info).toEqual(file.models['/motorcycles/harley-davidson/street-glide']);
-    expect(glide.tireGrades).toBeUndefined();
+    const f250 = getVehicleModel('heavy-duty', 'ford', 'f-250')!;
+    expect(f250.info).toEqual(file.models['/heavy-duty/ford/f-250']);
+    expect(f250.tireGrades).toBeUndefined();
     const tire = getVehicleModel('tires', 'cooper', 'cs5')!;
     expect(tire.tireGrades).toEqual(file.tires['/tires/cooper/cs5']);
     expect(tire.info).toBeUndefined();
@@ -66,11 +66,11 @@ describe('what each vehicle is, where collected', () => {
 
   it('serves the page without it when the file is missing or broken', () => {
     fixture.path = '';
-    expect(getVehicleModel('motorcycles', 'harley-davidson', 'street-glide')!.info).toBeUndefined();
+    expect(getVehicleModel('heavy-duty', 'ford', 'f-250')!.info).toBeUndefined();
     __resetVehicles();
     write('{ not json');
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    expect(getVehicleModel('motorcycles', 'harley-davidson', 'street-glide')!.info).toBeUndefined();
+    expect(getVehicleModel('heavy-duty', 'ford', 'f-250')!.info).toBeUndefined();
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
   });

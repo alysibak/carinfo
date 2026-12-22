@@ -78,6 +78,9 @@ describe('recallHeadline', () => {
     expect(
       recallHeadline('On certain motorcycles, the starter relay switch may have had sealant.'),
     ).toBe('The starter relay switch may have had sealant.');
+    expect(recallHeadline('On certain vans, the backup camera image may not show.')).toBe(
+      'The backup camera image may not show.',
+    );
     expect(recallHeadline('On certain travel trailers, the axle bearings may fail.')).toBe(
       'The axle bearings may fail.',
     );

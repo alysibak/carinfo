@@ -1,16 +1,17 @@
 /**
  * Before the weekly public data goes on main (.github/workflows/public-data.yml):
  * each of the site's files the run built is held against the one a git ref
- * has. A file that will not read, was built before the ref's, or holds fewer records than
- * the ref's (past a small allowance, as when a download stopped part way) is
- * put back to the ref's, with the reason; the rest go on. Run from anywhere
- * in the repository:
+ * has. A file that will not read, was built before the ref's, holds fewer records than
+ * the ref's (past a small allowance, as when a download stopped part way), or
+ * holds what the site no longer covers is put back to the ref's, with the
+ * reason; the rest go on. Run from anywhere in the repository:
  *
  *   npx tsx server/scripts/check-site-data.ts origin/main
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { isVehicleKind } from '../src/shared/vehicle-kinds.js';
 
 /** How far a count may fall before the file is held back: a few lines renamed or merged. */
 const ALLOWED_DROP = 0.02;
@@ -20,6 +21,8 @@ interface Shape {
   stamp: string | null;
   /** Its record counts, by name. */
   counts: Record<string, number>;
+  /** Why it may not go on main whatever its date and counts, if so. */
+  refused?: string;
 }
 
 function sizeOf(value: unknown): number {
@@ -50,6 +53,22 @@ export function pumpPricesShape(text: string): Shape {
   return { stamp: through, counts: { cities: (text.match(/latest: \{/g) ?? []).length } };
 }
 
+/**
+ * scripts/build-vehicles.ts writes it. A run that began on the code before a
+ * kind was cut builds that kind still, and lands on the code after: refused.
+ */
+export function vehiclesShape(text: string): Shape {
+  const data = JSON.parse(text) as { builtAt?: unknown; recalls?: unknown; kinds?: object };
+  const retired = Object.keys(data.kinds ?? {}).filter((kind) => !isVehicleKind(kind));
+  return {
+    stamp: typeof data.builtAt === 'string' ? data.builtAt : null,
+    counts: { recalls: sizeOf(data.recalls), kinds: sizeOf(data.kinds) },
+    ...(retired.length > 0
+      ? { refused: `it holds kinds no longer covered (${retired.join(', ')})` }
+      : {}),
+  };
+}
+
 export const SITE_FILES: { path: string; shape: (text: string) => Shape }[] = [
   {
     path: 'server/data/recalls-canada.json',
@@ -63,8 +82,8 @@ export const SITE_FILES: { path: string; shape: (text: string) => Shape }[] = [
   { path: 'server/data/bulletins.json', shape: jsonShape('builtAt', ['bulletins', 'byLine']) },
   { path: 'server/data/nhtsa-ratings.json', shape: jsonShape('fetchedAt', ['tests']) },
   { path: 'server/data/canadian-specs.json', shape: jsonShape('fetchedAt', ['vehicles']) },
-  // Motorcycles, motorhomes and the rest past the cars (scripts/build-vehicles.ts).
-  { path: 'server/data/vehicles.json', shape: jsonShape('builtAt', ['recalls', 'kinds']) },
+  // Heavy-duty pickups, car seats and tires past the cars (scripts/build-vehicles.ts).
+  { path: 'server/data/vehicles.json', shape: vehiclesShape },
   { path: 'server/src/config/pump-prices.ts', shape: pumpPricesShape },
   // The EPA refresh's files (.github/workflows/epa-refresh.yml).
   { path: 'server/data/cars.json', shape: jsonShape('lastUpdated', ['cars']) },
@@ -75,6 +94,7 @@ export const SITE_FILES: { path: string; shape: (text: string) => Shape }[] = [
 
 /** Why the new file should not replace the old, or null where it may. */
 export function heldBackFor(old: Shape, next: Shape): string | null {
+  if (next.refused) return next.refused;
   if (old.stamp && !next.stamp) return 'it says nothing of when it was built';
   if (old.stamp && next.stamp && next.stamp < old.stamp)
     return `it was built before the one there (${next.stamp} < ${old.stamp})`;

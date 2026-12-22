@@ -67,17 +67,17 @@ export async function getMakeOverview(make: string): Promise<MakeOverview> {
   return api.get(`/cars/makes/${encodeURIComponent(make)}/overview`);
 }
 
-/** Motorcycles, motorhomes, trailers and the other kinds past the cars, with their counts. */
+/** Heavy-duty pickups and vans, car seats and tires: the kinds past the cars, with their counts. */
 export async function getVehicleIndex(): Promise<VehicleIndex> {
   return api.get('/vehicles');
 }
 
-/** A kind's makes: "motorcycles". */
+/** A kind's makes: "heavy-duty". */
 export async function getVehicleKind(kind: string): Promise<VehicleKindPage> {
   return api.get(`/vehicles/${encodeURIComponent(kind)}`);
 }
 
-/** A make's models of a kind: "motorcycles", "harley-davidson". */
+/** A make's models of a kind: "heavy-duty", "ford". */
 export async function getVehicleMake(kind: string, make: string): Promise<VehicleMakePage> {
   return api.get(`/vehicles/${encodeURIComponent(kind)}/${encodeURIComponent(make)}`);
 }
@@ -256,7 +256,7 @@ export interface VinDecodeResult {
     /** What chose them: the VIN's engine, drive, body or gearbox, or only its model year. */
     basis: 'version' | 'year';
   } | null;
-  /** Where no car here is it: its page among the motorcycles, trailers, buses and the rest. */
+  /** Where no car here is it: its page among the heavy-duty pickups and vans. */
   other?: VehicleSearchResult;
 }
 

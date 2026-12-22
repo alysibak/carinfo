@@ -102,9 +102,9 @@ test.describe('what is clickable looks it', () => {
       '/models/toyota/hovercraft',
       // Past the cars.
       '/vehicles',
-      '/motorcycles',
-      '/motorcycles/harley-davidson',
-      '/motorcycles/harley-davidson/street-glide',
+      '/heavy-duty',
+      '/heavy-duty/ford',
+      '/heavy-duty/ford/f-250',
       '/car-seats/britax',
       '/search?q=street%20glide',
     ]) {

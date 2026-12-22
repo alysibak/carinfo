@@ -4,13 +4,13 @@ import VehicleAbout from './VehicleAbout';
 import type { VehicleModelPage } from '../types/vehicle.types';
 
 const base: VehicleModelPage = {
-  kind: 'motorcycles',
-  make: { name: 'Honda', slug: 'honda', path: '/motorcycles/honda' },
-  name: 'GL1800',
-  slug: 'gl1800',
-  path: '/motorcycles/honda/gl1800',
-  first: 2001,
-  last: 2018,
+  kind: 'heavy-duty',
+  make: { name: 'Ford', slug: 'ford', path: '/heavy-duty/ford' },
+  name: 'F-250',
+  slug: 'f-250',
+  path: '/heavy-duty/ford/f-250',
+  first: 1990,
+  last: 2026,
   years: [],
   recalls: [],
   complaints: {},
@@ -19,20 +19,20 @@ const base: VehicleModelPage = {
   newest: '2026-10-22',
 };
 
-const goldWing: VehicleModelPage = {
+const superDuty: VehicleModelPage = {
   ...base,
   info: {
-    title: 'Honda Gold Wing',
-    url: 'https://en.wikipedia.org/wiki/Honda_Gold_Wing',
-    extract: 'The Honda Gold Wing is a series of touring motorcycles made by Honda.',
+    title: 'Ford Super Duty',
+    url: 'https://en.wikipedia.org/wiki/Ford_Super_Duty',
+    extract: 'The Ford Super Duty is a series of heavy-duty pickup trucks made by Ford.',
     facts: [
-      ['Engine', '1833 cc flat-six'],
-      ['Dry weight', '379 kg'],
+      ['Engine', '6.7 L Power Stroke V8'],
+      ['Weight', '3175 kg'],
     ],
     photo: {
-      src: 'https://upload.wikimedia.org/x/Gold_Wing.jpg',
-      page: 'https://commons.wikimedia.org/wiki/File:Gold_Wing.jpg',
-      artist: 'A. Rider',
+      src: 'https://upload.wikimedia.org/x/Super_Duty.jpg',
+      page: 'https://commons.wikimedia.org/wiki/File:Super_Duty.jpg',
+      artist: 'A. Driver',
       license: 'CC BY-SA 4.0',
       licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0',
     },
@@ -41,38 +41,38 @@ const goldWing: VehicleModelPage = {
 
 describe('VehicleAbout', () => {
   it('shows the model’s article: its photo, credited, first sentences and facts', () => {
-    render(<VehicleAbout page={goldWing} />);
-    const section = screen.getByRole('region', { name: 'About the Honda GL1800' });
-    expect(screen.getByRole('img', { name: 'Honda Gold Wing' })).toHaveAttribute(
+    render(<VehicleAbout page={superDuty} />);
+    const section = screen.getByRole('region', { name: 'About the Ford F-250' });
+    expect(screen.getByRole('img', { name: 'Ford Super Duty' })).toHaveAttribute(
       'src',
-      'https://upload.wikimedia.org/x/Gold_Wing.jpg',
+      'https://upload.wikimedia.org/x/Super_Duty.jpg',
     );
-    expect(screen.getByRole('link', { name: 'Photo: A. Rider' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Photo: A. Driver' })).toHaveAttribute(
       'href',
-      'https://commons.wikimedia.org/wiki/File:Gold_Wing.jpg',
+      'https://commons.wikimedia.org/wiki/File:Super_Duty.jpg',
     );
     expect(
       within(screen.getByRole('figure')).getByRole('link', { name: 'CC BY-SA 4.0' }),
     ).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-sa/4.0');
-    expect(section).toHaveTextContent('series of touring motorcycles');
-    expect(section).toHaveTextContent('Engine1833 cc flat-six');
-    expect(section).toHaveTextContent('Dry weight379 kg');
+    expect(section).toHaveTextContent('series of heavy-duty pickup trucks');
+    expect(section).toHaveTextContent('Engine6.7 L Power Stroke V8');
+    expect(section).toHaveTextContent('Weight3175 kg');
     // The article is named for more than this model, and says so.
     expect(section).toHaveTextContent(
-      'From Wikipedia’s article Honda Gold Wing, which may cover more than the Honda GL1800. Text under CC BY-SA 4.0.',
+      'From Wikipedia’s article Ford Super Duty, which may cover more than the Ford F-250. Text under CC BY-SA 4.0.',
     );
-    expect(screen.getByRole('link', { name: 'Honda Gold Wing' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Ford Super Duty' })).toHaveAttribute(
       'href',
-      'https://en.wikipedia.org/wiki/Honda_Gold_Wing',
+      'https://en.wikipedia.org/wiki/Ford_Super_Duty',
     );
   });
 
   it('leaves out a photo that does not load, and keeps the rest', () => {
-    render(<VehicleAbout page={goldWing} />);
-    fireEvent.error(screen.getByRole('img', { name: 'Honda Gold Wing' }));
+    render(<VehicleAbout page={superDuty} />);
+    fireEvent.error(screen.getByRole('img', { name: 'Ford Super Duty' }));
     expect(screen.queryByRole('img')).toBeNull();
     expect(screen.queryByRole('link', { name: /^Photo:/ })).toBeNull();
-    expect(screen.getByText(/series of touring motorcycles/)).toBeVisible();
+    expect(screen.getByText(/series of heavy-duty pickup trucks/)).toBeVisible();
   });
 
   it('gives a tire line’s grades from NHTSA', () => {
@@ -104,8 +104,8 @@ describe('VehicleAbout', () => {
 
   it('says so where no open source covers the model, and where to look instead', () => {
     render(<VehicleAbout page={base} />);
-    const section = screen.getByRole('region', { name: 'About the Honda GL1800' });
-    expect(section).toHaveTextContent(/No specs on file for the Honda GL1800 yet/);
+    const section = screen.getByRole('region', { name: 'About the Ford F-250' });
+    expect(section).toHaveTextContent(/No specs on file for the Ford F-250 yet/);
     expect(screen.getByRole('link', { name: /^Photos on Wikimedia Commons/ })).toHaveAttribute(
       'href',
       expect.stringContaining('commons.wikimedia.org'),

@@ -19,7 +19,7 @@ import { modelParam } from '../routes/problems.routes.js';
 import { investigationsSeo, recallsSeo } from './records-seo.js';
 import { investigationFeed, recallFeed } from '../services/record-feeds.service.js';
 import * as vehicles from '../services/vehicles.service.js';
-import { isVehicleKind } from '../shared/vehicle-kinds.js';
+import { isRetiredVehicleKind, isVehicleKind } from '../shared/vehicle-kinds.js';
 import {
   vehicleIndexSeo,
   vehicleKindSeo,
@@ -339,6 +339,26 @@ function vehicleNotFound(req: Request, res: Response, what: string): void {
   );
 }
 
+/**
+ * A kind the site covered once (motorcycles, RVs and the rest): gone for good,
+ * so search engines drop its pages; the app says where to look instead.
+ */
+function retiredKind(req: Request, res: Response): void {
+  send(
+    req,
+    res,
+    {
+      title: 'No longer covered',
+      description:
+        'CarInfo covers cars, heavy-duty pickups and vans, child car seats and tires. The Government of Canada’s recall search covers every other kind of vehicle.',
+      canonicalPath: req.path,
+      ogType: 'website',
+      noindex: true,
+    },
+    410,
+  );
+}
+
 router.get('/vehicles', (req, res) => {
   const index = vehicles.getVehicleIndex();
   if (!index) {
@@ -348,9 +368,10 @@ router.get('/vehicles', (req, res) => {
   send(req, res, vehicleIndexSeo(index));
 });
 
-// Motorcycles, motorhomes and the other kinds past the cars, each at its own
+// Heavy-duty pickups, car seats and tires past the cars, each at its own
 // address (shared/vehicle-kinds.ts); any other first word is another page's.
 router.get('/:kind', (req, res, next) => {
+  if (isRetiredVehicleKind(req.params.kind)) return retiredKind(req, res);
   if (!isVehicleKind(req.params.kind)) return next();
   const page = vehicles.getVehicleKind(req.params.kind);
   if (!page) return vehicleNotFound(req, res, 'Page');
@@ -358,6 +379,7 @@ router.get('/:kind', (req, res, next) => {
 });
 
 router.get('/:kind/:make', (req, res, next) => {
+  if (isRetiredVehicleKind(req.params.kind)) return retiredKind(req, res);
   if (!isVehicleKind(req.params.kind)) return next();
   const page = vehicles.getVehicleMake(req.params.kind, req.params.make);
   if (!page) return vehicleNotFound(req, res, 'Make');
@@ -366,6 +388,7 @@ router.get('/:kind/:make', (req, res, next) => {
 });
 
 router.get('/:kind/:make/:model', (req, res, next) => {
+  if (isRetiredVehicleKind(req.params.kind)) return retiredKind(req, res);
   if (!isVehicleKind(req.params.kind)) return next();
   const page = vehicles.getVehicleModel(req.params.kind, req.params.make, req.params.model);
   if (!page) return vehicleNotFound(req, res, 'Model');
@@ -374,6 +397,7 @@ router.get('/:kind/:make/:model', (req, res, next) => {
 });
 
 router.get('/:kind/:make/:model/:year', (req, res, next) => {
+  if (isRetiredVehicleKind(req.params.kind)) return retiredKind(req, res);
   if (!isVehicleKind(req.params.kind)) return next();
   const page = vehicles.getVehicleModel(req.params.kind, req.params.make, req.params.model);
   const year = /^\d{4}$/.test(req.params.year) ? Number(req.params.year) : NaN;

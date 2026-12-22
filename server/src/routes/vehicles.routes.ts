@@ -5,10 +5,9 @@ import { searchLimiter } from '../middleware/security.js';
 import * as vehicles from '../services/vehicles.service.js';
 
 /**
- * Motorcycles, motorhomes, trailers and the other kinds past the cars EPA
- * rates: /api/vehicles, /api/vehicles/motorcycles,
- * /api/vehicles/motorcycles/harley-davidson and
- * /api/vehicles/motorcycles/harley-davidson/street-glide. The records only
+ * Heavy-duty pickups and vans, child car seats and tires, past the cars EPA
+ * rates: /api/vehicles, /api/vehicles/heavy-duty, /api/vehicles/heavy-duty/ford
+ * and /api/vehicles/heavy-duty/ford/f-250. The records only
  * change on deploy, so they are cached like the cars'.
  */
 const router = Router();

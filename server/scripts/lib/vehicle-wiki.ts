@@ -1,5 +1,5 @@
 /**
- * Reading Wikipedia's articles on motorcycles, trucks, buses and the rest
+ * Reading Wikipedia's articles on heavy-duty pickups, vans and the rest
  * for scripts/build-vehicle-info.ts: which article a model is, and its
  * infobox's facts (engine, power, weight…) as a page writes them.
  */

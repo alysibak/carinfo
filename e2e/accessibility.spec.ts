@@ -99,7 +99,7 @@ for (const { name, viewport } of VIEWPORTS) {
         '/no-such-page',
         // Past the cars: every kind, a kind's makes, a model's year with its records.
         '/vehicles',
-        '/motorcycles',
+        '/heavy-duty',
         '/heavy-duty/ford/f-250/2012',
       ];
 

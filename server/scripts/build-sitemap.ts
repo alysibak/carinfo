@@ -172,7 +172,7 @@ const modelYears: SitemapEntry[] = getModelYearPages().map((page) => ({
   priority: page.year >= new Date().getFullYear() - 3 ? 0.7 : 0.5,
 }));
 
-// Motorcycles, motorhomes, trailers and the rest past the cars: their kinds,
+// Heavy-duty pickups, car seats and tires past the cars: their kinds,
 // makes and models, those with a recall in the last few years first.
 const recent = `${new Date().getFullYear() - 3}`;
 const otherVehicles: SitemapEntry[] = vehicleSitemapPages()

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { heldBackFor, pumpPricesShape, SITE_FILES } from './check-site-data';
+import { heldBackFor, pumpPricesShape, SITE_FILES, vehiclesShape } from './check-site-data';
 
 const shape = (stamp: string | null, counts: Record<string, number>) => ({ stamp, counts });
 
@@ -27,6 +27,22 @@ describe('checking the weekly data before it goes on main', () => {
     expect(heldBackFor(shape('2026-11-03', {}), shape(null, {}))).toMatch(/nothing of when/);
     // A file that never carries a date is judged on its counts alone.
     expect(heldBackFor(shape(null, { entries: 100 }), shape(null, { entries: 101 }))).toBeNull();
+  });
+
+  it('holds back a vehicles file with a kind no longer covered, built on the code before the cut', () => {
+    const file = (kinds: string[]) =>
+      vehiclesShape(
+        JSON.stringify({
+          builtAt: '2026-12-22',
+          recalls: { a: {} },
+          kinds: Object.fromEntries(kinds.map((kind) => [kind, {}])),
+        }),
+      );
+    const main = file(['heavy-duty', 'car-seats', 'tires']);
+    expect(heldBackFor(main, file(['heavy-duty', 'car-seats', 'tires']))).toBeNull();
+    expect(heldBackFor(main, file(['motorcycles', 'heavy-duty', 'car-seats', 'tires']))).toBe(
+      'it holds kinds no longer covered (motorcycles)',
+    );
   });
 
   it('reads the pump prices file the build script writes', () => {

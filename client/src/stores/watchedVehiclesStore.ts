@@ -1,14 +1,14 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { VehicleKindSlug } from '@carinfo/shared/vehicle-kinds';
+import { isVehicleKind, type VehicleKindSlug } from '@carinfo/shared/vehicle-kinds';
 
 /**
- * A motorcycle, trailer, RV, car seat or tire someone watches for recalls:
- * a model, or one of its years, with the recalls on file when they last
- * looked. A recall not among them is new to them.
+ * A heavy-duty pickup or van, a car seat or a tire someone watches for
+ * recalls: a model, or one of its years, with the recalls on file when they
+ * last looked. A recall not among them is new to them.
  */
 export interface WatchedVehicle {
-  /** The model's page: "/motorcycles/harley-davidson/street-glide". */
+  /** The model's page: "/heavy-duty/ford/f-250". */
   path: string;
   /** The year they have; none to watch every year. */
   year?: number;
@@ -57,7 +57,16 @@ export const useWatchedVehiclesStore = create<WatchedVehiclesStore>()(
           ),
         })),
     }),
-    { name: 'carinfo-watched-vehicles', version: 1 },
+    {
+      name: 'carinfo-watched-vehicles',
+      version: 2,
+      // Version 2: motorcycles, RVs and the other kinds no longer covered are
+      // gone, and their watches with them.
+      migrate: (persisted) => {
+        const state = persisted as WatchedVehiclesStore;
+        return { ...state, items: (state?.items ?? []).filter((i) => isVehicleKind(i.kind)) };
+      },
+    },
   ),
 );
 

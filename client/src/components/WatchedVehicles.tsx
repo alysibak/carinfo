@@ -6,7 +6,7 @@ import { KIND_COPY, modelName } from '../utils/vehicleKinds';
 import { t, tp } from '../i18n';
 
 /**
- * The motorcycles, trailers, seats and the rest watched on this device, each
+ * The heavy pickups, vans, seats and tires watched on this device, each
  * with its recalls on file, and those added since it was last looked at.
  */
 export default function WatchedVehicles({ className = '' }: { className?: string }) {

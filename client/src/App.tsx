@@ -53,7 +53,7 @@ const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 // Loads alongside the tool it guards, under the same Suspense boundary.
 const RequireAccount = lazy(() => import('./components/RequireAccount'));
 const NotFound = lazy(() => import('./pages/NotFound'));
-// Motorcycles, motorhomes, trailers and the other kinds past the cars.
+// Heavy-duty pickups and vans, car seats and tires: the kinds past the cars.
 const Vehicles = lazy(() => import('./pages/Vehicles'));
 const VehicleRoute = lazy(() => import('./pages/VehicleRoute'));
 
@@ -160,8 +160,8 @@ function App() {
                   <Route path="/car-seat-check" element={<SeatCheck />} />
                   <Route path="/install" element={<InstallApp />} />
                   <Route path="/vehicles" element={<Vehicles />} />
-                  {/* Each kind at its own address: /motorcycles/harley-davidson/street-glide/2014.
-                      Any other first word is a page not found (pages/VehicleRoute.tsx). */}
+                  {/* Each kind at its own address: /heavy-duty/ford/f-250/2019. Any other
+                      first word is a page not found (pages/VehicleRoute.tsx). */}
                   <Route path="/:kind" element={<VehicleRoute />} />
                   <Route path="/:kind/:make" element={<VehicleRoute />} />
                   <Route path="/:kind/:make/:model/:year?" element={<VehicleRoute />} />

@@ -4,20 +4,15 @@ import {
   VEHICLE_KINDS,
   isVehicleKind,
   vehiclePath,
-  vehicleSlug,
-  shelfFor,
   type VehicleKindSlug,
 } from '../shared/vehicle-kinds.js';
 import type {
-  VehicleCatalogModel,
   VehicleComplaintYear,
-  VehicleEngineFacts,
   VehicleIndex,
   VehicleInfoFile,
   VehicleKindPage,
   VehicleMakePage,
   VehicleMakeRecord,
-  VehicleModelInfo,
   VehicleModelPage,
   VehicleModelRecord,
   VehicleModelSummary,
@@ -27,7 +22,7 @@ import type {
 } from '../types/vehicle.types.js';
 
 /**
- * Motorcycles, motorhomes, trailers and the other kinds past the cars EPA
+ * Heavy-duty pickups and vans, child car seats and tires, past the cars EPA
  * rates (shared/vehicle-kinds.ts): Transport Canada's recalls and NHTSA's
  * owner complaints by make, model and year, from data/vehicles.json
  * (scripts/build-vehicles.ts). Loaded on first use: most requests never ask.
@@ -50,20 +45,17 @@ interface RecallModel {
 
 interface SearchEntry {
   result: VehicleSearchResult;
-  /** Its words, lower case: "harley", "davidson", "street", "glide", "flhx". */
+  /** Its words, lower case: "ford", "f", "250", "sd". */
   words: string[];
-  /** Letters and digits only, lower case: "harleydavidsonstreetglideflhx". */
+  /** Letters and digits only, lower case: "fordf250f250sd". */
   compact: string;
-  /** The model's own name, compacted ("streetglide"), or the make's for a make. */
+  /** The model's own name, compacted ("f250"), or the make's for a make. */
   own: string;
   ownAka: string[];
   makeCompact: string;
 }
 
 let loaded: Loaded | null | undefined;
-/** A model's page before it was moved to its own kind, by its page now: what was collected under it still finds it. */
-let movedFrom = new Map<string, string>();
-const infoPath = (path: string) => movedFrom.get(path) ?? path;
 let info: VehicleInfoFile | null | undefined;
 
 /** What each model is, from open sources (scripts/build-vehicle-info.ts), where collected. */
@@ -93,210 +85,13 @@ function complaintTotal(model: VehicleModelRecord): number {
   return Object.values(model.complaints ?? {}).reduce((sum, year) => sum + year.complaints, 0);
 }
 
-/** The first and last model years on file: those with a recall or a complaint, or EPA certified. */
+/** The first and last model years on file: those with a recall or a complaint. */
 function span(model: VehicleModelRecord): { first: number; last: number } {
   const years = [
     ...model.recalls.flatMap((recall) => recall.years),
     ...Object.keys(model.complaints ?? {}).map(Number),
-    ...(model.years ?? []),
   ];
   return { first: Math.min(...years), last: Math.max(...years) };
-}
-
-/**
- * The models EPA certified with no recall on file (scripts/build-vehicle-info.ts),
- * added to their makes, and a make of their own where it has none: the site
- * lists every model, not only those recalled.
- */
-/** A maker's name without its company's legal form: "Amstar Motors LLC" → "Amstar Motors". */
-function brandName(name: string): string {
-  let out = name.trim();
-  for (let i = 0; i < 4; i++) {
-    const next = out
-      .replace(
-        /[\s,]+(?:l\.?l\.?c\.?|inc\.?|ltd\.?|co\.?|corp\.?|corporation|company|limited|gmbh|s\.?p\.?a\.?|s\.?a\.?|ag|u\.?s\.?a\.?|usa)$/i,
-        '',
-      )
-      .trim();
-    if (next === out || !next) break;
-    out = next;
-  }
-  return out;
-}
-
-/** Kinds that are not cars: a car's article on one of their pages is a wrong match. */
-const NOT_CARS = new Set<VehicleKindSlug>([
-  'motorcycles',
-  'scooters',
-  'three-wheelers',
-  'off-road',
-  'snowmobiles',
-]);
-const CAR_WORDS =
-  /\b(?:cars?|sedan|hatchback|automobile|kei|minivan|suv|crossover|coupe|coupé|station wagon|pickup truck)\b/i;
-const NOT_CAR_WORDS =
-  /\b(?:motorcycles?|scooters?|mopeds?|bikes?|motorbikes?|atvs?|quads?|all-terrain|snowmobiles?|side-by-sides?|utvs?|dirt|enduro|motocross|trikes?|three-wheel)/i;
-
-/** An article about a car, matched to a motorcycle or the like by its name alone ("Honda 600"). */
-function wrongKind(kind: VehicleKindSlug, info: VehicleModelInfo): boolean {
-  if (!NOT_CARS.has(kind)) return false;
-  const text = `${info.extract ?? ''} ${info.facts.map(([, value]) => value).join(' ')}`;
-  return CAR_WORDS.test(text) && !NOT_CAR_WORDS.test(text);
-}
-
-/**
- * EPA's notes read as models by an earlier collection: "(CAL model)", "(see
- * note below)", "ABS)", half of a bracket. Not listed.
- */
-export function notAModel(name: string): boolean {
-  const text = name.trim();
-  const open = (text.match(/\(/g) ?? []).length;
-  const close = (text.match(/\)/g) ?? []).length;
-  return (
-    text.startsWith('(') ||
-    open !== close ||
-    /\b(?:see\s+note|note\s+below|cal(?:ifornia)?\.?\s*model)\b/i.test(text) ||
-    text.replace(/[^a-z0-9]/gi, '').length < 3 ||
-    // A bare number ("600", "50") names no model: the make's EPA certificate, its size.
-    /^[\d\s.-]+$/.test(text) ||
-    /^(?:abs|es|se|le|dx|basic|cafe|base|std|standard|special|limited|deluxe|touring|sport)$/i.test(
-      text,
-    )
-  );
-}
-
-/** A maker's code for one year's colours of a model ("CZD300LGY"): its stem ("CZD300"). */
-function codeStem(name: string): string | null {
-  if (!/^[A-Z0-9-]{5,}$/.test(name)) return null;
-  const m = /^(.*\d)[A-Z]{1,4}$/.exec(name);
-  return m && m[1].length >= 4 ? m[1] : null;
-}
-
-/**
- * EPA lists some makers' models by a code a year ("CZD300LGY" in 2020,
- * "CZD300ML" in 2021): three or more codes of one stem, each of a year or
- * two, are one model, named by the stem, with their engines merged; or the
- * model on file the stem begins ("FJR13…" is the FJR1300), and not listed again.
- */
-function foldCodes(
-  catalog: VehicleCatalogModel[],
-  file: VehiclesFile,
-  engines: Record<string, VehicleEngineFacts> | undefined,
-): VehicleCatalogModel[] {
-  const groups = new Map<string, VehicleCatalogModel[]>();
-  for (const entry of catalog) {
-    const stem = codeStem(entry.name);
-    if (!stem) continue;
-    const key = `${entry.kind}|${entry.makeSlug}|${stem}`;
-    groups.set(key, [...(groups.get(key) ?? []), entry]);
-  }
-  const folded = new Set<VehicleCatalogModel>();
-  const added: VehicleCatalogModel[] = [];
-  for (const [key, list] of groups) {
-    if (list.length < 3) continue;
-    const short = list.filter((e) => e.years[1] - e.years[0] <= 1).length;
-    if (short < (list.length * 2) / 3) continue;
-    const [kind, makeSlug, stem] = key.split('|') as [VehicleKindSlug, string, string];
-    for (const entry of list) folded.add(entry);
-    const onFile = file.kinds[kind]
-      ?.find((make) => make.slug === makeSlug)
-      ?.models.some((model) => compact(model.name).startsWith(compact(stem)));
-    if (onFile) continue;
-    const years: [number, number] = [
-      Math.min(...list.map((e) => e.years[0])),
-      Math.max(...list.map((e) => e.years[1])),
-    ];
-    const slug = vehicleSlug(stem);
-    added.push({ kind, make: list[0].make, makeSlug, name: stem, slug, years });
-    const facts = list
-      .map((e) => engines?.[vehiclePath(kind, makeSlug, e.slug)])
-      .filter((f): f is VehicleEngineFacts => !!f);
-    if (engines && facts.length) {
-      const [first] = facts;
-      engines[vehiclePath(kind, makeSlug, slug)] = {
-        cc: [Math.min(...facts.map((f) => f.cc[0])), Math.max(...facts.map((f) => f.cc[1]))],
-        years,
-        ...(first.type ? { type: first.type } : {}),
-        ...(first.cylinders ? { cylinders: first.cylinders } : {}),
-        ...(first.cycle ? { cycle: first.cycle } : {}),
-        ...(first.fuelSystem ? { fuelSystem: first.fuelSystem } : {}),
-        certificates: facts.reduce((n, f) => n + f.certificates, 0),
-      };
-    }
-  }
-  return [...catalog.filter((entry) => !folded.has(entry)), ...added];
-}
-
-/**
- * Trailers Transport Canada filed as motorhomes, and motorhomes as trailers,
- * moved to their own kind by what their names say; a model already there
- * takes their recalls.
- */
-function reshelve(file: VehiclesFile): Map<string, string> {
-  const moved = new Map<string, string>();
-  const touched = new Set<VehicleKindSlug>();
-  for (const from of ['motorhomes', 'trailers'] as const) {
-    for (const make of file.kinds[from] ?? []) {
-      const stay: VehicleModelRecord[] = [];
-      for (const model of make.models) {
-        const to = shelfFor(from, model.name);
-        if (to === from) {
-          stay.push(model);
-          continue;
-        }
-        const makes = (file.kinds[to] ??= []);
-        let target = makes.find((m) => m.slug === make.slug);
-        if (!target) {
-          target = { name: make.name, slug: make.slug, models: [] };
-          makes.push(target);
-        }
-        const same = target.models.find((m) => m.slug === model.slug);
-        if (same) {
-          const known = new Set(same.recalls.map((r) => r.number));
-          same.recalls.push(...model.recalls.filter((r) => !known.has(r.number)));
-        } else {
-          target.models.push(model);
-          moved.set(
-            vehiclePath(to, make.slug, model.slug),
-            vehiclePath(from, make.slug, model.slug),
-          );
-        }
-        touched.add(to);
-      }
-      make.models = stay;
-    }
-    file.kinds[from] = (file.kinds[from] ?? []).filter((make) => make.models.length);
-  }
-  for (const kind of touched) {
-    file.kinds[kind]?.sort((a, b) => a.name.localeCompare(b.name, 'en'));
-  }
-  return moved;
-}
-
-function addCatalog(
-  file: VehiclesFile,
-  catalog: VehicleInfoFile['catalog'],
-  /** Whether a model EPA listed has more to show than its engine: an article of its own. */
-  keep: (entry: VehicleCatalogModel) => boolean,
-): void {
-  if (!catalog?.length) return;
-  const touched = new Set<VehicleKindSlug>();
-  for (const entry of catalog) {
-    if (!isVehicleKind(entry.kind) || entry.years[0] > entry.years[1]) continue;
-    if (notAModel(entry.name) || !keep(entry)) continue;
-    const makes = (file.kinds[entry.kind] ??= []);
-    let make = makes.find((m) => m.slug === entry.makeSlug);
-    if (!make) {
-      make = { name: brandName(entry.make), slug: entry.makeSlug, models: [] };
-      makes.push(make);
-      touched.add(entry.kind);
-    }
-    if (make.models.some((m) => m.slug === entry.slug)) continue;
-    make.models.push({ name: entry.name, slug: entry.slug, recalls: [], years: entry.years });
-  }
-  for (const kind of touched) {
-    file.kinds[kind]?.sort((a, b) => a.name.localeCompare(b.name, 'en'));
-  }
 }
 
 function load(): Loaded | null {
@@ -307,14 +102,6 @@ function load(): Loaded | null {
     return loaded;
   }
   const file = JSON.parse(readFileSync(path, 'utf8')) as VehiclesFile;
-  const extra = vehicleInfo();
-  // A model EPA lists joins the list only with its own article: an engine size
-  // alone made thousands of pages with nothing else to say.
-  addCatalog(file, foldCodes(extra?.catalog ?? [], file, extra?.engines), (entry) => {
-    const article = extra?.models[vehiclePath(entry.kind, entry.makeSlug, entry.slug)];
-    return !!article && !wrongKind(entry.kind, article);
-  });
-  movedFrom = reshelve(file);
   const makes = new Map<VehicleKindSlug, Map<string, VehicleMakeRecord>>();
   const search: SearchEntry[] = [];
   for (const { slug: kind } of VEHICLE_KINDS) {
@@ -451,17 +238,8 @@ function modelSummary(
 ): VehicleModelSummary {
   const latest = model.recalls[0] ? recallDate(model.recalls[0].number) : undefined;
   const extra = vehicleInfo();
-  const path = infoPath(vehiclePath(kind, make.slug, model.slug));
-  const epaOnly =
-    !!model.years &&
-    !model.recalls.length &&
-    !model.complaints &&
-    !extra?.models[path] &&
-    !extra?.photos?.[path];
-  const article =
-    extra?.models[path] && !wrongKind(kind, extra.models[path]) ? extra.models[path] : undefined;
-  const photo = article?.photo ?? extra?.photos?.[path];
-  const cc = extra?.engines?.[path]?.cc;
+  const path = vehiclePath(kind, make.slug, model.slug);
+  const photo = extra?.models[path]?.photo ?? extra?.photos?.[path];
   return {
     name: model.name,
     slug: model.slug,
@@ -471,8 +249,6 @@ function modelSummary(
     complaints: complaintTotal(model),
     ...span(model),
     ...(latest ? { latest } : {}),
-    ...(epaOnly ? { epaOnly: true } : {}),
-    ...(cc ? { cc } : {}),
     // Commons' thumbnail at a list's size: its address names the width.
     ...(photo ? { thumb: photo.src.replace(/\/\d+px-/, '/120px-') } : {}),
   };
@@ -552,15 +328,11 @@ export function getVehicleModel(
     ...(model.filedAs ? { filedAs: model.filedAs } : {}),
     ...(() => {
       const extra = vehicleInfo();
-      const path = infoPath(vehiclePath(kind, make.slug, model.slug));
+      const path = vehiclePath(kind, make.slug, model.slug);
       return {
-        ...(extra?.models[path] && !wrongKind(kind, extra.models[path])
-          ? { info: extra.models[path] }
-          : {}),
+        ...(extra?.models[path] ? { info: extra.models[path] } : {}),
         ...(extra?.tires[path] ? { tireGrades: extra.tires[path] } : {}),
-        ...(extra?.engines?.[path] ? { engine: extra.engines[path] } : {}),
-        ...((!extra?.models[path]?.photo || wrongKind(kind, extra.models[path])) &&
-        extra?.photos?.[path]
+        ...(!extra?.models[path]?.photo && extra?.photos?.[path]
           ? { photo: extra.photos[path] }
           : {}),
         ...(extra?.makes?.[make.slug] ? { maker: extra.makes[make.slug] } : {}),
@@ -573,10 +345,10 @@ export function getVehicleModel(
 }
 
 /**
- * Makes and models by name, across every kind: "street glide", "flhx",
- * "harley", "gl1800", "ski-doo summit". Every word of the query is in the
- * name (a word begins with it, or the name holds it: "1800" in "GL1800");
- * the name itself, then a make, then the most recalls first.
+ * Makes and models by name, across every kind: "f-250", "f-350 sd", "ford",
+ * "britax marathon". Every word of the query is in the name (a word begins
+ * with it, or the name holds it: "350" in "E350"); the name itself, then a
+ * make, then the most recalls first.
  */
 export function searchVehicles(
   query: string,
@@ -603,7 +375,7 @@ export function searchVehicles(
       }
     }
     if (!all) continue;
-    // The name itself, with or without the make: "street glide", "harley street glide".
+    // The name itself, with or without the make: "f-250", "ford f-250".
     const exact =
       entry.own === whole ||
       entry.ownAka.includes(whole) ||
@@ -738,19 +510,12 @@ export function vehicleSuggestions(query: string, limit = 2): VehicleSuggestion[
 }
 
 /**
- * The kinds a VIN's vehicle type (NHTSA's decoder: "MOTORCYCLE", "TRAILER",
- * "BUS", "INCOMPLETE VEHICLE") may be among. A car's, none: the car pages
- * have it.
+ * The kinds a VIN's vehicle type (NHTSA's decoder: "TRUCK", "INCOMPLETE
+ * VEHICLE", "MULTIPURPOSE PASSENGER VEHICLE (MPV)") may be among. A car's,
+ * none: the car pages have it.
  */
 const VIN_TYPES: Array<[RegExp, VehicleKindSlug[]]> = [
-  [/motorcycle/i, ['motorcycles', 'three-wheelers', 'scooters', 'off-road']],
-  [/trailer/i, ['trailers']],
-  [/\bbus\b/i, ['buses']],
-  [/low speed/i, ['off-road', 'scooters']],
-  [/off road/i, ['off-road', 'snowmobiles', 'motorcycles']],
-  [/incomplete/i, ['motorhomes', 'heavy-duty', 'commercial-trucks', 'buses']],
-  [/truck/i, ['heavy-duty', 'commercial-trucks']],
-  [/multipurpose|mpv/i, ['heavy-duty', 'motorhomes']],
+  [/incomplete|truck|multipurpose|mpv/i, ['heavy-duty']],
 ];
 
 /**

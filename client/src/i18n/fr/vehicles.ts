@@ -1,4 +1,4 @@
-/** Motorcycles, RVs, trailers and the other kinds past the cars. English text to French (fr-CA). */
+/** Heavy-duty pickups, car seats, tires and the recall check past the cars. English text to French (fr-CA). */
 const fr: Record<string, string> = {
   // The kinds (utils/vehicleKinds.ts)
   Motorcycles: 'Motos',
@@ -344,6 +344,23 @@ const fr: Record<string, string> = {
 
   // Cars first; the recall check for the rest (pages/Landing.tsx, pages/Vehicles.tsx)
   'Recall check': 'Vérifier les rappels',
+  'Heavy-duty pickups and vans, child car seats and tires':
+    'Camionnettes et fourgons lourds, sièges d’auto pour enfants et pneus',
+  'Recall check: heavy-duty pickups, car seats and tires':
+    'Vérifier les rappels\u00a0: camionnettes lourdes, sièges d’auto et pneus',
+  'Recalls in Canada and owner complaints for heavy-duty pickups and vans, child car seats and tires.':
+    'Rappels au Canada et plaintes de propriétaires pour les camionnettes et fourgons lourds, les sièges d’auto pour enfants et les pneus.',
+  'Heavy-duty pickups and vans, child car seats and tires, {count} models: their recalls in Canada, what owners report, and an alert when a new recall comes.':
+    'Camionnettes et fourgons lourds, sièges d’auto pour enfants et pneus, {count} modèles\u00a0: leurs rappels au Canada, ce que signalent les propriétaires, et une alerte quand un nouveau rappel arrive.',
+  'Heavy-duty pickups and vans, child car seats and tires: their recalls in Canada, what owners report, and an alert when a new recall comes.':
+    'Camionnettes et fourgons lourds, sièges d’auto pour enfants et pneus\u00a0: leurs rappels au Canada, ce que signalent les propriétaires, et une alerte quand un nouveau rappel arrive.',
+  'e.g. F-250, SnugRide, CrossClimate': 'p. ex. F-250, SnugRide, CrossClimate',
+  'A motorcycle, RV, trailer or other vehicle?':
+    'Une moto, un VR, une remorque ou un autre véhicule\u00a0?',
+  'Search recalls in Canada': 'Chercher les rappels au Canada',
+  'No longer covered': 'N’est plus couvert',
+  'CarInfo covers cars, heavy-duty pickups and vans, child car seats and tires. The Government of Canada’s recall search covers motorcycles, RVs, trailers and every other kind of vehicle.':
+    'CarInfo couvre les voitures, les camionnettes et fourgons lourds, les sièges d’auto pour enfants et les pneus. La recherche de rappels du gouvernement du Canada couvre les motos, les VR, les remorques et tous les autres véhicules.',
   'Not a car? Check its recalls': 'Pas une voiture? Vérifiez ses rappels',
   'Motorcycles, RVs, trailers, ATVs, snowmobiles, car seats and tires':
     'Motos, VR, caravanes, VTT, motoneiges, sièges d’auto et pneus',

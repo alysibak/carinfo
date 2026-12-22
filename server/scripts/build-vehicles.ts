@@ -1,13 +1,12 @@
 /**
- * Transport Canada's recalls for what the car pages do not cover —
- * motorcycles, motorhomes, trailers, ATVs and side-by-sides, snowmobiles,
- * three-wheelers, scooters, child car seats, tires, heavy trucks and buses —
+ * Transport Canada's recalls for what the car pages do not cover — the
+ * heavy-duty pickups and vans EPA does not rate, child car seats and tires —
  * by kind, make, model and model year, with NHTSA's owner complaints where
  * its names for a model match: data/vehicles.json, for the pages at
- * /motorcycles and the rest (shared/vehicle-kinds.ts).
+ * /heavy-duty, /car-seats and /tires (shared/vehicle-kinds.ts).
  *
  * Transport Canada files a recall's rows under one category, so a recall
- * that takes in cars and motorcycles lists an Accord as a motorcycle: a row
+ * that takes in cars and heavy trucks lists an Accord as a heavy truck: a row
  * for a car the site lists is left to the car pages. A complaint NHTSA files
  * under a car's name is too.
  *
@@ -20,12 +19,7 @@ import { fileURLToPath } from 'url';
 import { parse } from 'csv-parse';
 import { getAllCars, modelLineKey } from '../src/services/car.service.js';
 import { govModelIndex } from '../src/utils/gov-models.js';
-import {
-  VEHICLE_KINDS,
-  vehicleSlug,
-  type VehicleKindSlug,
-  shelfFor,
-} from '../src/shared/vehicle-kinds.js';
+import { VEHICLE_KINDS, vehicleSlug, type VehicleKindSlug } from '../src/shared/vehicle-kinds.js';
 import type {
   VehicleComplaintYear,
   VehicleMakeRecord,
@@ -58,23 +52,10 @@ const COMPLAINT_PARTS = 5;
 
 /** Makers' own spellings, where capitals or a word apart read wrong. */
 const MAKE_NAMES: Record<string, string> = {
-  CANAM: 'Can-Am',
-  GASGAS: 'GasGas',
   BFGOODRICH: 'BFGoodrich',
-  EZGO: 'E-Z-GO',
   MOTOMASTER: 'MotoMaster',
-  KYMCO: 'KYMCO',
-  SKIDOO: 'Ski-Doo',
-  HARLEYDAVIDSON: 'Harley-Davidson',
   MERCEDESBENZ: 'Mercedes-Benz',
-  BRP: 'BRP',
-  MVAGUSTA: 'MV Agusta',
-  TVS: 'TVS',
-  SSR: 'SSR',
-  CFMOTO: 'CFMOTO',
   SCHWINN: 'Schwinn',
-  NORTHSHORE: 'Northshore',
-  SEADOO: 'Sea-Doo',
   BRIGHTDROP: 'BrightDrop',
 };
 
@@ -88,12 +69,12 @@ const MODEL_NAMES: Record<string, string> = {
 
 /** Transport Canada's categories for cars and light trucks: the car pages' (build-safety-records.ts). */
 const PASSENGER = new Set(['Car', 'SUV', 'Light Truck & Van', 'Minivan']);
+/** Its categories for medium and heavy trucks: where some heavy-duty pickups and vans are filed. */
+const HEAVY_TRUCKS = new Set(['Truck - Med. & H.D.', 'Chassis Cab']);
 
 const CATEGORY_KIND = new Map<string, VehicleKindSlug>(
   VEHICLE_KINDS.flatMap((kind) => kind.categories.map((c) => [c, kind.slug] as const)),
 );
-/** A snowmobile maker's competition machine is a snowmobile, not a dirt bike. */
-const SNOWMOBILE_MAKES = new Set(['SKIDOO', 'LYNX']);
 
 interface ModelBuild {
   key: string;
@@ -146,7 +127,10 @@ async function main(): Promise<void> {
   for await (const row of parser as AsyncIterable<Record<string, string>>) {
     let kind = CATEGORY_KIND.get(row.CATEGORY_ETXT);
     const passenger = PASSENGER.has(row.CATEGORY_ETXT);
-    if ((!kind && !passenger) || !RECALL_TYPES.test(row.NOTIFICATION_TYPE_ETXT)) continue;
+    const heavyTruck = HEAVY_TRUCKS.has(row.CATEGORY_ETXT);
+    if ((!kind && !passenger && !heavyTruck) || !RECALL_TYPES.test(row.NOTIFICATION_TYPE_ETXT)) {
+      continue;
+    }
     const year = Math.round(Number(row.YEAR));
     const number = row.RECALL_NUMBER_NUM?.trim();
     const make = row.MAKE_NAME_NM?.trim();
@@ -154,9 +138,6 @@ async function main(): Promise<void> {
     if (!(year >= FIRST_YEAR && year <= LAST_YEAR) || !number || !make || !model) continue;
     const mKey = makeKey(make);
     if (!mKey) continue;
-    if (row.CATEGORY_ETXT === 'Competition Vehicle' && SNOWMOBILE_MAKES.has(mKey)) {
-      kind = 'snowmobiles';
-    }
     if (cars.match(make, model, year)) {
       if (!passenger) {
         carRows++;
@@ -166,18 +147,13 @@ async function main(): Promise<void> {
     }
     // A heavy-duty pickup or van, filed with the cars or the heavy trucks.
     const original = model;
-    if (passenger || kind === 'commercial-trucks') {
+    if (passenger || heavyTruck) {
       const family = heavyDutyFamily(make, model);
-      if (family) {
-        kind = 'heavy-duty';
-        model = family;
-      } else if (passenger) {
-        continue;
-      }
+      if (!family) continue;
+      kind = 'heavy-duty';
+      model = family;
     }
     if (!kind) continue;
-    // A trailer filed as a motorhome, or a motorhome as a trailer: its name says which.
-    kind = shelfFor(kind, model);
     rows++;
 
     // A tire is filed by its line and size: the line is the model, the sizes listed.

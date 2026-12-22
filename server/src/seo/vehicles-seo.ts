@@ -12,18 +12,9 @@ import type { PageSeo } from './vehicle-seo.js';
 
 /** Each kind in a title and in a sentence: mirrors client/src/utils/vehicleKinds.ts. */
 export const KIND_WORDS: Record<VehicleKindSlug, { title: string; many: string }> = {
-  motorcycles: { title: 'Motorcycles', many: 'motorcycles' },
-  motorhomes: { title: 'Motorhomes', many: 'motorhomes' },
-  trailers: { title: 'Trailers', many: 'trailers' },
-  'off-road': { title: 'Off-road vehicles', many: 'off-road vehicles' },
-  snowmobiles: { title: 'Snowmobiles', many: 'snowmobiles' },
-  'three-wheelers': { title: 'Three-wheelers', many: 'three-wheelers' },
-  scooters: { title: 'Scooters and mopeds', many: 'scooters and mopeds' },
+  'heavy-duty': { title: 'Heavy-duty pickups and vans', many: 'heavy-duty pickups and vans' },
   'car-seats': { title: 'Child car seats', many: 'child car seats' },
   tires: { title: 'Tires', many: 'tires' },
-  'heavy-duty': { title: 'Heavy-duty pickups and vans', many: 'heavy-duty pickups and vans' },
-  'commercial-trucks': { title: 'Commercial trucks', many: 'commercial trucks' },
-  buses: { title: 'Buses', many: 'buses' },
 };
 
 const span = (from: number, to: number) => (from === to ? `${from}` : `${from}–${to}`);
@@ -33,9 +24,9 @@ const SOURCE = 'Transport Canada’s recall records and NHTSA’s owner complain
 
 /** /vehicles: every kind past the cars, with its counts. */
 export function vehicleIndexSeo(index: VehicleIndex): PageSeo {
-  const title = 'Motorcycles, RVs, trailers and more: recalls in Canada';
+  const title = 'Recall check: heavy-duty pickups, car seats and tires';
   const models = index.kinds.reduce((n, kind) => n + kind.models, 0);
-  const description = `Recalls in Canada for ${models.toLocaleString('en-CA')} models of motorcycles, motorhomes, trailers, off-road vehicles, snowmobiles, heavy-duty pickups, trucks, buses, child car seats and tires, make by make and year by year.`;
+  const description = `Recalls in Canada for ${models.toLocaleString('en-CA')} models of heavy-duty pickups and vans, child car seats and tires, make by make and year by year.`;
   return {
     title,
     description,
@@ -53,7 +44,7 @@ export function vehicleIndexSeo(index: VehicleIndex): PageSeo {
   };
 }
 
-/** /motorcycles: a kind's makes. */
+/** /heavy-duty: a kind's makes. */
 export function vehicleKindSeo(page: VehicleKindPage): PageSeo {
   const words = KIND_WORDS[page.kind];
   const title = `${words.title}: recalls in Canada by make and model`;
@@ -72,11 +63,11 @@ export function vehicleKindSeo(page: VehicleKindPage): PageSeo {
             `<li><a href="${escapeHtml(make.path)}">${escapeHtml(make.name)}</a>: ${plural(make.models, 'model', 'models')}, ${span(make.first, make.last)}</li>`,
         )
         .join('') +
-      `</ul><p><a href="/vehicles">Every kind of vehicle</a> · <a href="/">CarInfo</a></p></main>`,
+      `</ul><p><a href="/vehicles">Recall check</a> · <a href="/">CarInfo</a></p></main>`,
   };
 }
 
-/** /motorcycles/harley-davidson: a make's models of a kind. */
+/** /heavy-duty/ford: a make's models of a kind. */
 export function vehicleMakeSeo(page: VehicleMakePage): PageSeo {
   const words = KIND_WORDS[page.kind];
   const first = Math.min(...page.models.map((m) => m.first));
@@ -111,8 +102,8 @@ function headline(recall: VehicleRecall): string {
 }
 
 /**
- * A model's page (/motorcycles/harley-davidson/street-glide), or one of its
- * years (…/street-glide/2014): its recalls in Canada and the owner
+ * A model's page (/heavy-duty/ford/f-250), or one of its years
+ * (…/f-250/2019): its recalls in Canada and the owner
  * complaints to NHTSA, listed for crawlers.
  */
 export function vehicleModelSeo(page: VehicleModelPage, year?: number): PageSeo {

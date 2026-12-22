@@ -29,10 +29,6 @@ const SORTS: Record<Order, (a: VehicleModelSummary, b: VehicleModelSummary) => n
 
 const fold = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-/** An engine's size as EPA certified it: "599 cc", or "649–675 cc" across versions. */
-const ccText = ([low, high]: [number, number]) =>
-  low === high ? `${fmtNumber(low)} cc` : `${fmtNumber(low)}–${fmtNumber(high)} cc`;
-
 function MissingMake({ kind }: { kind: VehicleKindSlug }) {
   useNoIndex();
   return (
@@ -77,11 +73,10 @@ export default function VehicleMake({ kind }: { kind: VehicleKindSlug }) {
       : undefined,
   );
 
-  // The models with something on file first; those EPA lists and no more, folded
-  // under them. A search goes through both.
-  const { shown, more } = useMemo(() => {
+  // The models a search matches, by name or another name they are filed under.
+  const shown = useMemo(() => {
     const wanted = fold(filter);
-    const found = (page?.models ?? [])
+    return (page?.models ?? [])
       .filter(
         (model) =>
           !wanted ||
@@ -89,9 +84,6 @@ export default function VehicleMake({ kind }: { kind: VehicleKindSlug }) {
           (model.aka ?? []).some((code) => fold(code).includes(wanted)),
       )
       .sort(SORTS[order]);
-    const main = found.filter((model) => !model.epaOnly);
-    if (wanted || !main.length) return { shown: found, more: [] as VehicleModelSummary[] };
-    return { shown: main, more: found.filter((model) => model.epaOnly) };
   }, [page, filter, order]);
 
   // A photo column where many of the models have a photo (a third, and three at
@@ -203,7 +195,6 @@ export default function VehicleMake({ kind }: { kind: VehicleKindSlug }) {
                     </span>
                     <span className="block text-xs text-zinc-500 tabular-nums mt-0.5">
                       {[
-                        model.cc ? <span className="text-zinc-300">{ccText(model.cc)}</span> : null,
                         model.complaints
                           ? tp(model.complaints, '{count} complaint', '{count} complaints', {
                               count: fmtNumber(model.complaints),
@@ -231,45 +222,6 @@ export default function VehicleMake({ kind }: { kind: VehicleKindSlug }) {
           </ul>
         )}
 
-        {more.length > 0 && (
-          <details className="mt-8 group/more">
-            <summary className="flex items-center justify-between gap-3 min-h-[48px] cursor-pointer border-t border-b border-zinc-900 text-[15px] text-zinc-300 hover:text-white">
-              <span>
-                {tp(
-                  more.length,
-                  '{count} more model EPA certified',
-                  '{count} more models EPA certified',
-                  { count: fmtNumber(more.length) },
-                )}
-                <span className="block text-xs text-zinc-500">
-                  {t('Engine size and years only, as EPA lists them')}
-                </span>
-              </span>
-              <span
-                aria-hidden
-                className="text-zinc-500 group-open/more:rotate-180 transition-transform"
-              >
-                ▾
-              </span>
-            </summary>
-            <ul className="mt-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6">
-              {more.map((model) => (
-                <li key={model.path} className="min-w-0 border-b border-zinc-900">
-                  <Link
-                    to={model.path}
-                    className="flex items-baseline justify-between gap-2 py-2.5 min-h-[44px] text-sm text-zinc-300 hover:text-white"
-                  >
-                    <span className="truncate">{modelName(model.name)}</span>
-                    <span className="shrink-0 text-xs text-zinc-500 tabular-nums">
-                      {model.cc ? `${ccText(model.cc)} · ` : ''}
-                      {yearSpan(model.first, model.last)}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </details>
-        )}
         {/* Who makes them, after the models: the list is what the page is for. */}
         {page.maker && (
           <MakerAbout maker={page.maker} make={page.name} className="mt-12 max-w-3xl" />

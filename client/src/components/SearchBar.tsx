@@ -30,7 +30,7 @@ interface ListPosition {
   maxHeight: number;
 }
 
-/** A suggestion's name: a make past the cars reads "Harley-Davidson motorcycles". */
+/** A suggestion's name: a make past the cars reads "Britax car seats". */
 function suggestionLabel(s: SearchSuggestion): string {
   if (!s.vehicle) return s.label;
   return s.vehicle.type === 'make'
@@ -154,7 +154,7 @@ export default function SearchBar({
   const pickSuggestion = (s: SearchSuggestion) => {
     setOpen(false);
     inputRef.current?.blur();
-    // A motorcycle, trailer or F-250: its own page, past the cars.
+    // An F-250, a car seat or a tire: its own page, past the cars.
     if (s.path) {
       navigate(s.path);
       return;

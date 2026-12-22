@@ -72,7 +72,7 @@ export function getSearchSuggestions(req: Request, res: Response, next: NextFunc
     const limitRaw = req.query.limit != null ? Number(req.query.limit) : 8;
     const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 20) : 8;
     const suggestions = carService.getSearchSuggestions(q, limit);
-    // A motorcycle, trailer or F-250 the query names, after the first two
+    // A heavy-duty pickup, a car seat or a tire the query names, after the first two
     // car suggestions: its page, past the cars.
     const others = vehicleSuggestions(q, 2);
     const at = Math.min(2, suggestions.length);

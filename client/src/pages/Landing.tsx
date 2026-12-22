@@ -65,8 +65,8 @@ const WAYS_IN = [
   },
   {
     to: '/vehicles',
-    title: msg('Not a car? Check its recalls'),
-    note: msg('Motorcycles, RVs, trailers, ATVs, snowmobiles, car seats and tires'),
+    title: msg('Recall check'),
+    note: msg('Heavy-duty pickups and vans, child car seats and tires'),
   },
 ];
 

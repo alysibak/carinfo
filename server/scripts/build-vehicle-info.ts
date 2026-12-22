@@ -1,6 +1,6 @@
 /**
- * What each motorcycle, truck, bus and the rest past the cars is, from open
- * sources, in data/vehicle-info.json by the model's page:
+ * What each heavy-duty pickup and van, and each tire line, past the cars is,
+ * from open sources, in data/vehicle-info.json by the model's page:
  *
  * - Wikipedia: the article on the model, found by its make and name (or a
  *   code it is filed under) and its redirects, or else a search whose title
@@ -9,9 +9,6 @@
  *   with its author and licence.
  * - NHTSA's tire grades (UTQGS): treadwear, traction and temperature for each
  *   tire line, matched to the tire pages by brand and line.
- * - EPA's certification records for motorcycles and recreational vehicles:
- *   the engine size of each model, and the years EPA certified it
- *   (lib/epa-engines.ts).
  *
  * GitHub's runners reach both (.github/workflows/vehicle-info.yml); a part
  * that fails leaves the other.
@@ -24,26 +21,13 @@ import { fileURLToPath } from 'url';
 import { parse } from 'csv-parse/sync';
 import { vehiclePath, type VehicleKindSlug } from '../src/shared/vehicle-kinds.js';
 import type {
-  VehicleCatalogModel,
-  VehicleEngineFacts,
   VehicleInfoFile,
   VehicleModelInfo,
   VehiclesFile,
   VehicleTireGrades,
 } from '../src/types/vehicle.types.js';
 import type { PhotoImage } from '../src/utils/car-photos.js';
-import { fetchBuffer, fetchText } from './lib/fetch.js';
-import {
-  EPA_CERT_PAGE,
-  buildCatalog,
-  certLinks,
-  engineRows,
-  matchEngines,
-  sheetRows,
-  sourceOf,
-  type DataLink,
-  type EngineRow,
-} from './lib/epa-engines.js';
+import { fetchText } from './lib/fetch.js';
 import {
   fetchImages,
   fetchWikitext,
@@ -68,54 +52,13 @@ const scriptDir = dirname(fileURLToPath(import.meta.url));
 const DATA = resolve(scriptDir, '..', 'data');
 
 /** The kinds with articles to find: seats and tires have none of their own. */
-const WIKI_KINDS: VehicleKindSlug[] = [
-  'motorcycles',
-  'three-wheelers',
-  'scooters',
-  'off-road',
-  'snowmobiles',
-  'heavy-duty',
-  'commercial-trucks',
-  'buses',
-  'motorhomes',
-  'trailers',
-];
-/** The infoboxes each kind's articles carry: a motorcycle's is a motorcycle's, never a car's. */
+const WIKI_KINDS: VehicleKindSlug[] = ['heavy-duty'];
+/** The infoboxes each kind's articles carry. */
 const KIND_INFOBOXES: Partial<Record<VehicleKindSlug, string>> = {
-  motorcycles: 'motorcycle',
-  scooters: 'motorcycle',
-  'three-wheelers': 'motorcycle|automobile|vehicle',
-  'off-road': 'motorcycle|vehicle|automobile',
-  snowmobiles: 'vehicle|motorcycle|automobile',
   'heavy-duty': 'automobile|car|truck',
-  'commercial-trucks': 'truck|automobile|vehicle',
-  buses: 'bus|automobile|vehicle',
-  motorhomes: 'automobile|vehicle|bus|truck',
-  trailers: 'automobile|vehicle|bus|truck',
 };
-/** Kinds that are not cars, and the words that give a car's article away on one of their pages. */
-const NOT_CARS = new Set<VehicleKindSlug>([
-  'motorcycles',
-  'scooters',
-  'three-wheelers',
-  'off-road',
-  'snowmobiles',
-]);
-const CAR_WORDS =
-  /\b(?:cars?|sedan|hatchback|automobile|kei|minivan|suv|crossover|coupe|coupé|station wagon|pickup truck)\b/i;
-const NOT_CAR_WORDS =
-  /\b(?:motorcycles?|scooters?|mopeds?|bikes?|motorbikes?|atvs?|quads?|all-terrain|snowmobiles?|side-by-sides?|utvs?|dirt|enduro|motocross|trikes?|three-wheel)/i;
-
 /** The kinds whose models are searched for where no title of theirs is an article. */
-const SEARCH_KINDS = new Set<VehicleKindSlug>([
-  'motorcycles',
-  'three-wheelers',
-  'scooters',
-  'off-road',
-  'snowmobiles',
-  'heavy-duty',
-  'buses',
-]);
+const SEARCH_KINDS = new Set<VehicleKindSlug>(['heavy-duty']);
 /**
  * NHTSA's Uniform Tire Quality Grading on data.transportation.gov, as CSV:
  * its two listings, by the export and the query routes, the first that
@@ -148,7 +91,7 @@ export async function wikipedia(
     for (const make of file.kinds[kind] ?? []) {
       for (const model of make.models) {
         if (model.name === UNNAMED) continue;
-        // A bare number ("600") is no title to look up: "Honda 600" is a car's article.
+        // A bare number ("600") is no title to look up.
         if (!/[a-z]/i.test(model.name.replace(/\([^)]*\)/g, ''))) continue;
         wanted.push({
           path: vehiclePath(kind, make.slug, model.slug),
@@ -192,7 +135,7 @@ export async function wikipedia(
     const hit = found.get(w.path);
     const text = hit && texts.get(hit.title);
     if (!hit || !text) continue;
-    // Only an article of the kind's own sort: a motorcycle's page takes no car's article.
+    // Only an article of the kind's own sort.
     const [params] = infoboxes(text, KIND_INFOBOXES[w.kind] ?? VEHICLE_INFOBOXES);
     if (!params) continue;
     // A search result is the model's only where its infobox or title names the make.
@@ -216,13 +159,6 @@ export async function wikipedia(
   for (const [path, k] of kept) {
     const photo = k.image ? photos.get(k.image) : undefined;
     const extract = extracts.get(k.title);
-    if (
-      NOT_CARS.has(path.split('/')[1] as VehicleKindSlug) &&
-      CAR_WORDS.test(extract ?? '') &&
-      !NOT_CAR_WORDS.test(extract ?? '')
-    ) {
-      continue;
-    }
     models[path] = {
       title: k.title,
       url: articleUrl(k.title),
@@ -343,68 +279,6 @@ export function matchTireGrades(
 }
 
 /**
- * EPA's engine records for motorcycles and recreational vehicles, matched to
- * the models on file: the page's files, and those of the pages it sends to.
- */
-async function epaEngines(file: VehiclesFile): Promise<{
-  engines: Record<string, VehicleEngineFacts>;
-  catalog: VehicleCatalogModel[];
-}> {
-  const { files, pages } = certLinks(await fetchText(EPA_CERT_PAGE, 120_000));
-  for (const page of pages.slice(0, 8)) {
-    try {
-      const more = certLinks(await fetchText(page.url, 120_000), page.url);
-      for (const link of more.files) {
-        if (!files.some((f) => f.url === link.url)) files.push(link);
-      }
-    } catch (error) {
-      console.log(`EPA: ${page.url} would not load: ${(error as Error).message}`);
-    }
-  }
-  console.log(
-    `EPA: ${files.length} data files\n${files.map((f: DataLink) => `  ${f.group}: ${f.text} ${f.url}`).join('\n')}`,
-  );
-  const rows: EngineRow[] = [];
-  for (const link of files) {
-    if (/\.(?:xls|zip)(?:\?|$)/i.test(link.url)) {
-      console.log(`EPA: skipped ${link.url}: not a spreadsheet this reads`);
-      continue;
-    }
-    try {
-      const sheet = await sheetRows(await fetchBuffer(link.url, 300_000), link.url);
-      const read = engineRows(sheet, sourceOf(link));
-      // A few of EPA's model cells as written, for the report: how its lists read.
-      const modelKey = Object.keys(sheet[0] ?? {}).find((k) => /models?\s*certified/i.test(k));
-      if (modelKey) {
-        const samples = sheet
-          .map((row) => row[modelKey])
-          .filter((cell) => cell && /[(,\n]/.test(cell))
-          .slice(0, 6);
-        for (const cell of samples) console.log(`  as written: ${JSON.stringify(cell)}`);
-      }
-      console.log(
-        `EPA: ${link.url}: ${sheet.length} rows, ${read.length} engines; columns: ${Object.keys(sheet[0] ?? {}).join(' | ')}`,
-      );
-      rows.push(...read);
-    } catch (error) {
-      console.log(`EPA: ${link.url} failed: ${(error as Error).message}`);
-    }
-  }
-  const engines = matchEngines(rows, file);
-  console.log(
-    `Done: EPA engine sizes for ${Object.keys(engines).length} models, from ${rows.length} certificates`,
-  );
-  // Every model EPA certified, recalled or not: those not on file join the list.
-  const catalog = buildCatalog(rows, file);
-  const byKind = new Map<string, number>();
-  for (const model of catalog.models) byKind.set(model.kind, (byKind.get(model.kind) ?? 0) + 1);
-  console.log(
-    `Done: EPA catalog, ${catalog.models.length} more models (${[...byKind].map(([kind, n]) => `${kind} ${n}`).join(', ')}), ${new Set(catalog.models.map((m) => `${m.kind}|${m.makeSlug}`)).size} makes`,
-  );
-  return { engines: { ...catalog.engines, ...engines }, catalog: catalog.models };
-}
-
-/**
  * NHTSA's car seat ease-of-use ratings on data.transportation.gov: whether
  * they download, and with which columns, for the report; not yet matched.
  */
@@ -430,28 +304,6 @@ async function carSeatProbe(): Promise<void> {
   }
 }
 
-/** The file with EPA's models added to their makes (as the API adds them), for looking them up. */
-function withCatalog(file: VehiclesFile, catalog: VehicleCatalogModel[]): VehiclesFile {
-  const kinds: VehiclesFile['kinds'] = {};
-  for (const [kind, makes] of Object.entries(file.kinds) as Array<
-    [VehicleKindSlug, NonNullable<VehiclesFile['kinds'][VehicleKindSlug]>]
-  >) {
-    kinds[kind] = makes.map((make) => ({ ...make, models: [...make.models] }));
-  }
-  for (const entry of catalog) {
-    const makes = (kinds[entry.kind] ??= []);
-    let make = makes.find((m) => m.slug === entry.makeSlug);
-    if (!make) {
-      make = { name: entry.make, slug: entry.makeSlug, models: [] };
-      makes.push(make);
-    }
-    if (!make.models.some((m) => m.slug === entry.slug)) {
-      make.models.push({ name: entry.name, slug: entry.slug, recalls: [], years: entry.years });
-    }
-  }
-  return { ...file, kinds };
-}
-
 async function main(): Promise<void> {
   const file = JSON.parse(readFileSync(join(DATA, 'vehicles.json'), 'utf8')) as VehiclesFile;
   const out: VehicleInfoFile = {
@@ -461,43 +313,15 @@ async function main(): Promise<void> {
     models: {},
     tires: {},
   };
-  // Each part on its own: one source being down leaves the others'. EPA's
-  // first, so the models it adds are looked up on Wikipedia with the rest.
+  // Each part on its own: one source being down leaves the others'.
   try {
-    const epa = await epaEngines(file);
-    out.engines = epa.engines;
-    out.catalog = epa.catalog;
-    out.engineSource = EPA_CERT_PAGE;
-  } catch (error) {
-    console.error('EPA engines part failed:', error);
-  }
-  try {
-    out.models = await wikipedia(withCatalog(file, out.catalog ?? []));
+    out.models = await wikipedia(file);
   } catch (error) {
     console.error('Wikipedia part failed:', error);
   }
-  // A model EPA lists is kept only where it has an article of its own: an
-  // engine size alone is no page. Its engine goes with it.
-  out.catalog = (out.catalog ?? []).filter(
-    (entry) => out.models[vehiclePath(entry.kind, entry.makeSlug, entry.slug)],
-  );
-  const listed = withCatalog(file, out.catalog);
-  const paths = new Set(
-    Object.entries(listed.kinds).flatMap(([kind, makes]) =>
-      (makes ?? []).flatMap((make) =>
-        make.models.map((model) => vehiclePath(kind as VehicleKindSlug, make.slug, model.slug)),
-      ),
-    ),
-  );
-  out.engines = Object.fromEntries(
-    Object.entries(out.engines ?? {}).filter(([path]) => paths.has(path)),
-  );
-  console.log(
-    `Kept: ${out.catalog.length} of EPA's models, with an article; engines for ${Object.keys(out.engines).length} models listed`,
-  );
   // Where a model has no article: its maker's, and a photo from Commons.
   try {
-    out.makes = await makerArticles(listed);
+    out.makes = await makerArticles(file);
   } catch (error) {
     console.error('Makers part failed:', error);
   }
@@ -507,7 +331,7 @@ async function main(): Promise<void> {
         .filter(([, info]) => info.photo)
         .map(([path]) => path),
     );
-    out.photos = await commonsPhotos(listed, have);
+    out.photos = await commonsPhotos(file, have);
   } catch (error) {
     console.error('Commons part failed:', error);
   }
@@ -520,7 +344,6 @@ async function main(): Promise<void> {
   if (
     !Object.keys(out.models).length &&
     !Object.keys(out.tires).length &&
-    !Object.keys(out.engines ?? {}).length &&
     !Object.keys(out.makes ?? {}).length
   ) {
     throw new Error('Nothing collected: data/vehicle-info.json left as it was');

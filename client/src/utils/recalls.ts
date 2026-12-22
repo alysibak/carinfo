@@ -44,7 +44,7 @@ export function recallNotice(summary: string): RecallNotice {
  * None for a notice written in capitals, which a line of would shout.
  */
 const OPENING =
-  /^(?:on|in)\s+(?:certain|some)\s+(?:[a-z-]+\s+){0,4}?(?:vehicles|models|motorcycles|trikes|scooters|mopeds|trailers|motorhomes|coaches|buses|trucks|tires|seats|boosters|snowmobiles|atvs|utvs|side-by-sides|chassis|campers|units)(?:\s*[,.]\s*|\s+(?=(?:the|a|an)\s))/i;
+  /^(?:on|in)\s+(?:certain|some)\s+(?:[a-z-]+\s+){0,4}?(?:vehicles|models|vans|pickups|motorcycles|trikes|scooters|mopeds|trailers|motorhomes|coaches|buses|trucks|tires|seats|boosters|snowmobiles|atvs|utvs|side-by-sides|chassis|campers|units)(?:\s*[,.]\s*|\s+(?=(?:the|a|an)\s))/i;
 
 export function recallHeadline(summary: string, max = 120): string | null {
   const { issue } = recallNotice(summary);

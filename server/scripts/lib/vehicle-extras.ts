@@ -190,15 +190,6 @@ export async function makerArticles(
 
 /** What a kind's photos on Commons are named with, beside the make. */
 const KIND_WORDS: Partial<Record<VehicleKindSlug, string>> = {
-  motorcycles: 'motorcycle',
-  scooters: 'scooter',
-  'three-wheelers': '',
-  'off-road': '',
-  snowmobiles: 'snowmobile',
-  motorhomes: '',
-  trailers: '',
-  buses: 'bus',
-  'commercial-trucks': 'truck',
   'heavy-duty': '',
 };
 
@@ -207,7 +198,7 @@ const PHOTO_FILE = /\.(?:jpe?g|png|webp)$/i;
 const NOT_THE_VEHICLE =
   /\b(?:logo|emblem|badge|manual|brochure|advert|poster|map|diagram|sign|dealer|store|factory|plant|headquarters|museum|engine|dashboard|interior|seat|gauge|speedometer)\b/i;
 
-/** The words of a file's name, lower case: "2019 Honda CRF450R side.jpg" → ["2019", "honda", "crf450r", "side"]. */
+/** The words of a file's name, lower case: "2019 Ford F-250 side.jpg" → ["2019", "ford", "f", "250", "side"]. */
 const fileWords = (name: string) =>
   name
     .replace(/\.[a-z]+$/i, '')
@@ -284,7 +275,7 @@ export async function commonsPhotos(
       }
       for (const model of wanting) {
         const years = (() => {
-          const all = [...model.recalls.flatMap((r) => r.years), ...(model.years ?? [])];
+          const all = model.recalls.flatMap((r) => r.years);
           return all.length ? [Math.min(...all), Math.max(...all)] : null;
         })();
         const named = files.filter((f) => namesTheModel(f, model.name));

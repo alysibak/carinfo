@@ -133,23 +133,23 @@ describe('SearchBar suggestions past the cars', () => {
     render(<Harness onSubmit={onSubmit} />);
     const input = screen.getByRole('combobox');
     fireEvent.focus(input);
-    fireEvent.change(input, { target: { value: 'harle' } });
-    const request = await requestFor('harle');
+    fireEvent.change(input, { target: { value: 'brita' } });
+    const request = await requestFor('brita');
     await act(async () =>
       request.resolve([
         {
-          id: 'vehicle:/motorcycles/harley-davidson',
-          label: 'Harley-Davidson',
-          query: 'harle',
-          path: '/motorcycles/harley-davidson',
-          vehicle: { kind: 'motorcycles', type: 'make', count: 130, first: 1990, last: 2026 },
+          id: 'vehicle:/car-seats/britax',
+          label: 'Britax',
+          query: 'brita',
+          path: '/car-seats/britax',
+          vehicle: { kind: 'car-seats', type: 'make', count: 39, first: 1999, last: 2023 },
         },
       ]),
     );
-    const option = await screen.findByRole('option', { name: /Harley-Davidson motorcycles/ });
-    expect(option).toHaveTextContent('1990–2026 · 130 models');
+    const option = await screen.findByRole('option', { name: /Britax car seats/ });
+    expect(option).toHaveTextContent('1999–2023 · 39 models');
     fireEvent.click(within(option).getByRole('button'));
-    expect(screen.getByTestId('at')).toHaveTextContent('/motorcycles/harley-davidson');
+    expect(screen.getByTestId('at')).toHaveTextContent('/car-seats/britax');
     expect(onSubmit).not.toHaveBeenCalled();
   });
 });

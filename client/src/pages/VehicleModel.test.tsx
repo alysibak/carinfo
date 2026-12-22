@@ -22,13 +22,13 @@ const recall = (number: string, date: string, years: number[], summary: string) 
   summary,
 });
 
-const glide: VehicleModelPage = {
-  kind: 'motorcycles',
-  make: { name: 'Harley-Davidson', slug: 'harley-davidson', path: '/motorcycles/harley-davidson' },
-  name: 'Street Glide',
-  slug: 'street-glide',
-  path: '/motorcycles/harley-davidson/street-glide',
-  aka: ['FLHX', 'FLHXI'],
+const f250: VehicleModelPage = {
+  kind: 'heavy-duty',
+  make: { name: 'Ford', slug: 'ford', path: '/heavy-duty/ford' },
+  name: 'F-250',
+  slug: 'f-250',
+  path: '/heavy-duty/ford/f-250',
+  aka: ['W2B', 'X2B'],
   first: 2012,
   last: 2015,
   years: [
@@ -41,20 +41,15 @@ const glide: VehicleModelPage = {
       '2015123',
       '2015-07-02',
       [2014, 2015],
-      'Issue: On certain motorcycles, the saddlebag mounts may not secure the saddlebags. Safety Risk: A saddlebag could fall off. Corrective Actions: Dealers will replace the mounts.',
+      'Issue: On certain vehicles, the tailgate latch may not hold the tailgate shut. Safety Risk: The tailgate could open while driving. Corrective Actions: Dealers will replace the latch.',
     ),
     recall(
       '2014222',
       '2014-06-17',
       [2014],
-      'On certain motorcycles, the front brake line may be pinched.',
+      'On certain trucks, the front brake line may be pinched.',
     ),
-    recall(
-      '2012001',
-      '2012-01-05',
-      [2012],
-      'On certain motorcycles, the clutch may not disengage.',
-    ),
+    recall('2012001', '2012-01-05', [2012], 'On certain vehicles, the parking brake may not hold.'),
   ],
   complaints: {
     '2014': {
@@ -67,8 +62,8 @@ const glide: VehicleModelPage = {
     },
     '2015': { complaints: 3, crashes: 0, fires: 0, injuries: 0, deaths: 0, parts: [['ENGINE', 2]] },
   },
-  filedAs: ['FLHX'],
-  siblings: [{ name: 'Road Glide', path: '/motorcycles/harley-davidson/road-glide', recalls: 18 }],
+  filedAs: ['F-250 SD'],
+  siblings: [{ name: 'F-350', path: '/heavy-duty/ford/f-350', recalls: 18 }],
   newest: '2026-10-22',
 };
 
@@ -76,10 +71,10 @@ function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/motorcycles/:make" element={<VehicleMake kind="motorcycles" />} />
+        <Route path="/heavy-duty/:make" element={<VehicleMake kind="heavy-duty" />} />
         <Route
-          path="/motorcycles/:make/:model/:year?"
-          element={<VehicleModel kind="motorcycles" />}
+          path="/heavy-duty/:make/:model/:year?"
+          element={<VehicleModel kind="heavy-duty" />}
         />
       </Routes>
     </MemoryRouter>,
@@ -89,33 +84,29 @@ function renderAt(path: string) {
 describe('VehicleModel', () => {
   // A block, not an expression: a function returned here would run again as a cleanup.
   beforeEach(() => {
-    vi.mocked(api.getVehicleModel).mockResolvedValue(glide);
+    vi.mocked(api.getVehicleModel).mockResolvedValue(f250);
   });
 
   it('lists every recall, newest first, with the model years each takes in', async () => {
-    renderAt('/motorcycles/harley-davidson/street-glide');
-    expect(
-      await screen.findByRole('heading', { name: 'Harley-Davidson Street Glide' }),
-    ).toBeVisible();
-    expect(screen.getByText(/codes FLHX, FLHXI/)).toBeVisible();
+    renderAt('/heavy-duty/ford/f-250');
+    expect(await screen.findByRole('heading', { name: 'Ford F-250' })).toBeVisible();
+    expect(screen.getByText(/codes W2B, X2B/)).toBeVisible();
     // Each recall a row that opens to its notice.
     const items = screen.getAllByRole('listitem').filter((item) => item.querySelector('details'));
     expect(items).toHaveLength(3);
-    expect(items[0]).toHaveTextContent('The saddlebag mounts may not secure the saddlebags.');
+    expect(items[0]).toHaveTextContent('The tailgate latch may not hold the tailgate shut.');
     expect(items[0]).toHaveTextContent('2014–2015 models');
-    expect(items[0]).toHaveTextContent('Harley-Davidson’s number 0160');
+    expect(items[0]).toHaveTextContent('Ford’s number 0160');
     // Complaints over every year, with a way to each year.
     expect(screen.getByRole('link', { name: /2014.*8/ })).toHaveAttribute(
       'href',
-      '/motorcycles/harley-davidson/street-glide/2014',
+      '/heavy-duty/ford/f-250/2014',
     );
   });
 
   it('leads with what it is and its years, then its recalls, then owners’ complaints', async () => {
-    renderAt('/motorcycles/harley-davidson/street-glide');
-    expect(
-      await screen.findByRole('heading', { level: 1, name: /Harley-Davidson Street Glide/ }),
-    ).toBeVisible();
+    renderAt('/heavy-duty/ford/f-250');
+    expect(await screen.findByRole('heading', { level: 1, name: /Ford F-250/ })).toBeVisible();
     expect(screen.getByText(/model years 2012–2015/)).toBeVisible();
     // What people come for first: the recalls, then what owners report.
     const headings = screen.getAllByRole('heading').map((h) => h.textContent ?? '');
@@ -126,12 +117,10 @@ describe('VehicleModel', () => {
   });
 
   it('narrows to one year, and a year with nothing on file says so', async () => {
-    renderAt('/motorcycles/harley-davidson/street-glide/2014');
-    expect(
-      await screen.findByRole('heading', { name: '2014 Harley-Davidson Street Glide' }),
-    ).toBeVisible();
+    renderAt('/heavy-duty/ford/f-250/2014');
+    expect(await screen.findByRole('heading', { name: '2014 Ford F-250' })).toBeVisible();
     expect(screen.getByText('The front brake line may be pinched.')).toBeVisible();
-    expect(screen.queryByText('The clutch may not disengage.')).toBeNull();
+    expect(screen.queryByText('The parking brake may not hold.')).toBeNull();
     expect(screen.getByText('1 crash · 1 injury')).toBeVisible();
     const strip = screen.getByRole('navigation', { name: 'Model year' });
     expect(within(strip).getByRole('link', { current: 'page' })).toHaveTextContent('2014');
@@ -141,14 +130,12 @@ describe('VehicleModel', () => {
   });
 
   it('says so for a year with no recall', async () => {
-    renderAt('/motorcycles/harley-davidson/street-glide/2013');
-    expect(
-      await screen.findByText('None on file for the 2013 Harley-Davidson Street Glide.'),
-    ).toBeVisible();
+    renderAt('/heavy-duty/ford/f-250/2013');
+    expect(await screen.findByText('None on file for the 2013 Ford F-250.')).toBeVisible();
   });
 
   it('answers a year outside the model’s', async () => {
-    renderAt('/motorcycles/harley-davidson/street-glide/1990');
+    renderAt('/heavy-duty/ford/f-250/1990');
     expect(await screen.findByRole('heading', { name: 'Year not on file' })).toBeVisible();
   });
 
@@ -156,30 +143,28 @@ describe('VehicleModel', () => {
     vi.mocked(api.getVehicleModel).mockImplementation(() =>
       Promise.reject(new HttpError('Not found', 404)),
     );
-    renderAt('/motorcycles/harley-davidson/no-such-model');
+    renderAt('/heavy-duty/ford/no-such-model');
     expect(await screen.findByRole('heading', { name: 'Model not found' })).toBeVisible();
   });
 
   it('names a model filed under its make alone as one with no name', async () => {
-    vi.mocked(api.getVehicleModel).mockResolvedValue({ ...glide, name: '(model not named)' });
-    renderAt('/motorcycles/harley-davidson/harley-davidson');
-    expect(
-      await screen.findByRole('heading', { name: 'Harley-Davidson (model not named)' }),
-    ).toBeVisible();
+    vi.mocked(api.getVehicleModel).mockResolvedValue({ ...f250, name: '(model not named)' });
+    renderAt('/heavy-duty/ford/ford');
+    expect(await screen.findByRole('heading', { name: 'Ford (model not named)' })).toBeVisible();
   });
 });
 
-const harley: VehicleMakePage = {
-  kind: 'motorcycles',
-  name: 'Harley-Davidson',
-  slug: 'harley-davidson',
-  path: '/motorcycles/harley-davidson',
+const ford: VehicleMakePage = {
+  kind: 'heavy-duty',
+  name: 'Ford',
+  slug: 'ford',
+  path: '/heavy-duty/ford',
   recalls: 130,
   models: [
     {
-      name: 'Road Glide',
-      slug: 'road-glide',
-      path: '/motorcycles/harley-davidson/road-glide',
+      name: 'F-350',
+      slug: 'f-350',
+      path: '/heavy-duty/ford/f-350',
       recalls: 18,
       complaints: 1200,
       first: 1998,
@@ -187,10 +172,10 @@ const harley: VehicleMakePage = {
       latest: '2026-04-30',
     },
     {
-      name: 'Street Glide',
-      slug: 'street-glide',
-      path: '/motorcycles/harley-davidson/street-glide',
-      aka: ['FLHX'],
+      name: 'F-250',
+      slug: 'f-250',
+      path: '/heavy-duty/ford/f-250',
+      aka: ['X2B'],
       recalls: 12,
       complaints: 192,
       first: 2006,
@@ -198,9 +183,9 @@ const harley: VehicleMakePage = {
       latest: '2025-01-02',
     },
     {
-      name: 'Sportster 883',
-      slug: 'sportster-883',
-      path: '/motorcycles/harley-davidson/sportster-883',
+      name: 'E-350',
+      slug: 'e-350',
+      path: '/heavy-duty/ford/e-350',
       recalls: 20,
       complaints: 0,
       first: 1990,
@@ -210,7 +195,7 @@ const harley: VehicleMakePage = {
     ...Array.from({ length: 8 }, (_, i) => ({
       name: `Model ${i}`,
       slug: `model-${i}`,
-      path: `/motorcycles/harley-davidson/model-${i}`,
+      path: `/heavy-duty/ford/model-${i}`,
       recalls: 1,
       complaints: 0,
       first: 2000,
@@ -221,44 +206,43 @@ const harley: VehicleMakePage = {
 
 describe('VehicleMake', () => {
   beforeEach(() => {
-    vi.mocked(api.getVehicleMake).mockResolvedValue(harley);
+    vi.mocked(api.getVehicleMake).mockResolvedValue(ford);
   });
 
   it('lists the models A to Z, and by most recalls or newest on a tap', async () => {
-    renderAt('/motorcycles/harley-davidson');
+    renderAt('/heavy-duty/ford');
     expect(
-      await screen.findByRole('heading', { name: 'Harley-Davidson motorcycles' }),
+      await screen.findByRole('heading', { name: 'Ford heavy-duty pickups and vans' }),
     ).toBeVisible();
     const names = () =>
       screen
         .getAllByRole('link')
-        .map((link) => link.textContent ?? '')
-        .filter((text) => /Glide|Sportster/.test(text))
-        .map((text) => text.split(/\d/)[0]);
+        .map((link) => /^[EF]-\d{3}/.exec(link.textContent ?? '')?.[0])
+        .filter(Boolean);
     // A to Z first, as a reader looks a name up; then by most recalls on a tap.
-    expect(names()).toEqual(['Road Glide', 'Sportster ', 'Street Glide']);
+    expect(names()).toEqual(['E-350', 'F-250', 'F-350']);
     fireEvent.click(screen.getByRole('button', { name: 'Most recalls' }));
-    expect(names()).toEqual(['Sportster ', 'Road Glide', 'Street Glide']);
+    expect(names()).toEqual(['E-350', 'F-350', 'F-250']);
     expect(screen.getByRole('button', { name: 'Newest first' })).toBeVisible();
     expect(screen.getByText(/1,200 complaints/)).toBeVisible();
   });
 
-  it('filters by name or the maker’s code', async () => {
-    renderAt('/motorcycles/harley-davidson');
-    fireEvent.change(await screen.findByLabelText('Filter models'), { target: { value: 'flhx' } });
-    expect(screen.getByRole('link', { name: /Street Glide/ })).toBeVisible();
-    expect(screen.queryByRole('link', { name: /Road Glide/ })).toBeNull();
+  it('filters by name or a code it is filed under', async () => {
+    renderAt('/heavy-duty/ford');
+    fireEvent.change(await screen.findByLabelText('Filter models'), { target: { value: 'x2b' } });
+    expect(screen.getByRole('link', { name: /F-250/ })).toBeVisible();
+    expect(screen.queryByRole('link', { name: /F-350/ })).toBeNull();
   });
 });
 
 describe('watching for recalls', () => {
   beforeEach(() => {
-    vi.mocked(api.getVehicleModel).mockResolvedValue(glide);
+    vi.mocked(api.getVehicleModel).mockResolvedValue(f250);
     useWatchedVehiclesStore.setState({ items: [] });
   });
 
   it('watches the year in view, noting its recalls on file as seen', async () => {
-    renderAt('/motorcycles/harley-davidson/street-glide/2014');
+    renderAt('/heavy-duty/ford/f-250/2014');
     fireEvent.click(await screen.findByRole('button', { name: 'Watch for new recalls' }));
     expect(screen.getByRole('button', { name: '✓ Watching for new recalls' })).toHaveAttribute(
       'aria-pressed',
@@ -266,7 +250,7 @@ describe('watching for recalls', () => {
     );
     expect(useWatchedVehiclesStore.getState().items).toEqual([
       expect.objectContaining({
-        path: '/motorcycles/harley-davidson/street-glide',
+        path: '/heavy-duty/ford/f-250',
         year: 2014,
         seen: ['2015123', '2014222'],
       }),
@@ -277,23 +261,23 @@ describe('watching for recalls', () => {
     useWatchedVehiclesStore.setState({
       items: [
         {
-          path: '/motorcycles/harley-davidson/street-glide',
+          path: '/heavy-duty/ford/f-250',
           year: 2014,
-          kind: 'motorcycles',
-          make: 'Harley-Davidson',
-          name: 'Street Glide',
+          kind: 'heavy-duty',
+          make: 'Ford',
+          name: 'F-250',
           seen: ['2014222'],
         },
       ],
     });
-    renderAt('/motorcycles/harley-davidson/street-glide/2014');
+    renderAt('/heavy-duty/ford/f-250/2014');
     await screen.findByText('New');
     const rows = screen.getAllByRole('listitem');
     const fresh = rows.filter(
       (row) => row.querySelector('details') && /New/.test(row.textContent ?? ''),
     );
     expect(fresh).toHaveLength(1);
-    expect(fresh[0]).toHaveTextContent('The saddlebag mounts may not secure the saddlebags.');
+    expect(fresh[0]).toHaveTextContent('The tailgate latch may not hold the tailgate shut.');
     expect(useWatchedVehiclesStore.getState().items[0].seen).toEqual(
       expect.arrayContaining(['2014222', '2015123']),
     );
@@ -303,11 +287,11 @@ describe('watching for recalls', () => {
     useWatchedVehiclesStore.setState({
       items: [
         {
-          path: '/motorcycles/harley-davidson/street-glide',
+          path: '/heavy-duty/ford/f-250',
           year: 2014,
-          kind: 'motorcycles',
-          make: 'Harley-Davidson',
-          name: 'Street Glide',
+          kind: 'heavy-duty',
+          make: 'Ford',
+          name: 'F-250',
           seen: ['2014222'],
         },
       ],
@@ -317,12 +301,10 @@ describe('watching for recalls', () => {
         <WatchedVehicles />
       </MemoryRouter>,
     );
-    const link = await screen.findByRole('link', { name: /2014 Harley-Davidson Street Glide/ });
-    expect(link).toHaveAttribute('href', '/motorcycles/harley-davidson/street-glide/2014');
+    const link = await screen.findByRole('link', { name: /2014 Ford F-250/ });
+    expect(link).toHaveAttribute('href', '/heavy-duty/ford/f-250/2014');
     expect(await screen.findByText('1 new recall')).toBeVisible();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Stop watching the 2014 Harley-Davidson Street Glide' }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Stop watching the 2014 Ford F-250' }));
     expect(useWatchedVehiclesStore.getState().items).toEqual([]);
   });
 });

@@ -16,19 +16,16 @@ const file: VehiclesFile = {
   builtAt: '2026-12-01',
   recalls: {},
   kinds: {
-    motorcycles: [
+    'heavy-duty': [
       {
-        name: 'Honda',
-        slug: 'honda',
-        models: [model('GL1800', 'gl1800'), model('CBR600RA', 'cbr600ra')],
+        name: 'Ford',
+        slug: 'ford',
+        models: [model('F-250', 'f-250'), model('(model not named)', 'ford')],
       },
       {
-        name: 'Harley-Davidson',
-        slug: 'harley-davidson',
-        models: [
-          model('Street Glide (FLHX)', 'street-glide'),
-          model('(model not named)', 'harley-davidson'),
-        ],
+        name: 'Mercedes-Benz',
+        slug: 'mercedes-benz',
+        models: [model('Sprinter 3500', 'sprinter-3500')],
       },
     ],
     tires: [
@@ -44,19 +41,19 @@ const file: VehiclesFile = {
   },
 };
 
-const GOLD_WING = `{{Infobox motorcycle
-| name = Honda Gold Wing
-| image = Gold Wing 2018.jpg
-| manufacturer = [[Honda]]
-| production = 1974–present
-| engine = {{convert|1833|cc|cuin|abbr=on}} flat-six
-| wet_weight = {{convert|379|kg|lb|abbr=on}}
+const SUPER_DUTY = `{{Infobox automobile
+| name = Ford Super Duty
+| image = 2017 Ford F-250 Super Duty.jpg
+| manufacturer = [[Ford Motor Company|Ford]]
+| production = 1998–present
+| engine = 6.7 L ''Power Stroke'' [[V8 engine|V8]]
+| weight = {{convert|3175|kg|lb|abbr=on}}
 }}`;
-const CBR = `{{Infobox motorcycle
-| name = Honda CBR600RR
-| manufacturer = [[Honda]]
-| class = [[Sport bike]]
-| power = {{convert|118|hp|kW|abbr=on}}
+const SPRINTER = `{{Infobox automobile
+| name = Mercedes-Benz Sprinter
+| manufacturer = [[Mercedes-Benz]]
+| class = [[Van|Light commercial vehicle]]
+| transmission = 7-speed automatic
 }}`;
 
 /** A Wikipedia that knows two articles: one reached by a redirect, one by a search. */
@@ -65,12 +62,17 @@ const fakeWikipedia: ApiGet = async (params) => {
   if (params.list === 'search') {
     return {
       query: {
-        search: params.srsearch?.startsWith('Honda CBR600RA') ? [{ title: 'Honda CBR600RR' }] : [],
+        search: params.srsearch?.startsWith('Mercedes-Benz Sprinter')
+          ? [{ title: 'Mercedes-Benz Sprinter' }]
+          : [],
       },
     };
   }
   if (params.prop === 'revisions') {
-    const text: Record<string, string> = { 'Honda Gold Wing': GOLD_WING, 'Honda CBR600RR': CBR };
+    const text: Record<string, string> = {
+      'Ford Super Duty': SUPER_DUTY,
+      'Mercedes-Benz Sprinter': SPRINTER,
+    };
     return {
       query: {
         pages: titles.map((title) => ({
@@ -88,11 +90,11 @@ const fakeWikipedia: ApiGet = async (params) => {
           imagerepository: 'shared',
           imageinfo: [
             {
-              url: 'https://upload.wikimedia.org/x/Gold_Wing_2018.jpg',
-              descriptionurl: 'https://commons.wikimedia.org/wiki/File:Gold_Wing_2018.jpg',
+              url: 'https://upload.wikimedia.org/x/Super_Duty_2017.jpg',
+              descriptionurl: 'https://commons.wikimedia.org/wiki/File:Super_Duty_2017.jpg',
               mime: 'image/jpeg',
               extmetadata: {
-                Artist: { value: 'A. Rider' },
+                Artist: { value: 'A. Driver' },
                 LicenseShortName: { value: 'CC BY-SA 4.0' },
               },
             },
@@ -106,19 +108,19 @@ const fakeWikipedia: ApiGet = async (params) => {
       query: {
         pages: titles.map((title) => ({
           title,
-          extract: `The ${title} is a motorcycle. It is made by Honda.`,
+          extract: `The ${title} is a heavy-duty truck. It is sold in Canada.`,
         })),
       },
     } as WikiResponse;
   }
-  // Resolving titles: "Honda GL1800" redirects to the Gold Wing; nothing else is an article.
+  // Resolving titles: "Ford F-250" redirects to the Super Duty; nothing else is an article.
   return {
     query: {
-      redirects: titles.includes('Honda GL1800')
-        ? [{ from: 'Honda GL1800', to: 'Honda Gold Wing' }]
+      redirects: titles.includes('Ford F-250')
+        ? [{ from: 'Ford F-250', to: 'Ford Super Duty' }]
         : [],
       pages: titles.map((title) =>
-        title === 'Honda GL1800' ? { title: 'Honda Gold Wing' } : { title, missing: true },
+        title === 'Ford F-250' ? { title: 'Ford Super Duty' } : { title, missing: true },
       ),
     },
   };
@@ -128,28 +130,28 @@ describe('collecting what each vehicle is', () => {
   it('reads the article a model’s name redirects to, or a search finds that names it', async () => {
     const models = await wikipedia(file, fakeWikipedia);
     expect(Object.keys(models).sort()).toEqual([
-      '/motorcycles/honda/cbr600ra',
-      '/motorcycles/honda/gl1800',
+      '/heavy-duty/ford/f-250',
+      '/heavy-duty/mercedes-benz/sprinter-3500',
     ]);
-    expect(models['/motorcycles/honda/gl1800']).toEqual({
-      title: 'Honda Gold Wing',
-      url: 'https://en.wikipedia.org/wiki/Honda_Gold_Wing',
-      extract: 'The Honda Gold Wing is a motorcycle. It is made by Honda.',
+    expect(models['/heavy-duty/ford/f-250']).toEqual({
+      title: 'Ford Super Duty',
+      url: 'https://en.wikipedia.org/wiki/Ford_Super_Duty',
+      extract: 'The Ford Super Duty is a heavy-duty truck. It is sold in Canada.',
       facts: [
-        ['Production', '1974–present'],
-        ['Engine', '1833 cc flat-six'],
-        ['Weight', '379 kg'],
+        ['Production', '1998–present'],
+        ['Engine', '6.7 L Power Stroke V8'],
+        ['Weight', '3175 kg'],
       ],
       photo: {
-        src: 'https://upload.wikimedia.org/x/Gold_Wing_2018.jpg',
-        page: 'https://commons.wikimedia.org/wiki/File:Gold_Wing_2018.jpg',
-        artist: 'A. Rider',
+        src: 'https://upload.wikimedia.org/x/Super_Duty_2017.jpg',
+        page: 'https://commons.wikimedia.org/wiki/File:Super_Duty_2017.jpg',
+        artist: 'A. Driver',
         license: 'CC BY-SA 4.0',
       },
     });
-    expect(models['/motorcycles/honda/cbr600ra'].facts).toEqual([
-      ['Class', 'Sport bike'],
-      ['Power', '118 hp'],
+    expect(models['/heavy-duty/mercedes-benz/sprinter-3500'].facts).toEqual([
+      ['Class', 'Light commercial vehicle'],
+      ['Transmission', '7-speed automatic'],
     ]);
   });
 
