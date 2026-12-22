@@ -6,6 +6,7 @@ import type { RecallReport as Report, ReportCount } from '@carinfo/types/records
 import { PageHeader } from '../components/PageHeader';
 import CoveredModels from '../components/CoveredModels';
 import { usePageMeta } from '../utils/pageMeta';
+import RecallViews from '../components/RecallViews';
 import { SWIPE_ROW, useChosenInView } from '../utils/swipeRow';
 import { complaintPart, recallHeadline } from '../utils/recalls';
 import { investigationKind, investigationPart, investigationText } from '../utils/investigations';
@@ -388,6 +389,7 @@ export default function RecallReport() {
   return (
     <div className="page-wrap pt-8 sm:pt-10 pb-16">
       <PageHeader title={title} subtitle={subtitle} />
+      <RecallViews open="year" />
 
       {years.length === 0 && status === 'loading' && <YearsPending />}
       {years.length > 0 && (
@@ -494,10 +496,6 @@ export default function RecallReport() {
           'From Transport Canada’s recall records, under the Open Government Licence – Canada, and NHTSA’s investigations. A recall covers only some vehicles of the years named: check a VIN with the maker or on a car’s page.',
         )}
         {shown?.asOf ? ` ${t('Records as of {date}.', { date: fmtDate(shown.asOf) })}` : ''}{' '}
-        <Link to="/recalls" className={linkClass}>
-          {t('Latest recalls')}
-        </Link>
-        {' · '}
         <Link to="/methodology#reading-the-records" className={linkClass}>
           {t('How this is worked out')}
         </Link>

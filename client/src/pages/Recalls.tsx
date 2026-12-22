@@ -7,6 +7,7 @@ import { PageHeader } from '../components/PageHeader';
 import CoveredModels from '../components/CoveredModels';
 import { Chevron, foldSummaryClass } from '../components/ui';
 import { usePageMeta } from '../utils/pageMeta';
+import RecallViews from '../components/RecallViews';
 import { SWIPE_ROW, useChosenInView } from '../utils/swipeRow';
 import { complaintPart, recallHeadline, recallIssueRest, recallNotice } from '../utils/recalls';
 import { t, tp } from '../i18n';
@@ -206,6 +207,8 @@ export default function Recalls() {
         }
       />
 
+      <RecallViews open="month" />
+
       {months.length === 0 && status === 'loading' && <MonthsPending />}
       {months.length > 0 && (
         <nav aria-label={t('Months')} className="-mt-2">
@@ -330,20 +333,6 @@ export default function Recalls() {
           'From Transport Canada’s recall records, under the Open Government Licence – Canada. A recall covers only some vehicles of the years named: check a VIN with the maker or on a car’s page.',
         )}
         {feed?.asOf ? ` ${t('Records as of {date}.', { date: fmtDate(feed.asOf) })}` : ''}{' '}
-        <Link
-          to="/investigations"
-          className="text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700"
-        >
-          {t('Open investigations')}
-        </Link>
-        {' · '}
-        <Link
-          to="/recall-report"
-          className="text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700"
-        >
-          {t('The year in recalls')}
-        </Link>
-        {' · '}
         <a
           href="/recalls.xml"
           type="application/rss+xml"

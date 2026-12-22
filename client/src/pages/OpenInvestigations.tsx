@@ -7,6 +7,7 @@ import CoveredModels from '../components/CoveredModels';
 import { CountHeading } from '../components/RecordRow';
 import { Chevron, foldSummaryClass } from '../components/ui';
 import { usePageMeta } from '../utils/pageMeta';
+import RecallViews from '../components/RecallViews';
 import { investigationKind, investigationPart, investigationText } from '../utils/investigations';
 import { recallDate } from '../utils/recalls';
 import { msg, t } from '../i18n';
@@ -115,6 +116,7 @@ export default function OpenInvestigations() {
           'The possible defects NHTSA, the U.S. safety regulator, is looking into. Most cars sold here are sold there too, and many investigations end in a recall in Canada as well. An investigation is not a finding.',
         )}
       />
+      <RecallViews open="investigations" />
 
       {failed ? (
         <p className="text-sm text-amber-300">
@@ -202,13 +204,6 @@ export default function OpenInvestigations() {
           'From NHTSA’s investigation records. Its audits of dealers’ and rental fleets’ paperwork are left out.',
         )}
         {feed?.asOf ? ` ${t('Records as of {date}.', { date: fmtDate(feed.asOf) })}` : ''}{' '}
-        <Link
-          to="/recalls"
-          className="text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700"
-        >
-          {t('Latest recalls in Canada')}
-        </Link>
-        {' · '}
         <Link
           to="/methodology#reading-the-records"
           className="text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700"

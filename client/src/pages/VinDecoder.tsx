@@ -11,6 +11,7 @@ import OfflineVinCard from '../components/OfflineVinCard';
 import { useOnline } from '../hooks/useOnline';
 import { cleanVinInput } from '../utils/vin';
 import VinProgress from '../components/VinProgress';
+import ViewTabs from '../components/ViewTabs';
 import { holdVinReader } from '../utils/vinReader';
 import { keepVinPageOffline } from '../utils/keepOffline';
 import { recentVinEntry, useRecentVinStore } from '../stores/recentVinStore';
@@ -20,12 +21,6 @@ import { msg, t } from '../i18n';
 const VinScanner = lazy(() => import('../components/VinScanner'));
 // The other way in, for an ad with no VIN: its reader is the ad check's own.
 const AdCheck = lazy(() => import('../components/AdCheck'));
-
-/** One of the two ways in, as a tab: the one open is underlined in the accent. */
-const way = (on: boolean) =>
-  `-mb-px inline-flex items-center min-h-[44px] px-4 border-b-2 text-sm font-semibold transition-colors ${
-    on ? 'border-accent text-white' : 'border-transparent text-zinc-400 hover:text-white'
-  }`;
 
 const SAMPLE_VIN = '1HGCM82633A004352'; // 2003 Honda Accord EX-V6
 
@@ -348,17 +343,14 @@ export default function VinDecoder() {
           )}
         </p>
 
-        <nav
-          aria-label={t('How to check')}
-          className="mb-6 flex max-w-2xl border-b border-zinc-800"
-        >
-          <Link to="/vin" aria-current={byAd ? undefined : 'page'} className={way(!byAd)}>
-            {t('VIN')}
-          </Link>
-          <Link to="/vin?by=ad" aria-current={byAd ? 'page' : undefined} className={way(byAd)}>
-            {t('Ad screenshot')}
-          </Link>
-        </nav>
+        <ViewTabs
+          label={t('How to check')}
+          className="mb-6 max-w-2xl"
+          tabs={[
+            { to: '/vin', label: t('VIN'), on: !byAd },
+            { to: '/vin?by=ad', label: t('Ad screenshot'), on: byAd },
+          ]}
+        />
 
         {byAd ? (
           <Suspense fallback={<div aria-hidden className="min-h-48" />}>

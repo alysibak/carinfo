@@ -1,6 +1,8 @@
 /** The yearly recall report (pages/RecallReport.tsx). */
 const fr: Record<string, string> = {
   'Recall report': 'Bilan des rappels',
+  'By month': 'Par mois',
+  'Under investigation': 'Sous enquête',
   'Recall report {year}': 'Bilan des rappels {year}',
   'The year in recalls': 'L’année en rappels',
   'Car recalls in Canada for the cars on CarInfo, year by year: month by month, the makes and models recalled most, the biggest recalls, and NHTSA’s investigations.':
