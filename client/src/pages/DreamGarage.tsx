@@ -322,8 +322,8 @@ export default function DreamGarage() {
               <Link to="/search" className="btn-primary">
                 {t('Search cars')}
               </Link>
-              <Link to="/browse" className="btn-secondary">
-                {t('Browse')}
+              <Link to="/#start" className="btn-secondary">
+                {t('Start from what you need')}
               </Link>
             </div>
           </div>

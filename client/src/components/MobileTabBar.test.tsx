@@ -39,7 +39,7 @@ describe('MobileTabBar', () => {
   it('holds the five places a phone needs: home, search, browse, the camera, the garage', () => {
     renderBar();
     const names = screen.getAllByRole('link').map((link) => link.textContent?.replace(/\d+$/, ''));
-    expect(names).toEqual(['Home', 'Search', 'Browse', 'Scan', 'Garage']);
+    expect(names).toEqual(['Home', 'Search', 'Scan', 'Garage']);
   });
 
   it('leads with Home, lit on the home page alone', () => {

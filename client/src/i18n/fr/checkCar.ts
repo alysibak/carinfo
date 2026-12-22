@@ -6,6 +6,9 @@ const fr: Record<string, string> = {
   'Scan or type a car’s VIN to see what it was built as and whether a recall says not to drive it, then its model year’s record. No VIN in the ad? Use a screenshot of it.':
     'Numérisez ou tapez le NIV d’un véhicule pour voir ce qu’il était à sa sortie d’usine et si un rappel dit de ne pas le conduire, puis le dossier de son année-modèle. Pas de NIV dans l’annonce\u00a0? Utilisez-en une capture d’écran.',
   'How to check': 'Comment vérifier',
+  'By its VIN or a screenshot of its ad: the exact car, and any recall that says not to drive it.':
+    'Par son NIV ou une capture d’écran de son annonce\u00a0: le véhicule exact, et tout rappel qui dit de ne pas le conduire.',
+  'Start from what it’s for': 'Partir de son usage',
   'Ad screenshot': 'Capture de l’annonce',
   'A recall says not to drive it': 'Un rappel dit de ne pas le conduire',
   'A recall says to park it outside': 'Un rappel dit de le garer dehors',

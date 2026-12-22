@@ -11,7 +11,7 @@ const positions = new Map<string, number>();
  *
  * Keyed on pathname only (not search params) so in-page pagination/filtering on
 ^ * /search keeps its own scroll handling. A link to a section of another page
- * ("/browse#shortlists") lands on the section once the page has drawn it.
+ * ("/#start") lands on the section once the page has drawn it.
  */
 export default function ScrollToTop() {
   const { pathname, hash, key } = useLocation();

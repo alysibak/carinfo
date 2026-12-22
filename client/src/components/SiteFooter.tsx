@@ -10,7 +10,7 @@ const linkClass = 'inline-flex items-center min-h-[36px] text-zinc-400 hover:tex
 
 const FIND = [
   { to: '/search', label: msg('Search') },
-  { to: '/browse', label: msg('Browse') },
+  { to: '/makes', label: msg('Every make, A to Z') },
   { to: '/problems', label: msg('Search by problem') },
   { to: '/best-used', label: msg('Best used by budget') },
   { to: '/years-to-avoid', label: msg('Years to avoid') },

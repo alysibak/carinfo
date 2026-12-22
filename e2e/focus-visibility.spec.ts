@@ -111,7 +111,6 @@ test.describe('keyboard focus visibility', () => {
       '/models/honda/civic',
       `/models/honda/civic/${year}`,
       '/compare',
-      '/browse',
       '/privacy',
       '/terms',
     ]) {

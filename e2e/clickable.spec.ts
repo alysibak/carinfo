@@ -93,7 +93,6 @@ test.describe('what is clickable looks it', () => {
       '/models/honda/civic',
       `/models/honda/civic/${year}`,
       '/compare',
-      '/browse',
       '/vin',
       '/garage',
       '/methodology',

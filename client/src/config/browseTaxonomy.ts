@@ -105,6 +105,34 @@ export const LIFESTYLE_PRESETS: BrowsePreset[] = [
  * The classes shoppers compare within, as search words the server reads
  * (competitive sets and segments): each opens that class, all years.
  */
+/** Searches kept to a record: each says whose record it is. */
+export const RECORD_PRESETS: BrowsePreset[] = [
+  {
+    id: 'five-stars',
+    label: msg('Five crash-test stars'),
+    description: msg('NHTSA’s overall rating'),
+    filters: { safety: { min: 5 } },
+  },
+  {
+    id: 'collision-warning',
+    label: msg('Collision warning standard'),
+    description: msg('As NHTSA lists it, not an option'),
+    filters: { safetyTech: { features: ['fcw'], standard: true } },
+  },
+  {
+    id: 'no-recalls',
+    label: msg('No recalls in Canada'),
+    description: msg('Model years 2019 to 2023, as Transport Canada lists them'),
+    filters: { noRecalls: true, year: { min: 2019, max: 2023 } },
+  },
+  {
+    id: 'not-stolen',
+    label: msg('Not on the most-stolen list'),
+    description: msg('Équité Association’s 10 most stolen in Canada, 2024'),
+    filters: { theftListed: false },
+  },
+];
+
 export const CLASS_LINKS: Array<{ label: string; query: string }> = [
   { label: msg('Compact cars'), query: 'compact car' },
   { label: msg('Midsize sedans'), query: 'midsize sedan' },

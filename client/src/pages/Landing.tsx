@@ -16,6 +16,13 @@ import { useCarStore } from '../stores/carStore';
 import { msg, t } from '../i18n';
 import { useLastSearchStore } from '../stores/lastSearchStore';
 import { isInstalledApp } from '../utils/installPrompt';
+import {
+  LIFESTYLE_PRESETS,
+  RECORD_PRESETS,
+  presetToSearchQuery,
+  type BrowsePreset,
+} from '../config/browseTaxonomy';
+import { searchQueryToParams } from '../utils/searchParams';
 import { onPhone, thisDevice } from '../utils/installPlatform';
 
 const VIN_PATTERN = /^[A-HJ-NPR-Z0-9]{17}$/i;
@@ -31,12 +38,25 @@ const CAR_SHORTCUTS = [
   { to: '/search?sort=relevance&fuel=hybrid', label: msg('Hybrids') },
 ];
 
+/** A preset's search, as a link. */
+const presetLink = (preset: BrowsePreset) =>
+  `/search?${searchQueryToParams(presetToSearchQuery(preset), 1).toString()}`;
+
+/** Where to start when the name is not known yet: other pages' records. */
+const RECORD_PAGES = [
+  { to: '/problems', label: msg('Search by problem') },
+  { to: '/years-to-avoid', label: msg('Years to avoid') },
+  { to: '/best-used', label: msg('Best used by budget') },
+];
+
 /** The ways in beside the search box. */
 const WAYS_IN = [
   {
     to: '/vin',
-    title: msg('Check a VIN'),
-    note: msg('Scan or type it to see the exact car, its recalls and whether the work was done.'),
+    title: msg('Check a car'),
+    note: msg(
+      'By its VIN or a screenshot of its ad: the exact car, and any recall that says not to drive it.',
+    ),
   },
   {
     to: '/find',
@@ -174,10 +194,10 @@ export default function Landing() {
                     ))}
                     <li>
                       <Link
-                        to="/browse"
+                        to="/makes"
                         className="chip min-h-[44px] px-4 text-white underline underline-offset-4 decoration-zinc-600"
                       >
-                        {t('Every way to browse →')}
+                        {t('Every make, A to Z →')}
                       </Link>
                     </li>
                   </ul>
@@ -240,6 +260,66 @@ export default function Landing() {
         <div className="page-wrap">
           <RecentlyViewed className="pt-8 sm:pt-10" />
         </div>
+
+        {/* Not sure of the name: what it is for, or a record to keep to, each a
+            search. They were a page of their own and eight shortlists. */}
+        <section id="start" className="scroll-mt-20">
+          <div className="page-wrap section-y grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12">
+            <div>
+              <h2 className="section-title mb-4">{t('Start from what it’s for')}</h2>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {LIFESTYLE_PRESETS.map((preset) => (
+                  <li key={preset.id} className="min-w-0">
+                    <Link to={presetLink(preset)} className="choice-tile h-full">
+                      <span className="min-w-0">
+                        <span className="block text-[15px] font-semibold text-white">
+                          {t(preset.label)}
+                        </span>
+                        <span className="block mt-0.5 text-[13px] text-zinc-400 leading-snug">
+                          {t(preset.description)}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h2 className="section-title mb-2">{t('A clean record')}</h2>
+              <p className="text-sm text-zinc-400 mb-4">
+                {t('From NHTSA, Transport Canada and Équité Association, not from us.')}
+              </p>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {RECORD_PRESETS.map((preset) => (
+                  <li key={preset.id} className="min-w-0">
+                    <Link to={presetLink(preset)} className="choice-tile h-full">
+                      <span className="min-w-0">
+                        <span className="block text-[15px] font-semibold text-white">
+                          {t(preset.label)}
+                        </span>
+                        <span className="block mt-0.5 text-[13px] text-zinc-400 leading-snug">
+                          {t(preset.description)}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                {RECORD_PAGES.map((page) => (
+                  <li key={page.to}>
+                    <Link
+                      to={page.to}
+                      className="inline-flex items-center min-h-[44px] text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-400"
+                    >
+                      {t(page.label)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
 
         {/* Rules between sections run edge to edge, as on every other page. */}
         <div className="border-t border-zinc-900">

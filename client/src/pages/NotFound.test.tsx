@@ -25,7 +25,7 @@ describe('NotFound', () => {
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Start from what you need' })).toHaveAttribute(
       'href',
-      '/browse',
+      '/#start',
     );
     expect(screen.getByRole('link', { name: 'Look up a VIN' })).toHaveAttribute('href', '/vin');
 

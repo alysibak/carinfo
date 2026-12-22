@@ -8,7 +8,7 @@ const VIN_PATTERN = /^[A-HJ-NPR-Z0-9]{17}$/i;
 
 /** Where most people were headed, in their words. */
 const WAYS_ON = [
-  { to: '/browse', label: msg('Start from what you need') },
+  { to: '/#start', label: msg('Start from what you need') },
   { to: '/compare', label: msg('Compare cars') },
   { to: '/vin', label: msg('Look up a VIN') },
 ] as const;

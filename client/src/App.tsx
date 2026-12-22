@@ -25,9 +25,8 @@ const ModelYearPage = lazy(() => import('./pages/ModelYearPage'));
 const Landing = lazy(() => import('./pages/Landing'));
 const SearchPage = lazy(() => import('./pages/Search'));
 const Compare = lazy(() => import('./pages/Compare'));
-const Collection = lazy(() => import('./pages/Collection'));
+const CollectionMoved = lazy(() => import('./pages/CollectionMoved'));
 const DreamGarage = lazy(() => import('./pages/DreamGarage'));
-const Browse = lazy(() => import('./pages/Browse'));
 const Problems = lazy(() => import('./pages/Problems'));
 const Recalls = lazy(() => import('./pages/Recalls'));
 const RecallReport = lazy(() => import('./pages/RecallReport'));
@@ -65,14 +64,20 @@ const GARAGE_GIVES = [
   msg('Compare saved cars side by side, or share the list with a link.'),
 ];
 
-/** An old address: the page at its new one, with its search and section kept. */
+/**
+ * An old address: the page at its new one, with its search kept, and its
+ * section unless the new address names one.
+ */
 function MovedTo({ to }: { to: string }) {
   const { search, hash } = useLocation();
-  const [path, query] = to.split('?');
+  const [target, section] = to.split('#');
+  const [path, query] = target.split('?');
   const params = new URLSearchParams(query);
   new URLSearchParams(search).forEach((value, key) => params.set(key, value));
   const kept = params.toString();
-  return <Navigate to={`${path}${kept ? `?${kept}` : ''}${hash}`} replace />;
+  return (
+    <Navigate to={`${path}${kept ? `?${kept}` : ''}${section ? `#${section}` : hash}`} replace />
+  );
 }
 
 /** A page that was cut from a car's own: the car's page. */
@@ -100,7 +105,6 @@ function App() {
                   above never loads the sign-in client. */}
               <Route element={<AuthProvider />}>
                 <Route element={<Layout />}>
-                  <Route path="/browse" element={<Browse />} />
                   <Route path="/problems" element={<Problems />} />
                   <Route path="/problems/:area" element={<Problems />} />
                   <Route path="/recalls" element={<Recalls />} />
@@ -112,7 +116,10 @@ function App() {
                   <Route path="/years-to-avoid/:make/:model" element={<ModelYearsToAvoid />} />
                   <Route path="/best-used" element={<BestUsed />} />
                   <Route path="/best-used/:slug" element={<BestUsed />} />
-                  {/* Old addresses of pages since cut or merged. */}
+                  {/* Old addresses of pages since cut or merged. Browse and the
+                      shortlists are on the front page and in search now. */}
+                  <Route path="/browse" element={<MovedTo to="/#start" />} />
+                  <Route path="/collection/:collectionId" element={<CollectionMoved />} />
                   <Route path="/explore/:category" element={<Navigate to="/" replace />} />
                   <Route
                     path="/vehicles/:category/:subcategory"
@@ -132,7 +139,6 @@ function App() {
                   {/* Open to visitors: the tools shoppers reach for first. */}
                   <Route path="/compare" element={<Compare />} />
                   <Route path="/compare/:pair" element={<Compare />} />
-                  <Route path="/collection/:collectionId" element={<Collection />} />
                   {/* Three questions on what the records hold, in place of the old quiz,
                       whose answers were price bands on an estimate. */}
                   <Route path="/find" element={<Find />} />

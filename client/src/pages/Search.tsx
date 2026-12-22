@@ -47,9 +47,9 @@ const FIND_WAYS = [
   },
   { to: '/makes', label: msg('Every make, A to Z'), note: msg('Then its models, on sale first') },
   {
-    to: '/browse',
-    label: msg('Browse'),
-    note: msg('By situation, body, class, year or fuel'),
+    to: '/#start',
+    label: msg('Start from what you need'),
+    note: msg('Daily driver, family hauler, first car'),
   },
 ];
 

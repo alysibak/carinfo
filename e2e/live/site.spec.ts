@@ -35,7 +35,6 @@ const PAGES: Array<[path: string, heading: string | RegExp]> = [
   ['/years-to-avoid/toyota/rav4', 'Toyota RAV4 years to avoid'],
   ['/best-used/suvs-under-15000', 'Best used SUVs under $15,000'],
   ['/makes', 'Every make, A to Z'],
-  ['/browse', 'Browse'],
 ];
 
 // What failed, in a line each, for the issue the watch opens (only once the

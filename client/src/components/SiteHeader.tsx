@@ -10,7 +10,6 @@ import { useScrollLock } from '../hooks/useScrollLock';
 import { useMenuStore } from '../stores/menuStore';
 import LanguageSwitch from './LanguageSwitch';
 import { msg, t } from '../i18n';
-import { isInstalledApp } from '../utils/installPrompt';
 
 interface NavLinkItem {
   to: string;
@@ -18,18 +17,14 @@ interface NavLinkItem {
   badge?: number;
 }
 
-// The labels name the pages they open ("Guides" opened "Start from a
-// situation"). The value chart, which plots estimated values, is a secondary
-// link: the site leads with what EPA and NHTSA recorded.
-// Cars, the site's own: finding, browsing, comparing, checking a VIN. Then the
-// recall check for what is not a car, and the garage.
+// Five places, each named for the page it opens: finding a car, comparing,
+// checking one, the recalls, and the garage. Makes, needs and records are
+// reached from the front page, search and the footer.
 const NAV_LINKS: NavLinkItem[] = [
   { to: '/search', label: msg('Search') },
-  { to: '/browse', label: msg('Browse') },
-  { to: '/makes', label: msg('Makes') },
   { to: '/compare', label: msg('Compare') },
   { to: '/vin', label: msg('Check a car') },
-  { to: '/vehicles', label: msg('Recall check') },
+  { to: '/recalls', label: msg('Recalls') },
   { to: '/garage', label: msg('Garage') },
 ];
 
@@ -300,15 +295,6 @@ export default function SiteHeader({ trailing, transparentUntilScroll = false }:
             >
               {t('Methodology')}
             </NavLink>
-            {!isInstalledApp() && (
-              <NavLink
-                to="/install"
-                onClick={() => setMenuOpen(false)}
-                className="hover:text-white"
-              >
-                {t('Put CarInfo on your phone')}
-              </NavLink>
-            )}
           </div>
         </nav>
       </div>,

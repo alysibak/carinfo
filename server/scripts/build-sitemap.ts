@@ -31,7 +31,6 @@ import {
 } from '../src/seo/sitemap.js';
 import { siteUrl } from '../src/seo/site.js';
 import { absolutizeShareImage } from '../src/seo/html-shell.js';
-import { COLLECTIONS } from '../src/shared/collections.js';
 import { vehicleSitemapPages } from '../src/services/vehicles.service.js';
 import { PROBLEM_AREAS } from '../src/shared/problem-areas.js';
 import { recallMonths } from '../src/services/record-feeds.service.js';
@@ -76,7 +75,6 @@ const when = (date?: string): Partial<SitemapEntry> => (date ? { lastmod: date }
 const pages: SitemapEntry[] = [
   { path: '/', changefreq: 'weekly', priority: 1.0 },
   { path: '/search', changefreq: 'weekly', priority: 0.9 },
-  { path: '/browse', changefreq: 'weekly', priority: 0.8 },
   { path: '/problems', changefreq: 'weekly', priority: 0.7, ...when(records.complaints) },
   ...PROBLEM_AREAS.map((area): SitemapEntry => ({
     path: `/problems/${area.slug}`,
@@ -129,11 +127,6 @@ const pages: SitemapEntry[] = [
   { path: '/methodology', changefreq: 'monthly', priority: 0.5 },
   { path: '/privacy', changefreq: 'yearly', priority: 0.2 },
   { path: '/terms', changefreq: 'yearly', priority: 0.2 },
-  ...Object.keys(COLLECTIONS).map((id): SitemapEntry => ({
-    path: `/collection/${id}`,
-    changefreq: 'monthly',
-    priority: 0.7,
-  })),
   // Every make, and each make's models.
   { path: '/makes', changefreq: 'monthly', priority: 0.7 },
   ...getMakeIndex().map((make): SitemapEntry => ({

@@ -68,7 +68,6 @@ for (const { name, viewport } of VIEWPORTS) {
         '/search?filters=open',
         // A search the most-stolen list answers, with its line above the results.
         '/search?q=most+stolen&sort=relevance',
-        '/browse',
         `/car/${a}`,
         `/car/${a}/checklist`,
         // Every year of a model, with its theft and records sections.
@@ -76,7 +75,6 @@ for (const { name, viewport } of VIEWPORTS) {
         // A year with several configurations side by side.
         `/models/honda/civic/${modelYear}`,
         `/compare?cars=${a},${b}`,
-        '/collection/goldilocks',
         // The records as feeds, and search by problem.
         '/recalls',
         '/recall-report',

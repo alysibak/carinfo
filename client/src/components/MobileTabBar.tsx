@@ -29,14 +29,6 @@ const ICONS = {
       <path d="M7.5 12h9" strokeLinecap="round" />
     </svg>
   ),
-  browse: (
-    <svg viewBox="0 0 24 24" className={ICON} {...STROKE} aria-hidden>
-      <rect x="4" y="4" width="6.5" height="6.5" />
-      <rect x="13.5" y="4" width="6.5" height="6.5" />
-      <rect x="4" y="13.5" width="6.5" height="6.5" />
-      <rect x="13.5" y="13.5" width="6.5" height="6.5" />
-    </svg>
-  ),
   garage: (
     <svg viewBox="0 0 24 24" className={ICON} {...STROKE} aria-hidden>
       <path d="M3.5 10L12 4l8.5 6v10h-17z" strokeLinejoin="round" />
@@ -107,8 +99,7 @@ function Tab({
 
 /**
  * The site's places along the foot of a phone's screen, where a thumb rests:
- * home, search, browse (every kind of vehicle, then cars), the camera and the
- * garage. Compare opens from its tray, which shows once a car is added, and
+ * home, search, the camera and the garage. Compare opens from its tray, which shows once a car is added, and
  * from the header's menu. Shown on phones and tablets
  * held upright; on a wide screen the header's links do the same, and on a
  * phone held sideways (too short for a bar) the header's menu.
@@ -125,16 +116,12 @@ export default function MobileTabBar() {
         if ((e.target as Element).closest('a')) setMenuOpen(false);
       }}
     >
-      <ul className="grid grid-cols-5 h-[3.6rem] max-w-xl mx-auto">
+      <ul className="grid grid-cols-4 h-[3.6rem] max-w-xl mx-auto">
         <li>
           <Tab to="/" end label={t('Home')} icon={ICONS.home} />
         </li>
         <li>
           <Tab to="/search" label={t('Search')} icon={ICONS.search} />
-        </li>
-        <li>
-          {/* Every kind of vehicle, then cars by need, shape, record, year and make. */}
-          <Tab to="/browse" label={t('Browse')} icon={ICONS.browse} />
         </li>
         <li>
           {/* The camera is what a phone is for here. */}
