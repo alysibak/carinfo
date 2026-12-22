@@ -1,0 +1,388 @@
+{
+  "url": "https://vpic.nhtsa.dot.gov/api/vehicles/GetCanadianVehicleSpecifications/?year=2002&make=Acura&units=Metric&format=json",
+  "Count": 11,
+  "Message": "Results returned successfully",
+  "Results": [
+    {
+      "Specs": [
+        {
+          "Name": "Make",
+          "Value": "ACURA"
+        },
+        {
+          "Name": "Model",
+          "Value": "1.7 EL 4DR SEDAN PREMIUM"
+        },
+        {
+          "Name": "MYR",
+          "Value": "01"
+        },
+        {
+          "Name": "OL",
+          "Value": "449"
+        },
+        {
+          "Name": "OW",
+          "Value": "172"
+        },
+        {
+          "Name": "OH",
+          "Value": "144"
+        },
+        {
+          "Name": "WB",
+          "Value": "262"
+        },
+        {
+          "Name": "CW",
+          "Value": "1186"
+        },
+        {
+          "Name": "A",
+          "Value": "108"
+        },
+        {
+          "Name": "B",
+          "Value": "48"
+        },
+        {
+          "Name": "C",
+          "Value": "40"
+        },
+        {
+          "Name": "D",
+          "Value": "72"
+        },
+        {
+          "Name": "E",
+          "Value": "115"
+        },
+        {
+          "Name": "F",
+          "Value": "85"
+        },
+        {
+          "Name": "G",
+          "Value": "102"
+        },
+        {
+          "Name": "TWF",
+          "Value": "147"
+        },
+        {
+          "Name": "TWR",
+          "Value": "147"
+        },
+        {
+          "Name": "WD",
+          "Value": "60/40"
+        }
+      ]
+    },
+    {
+      "Specs": [
+        {
+          "Name": "Make",
+          "Value": "ACURA"
+        },
+        {
+          "Name": "Model",
+          "Value": "1.7 EL 4DR SEDAN TOURING"
+        },
+        {
+          "Name": "MYR",
+          "Value": "01"
+        },
+        {
+          "Name": "OL",
+          "Value": "449"
+        },
+        {
+          "Name": "OW",
+          "Value": "172"
+        },
+        {
+          "Name": "OH",
+          "Value": "144"
+        },
+        {
+          "Name": "WB",
+          "Value": "262"
+        },
+        {
+          "Name": "CW",
+          "Value": "1169"
+        },
+        {
+          "Name": "A",
+          "Value": "108"
+        },
+        {
+          "Name": "B",
+          "Value": "48"
+        },
+        {
+          "Name": "C",
+          "Value": "40"
+        },
+        {
+          "Name": "D",
+          "Value": "72"
+        },
+        {
+          "Name": "E",
+          "Value": "115"
+        },
+        {
+          "Name": "F",
+          "Value": "85"
+        },
+        {
+          "Name": "G",
+          "Value": "102"
+        },
+        {
+          "Name": "TWF",
+          "Value": "147"
+        },
+        {
+          "Name": "TWR",
+          "Value": "147"
+        },
+        {
+          "Name": "WD",
+          "Value": "60/40"
+        }
+      ]
+    },
+    {
+      "Specs": [
+        {
+          "Name": "Make",
+          "Value": "ACURA"
+        },
+        {
+          "Name": "Model",
+          "Value": "3.2 CL 2DR COUPE"
+        },
+        {
+          "Name": "MYR",
+          "Value": "01"
+        },
+        {
+          "Name": "OL",
+          "Value": "488"
+        },
+        {
+          "Name": "OW",
+          "Value": "179"
+        },
+        {
+          "Name": "OH",
+          "Value": "141"
+        },
+        {
+          "Name": "WB",
+          "Value": "272"
+        },
+        {
+          "Name": "CW",
+          "Value": "1574"
+        },
+        {
+          "Name": "A",
+          "Value": "124"
+        },
+        {
+          "Name": "B",
+          "Value": "73"
+        },
+        {
+          "Name": "C",
+          "Value": "34"
+        },
+        {
+          "Name": "D",
+          "Value": "75"
+        },
+        {
+          "Name": "E",
+          "Value": "119"
+        },
+        {
+          "Name": "F",
+          "Value": "104"
+        },
+        {
+          "Name": "G",
+          "Value": "114"
+        },
+        {
+          "Name": "TWF",
+          "Value": "155"
+        },
+        {
+          "Name": "TWR",
+          "Value": "153"
+        },
+        {
+          "Name": "WD",
+          "Value": "62/38"
+        }
+      ]
+    },
+    {
+      "Specs": [
+        {
+          "Name": "Make",
+          "Value": "ACURA"
+        },
+        {
+          "Name": "Model",
+          "Value": "3.2 CL 2DR COUPE TYPE S"
+        },
+        {
+          "Name": "MYR",
+          "Value": "01"
+        },
+        {
+          "Name": "OL",
+          "Value": "488"
+        },
+        {
+          "Name": "OW",
+          "Value": "179"
+        },
+        {
+          "Name": "OH",
+          "Value": "141"
+        },
+        {
+          "Name": "WB",
+          "Value": "272"
+        },
+        {
+          "Name": "CW",
+          "Value": "1592"
+        },
+        {
+          "Name": "A",
+          "Value": "124"
+        },
+        {
+          "Name": "B",
+          "Value": "73"
+        },
+        {
+          "Name": "C",
+          "Value": "34"
+        },
+        {
+          "Name": "D",
+          "Value": "75"
+        },
+        {
+          "Name": "E",
+          "Value": "119"
+        },
+        {
+          "Name": "F",
+          "Value": "104"
+        },
+        {
+          "Name": "G",
+          "Value": "114"
+        },
+        {
+          "Name": "TWF",
+          "Value": "155"
+        },
+        {
+          "Name": "TWR",
+          "Value": "155"
+        },
+        {
+          "Name": "WD",
+          "Value": "62/38"
+        }
+      ]
+    },
+    {
+      "Specs": [
+        {
+          "Name": "Make",
+          "Value": "ACURA"
+        },
+        {
+          "Name": "Model",
+          "Value": "3.2 TL 4DR SEDAN"
+        },
+        {
+          "Name": "MYR",
+          "Value": "99"
+        },
+        {
+          "Name": "OL",
+          "Value": "489"
+        },
+        {
+          "Name": "OW",
+          "Value": "180"
+        },
+        {
+          "Name": "OH",
+          "Value": "143"
+        },
+        {
+          "Name": "WB",
+          "Value": "275"
+        },
+        {
+          "Name": "CW",
+          "Value": "1584"
+        },
+        {
+          "Name": "A",
+          "Value": "123"
+        },
+        {
+          "Name": "B",
+          "Value": "69"
+        },
+        {
+          "Name": "C",
+          "Value": "36"
+        },
+        {
+          "Name": "D",
+          "Value": "74"
+        },
+        {
+          "Name": "E",
+          "Value": "115"
+        },
+        {
+          "Name": "F",
+          "Value": "100"
+        },
+        {
+          "Name": "G",
+          "Value": "116"
+        },
+        {
+          "Name": "TWF",
+          "Value": "156"
+        },
+        {
+          "Name": "TWR",
+          "Value": "154"
+        },
+        {
+          "Name": "WD",
+          "Value": "62/38"
+        }
+      ]
+    }
+  ],
+  "SearchCriteria": "Year: 2002; Make: Acura; Units: Metric"
+}

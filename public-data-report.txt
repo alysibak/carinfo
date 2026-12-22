@@ -1,0 +1,132 @@
+Archive:  FLAT_RCL_PRE_2010.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+ 83786559  2026-12-22 08:01   FLAT_RCL_PRE_2010.txt
+---------                     -------
+ 83786559                     1 file
+Archive:  FLAT_RCL_POST_2010.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+315717620  2026-12-22 08:02   FLAT_RCL_POST_2010.txt
+---------                     -------
+315717620                     1 file
+Wrote nhtsa-recalls.json
+Done: 20543 recall campaigns over 57271 make, model and year listings
+Archive:  FLAT_CMPL.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+1637728343  2026-12-22 10:19   FLAT_CMPL.txt
+---------                     -------
+1637728343                     1 file
+Wrote nhtsa-complaints.json
+Done: complaints for 26637 make, model and year listings
+Archive:  FLAT_INV.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+390744474  2026-12-22 06:04   FLAT_INV.txt
+---------                     -------
+390744474                     1 file
+Wrote nhtsa-investigations.json
+Done: 2054 NHTSA investigations over 10215 make, model and year listings
+Layout: https://static.nhtsa.gov/nhtsa/downloads/Temp/MfrComms.txt
+Archive:  MFR_COMMS_RECEIVED_1995-1999.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+  3443142  2026-12-22 11:05   MFR_COMMS_RECEIVED_1995-1999.csv
+---------                     -------
+  3443142                     1 file
+Archive:  MFR_COMMS_RECEIVED_2000-2004.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+  8951529  2026-12-22 11:05   MFR_COMMS_RECEIVED_2000-2004.csv
+---------                     -------
+  8951529                     1 file
+Archive:  MFR_COMMS_RECEIVED_2005-2009.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+  5457434  2026-12-22 11:05   MFR_COMMS_RECEIVED_2005-2009.csv
+---------                     -------
+  5457434                     1 file
+Archive:  MFR_COMMS_RECEIVED_2010-2014.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+ 17326230  2026-12-22 11:05   MFR_COMMS_RECEIVED_2010-2014.csv
+---------                     -------
+ 17326230                     1 file
+Archive:  MFR_COMMS_RECEIVED_2015-2019.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+144469831  2026-12-22 11:05   MFR_COMMS_RECEIVED_2015-2019.csv
+---------                     -------
+144469831                     1 file
+Archive:  MFR_COMMS_RECEIVED_2020-2024.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+126544222  2026-12-22 11:05   MFR_COMMS_RECEIVED_2020-2024.csv
+---------                     -------
+126544222                     1 file
+Archive:  MFR_COMMS_RECEIVED_2025-2026.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+ 99472906  2026-12-22 11:05   MFR_COMMS_RECEIVED_2025-2026.csv
+---------                     -------
+ 99472906                     1 file
+  MFR_COMMS_RECEIVED_1995-1999.csv: 17443 rows; columns number, make, model, year, summary
+  MFR_COMMS_RECEIVED_2000-2004.csv: 45198 rows; columns number, make, model, year, summary
+  MFR_COMMS_RECEIVED_2005-2009.csv: 28518 rows; columns number, make, model, year, summary
+  MFR_COMMS_RECEIVED_2010-2014.csv: 65036 rows; columns number, make, model, year, summary
+  MFR_COMMS_RECEIVED_2015-2019.csv: 379737 rows; columns number, make, model, year, summary
+  MFR_COMMS_RECEIVED_2020-2024.csv: 405911 rows; columns number, make, model, year, summary
+  MFR_COMMS_RECEIVED_2025-2026.csv: 196295 rows; columns number, make, model, year, summary
+  Issued by year: ???? 209968
+  Kinds: none named
+  Newest issued unknown, newest added unknown
+Done: 209968 manufacturer communications (1138138 rows) over 50596 make, model and year listings, 19.9 MB gzipped
+Transport Canada recalls: Vehicle Recalls Database (1ec92326-47ef-4110-b7ca-959fab03f96d)
+  vrdb_full_monthly.csv: 204.8 MB
+Done: Transport Canada recall files
+Recalls and safety alerts: Recalls and Safety Alerts (d38de914-c94c-429b-8ab1-8776c31643e3)
+  HCRSAMOpenData.json: 16.0 MB
+  HCRSAMOpenData.csv: 10.8 MB
+Done: 2 recalls and safety alerts files
+Wrote fuel-prices.json
+Done: 1750 prices, 2024-11–2026-11
+Done: 7 NRCan files
+  Failed: Error: GET https://vpic.nhtsa.dot.gov/api/vehicles/GetCanadianVehicleSpecifications/?year=1995&make=Acura&units=Metric&format=json answered 503
+  Failed: Error: GET https://vpic.nhtsa.dot.gov/api/vehicles/GetCanadianVehicleSpecifications/?year=1996&make=Acura&units=Metric&format=json answered 503
+  Failed: Error: GET https://vpic.nhtsa.dot.gov/api/vehicles/GetCanadianVehicleSpecifications/?year=1997&make=Acura&units=Metric&format=json answered 503
+  Failed: Error: GET https://vpic.nhtsa.dot.gov/api/vehicles/GetCanadianVehicleSpecifications/?year=1998&make=Acura&units=Metric&format=json answered 503
+  Failed: Error: GET https://vpic.nhtsa.dot.gov/api/vehicles/GetCanadianVehicleSpecifications/?year=1999&make=Acura&units=Metric&format=json answered 503
+  Failed: Error: GET https://vpic.nhtsa.dot.gov/api/vehicles/GetCanadianVehicleSpecifications/?year=2000&make=Acura&units=Metric&format=json answered 503
+  Failed: Error: GET https://vpic.nhtsa.dot.gov/api/vehicles/GetCanadianVehicleSpecifications/?year=2001&make=Acura&units=Metric&format=json answered 503
+  500 of 3036
+  1000 of 3036
+  1500 of 3036
+  2000 of 3036
+  2500 of 3036
+  3000 of 3036
+Wrote canadian-specs.json
+Done: 27504 Canadian vehicle specifications for 92 makes (7 requests failed)
+[car.service] Loaded ready DB: 37,243 cars in 0.4s
+Canadian recalls: 5846 recalls over 6698 model years (39138 of 43741 passenger rows matched to the site's models)
+  Most often unmatched: RAM 3500 (256), RAM 2500 (247), FORD F-250 SUPER DUTY (217), FORD F-350 SUPER DUTY (210), FORD F-450 SUPER DUTY (170), RAM 4500 (159), RAM 5500 (157), FORD F-550 SUPER DUTY (131), FORD E350 (112), MERCEDES-BENZ SPRINTER (107), CHEVROLET SILVERADO HD (102), RAM PROMASTER (102), GMC SIERRA HD (100), FORD F-450 CHASSIS CAB (56), FORD E450 (55), FORD F-350 CHASSIS CAB (55), FORD F-350 (49), MAZDA B SERIES (49), FORD F-600 (43), FORD F-550 CHASSIS CAB (43), MERCEDES-BENZ GT CLASS (40), RANGE ROVER EVOQUE (40), FORD ECONOLINE (35), HUMMER H2 (35), FORD E550 (35)
+NHTSA complaints: 1389464 of 1498957 matched to the site's models (92.7%), 8045 model years
+  Most often unmatched: FORD F-250 SD (6580), DODGE RAM 2500 (5633), RAM 2500 (5215), FORD F-350 SD (3673), CHEVROLET SILVERADO 2500 (3107), DODGE RAM 3500 (2981), FORD F-350 (2579), FORD F-250 (2479), RAM 3500 (2385), GMC SIERRA 2500 (1748), FORD EXCURSION (1146), CHEVROLET SILVERADO 3500 (1084), DODGE DART (1081), SATURN LS (1076), CHEVROLET SILVERADO (1000), CHEVROLET SILVERADO 1500 (926), SUBARU OUTBACK (926), FORD E-350 (885), CHRYSLER 300 (825), RAM PROMASTER (690), SUBARU WRX (688), GMC SIERRA 3500 (597), HONDA GL1800 (556), OLDSMOBILE 88 (551), MAZDA B-SERIES TRUCK (542)
+NHTSA investigations: 1356 over 3836 model years (5229 of 10215 make, model and year listings matched)
+  Most often unmatched: FORD F-250 SD (25), FORD F-350 SD (25), VOLVO VN (22), FORD F-350 (22), FREIGHTLINER CASCADIA (21), FREIGHTLINER COLUMBIA (21), WESTERN STAR 5700 (21), FORD F-450 SD (21), FORD F-550 SD (21), VOLVO VNL (20), VOLVO VNM (20), MCI D4000 (20), MCI D4500 (20), MCI D4505 (18), PREVOST H3-45 (18), DODGE RAM 3500 (17), FREIGHTLINER CENTURY (17), WESTERN STAR 4700 (17), WESTERN STAR 4900 (17), WESTERN STAR 6900 (17), VOLVO VHD (17), FORD ECONOLINE (17), FORD F-250 (17), FORD E-450 (17), MCI D4005 (17)
+NHTSA service bulletins: 10985 kept of 171024 over 8983 model years, 2868 warranty extensions or programs, 6.0 MB (15241 of 50596 make, model and year listings matched)
+  Most often unmatched: CHEVROLET SILVERADO 2500 (27082), GMC SIERRA 2500 (25668), CHEVROLET SILVERADO 3500 (16494), GMC SIERRA 3500 (15195), FREIGHTLINER CASCADIA (14136), WESTERN STAR 4700 (8284), FREIGHTLINER BUSINESS CLASS M2 (8160), CHEVROLET CAPRICE (8120), WESTERN STAR 4900 (8093), FREIGHTLINER 114SD (8004), RAM 3500 (7633), RAM 2500 (6926), HUMMER H2 (6770), FREIGHTLINER CORONADO (6610), FREIGHTLINER 122SD (6411), GMC TOPKICK (6232), FREIGHTLINER COLUMBIA (6182), RAM 4500 (5816), WESTERN STAR 5700 (5766), VOLVO VHD (5650), VOLVO VN (5529), INTERNATIONAL PROSTAR (5382), FREIGHTLINER 108SD (5192), RAM 5500 (4874), WESTERN STAR 6900 (4712)
+[car.service] Loaded ready DB: 37,243 cars in 0.4s
+Transport Canada: 7039 rows of other vehicles kept, 725 left to the car pages
+  Left as cars: FORD F-150 (67), FORD EXPEDITION (43), LINCOLN NAVIGATOR (41), RAM 1500 (38), FORD EXPLORER (27), FORD RANGER (24), CHEVROLET EXPRESS (18), FORD WINDSTAR (18), FORD E150 (18), FORD E250 (18), GMC SAVANA (16), JEEP CHEROKEE (16), FORD MUSTANG (15), FORD TRANSIT (15), DODGE DURANGO (14)
+NHTSA complaints: 46034 of 58692 for these makes matched (78.4%)
+  Most often unmatched: DODGE DART (1081), CHEVROLET SILVERADO (1000), CHEVROLET SILVERADO 1500 (926), CHEVROLET CHEVROLET TRUCK (335), CHEVROLET C/K PICKUPS (304), FORD F SERIES (280), FORD FORD (257), DODGE DODGE TRUCK (244), NISSAN D21 (230), CHEVROLET MALIBU CLASSIC (229), FORD FORD TRUCK (225), FORD 500 (204), NISSAN TITAN XD (201), MERCEDES BENZ 320 (176), CHEVROLET SUBURBAN 2500 (155), CHEVROLET 1500 (154), GMC L SERIES (151), DODGE VAN (145), FORD CVPI (133), GMC S UTILITY (128), FORD F-53 (122), CHEVROLET PICKUP (115), DODGE DODGE (114), FORD MOTOR HOME (114), CHEVROLET C2500 (113)
+  heavy-duty: 8 makes, 26 models, 448 recalls, 46034 complaints
+  car-seats: 38 makes, 353 models, 136 recalls, 0 complaints
+  tires: 68 makes, 376 models, 177 recalls, 0 complaints
+Done: other vehicles, 760 recalls, newest 2026-11-10, 0.7 MB
+[car.service] Loaded ready DB: 37,243 cars in 0.4s
+NHTSA ratings: 12982 tested vehicles (11590 matched to the site's models); 18306 of 21174 cars from 2011 on described by a test, 10409 with an overall rating
+Pump prices: 19 cities, 2025-12 to 2026-11; Toronto regular $1.615/L
+[car.service] Loaded ready DB: 37,243 cars in 0.4s
+Canadian specifications: 26096 measured vehicles by model year (1119 rows with a missing or implausible measure left out); 29753 of 37243 cars sized
