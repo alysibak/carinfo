@@ -11,7 +11,7 @@ const isSearch = (request: Request) =>
   request.method() === 'POST' && request.url().includes('/api/cars/search');
 
 test('a page shows at once, with no fade', async ({ page }) => {
-  await gotoReady(page, '/home?q=civic');
+  await gotoReady(page, '/search?q=civic');
   const fades = await page.evaluate(() =>
     [...document.querySelectorAll('#main-content, #main-content > *')].map(
       (el) => getComputedStyle(el).animationName,
@@ -39,7 +39,7 @@ test('the phone menu opens at once', async ({ page }) => {
 });
 
 test('back from a car, the results are there at once, with no second search', async ({ page }) => {
-  await gotoReady(page, '/home?q=civic');
+  await gotoReady(page, '/search?q=civic');
   const result = page.locator('main a[href^="/car/"]').first();
   await expect(result).toBeVisible();
   const name = (await result.textContent())?.trim() ?? '';
@@ -59,7 +59,7 @@ test('back from a car, the results are there at once, with no second search', as
 });
 
 test('a car’s data is on its way while the mouse rests on its link', async ({ page }) => {
-  await gotoReady(page, '/home?q=civic');
+  await gotoReady(page, '/search?q=civic');
   const result = page.locator('main a[href^="/car/"]').first();
   await expect(result).toBeVisible();
   const answered = page.waitForResponse((response) => DASHBOARD.test(response.url()));

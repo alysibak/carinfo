@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import Home from './Home';
+import SearchPage from './Search';
 import * as api from '../services/apiCore';
 import type * as ApiCore from '../services/apiCore';
 import type * as Api from '../services/api';
@@ -42,7 +42,7 @@ function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/home" element={<Home />} />
+        <Route path="/search" element={<SearchPage />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -65,7 +65,7 @@ describe('Search page: results come straight in', () => {
 
   it('keeps the results on screen while the next search is on its way', async () => {
     searchCars.mockResolvedValueOnce(found(civic));
-    renderAt('/home?q=civic');
+    renderAt('/search?q=civic');
     expect(await screen.findAllByText(/Civic/)).not.toHaveLength(0);
 
     // The next search never answers: what shows meanwhile is the point.
@@ -83,7 +83,7 @@ describe('Search page: results come straight in', () => {
 
   it('shows the list at once, with no second search, back from a car', () => {
     useCarStore.setState({ searchResults: found(civic), searchedFor: askedAt('q=civic') });
-    renderAt('/home?q=civic');
+    renderAt('/search?q=civic');
     expect(screen.getAllByRole('link', { name: /Civic/ }).length).toBeGreaterThan(0);
     expect(searchCars).not.toHaveBeenCalled();
   });
@@ -94,7 +94,7 @@ describe('Search page: results come straight in', () => {
   it('searches again for an earlier visit’s words typed afresh', async () => {
     useCarStore.setState({ searchResults: found(civic), searchedFor: askedAt('q=civic') });
     searchCars.mockResolvedValue(found(civic));
-    renderAt('/home');
+    renderAt('/search');
     vi.useFakeTimers();
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'civic' } });
     await act(async () => {
@@ -108,7 +108,7 @@ describe('Search page: results come straight in', () => {
   it('never shows another search’s cars under this one’s words', () => {
     searchCars.mockReturnValue(new Promise<SearchResults>(() => {}));
     useCarStore.setState({ searchResults: found(rav4), searchedFor: askedAt('q=rav4') });
-    renderAt('/home?q=civic');
+    renderAt('/search?q=civic');
     expect(searchCars).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('link', { name: /RAV4/ })).not.toBeInTheDocument();
   });
