@@ -23,14 +23,12 @@ import PhotoGlow from '../components/PhotoGlow';
 import { carPhotoSources } from '../utils/carImages';
 import CarScorecard from '../components/CarScorecard';
 import RegionSelect from '../components/RegionSelect';
-import TripCost from '../components/TripCost';
 import { makePath } from '@carinfo/shared/make-path';
 import PinnedCarBar from '../components/PinnedCarBar';
 import KeySpecs from '../components/KeySpecs';
 import SimilarCars from '../components/SimilarCars';
 import YourCarVsThis from '../components/YourCarVsThis';
 import VersionPicker from '../components/VersionPicker';
-import HybridPayback from '../components/HybridPayback';
 import DataTrustPanel from '../components/DataTrustPanel';
 import { DataRow } from '../components/DataValue';
 import { buildKeyFigures, buildSpecLine } from '../utils/keyFigures';
@@ -871,7 +869,6 @@ export default function CarDetail() {
                     pairLayout
                   />
                   <p className="text-xs text-zinc-500 leading-relaxed mt-1">{fuelCostNote}</p>
-                  <TripCost car={car} />
                 </div>
               ) : (
                 isHydrogen && (
@@ -1059,7 +1056,6 @@ export default function CarDetail() {
               <button type="button" onClick={() => setShowTCO(true)} className="btn-secondary mt-4">
                 {t('Work out my own costs')}
               </button>
-              <HybridPayback car={car} />
             </div>
           </section>
         )}

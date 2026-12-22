@@ -4,6 +4,9 @@ import type { CarSpecs, OwnershipEconomics } from '../types/car.types';
 import TCOCalculator from './TCOCalculator';
 import { computeTco, defaultTcoInputs } from '../utils/tco';
 
+// Hybrid or gas looks for the car's other versions; a Camry here has none.
+vi.mock('../services/api', () => ({ getSiblingConfigs: vi.fn(() => Promise.resolve([])) }));
+
 const camry: CarSpecs = {
   id: 'camry',
   make: 'Toyota',
@@ -88,6 +91,14 @@ describe('TCOCalculator', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /reset/i }));
     expect(screen.getByText(/5-year total/i)).toBeInTheDocument();
+  });
+
+  it('prices a trip at the gas price above', () => {
+    renderCalc();
+    const trip = () => screen.getByText(/in gas for 450 km/).textContent;
+    const before = trip();
+    fireEvent.change(screen.getByLabelText(/gas price/i), { target: { value: '3' } });
+    expect(trip()).not.toBe(before);
   });
 
   it('shows loan fields only when financed', () => {

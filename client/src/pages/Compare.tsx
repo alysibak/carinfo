@@ -14,6 +14,7 @@ import { efficiencyOf, rangeKm } from '../utils/efficiency';
 import { formatMoney, formatMoneyRange, formatMoneyShort } from '../utils/money';
 import { summarizeComparison } from '../utils/compareSummary';
 import { fuelSavingBetween } from '../utils/payback';
+import { costAssumptions } from '../utils/costAssumptions';
 import { savingSentence } from '../utils/paybackText';
 import { fieldProvenanceSource } from '../utils/dataTrust';
 import CarImage from '../components/CarImage';
@@ -738,7 +739,7 @@ export default function Compare() {
   // Two cars: what the thriftier one saves in fuel, a year and over five.
   const saving =
     !loading && pairs.length === 2
-      ? fuelSavingBetween(pairs[0].car, pairs[1].car, region, ownKm)
+      ? fuelSavingBetween(pairs[0].car, pairs[1].car, costAssumptions(region, ownKm))
       : null;
 
   function resolveProvenance(dashboard: CarDashboard, spec: SpecRow) {

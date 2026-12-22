@@ -1,22 +1,30 @@
 import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
+import type { RegionalAssumptions, RegionId } from '@carinfo/config/regional-assumptions';
 import * as api from '../services/api';
 import type { CarSpecs } from '../types/car.types';
-import { regionName, useRegionStore } from '../stores/regionStore';
+import { regionName } from '../stores/regionStore';
 import { hybridSaving, SAVING_YEARS } from '../utils/payback';
-import { costAssumptions } from '../utils/costAssumptions';
 import { paybackSentence, savingSentence } from '../utils/paybackText';
 import { t } from '../i18n';
 
 /**
- * Hybrid or gas: on a model year with both, the fuel the hybrid saves at the
- * visitor's pump prices and distance, and, given the price gap a dealer
- * quotes, how long it takes to pay for itself. Prices are the reader's: the
- * list prices on file are estimates, the same for both versions.
+ * Hybrid or gas, in the cost calculator (components/TCOCalculator.tsx): on a
+ * model year with both, the fuel the hybrid saves at the calculator's prices
+ * and distance, and, given the price gap a dealer quotes, how long it takes
+ * to pay for itself. Prices are the reader's: the list prices on file are
+ * estimates, the same for both versions.
  */
-export default function HybridPayback({ car }: { car: CarSpecs }) {
-  const region = useRegionStore((state) => state.region);
-  const ownKm = useRegionStore((state) => state.annualKm);
+export default function HybridPayback({
+  car,
+  region,
+  prices,
+}: {
+  car: CarSpecs;
+  region: RegionId;
+  /** The calculator's pump prices and yearly distance. */
+  prices: RegionalAssumptions;
+}) {
   const [siblings, setSiblings] = useState<CarSpecs[] | null>(null);
   const [gapText, setGapText] = useState('');
   const gapId = useId();
@@ -37,12 +45,11 @@ export default function HybridPayback({ car }: { car: CarSpecs }) {
     };
   }, [car.id]);
 
-  const saving = siblings ? hybridSaving(car, siblings, region, ownKm) : null;
+  const saving = siblings ? hybridSaving(car, siblings, prices) : null;
   if (!saving) return null;
   const gap = Number(gapText.replace(/[^\d]/g, ''));
-  const km = costAssumptions(region, ownKm).annualKm.toLocaleString('en-CA');
   return (
-    <div className="mt-6 border-t border-zinc-900 pt-5 max-w-2xl">
+    <div>
       <h3 className="text-sm font-semibold text-white">{t('Hybrid or gas?')}</h3>
       <p className="mt-1.5 text-sm text-zinc-300 leading-relaxed">
         {savingSentence(saving, t(regionName(region)), car)}
@@ -81,8 +88,7 @@ export default function HybridPayback({ car }: { car: CarSpecs }) {
       )}
       <p className="mt-2 text-xs text-zinc-500 leading-relaxed">
         {t(
-          'EPA fuel use, {region} pump prices, {km} km a year. Resale, insurance and upkeep not counted.',
-          { region: t(regionName(region)), km },
+          'EPA fuel use, at the prices and distance above. Resale, insurance and upkeep not counted.',
         )}
       </p>
       <Link

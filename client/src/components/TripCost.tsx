@@ -1,8 +1,7 @@
 import { useId, useState } from 'react';
 import { tripCostPerKm, type EnergyCostBasis } from '@carinfo/shared/energy-cost';
+import type { RegionalAssumptions, RegionId } from '@carinfo/config/regional-assumptions';
 import type { CarSpecs } from '../types/car.types';
-import { useRegionStore } from '../stores/regionStore';
-import { useCostAssumptions } from '../utils/costAssumptions';
 import { formatMoney } from '../utils/money';
 import { TRIPS } from '../config/trips';
 import { intlLocale, t } from '../i18n';
@@ -36,17 +35,26 @@ function tripSentence(basis: EnergyCostBasis, car: CarSpecs, cost: string, km: s
 }
 
 /**
- * What one drive costs in this car: a trip people in the visitor's province
- * make, or a distance of their own, on EPA's highway rating at the prices
- * the yearly figure uses.
+ * What one drive costs in this car, in the cost calculator
+ * (components/TCOCalculator.tsx): a trip people in the visitor's province
+ * make, or a distance of their own, on EPA's highway rating at the
+ * calculator's prices.
  */
-export default function TripCost({ car }: { car: CarSpecs }) {
-  const region = useRegionStore((s) => s.region);
-  const assumptions = useCostAssumptions();
+export default function TripCost({
+  car,
+  region,
+  prices,
+}: {
+  car: CarSpecs;
+  /** Whose trips to offer. */
+  region: RegionId;
+  /** The calculator's pump prices. */
+  prices: RegionalAssumptions;
+}) {
   const [choice, setChoice] = useState<0 | 1 | 'own'>(0);
   const [ownText, setOwnText] = useState('');
   const ownId = useId();
-  const rate = tripCostPerKm(car, assumptions);
+  const rate = tripCostPerKm(car, prices);
   if (!rate) return null;
 
   const trips = TRIPS[region];
@@ -56,7 +64,7 @@ export default function TripCost({ car }: { car: CarSpecs }) {
   const number = (n: number) => n.toLocaleString(intlLocale());
 
   return (
-    <div className="mt-5">
+    <div>
       <h3 className="text-sm font-semibold text-white">{t('A trip in this car')}</h3>
       <div className="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label={t('Trip')}>
         {trips.map((option, i) => (

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { getRegionalAssumptions } from '@carinfo/config/regional-assumptions';
 import type { CarSpecs } from '../types/car.types';
 import {
   fuelSavingBetween,
@@ -8,6 +9,8 @@ import {
   SAVING_YEARS,
 } from './payback';
 import { paybackSentence, savingSentence } from './paybackText';
+
+const ONTARIO = getRegionalAssumptions('ontario');
 
 function version(
   id: string,
@@ -37,7 +40,7 @@ describe('fuelSavingBetween', () => {
     const saving = fuelSavingBetween(
       version('gas', 'gasoline', 30),
       version('h', 'hybrid', 40),
-      'ontario',
+      ONTARIO,
     )!;
     expect(saving.efficient.id).toBe('h');
     expect(saving.base.id).toBe('gas');
@@ -46,7 +49,7 @@ describe('fuelSavingBetween', () => {
 
   it('calls a gap under $50 a year no saving', () => {
     expect(
-      fuelSavingBetween(version('a', 'gasoline', 30), version('b', 'gasoline', 30.2), 'ontario'),
+      fuelSavingBetween(version('a', 'gasoline', 30), version('b', 'gasoline', 30.2), ONTARIO),
     ).toBeNull();
   });
 });
@@ -62,29 +65,29 @@ describe('hybridSaving', () => {
 
   it('weighs a gasoline version against the year’s thriftiest hybrid of its body and drive', () => {
     const page = version('gas-limited', 'gasoline', 29);
-    const saving = hybridSaving(page, siblings, 'ontario')!;
+    const saving = hybridSaving(page, siblings, ONTARIO)!;
     expect(saving.base.id).toBe('gas-limited');
     expect(saving.efficient.id).toBe('hybrid-le');
   });
 
   it('weighs a hybrid against the thriftiest gasoline version of its drive', () => {
-    const saving = hybridSaving(siblings[2], siblings, 'ontario')!;
+    const saving = hybridSaving(siblings[2], siblings, ONTARIO)!;
     expect(saving.efficient.id).toBe('hybrid-le');
     expect(saving.base.id).toBe('gas-awd');
   });
 
   it('says nothing for a year without both', () => {
     expect(
-      hybridSaving(version('g', 'gasoline', 30), [version('g2', 'gasoline', 31)], 'ontario'),
+      hybridSaving(version('g', 'gasoline', 30), [version('g2', 'gasoline', 31)], ONTARIO),
     ).toBeNull();
-    expect(hybridSaving(version('ev', 'electric', 110), siblings, 'ontario')).toBeNull();
+    expect(hybridSaving(version('ev', 'electric', 110), siblings, ONTARIO)).toBeNull();
   });
 });
 
 describe('the sentences', () => {
   it('says what the hybrid saves, a year and over five', () => {
     const page = version('gas', 'gasoline', 30);
-    const saving = hybridSaving(page, [version('h', 'hybrid', 40)], 'ontario')!;
+    const saving = hybridSaving(page, [version('h', 'hybrid', 40)], ONTARIO)!;
     const text = savingSentence(saving, 'Ontario', page);
     expect(text).toMatch(
       /^The RAV4 Hybrid would save about \$\d[\d,]* a year on fuel over this one in Ontario \(5\.9 against 7\.8 L\/100 km\): \$\d[\d,]* over 5 years\.$/,
@@ -95,7 +98,7 @@ describe('the sentences', () => {
   it('names a hybrid as one where its maker’s name does not', () => {
     const page = version('gas', 'gasoline', 30, { make: 'Honda', model: 'CR-V AWD' });
     const hybrid = version('h', 'hybrid', 40, { make: 'Honda', model: 'CR-V AWD TrailSport' });
-    const saving = hybridSaving(page, [hybrid], 'ontario')!;
+    const saving = hybridSaving(page, [hybrid], ONTARIO)!;
     expect(savingSentence(saving, 'Ontario', page)).toMatch(/^The CR-V\b.* hybrid would save/);
   });
 

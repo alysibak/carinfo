@@ -50,6 +50,8 @@ const fr: Record<string, string> = {
     'À {gap} de plus, il est rentabilisé en environ {years} ans.',
   'EPA fuel use, {region} pump prices, {km} km a year. Resale, insurance and upkeep not counted.':
     'Consommation EPA, prix à la pompe ({region}), {km} km par an. Revente, assurance et entretien non comptés.',
+  'EPA fuel use, at the prices and distance above. Resale, insurance and upkeep not counted.':
+    'Consommation EPA, aux prix et à la distance ci-dessus. Revente, assurance et entretien non comptés.',
   'Hybrid or gas?': 'Hybride ou essence?',
   'Compare the two': 'Comparer les deux',
   'Full charge; about {km} km at −7 °C, heat on':

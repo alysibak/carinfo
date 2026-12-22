@@ -1,6 +1,5 @@
 import { estimateAnnualEnergyCost } from '@carinfo/shared/energy-cost';
-import type { RegionId } from '@carinfo/config/regional-assumptions';
-import { costAssumptions } from './costAssumptions';
+import type { RegionalAssumptions } from '@carinfo/config/regional-assumptions';
 import type { CarSpecs } from '../types/car.types';
 
 /**
@@ -21,24 +20,23 @@ export interface FuelSaving {
   efficient: CarSpecs;
   /** What it is weighed against. */
   base: CarSpecs;
-  /** Fuel or electricity saved a year, at the region's prices and distance. */
+  /** Fuel or electricity saved a year, at the prices and distance given. */
   yearlySaving: number;
 }
 
-function annualEnergy(car: CarSpecs, region: RegionId, ownKm: number | null): number | null {
-  return estimateAnnualEnergyCost(car, {}, costAssumptions(region, ownKm))?.annualCad ?? null;
+function annualEnergy(car: CarSpecs, prices: RegionalAssumptions): number | null {
+  return estimateAnnualEnergyCost(car, {}, prices)?.annualCad ?? null;
 }
 
 /** Which of two cars costs less to fuel, and by how much a year; null under $50, the estimates' own error. */
 export function fuelSavingBetween(
   a: CarSpecs,
   b: CarSpecs,
-  region: RegionId,
-  /** The visitor's own yearly distance, km, when they set one. */
-  ownKm: number | null = null,
+  /** Pump prices and yearly distance: the region's with the visitor's own (utils/costAssumptions.ts), or a calculator's. */
+  prices: RegionalAssumptions,
 ): FuelSaving | null {
-  const costA = annualEnergy(a, region, ownKm);
-  const costB = annualEnergy(b, region, ownKm);
+  const costA = annualEnergy(a, prices);
+  const costB = annualEnergy(b, prices);
   if (costA == null || costB == null) return null;
   const yearlySaving = Math.abs(costA - costB);
   if (yearlySaving < 50) return null;
@@ -54,12 +52,11 @@ const isGasoline = (car: CarSpecs) => car.engine.fuelType === 'gasoline' && !car
 function thriftiest(
   cars: CarSpecs[],
   drive: string,
-  region: RegionId,
-  ownKm: number | null,
+  prices: RegionalAssumptions,
 ): CarSpecs | undefined {
   const sameDrive = cars.filter((car) => car.driveType === drive);
   return (sameDrive.length ? sameDrive : cars)
-    .map((car) => ({ car, cost: annualEnergy(car, region, ownKm) }))
+    .map((car) => ({ car, cost: annualEnergy(car, prices) }))
     .filter((row): row is { car: CarSpecs; cost: number } => row.cost != null)
     .sort((x, y) => x.cost - y.cost)[0]?.car;
 }
@@ -72,20 +69,19 @@ function thriftiest(
 export function hybridSaving(
   car: CarSpecs,
   siblings: CarSpecs[],
-  region: RegionId,
-  ownKm: number | null = null,
+  prices: RegionalAssumptions,
 ): FuelSaving | null {
   const others = siblings.filter(
     (other) => other.id !== car.id && other.bodyStyle === car.bodyStyle,
   );
-  const pick = (cars: CarSpecs[]) => thriftiest(cars, car.driveType, region, ownKm);
+  const pick = (cars: CarSpecs[]) => thriftiest(cars, car.driveType, prices);
   const pair = isGasoline(car)
     ? { base: car, efficient: pick(others.filter(isHybrid)) }
     : isHybrid(car)
       ? { efficient: car, base: pick(others.filter(isGasoline)) }
       : null;
   if (!pair?.efficient || !pair.base) return null;
-  const saving = fuelSavingBetween(pair.efficient, pair.base, region, ownKm);
+  const saving = fuelSavingBetween(pair.efficient, pair.base, prices);
   // Only where the hybrid is the thriftier one, as it should be.
   return saving && saving.efficient.id === pair.efficient.id ? saving : null;
 }

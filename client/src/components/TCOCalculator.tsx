@@ -3,6 +3,7 @@ import type { CarSpecs, OwnershipEconomics } from '../types/car.types';
 import {
   getRegionalAssumptions,
   monthLabel,
+  type RegionalAssumptions,
   type RegionId,
 } from '@carinfo/config/regional-assumptions';
 import { PUMP_PRICES } from '@carinfo/config/pump-prices';
@@ -13,6 +14,8 @@ import { computeTco, defaultTcoInputs, type TcoInputs } from '../utils/tco';
 import { useRegionStore } from '../stores/regionStore';
 import { t } from '../i18n';
 import { fmtMoney } from '../i18n/format';
+import TripCost from './TripCost';
+import HybridPayback from './HybridPayback';
 
 interface TCOCalculatorProps {
   car: CarSpecs;
@@ -125,6 +128,23 @@ export default function TCOCalculator({ car, ownership, region, onClose }: TCOCa
       setInputs((current) => ({ ...current, [key]: value }));
 
   const result = useMemo(() => computeTco(car, inputs, ownership), [car, inputs, ownership]);
+  // The prices and distance above, for a trip's cost and hybrid or gas below.
+  const prices = useMemo<RegionalAssumptions>(
+    () => ({
+      ...getRegionalAssumptions(inputs.region),
+      annualKm: inputs.annualKm,
+      gasPriceCadPerL: inputs.gasPriceCadPerL,
+      dieselPriceCadPerL: inputs.dieselPriceCadPerL,
+      electricityRateCadPerKwh: inputs.electricityRateCadPerKwh,
+    }),
+    [
+      inputs.region,
+      inputs.annualKm,
+      inputs.gasPriceCadPerL,
+      inputs.dieselPriceCadPerL,
+      inputs.electricityRateCadPerKwh,
+    ],
+  );
   const atDefaults = JSON.stringify(inputs) === JSON.stringify(defaults);
 
   const fuelType = car.engine.fuelType;
@@ -473,6 +493,16 @@ export default function TCOCalculator({ car, ownership, region, onClose }: TCOCa
               )}
             </div>
           </section>
+        </div>
+
+        {/* Each only where it has something to say: most cars have no hybrid twin. */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12">
+          <div className="empty:hidden mt-10 pt-8 border-t border-zinc-900">
+            <TripCost car={car} region={inputs.region} prices={prices} />
+          </div>
+          <div className="empty:hidden mt-10 pt-8 border-t border-zinc-900">
+            <HybridPayback car={car} region={inputs.region} prices={prices} />
+          </div>
         </div>
       </div>
     </div>
