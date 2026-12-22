@@ -18,9 +18,7 @@ const FIND = [
   { to: '/recall-report', label: msg('Recall report') },
   { to: '/investigations', label: msg('Open investigations') },
   { to: '/compare', label: msg('Compare') },
-  { to: '/vin', label: msg('VIN lookup') },
-  { to: '/rental-check', label: msg('Rental check') },
-  { to: '/check-ad', label: msg('Check an ad') },
+  { to: '/vin', label: msg('Check a car') },
   { to: '/car-seat-check', label: msg('Car seat check') },
   { to: '/vehicles', label: msg('Recall check') },
 ] as const;

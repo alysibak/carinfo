@@ -2,16 +2,14 @@ import { expect, test } from '@playwright/test';
 import { gotoReady } from './load';
 
 /**
- * The rental check as someone at the counter uses it: a VIN typed (the camera
- * is the VIN page's to test), NHTSA's decoder stood in for (its service is not
- * the site's to test), then the car's own records from the site: red, for a
- * model year with a recall that tells owners to park it outside.
+ * Checking a car handed over at a rental counter, by its VIN: typed (the
+ * camera is the VIN page's to test), NHTSA's decoder stood in for (its service
+ * is not the site's to test), then the car's own records from the site. A
+ * model year with a recall that tells owners to park it outside leads with
+ * that, in red. The rental check's old address opens the same page.
  */
-test.describe('Rental check', () => {
-  test('answers red for a recall that says to park outside, then readies the next car', async ({
-    page,
-    request,
-  }) => {
+test.describe('Check a car: a recall that says not to drive it', () => {
+  test('leads with a recall that says to park it outside', async ({ page, request }) => {
     const vin = 'KM8K12AA0KU000001';
     const reply = await request.get('/api/cars/hyundai-kona-fwd-2019-kona-automatic-am7');
     expect(reply.ok()).toBe(true);
@@ -33,21 +31,16 @@ test.describe('Rental check', () => {
       }),
     );
 
-    await gotoReady(page, '/vin');
-    await page.getByRole('link', { name: 'Picking up a rental? Rental check' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Rental check' })).toBeVisible();
+    await gotoReady(page, '/rental-check');
+    await expect(page).toHaveURL(/\/vin$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Check a car' })).toBeVisible();
 
     const field = page.getByRole('textbox', { name: /Vehicle identification number/ });
     await field.fill(vin);
-    await page.getByRole('button', { name: 'Check', exact: true }).click();
+    await page.getByRole('button', { name: 'Decode', exact: true }).click();
     await expect(
-      page.getByRole('heading', { level: 2, name: 'Ask before you take it' }),
+      page.getByRole('heading', { level: 3, name: 'A recall says to park it outside' }),
     ).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText(/tells owners to park it outside/)).toBeVisible();
-    await expect(page.getByText(vin, { exact: true })).toBeVisible();
-
-    await page.getByRole('button', { name: 'Check another car' }).click();
-    await expect(field).toHaveValue('');
-    await expect(field).toBeFocused();
   });
 });

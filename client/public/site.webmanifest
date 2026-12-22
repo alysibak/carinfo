@@ -37,7 +37,7 @@
     {
       "name": "Check an ad from a screenshot",
       "short_name": "Check an ad",
-      "url": "/check-ad",
+      "url": "/vin?by=ad",
       "icons": [{ "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" }]
     },
     {

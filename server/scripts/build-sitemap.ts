@@ -75,7 +75,7 @@ const when = (date?: string): Partial<SitemapEntry> => (date ? { lastmod: date }
 
 const pages: SitemapEntry[] = [
   { path: '/', changefreq: 'weekly', priority: 1.0 },
-  { path: '/home', changefreq: 'weekly', priority: 0.9 },
+  { path: '/search', changefreq: 'weekly', priority: 0.9 },
   { path: '/browse', changefreq: 'weekly', priority: 0.8 },
   { path: '/problems', changefreq: 'weekly', priority: 0.7, ...when(records.complaints) },
   ...PROBLEM_AREAS.map((area): SitemapEntry => ({
@@ -123,10 +123,7 @@ const pages: SitemapEntry[] = [
     priority: model.avoid.length ? 0.6 : 0.4,
     ...when(records.complaints),
   })),
-  { path: '/value-matrix', changefreq: 'monthly', priority: 0.6 },
   { path: '/vin', changefreq: 'yearly', priority: 0.5 },
-  { path: '/rental-check', changefreq: 'yearly', priority: 0.5 },
-  { path: '/check-ad', changefreq: 'yearly', priority: 0.5 },
   { path: '/car-seat-check', changefreq: 'yearly', priority: 0.5 },
   { path: '/install', changefreq: 'yearly', priority: 0.4 },
   { path: '/methodology', changefreq: 'monthly', priority: 0.5 },

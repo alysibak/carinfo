@@ -6,7 +6,7 @@ import { gotoReady } from './load';
  * browser the way Marketplace shows one, its screenshot chosen on the page,
  * read on the device, the car named and its price and kilometres checked.
  */
-test.describe('Check an ad', () => {
+test.describe('Check a car from a screenshot of its ad', () => {
   test('reads a screenshot of an ad and checks the car it names', async ({ page }) => {
     // The reader's 7 MB come first, then the reading itself.
     test.setTimeout(180_000);
@@ -22,8 +22,10 @@ test.describe('Check an ad', () => {
     const screenshot = await page.screenshot();
 
     await page.setViewportSize({ width: 1280, height: 900 });
+    // The ad check's old address: the Check a car page, its ad screenshot open.
     await gotoReady(page, '/check-ad');
-    await expect(page.getByRole('heading', { level: 1, name: 'Check an ad' })).toBeVisible();
+    await expect(page).toHaveURL(/\/vin\?by=ad$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Check a car' })).toBeVisible();
     await page
       .locator('input[type="file"]')
       .setInputFiles({ name: 'ad.png', mimeType: 'image/png', buffer: screenshot });
@@ -49,7 +51,7 @@ test.describe('Check an ad', () => {
     const screenshot = await page.screenshot();
 
     await page.setViewportSize({ width: 1280, height: 900 });
-    await gotoReady(page, '/check-ad');
+    await gotoReady(page, '/vin?by=ad');
     await page
       .locator('input[type="file"]')
       .setInputFiles({ name: 'ad.png', mimeType: 'image/png', buffer: screenshot });

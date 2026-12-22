@@ -40,8 +40,6 @@ const MakesIndex = lazy(() => import('./pages/MakesIndex'));
 const MakePage = lazy(() => import('./pages/MakePage'));
 const SharedGarage = lazy(() => import('./pages/SharedGarage'));
 const VinDecoder = lazy(() => import('./pages/VinDecoder'));
-const RentalCheck = lazy(() => import('./pages/RentalCheck'));
-const CheckAd = lazy(() => import('./pages/CheckAd'));
 const SeatCheck = lazy(() => import('./pages/SeatCheck'));
 const Methodology = lazy(() => import('./pages/Methodology'));
 const InstallApp = lazy(() => import('./pages/InstallApp'));
@@ -67,10 +65,14 @@ const GARAGE_GIVES = [
   msg('Compare saved cars side by side, or share the list with a link.'),
 ];
 
-/** An old address: the page at its new one, with the search and section kept. */
+/** An old address: the page at its new one, with its search and section kept. */
 function MovedTo({ to }: { to: string }) {
   const { search, hash } = useLocation();
-  return <Navigate to={`${to}${search}${hash}`} replace />;
+  const [path, query] = to.split('?');
+  const params = new URLSearchParams(query);
+  new URLSearchParams(search).forEach((value, key) => params.set(key, value));
+  const kept = params.toString();
+  return <Navigate to={`${path}${kept ? `?${kept}` : ''}${hash}`} replace />;
 }
 
 /** A page that was cut from a car's own: the car's page. */
@@ -145,8 +147,10 @@ function App() {
                   />
                   <Route path="/shared-garage" element={<SharedGarage />} />
                   <Route path="/vin" element={<VinDecoder />} />
-                  <Route path="/rental-check" element={<RentalCheck />} />
-                  <Route path="/check-ad" element={<CheckAd />} />
+                  {/* The rental check and the ad check, now ways in to Check a car. A
+                      screenshot shared from another app arrives at /check-ad?shared=1. */}
+                  <Route path="/rental-check" element={<MovedTo to="/vin" />} />
+                  <Route path="/check-ad" element={<MovedTo to="/vin?by=ad" />} />
                   <Route path="/car-seat-check" element={<SeatCheck />} />
                   <Route path="/install" element={<InstallApp />} />
                   <Route path="/vehicles" element={<Vehicles />} />

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import CheckAd from './CheckAd';
+import AdCheck from './AdCheck';
 import * as api from '../services/api';
 import { readPictureText } from '../utils/pictureText';
 import type { CarDashboard, CarSpecs, ModelYearOverview } from '../types/car.types';
@@ -37,11 +37,24 @@ function choose(name = 'ad.png') {
   fireEvent.change(input, { target: { files: [new File(['png'], name, { type: 'image/png' })] } });
 }
 
-const open = (path = '/check-ad') =>
+function Where() {
+  const location = useLocation();
+  return <p data-testid="at">{location.pathname + location.search}</p>;
+}
+
+const open = (path = '/vin?by=ad') =>
   render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/check-ad" element={<CheckAd />} />
+        <Route
+          path="/vin"
+          element={
+            <>
+              <AdCheck />
+              <Where />
+            </>
+          }
+        />
       </Routes>
     </MemoryRouter>,
   );
@@ -135,10 +148,12 @@ describe('checking an ad from a screenshot', () => {
     const shared = new Response('png', { headers: { 'Content-Type': 'image/png' } });
     const store = { match: vi.fn(async () => shared), delete: vi.fn(async () => true) };
     Object.assign(window, { caches: { open: vi.fn(async () => store) } });
-    open('/check-ad?shared=1');
+    open('/vin?by=ad&shared=1');
     expect(await screen.findByRole('heading', { name: '2018 Honda Civic' })).toBeInTheDocument();
     expect(store.match).toHaveBeenCalledWith('/shared-ad');
     expect(store.delete).toHaveBeenCalledWith('/shared-ad');
+    // The ad check stays open; only the note that a picture came is gone.
+    expect(screen.getByTestId('at')).toHaveTextContent('/vin?by=ad');
     delete (window as { caches?: unknown }).caches;
   });
 

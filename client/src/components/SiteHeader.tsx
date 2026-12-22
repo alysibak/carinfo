@@ -28,7 +28,7 @@ const NAV_LINKS: NavLinkItem[] = [
   { to: '/browse', label: msg('Browse') },
   { to: '/makes', label: msg('Makes') },
   { to: '/compare', label: msg('Compare') },
-  { to: '/vin', label: msg('VIN check') },
+  { to: '/vin', label: msg('Check a car') },
   { to: '/vehicles', label: msg('Recall check') },
   { to: '/garage', label: msg('Garage') },
 ];

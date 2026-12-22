@@ -11,7 +11,7 @@ import vehicles from './vehicles';
 import years from './years';
 import bestUsed from './bestUsed';
 import report from './report';
-import rental from './rental';
+import checkCar from './checkCar';
 import myCar from './myCar';
 import checkAd from './checkAd';
 import seatCheck from './seatCheck';
@@ -32,7 +32,7 @@ const fr: Record<string, string> = {
   ...years,
   ...bestUsed,
   ...report,
-  ...rental,
+  ...checkCar,
   ...myCar,
   ...checkAd,
   ...seatCheck,

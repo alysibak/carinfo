@@ -8,6 +8,8 @@ import { vinChoiceNotes } from '../utils/vinChoices';
 import { beforeYouBuy } from '../utils/beforeYouBuy';
 import { useRegionStore } from '../stores/regionStore';
 import ListingCheck from './ListingCheck';
+import DoNotDrive from './DoNotDrive';
+import { recallVerdict } from '../utils/recallVerdict';
 import { formatCurrency } from '../utils/dataValue';
 import { locale, t } from '../i18n';
 import { rich } from '../i18n/rich';
@@ -23,8 +25,9 @@ const linkClass =
  * The car here a decoded VIN is, first on its result: its card and a way to
  * its page, or, where the VIN fits several versions and does not say which,
  * each of them to pick from (the server matches them, see
- * services/vin-match.service.ts). Then what to check before buying one: the
- * model year's recalls, complaints and investigations.
+ * services/vin-match.service.ts). Above it all, a recall that tells owners not
+ * to drive it. Then what to check before buying one: the model year's recalls,
+ * complaints and investigations.
  */
 export default function VinCatalogMatch({ decoded }: { decoded: VinDecodeResult }) {
   const cars = useMemo(() => decoded.catalog?.cars ?? [], [decoded]);
@@ -46,6 +49,18 @@ export default function VinCatalogMatch({ decoded }: { decoded: VinDecodeResult 
       live = false;
     };
   }, [lead, region, ownKm]);
+
+  // A recall on the model year that says not to drive it, for its powertrain.
+  const verdict = useMemo(
+    () =>
+      dashboard && lead
+        ? recallVerdict(dashboard.recalls ?? [], {
+            fuelType: lead.engine.fuelType,
+            mildHybrid: lead.engine.mildHybrid,
+          })
+        : null,
+    [dashboard, lead],
+  );
 
   // What tells the versions apart; the trade-offs between them where nothing on file does.
   const notes = useMemo(() => vinChoiceNotes(cars), [cars]);
@@ -110,6 +125,9 @@ export default function VinCatalogMatch({ decoded }: { decoded: VinDecodeResult 
 
   return (
     <section aria-labelledby="vin-catalog" className="mt-6">
+      {verdict && (verdict.tone === 'stop' || verdict.tone === 'park') && (
+        <DoNotDrive verdict={verdict} name={name} />
+      )}
       {one && dashboard && (
         // The answer first, in three facts: what is open against it, what it
         // is worth here, what it costs to run. The detail follows.

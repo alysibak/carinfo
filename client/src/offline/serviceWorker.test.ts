@@ -198,7 +198,7 @@ describe('a screenshot shared from another app', () => {
     form.append('screenshot', new Blob(['picture'], { type: 'image/png' }), 'ad.png');
     const response = await phone.share(form);
     expect(response.status).toBe(303);
-    expect(response.headers.get('location')).toBe(`${ORIGIN}/check-ad?shared=1`);
+    expect(response.headers.get('location')).toBe(`${ORIGIN}/vin?by=ad&shared=1`);
     const picture = await phone.kept('carinfo-shared', '/shared-ad');
     expect(await picture?.text()).toBe('picture');
     expect(picture?.headers.get('content-type')).toBe('image/png');
@@ -209,7 +209,7 @@ describe('a screenshot shared from another app', () => {
     const form = new FormData();
     form.append('text', 'a link, not a picture');
     const response = await phone.share(form);
-    expect(response.headers.get('location')).toBe(`${ORIGIN}/check-ad?shared=1`);
+    expect(response.headers.get('location')).toBe(`${ORIGIN}/vin?by=ad&shared=1`);
     expect(await phone.kept('carinfo-shared', '/shared-ad')).toBeUndefined();
   });
 });

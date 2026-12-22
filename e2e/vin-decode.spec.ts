@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
 test.describe('VIN decode', () => {
   test('decodes the sample VIN from the form and opens its car’s page', async ({ page }) => {
     await page.goto('/vin');
-    await expect(page.getByRole('heading', { name: /VIN lookup/i })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Check a car' })).toBeVisible();
 
     await page.getByRole('button', { name: /Sample VIN/i }).click();
 

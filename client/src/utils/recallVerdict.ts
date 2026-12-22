@@ -10,35 +10,35 @@ import { splitRecalls } from '@carinfo/shared/recall-scope';
  */
 export const FEW_VEHICLES = 500;
 
-export interface RentalRecall {
+export interface VerdictRecall {
   recall: CanadianRecall;
   /** What the notice tells owners to do meanwhile, where it says. */
   warning: RecallWarning | null;
 }
 
 /**
- * What the rental check says of a car: red where a recall on its model year
+ * What a VIN check says first of a car: red where a recall on its model year
  * tells owners not to drive it, or to park it outside, until it is repaired;
  * amber where recalls are on file; green where none are. A model year's
  * recalls, not the car's: whether this car's were done is in the maker's
  * records alone, by VIN.
  */
-export type RentalVerdict =
-  | { tone: 'stop' | 'park'; lead: RentalRecall; recalls: RentalRecall[] }
-  | { tone: 'recalls'; recalls: RentalRecall[] }
-  | { tone: 'clear'; recalls: RentalRecall[] };
+export type RecallVerdict =
+  | { tone: 'stop' | 'park'; lead: VerdictRecall; recalls: VerdictRecall[] }
+  | { tone: 'recalls'; recalls: VerdictRecall[] }
+  | { tone: 'clear'; recalls: VerdictRecall[] };
 
-export function rentalVerdict(
+export function recallVerdict(
   recalls: CanadianRecall[],
   car: { fuelType: FuelType; mildHybrid?: boolean },
-): RentalVerdict {
+): RecallVerdict {
   // Not those for another powertrain alone: the RAV4 Prime's, on a gasoline RAV4.
-  const list = splitRecalls(recalls, car).applies.map((recall): RentalRecall => ({
+  const list = splitRecalls(recalls, car).applies.map((recall): VerdictRecall => ({
     recall,
     warning: recallWarning(recall.summary),
   }));
   if (!list.length) return { tone: 'clear', recalls: [] };
-  const leads = (entry: RentalRecall, kind: 'stop' | 'park') =>
+  const leads = (entry: VerdictRecall, kind: 'stop' | 'park') =>
     entry.warning?.kind === kind &&
     !entry.warning.conditional &&
     (entry.recall.units == null || entry.recall.units >= FEW_VEHICLES);

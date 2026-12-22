@@ -2,10 +2,9 @@ import { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getCarDashboard, getMakes, getModelLines, getModelYearOverview } from '../services/api';
 import type { CarDashboard, ModelYearOverview } from '../types/car.types';
-import ListingCheck from '../components/ListingCheck';
+import ListingCheck from './ListingCheck';
 import { useRegionStore } from '../stores/regionStore';
 import { recentEntry } from '../stores/recentStore';
-import { usePageMeta } from '../utils/pageMeta';
 import { modelFrom, readAd, type AdReading, type ModelLine } from '../utils/adText';
 import { readPictureText, type ReaderStage } from '../utils/pictureText';
 import { splitRecalls } from '@carinfo/shared/recall-scope';
@@ -172,20 +171,14 @@ function Verdict({ line, year, ad }: { line: ModelLine; year: number; ad: AdRead
 }
 
 /**
- * Check an ad from a screenshot of it: the picture is read on the device,
- * what it says (year, make, model, price, kilometres, VIN) is put in fields to
- * correct, then the model year's place among its years, the price against our
- * estimated value and the kilometres against the usual for its age. A
- * screenshot shared from another app (Android) arrives through the service
- * worker, which keeps it for this page.
+ * Check a car from a screenshot of its ad, for an ad with no VIN: the picture
+ * is read on the device, what it says (year, make, model, price, kilometres,
+ * VIN) is put in fields to correct, then the model year's place among its
+ * years, the price against our estimated value and the kilometres against the
+ * usual for its age. A screenshot shared from another app (Android) arrives
+ * through the service worker, which keeps it for this page.
  */
-export default function CheckAd() {
-  usePageMeta(
-    t('Check an ad'),
-    t(
-      'Choose a screenshot of a car ad: CarInfo reads its year, model, price and kilometres on your device and checks them against the records.',
-    ),
-  );
+export default function AdCheck() {
   const [params, setParams] = useSearchParams();
   const [reading, setReading] = useState<Reading>({ step: 'idle' });
   const [makes, setMakes] = useState<string[]>([]);
@@ -258,7 +251,14 @@ export default function CheckAd() {
       const cache = await caches.open(SHARED_CACHE);
       const shared = await cache.match(SHARED_PATH);
       await cache.delete(SHARED_PATH);
-      setParams({}, { replace: true });
+      setParams(
+        (was) => {
+          const next = new URLSearchParams(was);
+          next.delete('shared');
+          return next;
+        },
+        { replace: true },
+      );
       if (shared) await read(await shared.blob());
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arriving with a shared picture
@@ -282,9 +282,7 @@ export default function CheckAd() {
   const ad = reading.step === 'read' ? reading.ad : null;
 
   return (
-    <div className="page-wrap section-y">
-      <p className="text-xs text-zinc-400 mb-3">{t('Tools')}</p>
-      <h1 className="page-title mb-3">{t('Check an ad')}</h1>
+    <div>
       <p className="text-sm text-zinc-300 leading-relaxed max-w-2xl">
         {t(
           'Take a screenshot of a car ad on Marketplace, Kijiji or AutoTrader and choose it here. CarInfo reads its year, model, price and kilometres, then sets them against the records.',

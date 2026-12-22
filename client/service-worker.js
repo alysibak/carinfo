@@ -118,8 +118,8 @@ self.addEventListener('fetch', (event) => {
 
 /**
  * A screenshot shared to the site from another app, kept for the ad check to
- * read (pages/CheckAd.tsx), which it is sent on to. Nothing leaves the device:
- * the share never reaches the server.
+ * read (components/AdCheck.tsx, on the Check a car page), which it is sent on
+ * to. Nothing leaves the device: the share never reaches the server.
  */
 async function sharedAd(request) {
   try {
@@ -134,7 +134,7 @@ async function sharedAd(request) {
   } catch {
     // Nothing usable was shared: the page opens to choose a screenshot.
   }
-  return Response.redirect(new URL('/check-ad?shared=1', self.location.origin).href, 303);
+  return Response.redirect(new URL('/vin?by=ad&shared=1', self.location.origin).href, 303);
 }
 
 /**

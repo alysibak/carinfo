@@ -24,9 +24,8 @@ const NOISE = /ResizeObserver loop|due to access control checks/;
 const PAGES: Array<[path: string, heading: string | RegExp]> = [
   ['/', 'Compare cars with facts you can check'],
   ['/install', 'Put CarInfo on your phone'],
-  ['/vin', 'VIN lookup'],
-  ['/rental-check', 'Rental check'],
-  ['/check-ad', 'Check an ad'],
+  ['/vin', 'Check a car'],
+  ['/vin?by=ad', 'Check a car'],
   ['/car-seat-check', 'Car seat check'],
   ['/models/toyota/rav4', /RAV4/],
   ['/recalls', 'Latest recalls in Canada'],

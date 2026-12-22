@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FEW_VEHICLES, rentalVerdict } from './rentalVerdict';
+import { FEW_VEHICLES, recallVerdict } from './recallVerdict';
 import type { CanadianRecall } from '../types/car.types';
 
 const recall = (number: string, summary: string, units?: number): CanadianRecall => ({
@@ -24,19 +24,19 @@ const STOP = recall(
 );
 const GAS = { fuelType: 'gasoline' as const };
 
-describe('the rental check’s verdict', () => {
+describe('a VIN check’s verdict on its recalls', () => {
   it('is green with no recalls on file', () => {
-    expect(rentalVerdict([], GAS)).toEqual({ tone: 'clear', recalls: [] });
+    expect(recallVerdict([], GAS)).toEqual({ tone: 'clear', recalls: [] });
   });
 
   it('is amber with recalls on file and none to stop for', () => {
-    const verdict = rentalVerdict([PLAIN], GAS);
+    const verdict = recallVerdict([PLAIN], GAS);
     expect(verdict.tone).toBe('recalls');
     expect(verdict.recalls).toEqual([{ recall: PLAIN, warning: null }]);
   });
 
   it('leads with a recall that says not to drive, before one that says to park outside', () => {
-    const verdict = rentalVerdict([PLAIN, PARK, STOP], GAS);
+    const verdict = recallVerdict([PLAIN, PARK, STOP], GAS);
     expect(verdict.tone).toBe('stop');
     if (verdict.tone !== 'stop') return;
     expect(verdict.lead.recall).toBe(STOP);
@@ -44,18 +44,18 @@ describe('the rental check’s verdict', () => {
     // The rest beneath it, the park-outside one among them.
     expect(verdict.recalls.map((entry) => entry.recall.number)).toEqual(['2025100', '2025200']);
 
-    expect(rentalVerdict([PLAIN, PARK], GAS).tone).toBe('park');
+    expect(recallVerdict([PLAIN, PARK], GAS).tone).toBe('park');
   });
 
   it('lists a warning that covers only a few vehicles, or only in some case, without leading with it', () => {
     const few = { ...STOP, units: FEW_VEHICLES - 1 };
-    expect(rentalVerdict([few], GAS).tone).toBe('recalls');
+    expect(recallVerdict([few], GAS).tone).toBe('recalls');
     const conditional = recall(
       '2025400',
       'If the steering wheel feels loose, you should stop using the vehicle immediately.',
       30000,
     );
-    const verdict = rentalVerdict([conditional], GAS);
+    const verdict = recallVerdict([conditional], GAS);
     expect(verdict.tone).toBe('recalls');
     expect(verdict.recalls[0].warning).toMatchObject({ kind: 'stop', conditional: true });
   });
@@ -66,7 +66,7 @@ describe('the rental check’s verdict', () => {
       'Issue: On certain RAV4 Prime models, the hybrid system could shut down. Corrective Actions: Toyota advises you not to drive your vehicle.',
       5000,
     );
-    expect(rentalVerdict([prime], GAS).tone).toBe('clear');
-    expect(rentalVerdict([prime], { fuelType: 'plug-in hybrid' }).tone).toBe('stop');
+    expect(recallVerdict([prime], GAS).tone).toBe('clear');
+    expect(recallVerdict([prime], { fuelType: 'plug-in hybrid' }).tone).toBe('stop');
   });
 });
