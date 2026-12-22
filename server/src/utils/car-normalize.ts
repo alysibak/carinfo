@@ -223,6 +223,36 @@ export function correctCylinderCount(car: Car): Car {
   };
 }
 
+/** Grams of CO₂ a gallon of each fuel gives off burnt (EPA). */
+const CO2_PER_GALLON = { gasoline: 8_887, diesel: 10_180 } as const;
+/** How far over what its MPG allows a CO₂ figure may run: EPA's own rounding stays well inside. */
+export const CO2_MOST = 1.15;
+
+/**
+ * EPA's tailpipe CO₂ against the car's own combined MPG, as a share of what
+ * a gallon of its fuel emits over the miles it goes: 1 where they agree. None
+ * where the car burns neither gasoline nor diesel, or a figure is missing.
+ */
+export function co2AgainstMpg(car: Car): number | undefined {
+  const fuel = car.engine?.fuelType;
+  const co2 = car.epa?.co2;
+  const mpg = car.fuelEconomy?.combined;
+  if ((fuel !== 'gasoline' && fuel !== 'diesel') || !co2 || co2 <= 0 || !mpg) return undefined;
+  return (co2 * mpg) / CO2_PER_GALLON[fuel];
+}
+
+/**
+ * A CO₂ figure the car's own MPG makes impossible is left out, not shown:
+ * EPA lists the 2013 Mazda5 at 456 g/mi and 24 MPG, 1.23 times what
+ * gasoline gives off.
+ */
+export function dropImpossibleCo2(car: Car): Car {
+  const share = co2AgainstMpg(car);
+  if (share == null || share <= CO2_MOST || !car.epa) return car;
+  const { co2: _impossible, ...epa } = car.epa;
+  return { ...car, epa };
+}
+
 export function normalizeCarRecord(car: Car): Car {
   let normalized = correctDriveType(correctCylinderCount(car));
 
@@ -263,6 +293,8 @@ export function normalizeCarRecord(car: Car): Car {
 
   normalized = applyVehicleTaxonomy(normalized);
   normalized = dropPhantomDisplacement(normalized);
+  // After the fuel corrections, which say what the car burns.
+  normalized = dropImpossibleCo2(normalized);
   normalized = readCvtCode(normalized);
 
   return applyMarketValue(normalized);
@@ -272,25 +304,4 @@ export function efficiencyLabel(car: Car): 'MPG' | 'MPGe' {
   const ft = inferEffectiveFuelType(car);
   if (ft === 'electric' || ft === 'hydrogen') return 'MPGe';
   return 'MPG';
-}
-
-/** EPA often stores fuelCost08 = 0 for hydrogen; do not treat as free fuel. */
-export function formatAnnualFuelCost(car: Car): { text: string; isReliable: boolean } {
-  const cost = car.epa?.annualFuelCost;
-  if (car.engine.fuelType === 'hydrogen') {
-    if (cost != null && cost > 0) {
-      return { text: `$${cost.toLocaleString()}/yr (EPA est.)`, isReliable: true };
-    }
-    return {
-      text: 'Not rated. Hydrogen price varies by station and region',
-      isReliable: false,
-    };
-  }
-  if (cost != null && cost > 0) {
-    return { text: `$${cost.toLocaleString()}/yr fuel`, isReliable: true };
-  }
-  if (cost === 0) {
-    return { text: 'Not available from EPA', isReliable: false };
-  }
-  return { text: '', isReliable: false };
 }

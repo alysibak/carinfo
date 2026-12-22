@@ -27,7 +27,7 @@ export const PROBLEM_AREAS: ProblemArea[] = [
       'FUEL SYSTEM, OTHER',
     ],
   },
-  { slug: 'air-bags', label: 'Air bags', parts: ['AIR BAGS'] },
+  { slug: 'air-bags', label: 'Airbags', parts: ['AIR BAGS'] },
   {
     slug: 'brakes',
     label: 'Brakes',

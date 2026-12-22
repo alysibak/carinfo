@@ -411,7 +411,3 @@ export function getSpecEntry(key: SpecGlossaryKey): SpecGlossaryEntry {
     why: e.why ? t(e.why) : undefined,
   };
 }
-
-export function getSpecPlain(key: SpecGlossaryKey): string {
-  return t(SPEC_GLOSSARY[key].plain);
-}

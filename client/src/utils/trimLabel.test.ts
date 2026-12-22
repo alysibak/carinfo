@@ -35,6 +35,12 @@ describe('displayVehicleTitle / model family', () => {
     // A name that is the code itself keeps it.
     const ff = { ...mazda3, make: 'Ferrari', model: 'FF', year: 2014 };
     expect(displayVehicleTitle(ff)).toBe('2014 Ferrari FF');
+    // A version's name says them in words: "HEV" is a hybrid, "FF" its front drive.
+    expect(displayModelLabel({ ...camry, model: 'Camry HEV FF LE' })).toBe('Camry Hybrid LE');
+    expect(displayModelLabel({ ...camry, model: 'Camry HEV AWD XSE' })).toBe(
+      'Camry Hybrid AWD XSE',
+    );
+    expect(displayModelLabel(ff)).toBe('FF');
   });
 
   it('adds a trim EPA leaves out of the name, once', () => {

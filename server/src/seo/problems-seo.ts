@@ -26,7 +26,7 @@ export function problemsIndexSeo(areas: ProblemAreaSummary[]): PageSeo {
   return {
     title: 'Search by problem',
     description:
-      'Pick a problem, the transmission, the engine, the air bags, and see the model years owners complained of most about it to NHTSA, by body style and year.',
+      'Pick a problem, the transmission, the engine, the airbags, and see the model years owners complained of most about it to NHTSA, by body style and year.',
     canonicalPath: '/problems',
     ogType: 'website',
     bodyHtml:

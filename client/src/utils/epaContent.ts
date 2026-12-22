@@ -35,48 +35,6 @@ export function fuelSavingsShort(s: FuelSavings): string {
   return s.saves ? t('US${amount} less', { amount }) : t('US${amount} more', { amount });
 }
 
-/** Full plain-language sentence for the expanded view, with whose figure it is. */
-export function fuelSavingsSentence(s: FuelSavings): string {
-  const amount = s.usd.toLocaleString('en-US');
-  return s.saves
-    ? t(
-        'US${amount} less in fuel over 5 years than the average new vehicle, by EPA’s estimate at US fuel prices.',
-        { amount },
-      )
-    : t(
-        'US${amount} more in fuel over 5 years than the average new vehicle, by EPA’s estimate at US fuel prices.',
-        { amount },
-      );
-}
-
-export interface GhgFraming {
-  score: number;
-  plain: string;
-}
-
-/** GHG score is 1–10, higher = cleaner. Returns null when not on file (older records). */
-export function ghgFraming(car: CarSpecs): GhgFraming | null {
-  const s = car.epa?.ghgScore;
-  if (s == null || s <= 0) return null;
-  let plain: string;
-  if (car.engine.fuelType === 'hydrogen' && car.epa?.co2 === 0) {
-    plain = t('Zero tailpipe emissions from hydrogen fuel cell');
-  } else if (s >= 9) plain = t('Among the cleanest-running vehicles');
-  else if (s >= 7) plain = t('Cleaner-running than most new vehicles');
-  else if (s >= 5) plain = t('About average tailpipe emissions');
-  else if (s >= 3) plain = t('Dirtier-running than most new vehicles');
-  else plain = t('Among the highest-emitting vehicles');
-  return { score: s, plain };
-}
-
-/** Plain-language note for zero tailpipe CO₂ (EV / FCEV). */
-export function tailpipeEmissionsNote(car: CarSpecs): string | null {
-  if (car.epa?.co2 !== 0) return null;
-  if (car.engine.fuelType === 'hydrogen') return t('Zero tailpipe CO₂ emissions.');
-  if (car.engine.fuelType === 'electric') return t('Zero tailpipe CO₂ emissions.');
-  return null;
-}
-
 export interface PhevModes {
   gasMpg?: number;
   electricMpge?: number;

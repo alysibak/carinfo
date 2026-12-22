@@ -18,7 +18,7 @@ import type {
   VehicleSearchResult,
 } from '../types/vehicle.types';
 
-import { carPath, client as api, toVisitStats, type SiteVisitStats } from './apiCore';
+import { carPath, client as api } from './apiCore';
 
 /*
  * The calls the first page load makes live in services/apiCore.ts; the rest
@@ -128,10 +128,6 @@ export async function getSearchSuggestions(
   if (q) params.set('q', q);
   params.set('limit', String(limit));
   return api.get(`/cars/search/suggestions?${params.toString()}`, options);
-}
-
-export async function getSiteVisitCount(): Promise<SiteVisitStats> {
-  return toVisitStats(await api.get('/stats/site'));
 }
 
 /**

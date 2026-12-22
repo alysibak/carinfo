@@ -308,27 +308,6 @@ export function presetToSearchQuery(preset: BrowsePreset | BucketOption): Search
   };
 }
 
-export function filtersToSearchQuery(filters: CarFilter, sort?: SearchQuery['sort']): SearchQuery {
-  return {
-    filters,
-    sort: sort ?? { field: 'relevance', order: 'desc' },
-    limit: 36,
-    offset: 0,
-  };
-}
-
-export function bodyTypeFilter(id: string): CarFilter {
-  return { bodyStyle: [id] };
-}
-
-export function fuelTypeFilter(id: string): CarFilter {
-  return { fuelType: [id] };
-}
-
-export function makeFilter(make: string): CarFilter {
-  return { make: [make] };
-}
-
 /**
  * The lifestyle preset the current search is (for UI highlight): its filters
  * exactly, and its words where it has some. A preset with words and no

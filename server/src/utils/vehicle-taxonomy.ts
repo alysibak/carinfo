@@ -686,13 +686,6 @@ export function segmentAffinity(a: ShoppingSegment, b: ShoppingSegment): number 
   return related[a]?.includes(b) ? 0.55 : 0;
 }
 
-export function isHotHatch(car: CarSpecs, taxonomy?: VehicleTaxonomy): boolean {
-  const seg =
-    taxonomy?.shoppingSegment ??
-    classifyShoppingSegment(car, canonicalizeDisplayModel(car), inferBodyStyle(car));
-  return seg === 'hot-hatch' || seg === 'sport-compact';
-}
-
 /** NHTSA keys to try when exact make|model|year is missing. */
 export function nhtsaLookupKeys(car: CarSpecs, displayModel?: string): string[] {
   const model = displayModel ?? canonicalizeDisplayModel(car);

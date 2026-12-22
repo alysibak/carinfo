@@ -1,10 +1,8 @@
-import type { CarDashboard, CarSpecs, Provenance, ProvenanceSource } from '../types/car.types';
+import type { CarDashboard, Provenance, ProvenanceSource } from '../types/car.types';
 import type { SpecGlossaryKey } from './specGlossary';
 import { hasNumericValue, hasTextValue } from './dataValue';
 import { formatAnnualEnergyCost } from './fuelLabels';
 import { msg, t } from '../i18n';
-
-export type TrustFilter = 'all' | 'verified' | 'estimated';
 
 export function isVerifiedSource(source: ProvenanceSource): boolean {
   return source === 'epa' || source === 'nrcan' || source === 'nhtsa' || source === 'curated';
@@ -215,53 +213,4 @@ export function fieldProvenanceSource(
   key: string,
 ): ProvenanceSource | null {
   return mergedProvenance(dashboard)[key] ?? null;
-}
-
-export function fieldConfidence(dashboard: CarDashboard, key: string): string | undefined {
-  if (key === 'price.msrp') return dashboard.ownership.marketValue.confidenceLabel;
-  if (key === 'analytics.annualCost' || key === 'analytics.tco5Year') {
-    return dashboard.ownership.marketValue.confidenceLabel;
-  }
-  if (key === 'performance.zeroToSixty') return dashboard.zeroToSixty?.confidence;
-  return undefined;
-}
-
-export function filterProvenanceEntries(
-  entries: ProvenanceEntry[],
-  filter: TrustFilter,
-): ProvenanceEntry[] {
-  if (filter === 'all') return entries;
-  if (filter === 'verified') return entries.filter((e) => isVerifiedSource(e.source));
-  return entries.filter((e) => e.source === 'estimated');
-}
-
-export function compareFieldProvenance(car: CarSpecs): ProvenanceEntry[] {
-  const entries: ProvenanceEntry[] = [];
-  const push = (key: string, label: string, source: ProvenanceSource, confidence?: string) => {
-    entries.push({ key, label, source, confidence });
-  };
-
-  if (car.provenance?.['engine.horsepower']) {
-    push('engine.horsepower', t('Horsepower'), car.provenance['engine.horsepower']);
-  }
-  if (car.fuelEconomy?.combined) {
-    push(
-      'fuelEconomy.combined',
-      t('Fuel economy'),
-      car.provenance?.['fuelEconomy.combined'] ?? 'epa',
-    );
-  }
-  if (car.price?.msrp) {
-    push(
-      'price.msrp',
-      t('Est. value'),
-      car.provenance?.['price.msrp'] ?? (car.price.isEstimated ? 'estimated' : 'epa'),
-      car.price.confidenceLabel,
-    );
-  }
-  if (car.safetyRating?.overall) {
-    push('safetyRating', t('Safety'), car.provenance?.safetyRating ?? 'nhtsa');
-  }
-
-  return entries;
 }

@@ -26,15 +26,3 @@ export function formatAnnualEnergyCost(annualCad: number | null | undefined): st
   if (annualCad == null || !(annualCad > 0)) return null;
   return `$${Math.round(annualCad).toLocaleString()} ${DISPLAY_CURRENCY}/yr (est.)`;
 }
-
-export function annualFuelCostDetail(
-  car: CarSpecs,
-  annualCad: number | null | undefined,
-): string | undefined {
-  const formatted = formatAnnualEnergyCost(annualCad);
-  if (formatted) return formatted;
-  if (car.engine.fuelType === 'hydrogen') {
-    return 'H₂ cost not rated by EPA; varies by station';
-  }
-  return undefined;
-}

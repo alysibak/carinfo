@@ -75,23 +75,6 @@ const fr: Record<string, string> = {
   'Commercial truck': 'Camion commercial',
   Bus: 'Autobus',
 
-  // At a glance (components/VehicleGlance.tsx)
-  'What it is': 'Ce que c’est',
-  'Made, on file': 'Fabrication, au dossier',
-  'Model years on file': 'Années-modèles au dossier',
-  'showing {year}': 'affichage : {year}',
-  'Maker’s codes': 'Codes du fabricant',
-  'None on file': 'Aucun au dossier',
-  'the largest took in {count} in Canada': 'le plus vaste touchait {count} au Canada',
-  'Recalled most for': 'Rappelé surtout pour',
-  'Sizes recalled': 'Dimensions rappelées',
-  'Newest recall': 'Rappel le plus récent',
-  'Owner complaints (U.S.)': 'Plaintes de propriétaires (É.-U.)',
-  'Most about {parts}': 'Surtout : {parts}',
-  'Most complaints': 'Le plus de plaintes',
-  'the {year} model, {count} complaint': 'le modèle {year}, {count} plainte',
-  'the {year} model, {count} complaints': 'le modèle {year}, {count} plaintes',
-
   // Every kind (pages/Vehicles.tsx)
   'Motorcycles, RVs, trailers and more': 'Motos, VR, remorques et plus',
   'Motorcycles, RVs and more': 'Motos, VR et plus',

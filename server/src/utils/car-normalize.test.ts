@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { enrichCar } from '../services/content-enrichment.js';
 import {
   correctCylinderCount,
+  dropImpossibleCo2,
   normalizeCarRecord,
   unifyMakeSpelling,
   unifyModelSpelling,
@@ -72,6 +73,26 @@ describe('car-normalize', () => {
     // A stepped automatic stays one.
     const stepped = findCar((c) => c.transmission?.description === 'Automatic (S8)');
     expect(normalizeCarRecord(stepped!).transmission.type).toBe('automatic');
+  });
+});
+
+describe('dropImpossibleCo2', () => {
+  const car = (co2: number, combined: number, fuelType = 'gasoline') =>
+    ({
+      engine: { fuelType },
+      fuelEconomy: { combined },
+      epa: { co2, ghgScore: 6 },
+    }) as unknown as Car;
+
+  it('leaves out a CO₂ figure the car’s own MPG makes impossible', () => {
+    // EPA's 2013 Mazda5: 456 g/mi at 24 MPG is 1.23 times what gasoline gives off.
+    expect(dropImpossibleCo2(car(456, 24)).epa).toEqual({ ghgScore: 6 });
+  });
+
+  it('keeps one that agrees, and fuels it cannot judge', () => {
+    expect(dropImpossibleCo2(car(370, 24)).epa?.co2).toBe(370);
+    expect(dropImpossibleCo2(car(424, 24, 'diesel')).epa?.co2).toBe(424);
+    expect(dropImpossibleCo2(car(0, 120, 'electric')).epa?.co2).toBe(0);
   });
 });
 

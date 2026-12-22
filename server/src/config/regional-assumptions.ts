@@ -823,11 +823,6 @@ export function formatRegionNote(region: RegionalAssumptions = getRegionalAssump
   return `${region.label}-baseline estimates in ${region.displayCurrency}. Condition, mileage, and local demand still cause real variation`;
 }
 
-/** @deprecated Prefer formatEnergyAssumptionNote */
-export const formatOntarioEnergyAssumptionNote = formatEnergyAssumptionNote;
-/** @deprecated Prefer formatRegionNote */
-export const formatOntarioRegionNote = formatRegionNote;
-
 export function parseRegionId(raw: unknown): RegionId {
   if (raw === 'british-columbia' || raw === 'bc') return 'british-columbia';
   if (raw === 'alberta' || raw === 'ab') return 'alberta';

@@ -2,7 +2,6 @@ import { useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import type { ProvenanceSource } from '../types/car.types';
-import { useAnchoredPanel } from '../hooks/useAnchoredPanel';
 import { useModalFocus } from '../hooks/useModalFocus';
 import { t } from '../i18n';
 import ProvenanceChip from './ProvenanceChip';
@@ -228,58 +227,6 @@ export function ConfirmDialog({
       </div>
     </div>,
     document.body,
-  );
-}
-
-export function InfoTip({
-  label,
-  children,
-  wide = false,
-}: {
-  label: string;
-  children: React.ReactNode;
-  wide?: boolean;
-}) {
-  const { open, toggle, anchorRef, panelRef, style } = useAnchoredPanel<
-    HTMLButtonElement,
-    HTMLDivElement
-  >('above');
-  const panelId = useId();
-
-  return (
-    <span className="inline-flex items-center gap-1">
-      <span>{label}</span>
-      <button
-        ref={anchorRef}
-        type="button"
-        onClick={toggle}
-        aria-expanded={open}
-        aria-controls={open ? panelId : undefined}
-        className={`tap-target w-4 h-4 border text-xs shrink-0 transition-colors ${
-          open
-            ? 'border-zinc-400 text-white bg-zinc-800'
-            : 'border-zinc-700 text-zinc-400 hover:text-white hover:border-zinc-500'
-        }`}
-        aria-label={t('What is {label}?', { label })}
-      >
-        ?
-      </button>
-      {open &&
-        createPortal(
-          <div
-            ref={panelRef}
-            id={panelId}
-            role="dialog"
-            className={`fixed z-200 px-3 py-2.5 bg-zinc-950 border border-zinc-700 shadow-xl text-xs leading-relaxed normal-case tracking-normal ${
-              wide ? 'w-72 max-w-[calc(100vw-2rem)]' : 'w-56 max-w-[calc(100vw-2rem)]'
-            }`}
-            style={style}
-          >
-            {children}
-          </div>,
-          document.body,
-        )}
-    </span>
   );
 }
 

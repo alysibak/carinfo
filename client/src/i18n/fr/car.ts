@@ -579,9 +579,6 @@ const fr: Record<string, string> = {
     'Association Équité, Top 10 des véhicules les plus volés au Canada',
   '“Competes as” is the class shoppers compare it within.':
     '« Rivalise comme » est la classe dans laquelle les acheteurs le comparent.',
-  '{count} {noun}': '{count} {noun}',
-  '{count} {noun}s': '{count} {noun}s',
-  'Compared with {classCount}, {min}–{max}.': 'Comparé à {classCount}, {min}–{max}.',
   'Theft in Canada': 'Vol au Canada',
   'Ask your insurer about premiums and anti-theft devices.':
     'Demandez à votre assureur la prime et s’il faut un antivol.',
@@ -594,8 +591,6 @@ const fr: Record<string, string> = {
     '{count} rappel au Canada pour cette année modèle',
   '{count} recalls in Canada for this model year':
     '{count} rappels au Canada pour cette année modèle',
-  'Clear: ': 'Sans souci : ',
-  'Worth checking: ': 'À vérifier : ',
   'Before you buy': 'Avant d’acheter',
   'Checklist to take to the car': 'Liste à emporter au véhicule',
   '{count} to check': '{count} à vérifier',
@@ -1069,6 +1064,7 @@ const fr: Record<string, string> = {
   'Value and costs': 'Valeur et coûts',
 
   // The scorecard at the head of a car page (components/CarScorecard.tsx)
+  'None on file': 'Aucun au dossier',
   'Better than average': 'Mieux que la moyenne',
   'Worse than average': 'Moins bien que la moyenne',
   'About average': 'Dans la moyenne',
@@ -1098,7 +1094,7 @@ const fr: Record<string, string> = {
   'Transmission and drivetrain': 'Transmission et rouage d’entraînement',
   'Electrical system': 'Système électrique',
   'Fuel system': 'Système d’alimentation en carburant',
-  'Air bags': 'Coussins gonflables',
+  Airbags: 'Coussins gonflables',
   Brakes: 'Freins',
   Steering: 'Direction',
   Suspension: 'Suspension',
@@ -1112,7 +1108,7 @@ const fr: Record<string, string> = {
   'Search by problem': 'Chercher par problème',
   '{area} problems: the model years owners complained of most':
     'Problèmes de {area} : les années-modèles qui ont reçu le plus de plaintes',
-  'Pick a problem, the transmission, the engine, the air bags, and see the model years owners complained of most about it to NHTSA, by body style and year.':
+  'Pick a problem, the transmission, the engine, the airbags, and see the model years owners complained of most about it to NHTSA, by body style and year.':
     'Choisissez un problème, la transmission, le moteur, les coussins gonflables, et voyez les années-modèles qui ont reçu le plus de plaintes à la NHTSA à ce sujet, par carrosserie et par année.',
   'The model years owners complained of most to NHTSA about each part, worst first.':
     'Les années-modèles qui ont reçu le plus de plaintes à la NHTSA pour chaque pièce, les pires d’abord.',

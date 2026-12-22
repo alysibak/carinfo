@@ -17,6 +17,7 @@ import { resolveDataFile } from '../src/utils/data-paths.js';
 import type { Car } from '../src/types/car.types.js';
 import { unpackRuntimeDatabase } from '../src/services/runtime-db.js';
 import { isPlausibleRatedHorsepower } from '../src/utils/horsepower-plausibility.js';
+import { co2AgainstMpg, CO2_MOST } from '../src/utils/car-normalize.js';
 
 const BODY_STYLES = new Set([
   'sedan',
@@ -229,18 +230,20 @@ for (const car of cars) {
   // EPA's tailpipe CO₂ and combined MPG must agree: co2 × mpg ≈ that constant.
   // Too low means the vehicle burns something else — the Civic Natural Gas
   // (ratio ~0.76) was labeled gasoline. Too high has so far only been EPA
-  // source quirks, so it warns.
-  const co2 = car.epa?.co2;
-  const mpg = car.fuelEconomy?.combined;
-  if ((fuel === 'gasoline' || fuel === 'diesel') && isFiniteNumber(co2) && co2 > 0 && mpg) {
-    const ratio = (co2 * mpg) / (fuel === 'diesel' ? 10_180 : 8_887);
+  // source quirks, which the site leaves out.
+  // Too high, the site leaves the figure out (utils/car-normalize.ts): one
+  // still here means that step did not run.
+  const ratio = co2AgainstMpg(car);
+  if (ratio != null) {
+    const co2 = car.epa?.co2;
+    const mpg = car.fuelEconomy?.combined;
     if (ratio < 0.85) {
       fail(
         'co2-mpg-physics',
         car,
         `CO₂ ${co2} g/mi at ${mpg} MPG is ${ratio.toFixed(2)}× what ${fuel} emits; check the fuel type`,
       );
-    } else if (ratio > 1.15) {
+    } else if (ratio > CO2_MOST) {
       warn('co2-mpg-physics', car, `CO₂ ${co2} g/mi at ${mpg} MPG is ${ratio.toFixed(2)}× ${fuel}`);
     }
   }

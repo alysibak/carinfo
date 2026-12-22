@@ -52,18 +52,6 @@ export function filtersMatchExactly(active: CarFilter = {}, expected: CarFilter 
   return expectedKeys.every((key) => valuesMatch(active[key], expected[key]));
 }
 
-export function mergeFilterFields(base: CarFilter, overlay: CarFilter): CarFilter {
-  return { ...base, ...overlay };
-}
-
-export function stripFilterFields(filters: CarFilter, fields: CarFilter): CarFilter {
-  const next = { ...filters };
-  for (const key of Object.keys(fields) as (keyof CarFilter)[]) {
-    delete next[key];
-  }
-  return next;
-}
-
 export function isElectricOnlyBrowse(filters?: CarFilter): boolean {
   const fuel = filters?.fuelType;
   return fuel?.length === 1 && fuel[0] === 'electric';

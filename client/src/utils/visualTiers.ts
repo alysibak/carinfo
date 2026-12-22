@@ -1,6 +1,3 @@
-/** Dossier visual hierarchy tiers (literal classes for this pass). */
-export const TIER1_VALUE = 'text-2xl font-bold text-zinc-50 tabular-nums';
-
 /** Decision-critical values in narrow spec-grid columns (Market). */
 export const TIER1_SPEC_EMPHASIS = 'text-base font-bold text-zinc-50 tabular-nums';
 

@@ -18,10 +18,7 @@ export class HttpError extends Error {
   }
 }
 
-export const badRequest = (message: string, code?: string) => new HttpError(400, message, { code });
 export const notFound = (message = 'Not found') => new HttpError(404, message);
-export const serviceUnavailable = (message: string, code?: string) =>
-  new HttpError(503, message, { code });
 
 /** Longest request path echoed back in a 404, so a huge URL is not reflected whole. */
 const MAX_ECHOED_PATH = 200;

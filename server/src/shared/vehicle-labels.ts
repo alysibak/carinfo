@@ -112,6 +112,10 @@ function stripEpaModelNoise(model: string): string {
   cleaned = cleaned
     .replace(/\s*\(FFV\)/gi, '')
     .replace(EPA_MODEL_SUFFIX, '')
+    // EPA's powertrain codes in words: "Camry HEV FF LE" is the Camry Hybrid
+    // LE, FF its front engine and drive. A name of its own keeps them ("FF").
+    .replace(/(?<=\S\s)HEV\b/g, 'Hybrid')
+    .replace(/(?<=\S)\s+FF\b/g, '')
     .trim();
   return cleaned.replace(/\s{2,}/g, ' ');
 }

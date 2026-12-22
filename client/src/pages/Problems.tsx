@@ -16,7 +16,7 @@ const AREA_LABELS: Record<string, string> = {
   engine: msg('Engine'),
   electrical: msg('Electrical system'),
   'fuel-system': msg('Fuel system'),
-  'air-bags': msg('Air bags'),
+  'air-bags': msg('Airbags'),
   brakes: msg('Brakes'),
   steering: msg('Steering'),
   suspension: msg('Suspension'),
@@ -80,7 +80,7 @@ export default function Problems() {
         })
       : t('Search by problem'),
     t(
-      'Pick a problem, the transmission, the engine, the air bags, and see the model years owners complained of most about it to NHTSA, by body style and year.',
+      'Pick a problem, the transmission, the engine, the airbags, and see the model years owners complained of most about it to NHTSA, by body style and year.',
     ),
   );
 
