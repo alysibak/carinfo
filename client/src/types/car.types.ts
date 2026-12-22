@@ -19,8 +19,6 @@ export type {
   CarRecordsSummary,
   CarFilter,
   ClassComparison,
-  ClassSpread,
-  ClassSpreadMetric,
   ComplaintSummary,
   ConditionValueBand,
   DerivedComparisonMetric,

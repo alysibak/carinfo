@@ -27,7 +27,6 @@ import { makePath } from '@carinfo/shared/make-path';
 import PinnedCarBar from '../components/PinnedCarBar';
 import KeySpecs from '../components/KeySpecs';
 import SimilarCars from '../components/SimilarCars';
-import YourCarVsThis from '../components/YourCarVsThis';
 import VersionPicker from '../components/VersionPicker';
 import DataTrustPanel from '../components/DataTrustPanel';
 import { DataRow } from '../components/DataValue';
@@ -43,7 +42,6 @@ import { usePageMeta } from '../utils/pageMeta';
 import { bodyStyleLabel } from '../utils/bodyStyleLabel';
 import SafetyRecords from '../components/SafetyRecords';
 import CrashTests from '../components/CrashTests';
-import RivalFigures from '../components/AgainstRivals';
 import TheftRecord from '../components/TheftRecord';
 import SizeAndSpace from '../components/SizeAndSpace';
 import OnThisPage from '../components/OnThisPage';
@@ -58,7 +56,6 @@ import { dashboardKey, takePrefetched } from '../utils/prefetch';
 import { costAssumptions } from '../utils/costAssumptions';
 import { msg, t } from '../i18n';
 import Breadcrumbs from '../components/Breadcrumbs';
-import NearPrice from '../components/NearPrice';
 import { fmtNumber } from '../i18n/format';
 
 function Subheading({ children }: { children: React.ReactNode }) {
@@ -1079,10 +1076,7 @@ export default function CarDetail() {
       </PageChapter>
 
       <PageChapter id="chapter-alternatives" label={t('Alternatives')}>
-        <YourCarVsThis dashboard={dashboard} />
         <SimilarCars car={car} />
-        <NearPrice car={car} />
-        <RivalFigures dashboard={dashboard} />
       </PageChapter>
 
       <div className="page-wrap-wide">

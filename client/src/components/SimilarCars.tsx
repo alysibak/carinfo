@@ -7,13 +7,25 @@ import { efficiencyOf } from '../utils/efficiency';
 import { bodyStyleLabel } from '../utils/bodyStyleLabel';
 import { displayModelLabel, displayVehicleTitle } from '../utils/trimLabel';
 import { useCarStore } from '../stores/carStore';
+import { useMyCarStore } from '../stores/myCarStore';
+import { recentEntry } from '../stores/recentStore';
 import RatingStars from './RatingStars';
 import { t } from '../i18n';
 
-/** Nearby alternatives with plain-English trade-offs vs the car you're viewing. */
+/**
+ * The car page's alternatives, in one list: cars like this one, each with
+ * how it differs from it, led by the car the visitor drives now once they
+ * have said which (on its own page, kept on this device).
+ */
 export default function SimilarCars({ car }: { car: CarSpecs }) {
   const [cars, setCars] = useState<CarSpecs[] | null>(null);
   const { addOrReplaceOldestInComparison, comparedCars } = useCarStore();
+  const mine = useMyCarStore((s) => s.car);
+  const setMine = useMyCarStore((s) => s.set);
+  const clearMine = useMyCarStore((s) => s.clear);
+  const [mineSpecs, setMineSpecs] = useState<CarSpecs | null>(null);
+  const isMine = mine?.id === car.id;
+  const mineId = mine && !isMine ? mine.id : null;
 
   useEffect(() => {
     let active = true;
@@ -31,12 +43,32 @@ export default function SimilarCars({ car }: { car: CarSpecs }) {
     };
   }, [car.id]);
 
+  // The visitor's own car, first in the list where they have said which it is.
+  useEffect(() => {
+    setMineSpecs(null);
+    if (!mineId) return;
+    let active = true;
+    api
+      .getCarById(mineId)
+      .then((found) => {
+        if (active) setMineSpecs(found);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [mineId]);
+
+  const rows = useMemo(() => {
+    const similar = (cars ?? []).filter((alt) => alt.id !== mineSpecs?.id);
+    return mineSpecs ? [mineSpecs, ...similar] : similar;
+  }, [cars, mineSpecs]);
   const edges = useMemo(
-    () => (cars && cars.length > 0 ? differentiateVsAnchor(car, cars) : {}),
-    [car, cars],
+    () => (rows.length > 0 ? differentiateVsAnchor(car, rows) : {}),
+    [car, rows],
   );
 
-  if (cars && cars.length === 0) return null;
+  if (cars && rows.length === 0) return null;
 
   return (
     <section id="similar" className="border-t border-zinc-900 scroll-mt-32">
@@ -54,7 +86,7 @@ export default function SimilarCars({ car }: { car: CarSpecs }) {
           // Two columns on a wide screen: one ran the width of the page, the
           // name at one edge and its button at the other.
           <ul className="border-t border-zinc-800 lg:grid lg:grid-cols-2 lg:gap-x-10">
-            {cars.map((alt) => {
+            {rows.map((alt) => {
               const efficiency = efficiencyOf(alt);
               const inCompare = comparedCars.some((c) => c.id === alt.id);
               const hp = alt.engine.horsepower ? t('{hp} hp', { hp: alt.engine.horsepower }) : null;
@@ -64,6 +96,11 @@ export default function SimilarCars({ car }: { car: CarSpecs }) {
                   <div className="flex items-center gap-3 py-3">
                     <Link to={`/car/${alt.id}`} className="min-w-0 flex-1 group">
                       <p className="text-sm font-semibold text-white group-hover:text-zinc-300 tracking-tight">
+                        {alt.id === mineSpecs?.id && (
+                          <span className="mr-2 text-xs font-semibold text-accent">
+                            {t('Your car')}
+                          </span>
+                        )}
                         {alt.year} {alt.make} {displayModelLabel(alt)}
                       </p>
                       {edges[alt.id] && (
@@ -118,14 +155,26 @@ export default function SimilarCars({ car }: { car: CarSpecs }) {
             })}
           </ul>
         )}
-        {cars != null && cars.length > 0 && (
-          // The search lists up to 24, as the page's six are drawn: "cars like …".
-          <Link
-            to={`/search?q=${encodeURIComponent(`cars like ${displayVehicleTitle(car)}`.toLowerCase())}`}
-            className="inline-flex items-center min-h-[40px] mt-3 text-sm text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-500"
-          >
-            {t('More rivals of the {name}', { name: displayVehicleTitle(car) })}
-          </Link>
+        {cars != null && (
+          <div className="mt-3 flex flex-wrap items-center gap-x-6">
+            {cars.length > 0 && (
+              // The search lists up to 24, as the page's six are drawn: "cars like …".
+              <Link
+                to={`/search?q=${encodeURIComponent(`cars like ${displayVehicleTitle(car)}`.toLowerCase())}`}
+                className="inline-flex items-center min-h-[40px] text-sm text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-500"
+              >
+                {t('More rivals of the {name}', { name: displayVehicleTitle(car) })}
+              </Link>
+            )}
+            {/* Said here, then this car leads every other car page's list. */}
+            <button
+              type="button"
+              onClick={() => (isMine ? clearMine() : setMine(recentEntry(car)))}
+              className="min-h-[40px] text-sm text-zinc-400 hover:text-white underline underline-offset-4 decoration-zinc-700"
+            >
+              {isMine ? t('Not my car') : t('This is my car')}
+            </button>
+          </div>
         )}
       </div>
     </section>

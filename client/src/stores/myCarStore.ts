@@ -10,9 +10,9 @@ interface MyCarStore {
 }
 
 /**
- * The car someone drives now, which every car page sets itself against: its
- * fuel use, running costs, crash rating, power and value beside the page's.
- * Kept in this browser's storage only; never sent.
+ * The car someone drives now, which leads every other car page's list of
+ * alternatives with how it differs (components/SimilarCars.tsx). Kept in
+ * this browser's storage only; never sent.
  */
 export const useMyCarStore = create<MyCarStore>()(
   persist(
