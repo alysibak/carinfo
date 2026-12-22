@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  CLASS_LINKS,
-  LIFESTYLE_PRESETS,
-  matchingLifestylePreset,
-  presetToSearchQuery,
-} from './browseTaxonomy';
+import { LIFESTYLE_PRESETS, matchingLifestylePreset, presetToSearchQuery } from './browseTaxonomy';
 import { searchQueryToParams } from '../utils/searchParams';
 
 describe('lifestyle presets', () => {
@@ -47,13 +42,5 @@ describe('matchingLifestylePreset', () => {
 describe('the situations', () => {
   it('rest on the records, never on the estimated value', () => {
     for (const preset of LIFESTYLE_PRESETS) expect(preset.filters.price).toBeUndefined();
-  });
-});
-
-describe('class links', () => {
-  it('are distinct search phrases', () => {
-    const queries = CLASS_LINKS.map((c) => c.query);
-    expect(new Set(queries).size).toBe(queries.length);
-    expect(queries).toContain('compact suv');
   });
 });

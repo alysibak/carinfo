@@ -153,8 +153,6 @@ const fr: Record<string, string> = {
   'Close filters': 'Fermer les filtres',
   Collection: 'Collection',
   'Collision warning standard': 'Alerte de collision de série',
-  'Compact cars': 'Voitures compactes',
-  'Compact SUVs': 'VUS compacts',
   'Compare the {cars} side by side': 'Comparer {cars} côte à côte',
   'Could not load this shortlist. Check your connection and try again.':
     'Impossible de charger cette sélection. Vérifiez votre connexion et réessayez.',
@@ -227,8 +225,6 @@ const fr: Record<string, string> = {
   'Full-size four-wheel-drive gas, diesel and hybrid pickups from 2019 on, ranked by EPA fuel economy.':
     'Camionnettes pleine grandeur à quatre roues motrices à essence, diesel et hybrides à partir de 2019, classées selon la consommation de l’EPA.',
   'Full-size four-wheel-drive pickups': 'Camionnettes pleine grandeur à quatre roues motrices',
-  'Full-size pickups': 'Camionnettes pleine grandeur',
-  'Full-size SUVs': 'VUS pleine grandeur',
   'Future-proof': 'Prêts pour l’avenir',
   'Gas and electric; never plugs in': 'Essence et électricité ; ne se branche jamais',
   'Gas and hybrid cars and SUVs from 2021 on with five NHTSA stars overall, ranked by EPA fuel economy.':
@@ -243,7 +239,6 @@ const fr: Record<string, string> = {
   'Higher seats and a rear door that lifts':
     'Sièges plus hauts et une porte arrière qui se soulève',
   Horsepower: 'Puissance',
-  'Hot hatches': 'Hot hatches',
   'How the top picks differ': 'En quoi les meilleurs choix diffèrent',
   Hydrogen: 'Hydrogène',
   'Hydrogen and natural-gas cars are left out: they sell cheaply because there is almost nowhere in Canada to fill them.':
@@ -261,8 +256,6 @@ const fr: Record<string, string> = {
   'Longest EPA range first': 'La plus grande autonomie EPA d’abord',
   'Lowest estimated yearly running cost first: fuel, insurance, upkeep and tires, at the chosen region’s baseline':
     'Plus bas coût d’utilisation annuel estimé d’abord : carburant, assurance, entretien et pneus, selon la base de la région choisie',
-  'Luxury sedans': 'Berlines de luxe',
-  'Luxury SUVs': 'VUS de luxe',
   'Luxury, a few years old': 'Luxe, quelques années',
   Make: 'Marque',
   'Make, model, year or VIN': 'Marque, modèle, année ou NIV',
@@ -278,9 +271,6 @@ const fr: Record<string, string> = {
   'Mid-engine': 'Moteur central',
   'Mid-engined cars, by model: EPA records no engine position.':
     'Véhicules à moteur central, par modèle : l’EPA n’enregistre pas la position du moteur.',
-  'Midsize pickups': 'Camionnettes intermédiaires',
-  'Midsize sedans': 'Berlines intermédiaires',
-  'Midsize SUVs': 'VUS intermédiaires',
   'Mild hybrids only: a 12-48 volt motor helps the engine but never drives the car, so they are listed by their fuel.':
     'Hybrides légers seulement : un moteur 12-48 volts aide le moteur mais ne propulse jamais le véhicule, donc ils sont classés selon leur carburant.',
   Min: 'Min.',
@@ -305,7 +295,6 @@ const fr: Record<string, string> = {
     'Les plus volés d’abord, dans l’ordre de l’Association Équité',
   'Most trunk or cargo space first, by EPA’s luggage volume; cars EPA gives none (pickups, most SUVs and vans) come last':
     'Plus grand coffre ou espace de chargement d’abord, selon le volume de bagages de l’EPA ; les véhicules sans cote EPA (camionnettes, la plupart des VUS et fourgons) viennent en dernier',
-  'Muscle cars': 'Muscle cars',
   'Newest models': 'Modèles les plus récents',
   'Next →': 'Suivant →',
   'NHTSA’s overall rating': 'Cote globale de la NHTSA',
@@ -335,7 +324,6 @@ const fr: Record<string, string> = {
   'Not on the most-stolen list': 'Absents de la liste des plus volés',
   'Nothing matched this shortlist.': 'Rien ne correspond à cette sélection.',
   'Nothing matched “{query}” with {filters}.': 'Rien ne correspond à « {query} » avec {filters}.',
-  'Off-roaders': 'Tout-terrain',
   'Older models ({count})': 'Modèles plus anciens ({count})',
   'On the most-stolen list': 'Sur la liste des plus volés',
   'Open filters in Search': 'Ouvrir les filtres dans Recherche',
@@ -400,8 +388,6 @@ const fr: Record<string, string> = {
   Sort: 'Trier',
   'Sort results': 'Trier les résultats',
   'Sort {direction}': 'Trier en ordre {direction}',
-  'Sport sedans': 'Berlines sport',
-  'Sports cars': 'Voitures de sport',
   'Sports cars from 2018 on, ranked by Transport Canada’s curb weight, the lightest first: less weight to carry around a corner.':
     'Voitures de sport à partir de 2018, classées selon le poids à vide de Transports Canada, les plus légères d’abord : moins de masse à emmener dans un virage.',
   'Sports cars, lightest first': 'Voitures de sport, les plus légères d’abord',
@@ -426,7 +412,6 @@ const fr: Record<string, string> = {
   'these {count} filters': 'ces {count} filtres',
   'Three rows': 'Trois rangées',
   'Three rows, the best crash ratings': 'Trois rangées, les meilleures cotes de sécurité',
-  'Three-row SUVs': 'VUS à trois rangées',
   'Toggle sort direction': 'Inverser l’ordre de tri',
   'Trunk space (EPA)': 'Espace de coffre (EPA)',
   'Try a different spelling, or the make and model, like “Toyota RAV4”.':

@@ -133,25 +133,6 @@ export const RECORD_PRESETS: BrowsePreset[] = [
   },
 ];
 
-export const CLASS_LINKS: Array<{ label: string; query: string }> = [
-  { label: msg('Compact cars'), query: 'compact car' },
-  { label: msg('Midsize sedans'), query: 'midsize sedan' },
-  { label: msg('Compact SUVs'), query: 'compact suv' },
-  { label: msg('Midsize SUVs'), query: 'midsize suv' },
-  { label: msg('Three-row SUVs'), query: 'third row suv' },
-  { label: msg('Full-size SUVs'), query: 'full size suv' },
-  { label: msg('Midsize pickups'), query: 'midsize truck' },
-  { label: msg('Full-size pickups'), query: 'full size truck' },
-  { label: msg('Off-roaders'), query: 'off road suv' },
-  { label: msg('Luxury sedans'), query: 'luxury sedan' },
-  { label: msg('Luxury SUVs'), query: 'luxury suv' },
-  { label: msg('Hot hatches'), query: 'hot hatch' },
-  { label: msg('Sport sedans'), query: 'sport sedan' },
-  { label: msg('Sports cars'), query: 'sports car' },
-  { label: msg('Muscle cars'), query: 'muscle car' },
-  { label: msg('Supercars'), query: 'supercar' },
-];
-
 export const PRICE_BUCKETS: BucketOption[] = [
   {
     id: 'under-15',
