@@ -1216,5 +1216,28 @@ const fr: Record<string, string> = {
   'over {count} model years': 'sur {count} années-modèles',
   'Owners’ complaints to NHTSA about each, over the model’s years on file. Each opens the years ranked by it.':
     'Les plaintes des propriétaires à la NHTSA pour chacun, sur les années du modèle au dossier. Chacun ouvre les années classées selon ce problème.',
+  // What changed from one model year to the next (shared/year-change-text.ts).
+  'New generation': 'Nouvelle génération',
+  'Forward collision warning made standard': 'Avertissement de collision avant de série',
+  'Lane departure warning made standard': 'Alerte de sortie de voie de série',
+  'Forward collision and lane departure warnings made standard':
+    'Avertissement de collision avant et alerte de sortie de voie de série',
+  '{now} (was {was})': '{now} (avant\u00a0: {was})',
+  '{list} added': '{list} en plus',
+  '{list} dropped': '{list} en moins',
+  '{fuel}: {fact}': '{fuel}\u00a0: {fact}',
+  '{litres}L {cylinders}-cylinder': '{cylinders} cylindres {litres} L',
+  '{litres}L turbo {cylinders}-cylinder': '{cylinders} cylindres {litres} L turbo',
+  '{litres}L supercharged {cylinders}-cylinder': '{cylinders} cylindres {litres} L à compresseur',
+  '{litres}L turbo and supercharged {cylinders}-cylinder':
+    '{cylinders} cylindres {litres} L turbo et compresseur',
+  '{speeds}-speed manual': 'boîte manuelle {speeds} rapports',
+  '{speeds}-speed automated manual': 'boîte manuelle automatisée {speeds} rapports',
+  '{speeds}-speed automatic': 'boîte automatique {speeds} rapports',
+  'new {engine}': 'nouveau {engine}',
+  'new {gearbox}': 'nouvelle {gearbox}',
+  'New for {year}:': 'Nouveautés {year}\u00a0:',
+  'first year of this engine': 'première année de ce moteur',
+  'first year of this gearbox': 'première année de cette boîte',
 };
 export default fr;

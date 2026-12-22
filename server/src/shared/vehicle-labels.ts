@@ -1,4 +1,4 @@
-import type { CarSpecs } from '../types/car.types.js';
+import type { CarSpecs, GearboxSpec } from '../types/car.types.js';
 
 type TransmissionInfo = CarSpecs['transmission'];
 type ListingCar = Pick<CarSpecs, 'trim' | 'model' | 'transmission'>;
@@ -461,6 +461,25 @@ export function formatTransmissionLabel(
 
 /** Alias used across the UI — single normalization entry point. */
 export const displayTransmissionLabel = formatTransmissionLabel;
+
+/**
+ * The gearbox an EPA code names, by the rules the label above reads it with:
+ * "Automatic (AV-S7)" a CVT, "Automatic (AM-S7)" a 7-speed automated manual,
+ * "Manual 6-spd" a 6-speed manual. No gear count where the code gives none.
+ */
+export function gearboxOf(
+  trans: Pick<TransmissionInfo, 'type' | 'speeds' | 'description'>,
+): GearboxSpec {
+  if (isCvtDescription(trans.description, trans.type)) return { type: 'cvt' };
+  const type =
+    trans.type === 'manual'
+      ? 'manual'
+      : trans.type === 'dual-clutch' || /\(AM(?:-S)?\d*\)/i.test(trans.description ?? '')
+        ? 'automated-manual'
+        : 'automatic';
+  const speeds = parseEpaTransmissionSpeeds(trans.speeds, trans.description);
+  return speeds ? { type, speeds } : { type };
+}
 
 /**
  * Line under the model name in lists/cards. Uses trim when readable; otherwise

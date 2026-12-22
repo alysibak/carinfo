@@ -15,6 +15,7 @@ import { modelYearKey, takePrefetched } from '../utils/prefetch';
 import { t, tp } from '../i18n';
 import { fmtNumber } from '../i18n/format';
 import { PartLink } from '../components/YearVerdict';
+import { newPartNote, yearChangeLines } from '../utils/yearChanges';
 import Breadcrumbs from '../components/Breadcrumbs';
 import VersionChooser from '../components/VersionChooser';
 import { CHOICE_IDS, matchVersions, type Picks } from '../utils/versionChoice';
@@ -34,6 +35,8 @@ function YearStandingLine({ overview }: { overview: ModelYearOverview }) {
   const standing = overview.yearStanding;
   if (!standing || standing === 'even') return null;
   const { complaints, complaintPart: part } = overview.summary;
+  // Its engine or gearbox new that year, where owners complained of it most.
+  const newPart = newPartNote(overview.summary);
   const count = tp(complaints ?? 0, '{count} complaint', '{count} complaints', {
     count: fmtNumber(complaints ?? 0),
   });
@@ -44,6 +47,7 @@ function YearStandingLine({ overview }: { overview: ModelYearOverview }) {
           note: part ? (
             <>
               {count} · <PartLink part={part} modelPath={overview.modelPath} />
+              {newPart ? ` · ${newPart}` : null}
             </>
           ) : (
             count
@@ -72,6 +76,20 @@ function YearStandingLine({ overview }: { overview: ModelYearOverview }) {
       >
         {t('Which year to buy')}
       </Link>
+    </p>
+  );
+}
+
+/** What changed from the model year before: "New for 2015: CVT (was 5-speed automatic)". */
+function YearChangesLine({ overview }: { overview: ModelYearOverview }) {
+  const lines = yearChangeLines(overview.summary);
+  if (!lines.length) return null;
+  return (
+    <p className="-mt-3 mb-6 max-w-2xl text-sm text-zinc-400 leading-relaxed">
+      <span className="font-semibold text-zinc-200">
+        {t('New for {year}:', { year: overview.year })}
+      </span>{' '}
+      {lines.join(' · ')}
     </p>
   );
 }
@@ -198,6 +216,7 @@ export default function ModelYearPage() {
           {facts.length ? ` · ${facts.join(' · ')}` : ''}.
         </p>
         <YearStandingLine overview={overview} />
+        <YearChangesLine overview={overview} />
 
         {diff && diff.axes.length > 0 && (
           <div className="mb-6 pb-5 border-b border-zinc-800">

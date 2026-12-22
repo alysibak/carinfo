@@ -44,6 +44,7 @@ import { ensureUniqueIds } from '../utils/unique-ids.js';
 import { withRunningCosts } from '../utils/running-cost.js';
 import { type RuntimeDatabaseFile, unpackRuntimeDatabase } from './runtime-db.js';
 import { LATEST_FULL_MODEL_YEAR } from '../config/model-years.js';
+import { modelYearChanges, mostlyNew } from './year-changes.js';
 import { FIRST_CAR } from '../config/first-car.js';
 import {
   BEST_SELLERS as CANADA_BEST_SELLERS,
@@ -1706,86 +1707,6 @@ function summarizeYear(year: number, cars: Car[]): ModelYearSummary {
   };
 }
 
-const TECH_NAMES = { fcw: 'Forward collision warning', ldw: 'Lane departure warning' } as const;
-
-const FUEL_NAMES: Record<string, string> = {
-  gasoline: 'Gasoline',
-  diesel: 'Diesel',
-  hybrid: 'Hybrid',
-  'plug-in hybrid': 'Plug-in hybrid',
-  electric: 'Electric',
-  hydrogen: 'Hydrogen fuel cell',
-  'natural gas': 'Natural gas',
-};
-const BODY_NAMES: Record<string, string> = {
-  sedan: 'Sedan',
-  suv: 'SUV',
-  coupe: 'Coupe',
-  convertible: 'Convertible',
-  hatchback: 'Hatchback',
-  wagon: 'Wagon',
-  truck: 'Pickup',
-  van: 'Van',
-  minivan: 'Minivan',
-};
-const litresPer100 = (mpg: number) => Math.round((235.215 / mpg) * 10) / 10;
-
-/**
- * What changed from one model year on file to the next, from the EPA rows
- * alone: a new generation, a powertrain or body added or dropped, and fuel
- * use, power or range moving by more than rounding ("from 5.7 to 4.6 L/100 km").
- */
-function yearChanges(before: ModelYearSummary, after: ModelYearSummary): string[] {
-  const changes: string[] = [];
-  if (after.generation && after.generation !== before.generation) {
-    // The year sits under its generation's heading, which names it.
-    changes.push('New generation');
-  }
-  const named = (names: Record<string, string>, key: string) => names[key] ?? key;
-  const added = (now: string[], then: string[]) => now.filter((x) => !then.includes(x));
-  for (const fuel of added(after.fuelTypes, before.fuelTypes)) {
-    changes.push(`${named(FUEL_NAMES, fuel)} added`);
-  }
-  for (const fuel of added(before.fuelTypes, after.fuelTypes)) {
-    changes.push(`${named(FUEL_NAMES, fuel)} dropped`);
-  }
-  for (const body of added(after.bodyStyles, before.bodyStyles)) {
-    changes.push(`${named(BODY_NAMES, body)} added`);
-  }
-  for (const body of added(before.bodyStyles, after.bodyStyles)) {
-    changes.push(`${named(BODY_NAMES, body)} dropped`);
-  }
-  if (after.combinedMpg && before.combinedMpg) {
-    const now = litresPer100(after.combinedMpg);
-    const then = litresPer100(before.combinedMpg);
-    if (Math.abs(now - then) >= 0.3) {
-      changes.push(`Best fuel use ${now.toFixed(1)} L/100 km (was ${then.toFixed(1)})`);
-    }
-  }
-  if (after.horsepower && before.horsepower && after.horsepower.max - before.horsepower.max >= 10) {
-    changes.push(`Up to ${after.horsepower.max} hp (was ${before.horsepower.max})`);
-  } else if (
-    after.horsepower &&
-    before.horsepower &&
-    before.horsepower.max - after.horsepower.max >= 10
-  ) {
-    changes.push(`Up to ${after.horsepower.max} hp (was ${before.horsepower.max})`);
-  }
-  if (after.rangeMiles && before.rangeMiles) {
-    const now = Math.round(after.rangeMiles * 1.609344);
-    const then = Math.round(before.rangeMiles * 1.609344);
-    if (Math.abs(now - then) >= 15) changes.push(`Range up to ${now} km (was ${then})`);
-  }
-  // Only between two years NHTSA tested: an untested year says nothing of it.
-  const then = before.standardTech;
-  if (after.standardTech && then) {
-    for (const feature of after.standardTech.filter((f) => !then.includes(f))) {
-      changes.push(`${TECH_NAMES[feature]} made standard`);
-    }
-  }
-  return changes;
-}
-
 /**
  * Canada's best sellers (config/popular-models.ts), each with its model's
  * newest year on file: fuel use, power, crash stars, recalls in Canada.
@@ -2083,10 +2004,18 @@ function buildModelOverview(path: string): ModelOverview | null {
   const years = [...byYear]
     .sort(([a], [b]) => b - a)
     .map(([year, list]) => summarizeYear(year, list));
-  years.forEach((row, i) => {
-    const changes = i + 1 < years.length ? yearChanges(years[i + 1], row) : [];
-    if (changes.length) row.changes = changes;
-  });
+  const changes = modelYearChanges(
+    byYear,
+    new Map(years.map((row) => [row.year, row])),
+    LATEST_FULL_MODEL_YEAR + 1,
+  );
+  for (const row of years) {
+    const list = changes.get(row.year);
+    if (!list) continue;
+    row.changes = list;
+    const parts = mostlyNew(byYear.get(row.year) ?? [], list);
+    if (parts.length) row.newParts = parts;
+  }
 
   const generations: ModelOverview['generations'] = [];
   for (const row of years) {

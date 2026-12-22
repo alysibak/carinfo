@@ -6,6 +6,7 @@ import { complaintPart } from '../utils/recalls';
 import { litres, luggageLabel } from '../utils/space';
 import { volumeVsClass } from '../utils/size';
 import { splitRecalls } from '@carinfo/shared/recall-scope';
+import { areaOfPart } from '@carinfo/shared/problem-areas';
 import RatingStars from './RatingStars';
 import Gauge, { SegmentMeter, type GaugeTone } from './Gauge';
 import { fmtNumber } from '../i18n/format';
@@ -150,20 +151,31 @@ function complaintsCell(dashboard: CarDashboard): Cell | null {
     else if (position > of * 0.6) grade = { word: t('Fewer than most years'), tone: 'good' };
     else grade = { word: t('About average for the model'), tone: 'even' };
   }
+  const mostAbout =
+    count > 0 && parts.length
+      ? t('Most about the {parts}', {
+          parts:
+            parts.length > 1
+              ? t('{head} and {tail}', { head: parts[0], tail: parts[1] })
+              : parts[0],
+        })
+      : null;
+  // Its engine or gearbox new that year (EPA's listings), beside complaints
+  // mostly about that part: as the model page says it of the year.
+  const area = complaints.parts[0] ? areaOfPart(complaints.parts[0][0])?.slug : undefined;
+  const fresh = dashboard.newThisYear ?? [];
+  const firstYear =
+    area === 'engine' && fresh.includes('engine')
+      ? t('first year of this engine')
+      : area === 'transmission' && fresh.includes('gearbox')
+        ? t('first year of this gearbox')
+        : null;
   return {
     key: 'complaints',
     label: t('Owner complaints'),
     value: fmtNumber(count),
     grade,
-    detail:
-      count > 0 && parts.length
-        ? t('Most about the {parts}', {
-            parts:
-              parts.length > 1
-                ? t('{head} and {tail}', { head: parts[0], tail: parts[1] })
-                : parts[0],
-          })
-        : undefined,
+    detail: [mostAbout, firstYear].filter(Boolean).join(' · ') || undefined,
     href: '#complaints',
     source: 'NHTSA',
     meter:

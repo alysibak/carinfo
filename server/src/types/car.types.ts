@@ -727,12 +727,46 @@ export interface ModelYearSummary {
    */
   standardTech?: Array<'fcw' | 'ldw'>;
   /**
-   * What changed from the model year before it on file, from the EPA and NHTSA
-   * records: "New generation", "Hybrid added", "Up to 301
-   * hp (was 268)", "Forward collision warning made standard".
+   * What changed from the model year before, from the records
+   * (services/year-changes.ts); absent where nothing did, or the year before
+   * is not on file.
    */
-  changes?: string[];
+  changes?: YearChange[];
+  /**
+   * The engine or gearbox new on at least half the year's versions
+   * (services/year-changes.ts): beside complaints about that part, the
+   * verdict names it.
+   */
+  newParts?: Array<'engine' | 'gearbox'>;
 }
+
+/** An engine as EPA lists it. */
+export interface EngineSpec {
+  /** Displacement, to a tenth of a litre: 1.5. */
+  litres: number;
+  cylinders: number;
+  /** EPA's turbo and supercharger flags, as most of its listings that year have them. */
+  aspiration?: Aspiration;
+}
+
+/** A gearbox as EPA codes it (shared/vehicle-labels.ts gearboxOf). */
+export interface GearboxSpec {
+  type: 'automatic' | 'automated-manual' | 'cvt' | 'manual';
+  /** Forward gears, where the code gives them; never for a CVT. */
+  speeds?: number;
+}
+
+/**
+ * One thing that changed from a model year to the next: `now` alone was
+ * added, `was` alone dropped, and both are one in place of the other.
+ */
+export type YearChange =
+  | { kind: 'generation' }
+  | { kind: 'fuel'; now?: FuelType; was?: FuelType }
+  | { kind: 'engine'; fuel: FuelType; now?: EngineSpec; was?: EngineSpec }
+  | { kind: 'gearbox'; fuel: FuelType; now?: GearboxSpec; was?: GearboxSpec }
+  | { kind: 'drive'; now?: DriveType; was?: DriveType }
+  | { kind: 'standard'; feature: 'fcw' | 'ldw' };
 
 /** A model across every year on file: the model's page ("/models/toyota/camry"). */
 export interface ModelOverview {
@@ -1090,6 +1124,11 @@ export interface CarDashboard {
    * judge, or weighed and neither. Absent where the model page names none.
    */
   yearStanding?: 'best' | 'avoid' | 'too-new' | 'even';
+  /**
+   * Its engine or gearbox where the model first had it this year, on at least
+   * half the year's versions (services/year-changes.ts).
+   */
+  newThisYear?: Array<'engine' | 'gearbox'>;
   /** Each vehicle NHTSA tested that describes this car, where its ratings are matched. */
   nhtsaTests?: NhtsaRating[];
   /** Its model's place on Équité's list of Canada's most stolen vehicles, where it is on it. */

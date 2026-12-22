@@ -25,7 +25,9 @@ export type {
   ConditionValueBand,
   DerivedComparisonMetric,
   DriveType,
+  EngineSpec,
   FuelType,
+  GearboxSpec,
   MarketValueEstimate,
   FoundModel,
   ModelOverview,
@@ -60,6 +62,7 @@ export type {
   MakeOverview,
   VehicleCategory,
   VehicleSize,
+  YearChange,
 } from '@carinfo/types/car.types';
 
 /**

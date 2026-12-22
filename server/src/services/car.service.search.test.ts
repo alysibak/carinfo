@@ -1361,11 +1361,65 @@ describe('car.service model pages', () => {
     }
     expect(camry.generations.some((gen) => gen.label.startsWith('XV70'))).toBe(true);
     expect(camry.rivals.map((rival) => rival.name)).toContain('Accord');
-    // What changed: the XV70 generation began with the 2018 model year.
+    // What changed: the XV70 generation began with the 2018 model year, and
+    // its 8-speed automatic took the 6-speed's place.
     const y2018 = camry.years.find((row) => row.year === 2018)!;
-    expect(y2018.changes?.[0]).toBe('New generation');
+    expect(y2018.changes?.[0]).toEqual({ kind: 'generation' });
+    expect(y2018.changes).toContainEqual({
+      kind: 'gearbox',
+      fuel: 'gasoline',
+      now: { type: 'automatic', speeds: 8 },
+      was: { type: 'automatic', speeds: 6 },
+    });
+    // 2025: hybrid only.
+    const y2025 = camry.years.find((row) => row.year === 2025)!;
+    expect(y2025.changes).toContainEqual({ kind: 'fuel', was: 'gasoline' });
     // The newest year, or the newest with a photo where it has none.
     expect(camry.lead.year === camry.last || !!camry.lead.photo).toBe(true);
+  });
+
+  it('says what changed in a model year from EPA’s listings', () => {
+    // The 2012 Focus's automated manual (Ford's PowerShift) in place of the
+    // 4-speed automatic, the year its owners complained of it most.
+    const focus = getModelOverview('ford', 'focus')!;
+    const focus2012 = focus.years.find((row) => row.year === 2012)!;
+    // On most of its versions: beside its transmission complaints, it is named.
+    expect(focus2012.newParts).toEqual(['gearbox']);
+    expect(focus2012.changes).toContainEqual({
+      kind: 'gearbox',
+      fuel: 'gasoline',
+      now: { type: 'automated-manual', speeds: 6 },
+      was: { type: 'automatic', speeds: 4 },
+    });
+    // The 2017 CR-V's 1.5 L turbo; 2020, the 2.4 L gone.
+    const crv = getModelOverview('honda', 'cr-v')!;
+    expect(crv.years.find((row) => row.year === 2017)?.changes).toContainEqual({
+      kind: 'engine',
+      fuel: 'gasoline',
+      now: { litres: 1.5, cylinders: 4, aspiration: 'turbocharged' },
+    });
+    expect(crv.years.find((row) => row.year === 2020)?.changes).toContainEqual({
+      kind: 'engine',
+      fuel: 'gasoline',
+      was: { litres: 2.4, cylinders: 4 },
+    });
+    // The 2002 Explorer's new manual, on a fifth of its versions: not named
+    // beside complaints about its automatic.
+    const explorer2002 = getModelOverview('ford', 'explorer')!.years.find(
+      (row) => row.year === 2002,
+    )!;
+    expect(explorer2002.complaintPart).toBe('POWER TRAIN');
+    expect(explorer2002.changes).toContainEqual({
+      kind: 'gearbox',
+      fuel: 'gasoline',
+      now: { type: 'manual', speeds: 5 },
+    });
+    expect(explorer2002.newParts).toBeUndefined();
+    // EPA lists the 2013 Accord coupe with the sedan: no body comes or goes.
+    const accord = getModelOverview('honda', 'accord')!;
+    for (const row of accord.years) {
+      expect(row.changes?.map((change) => change.kind) ?? []).not.toContain('body');
+    }
   });
 
   it('opens each year on a version a shopper can buy, not a fleet one', () => {
@@ -1511,7 +1565,7 @@ describe('car.service model pages', () => {
     const rav4 = getModelOverview('toyota', 'rav4')!;
     const y2018 = rav4.years.find((row) => row.year === 2018)!;
     expect(y2018.standardTech).toEqual(['fcw', 'ldw']);
-    expect(y2018.changes).toContain('Forward collision warning made standard');
+    expect(y2018.changes).toContainEqual({ kind: 'standard', feature: 'fcw' });
     // Years before NHTSA's 2011 ratings say nothing either way.
     expect(rav4.years.find((row) => row.year === 2005)?.standardTech).toBeUndefined();
   });

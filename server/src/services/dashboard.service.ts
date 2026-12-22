@@ -26,6 +26,7 @@ import { nhtsaRatingsDate, nhtsaTestsFor } from '../utils/nhtsa-ratings.js';
 import { theftRankOf } from '../config/most-stolen.js';
 import { splitRecalls } from '../shared/recall-scope.js';
 import { yearStanding } from '../shared/year-verdict.js';
+import { newThisYear } from './year-changes.js';
 
 export function getCarDashboard(
   id: string,
@@ -101,6 +102,11 @@ export function getCarDashboard(
         generationStarts: overview.generations.map((generation) => generation.from),
       })
     : undefined;
+  // Its engine or gearbox new that year, where most of the year's versions got one.
+  const yearRow = overview?.years.find((row) => row.year === car.year);
+  const newParts = newThisYear(car, yearRow?.changes).filter((part) =>
+    yearRow?.newParts?.includes(part),
+  );
   const bulletins = bulletinsFor(line, car.year);
   const nhtsaTests = nhtsaTestsFor(car);
   const theft = theftRankOf(line);
@@ -131,6 +137,7 @@ export function getCarDashboard(
     ...(complaints ? { complaints } : {}),
     ...(complaintRank ? { complaintRank } : {}),
     ...(standing ? { yearStanding: standing } : {}),
+    ...(newParts.length ? { newThisYear: newParts } : {}),
     ...(investigations.length ? { investigations } : {}),
     ...(bulletins ? { bulletins } : {}),
     ...(nhtsaTests.length ? { nhtsaTests } : {}),

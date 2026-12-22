@@ -76,6 +76,36 @@ describe('ModelYearPage', () => {
     );
   });
 
+  it('says what changed from the year before, and a new gearbox beside its complaints', async () => {
+    vi.mocked(api.getModelYearOverview).mockResolvedValue({
+      ...overview,
+      summary: {
+        ...overview.summary,
+        complaints: 1795,
+        complaintPart: 'POWER TRAIN',
+        newParts: ['gearbox'],
+        changes: [
+          {
+            kind: 'gearbox',
+            fuel: 'gasoline',
+            now: { type: 'cvt' },
+            was: { type: 'automatic', speeds: 5 },
+          },
+          { kind: 'drive', now: 'AWD' },
+        ],
+      },
+      yearStanding: 'avoid',
+    });
+    renderAt('/models/honda/civic/2024');
+    expect(await screen.findByText('New for 2024:')).toBeVisible();
+    expect(screen.getByText('New for 2024:').parentElement).toHaveTextContent(
+      'New for 2024: CVT (was 5-speed automatic) · AWD added',
+    );
+    expect(screen.getByText(/^1,795 complaints ·/)).toHaveTextContent(
+      '1,795 complaints · mostly the transmission and drivetrain · new CVT',
+    );
+  });
+
   it('says nothing of a year the verdict leaves alone', async () => {
     vi.mocked(api.getModelYearOverview).mockResolvedValue({ ...overview, yearStanding: 'even' });
     renderAt('/models/honda/civic/2024');

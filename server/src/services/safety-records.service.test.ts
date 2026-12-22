@@ -76,4 +76,19 @@ describe('safety records', () => {
       expect(getCarDashboard(newest.id)!.yearStanding).toBe('too-new');
     }
   });
+
+  it('says a car’s engine was new that year where most of its year’s versions had it new', () => {
+    // The 2017 CR-V's 1.5 L turbo, on half its versions; the 2.4 L carried on.
+    const crv = getModelYearOverview('honda', 'cr-v', 2017)!.cars;
+    const turbo = crv.find((car) => car.engine.aspiration === 'turbocharged')!;
+    const carried = crv.find((car) => !car.engine.aspiration)!;
+    expect(getCarDashboard(turbo.id)!.newThisYear).toEqual(['engine']);
+    expect(getCarDashboard(carried.id)!.newThisYear).toBeUndefined();
+    // The 2001 F-150 Lightning: one version in sixteen, and on EPA's lists
+    // before 2001 without its supercharger. Nothing said.
+    const lightning = getModelYearOverview('ford', 'f-150', 2001)!.cars.find(
+      (car) => car.engine.aspiration === 'supercharged',
+    )!;
+    expect(getCarDashboard(lightning.id)!.newThisYear).toBeUndefined();
+  });
 });

@@ -32,6 +32,7 @@ import YearVerdict from '../components/YearVerdict';
 import ModelInvestigations from '../components/ModelInvestigations';
 import ModelProblems from '../components/ModelProblems';
 import { lastItem } from '@carinfo/shared/last';
+import { yearChangeLines } from '../utils/yearChanges';
 
 type Status = 'loading' | 'ready' | 'missing' | 'error';
 
@@ -129,6 +130,7 @@ function YearTable({
           // Several configurations that year → the model-year page; one alone
           // stays on the car dossier so we do not duplicate it.
           const href = row.configurations >= 2 ? `${modelPath}/${row.year}` : `/car/${row.carId}`;
+          const changes = yearChangeLines(row);
           return (
             <Fragment key={row.year}>
               <tr
@@ -139,7 +141,7 @@ function YearTable({
                 onClick={(e) => {
                   if (!(e.target as Element).closest('a')) navigate(href);
                 }}
-                className={`scroll-mt-24 cursor-pointer text-zinc-300 hover:bg-zinc-950 ${row.changes ? '' : 'border-b border-zinc-900'}`}
+                className={`scroll-mt-24 cursor-pointer text-zinc-300 hover:bg-zinc-950 ${changes.length ? '' : 'border-b border-zinc-900'}`}
               >
                 <th scope="row" className={`${td} text-left font-semibold`}>
                   <Link
@@ -158,12 +160,13 @@ function YearTable({
                 <td className={`${td} ${wide} text-zinc-400`}>{cells.offered}</td>
                 <td className={`py-3 text-right ${wide}`}>{cells.versions}</td>
               </tr>
-              {row.changes && (
-                // What changed from the year before, from the EPA records.
+              {changes.length > 0 && (
+                // What changed from the year before: EPA's listings, NHTSA's
+                // equipment, the generation table (services/year-changes.ts).
                 <tr className="border-b border-zinc-900">
                   <td />
                   <td colSpan={7} className="pb-3 text-xs text-zinc-400 leading-relaxed">
-                    <Facts facts={row.changes} />
+                    <Facts facts={changes} />
                   </td>
                 </tr>
               )}

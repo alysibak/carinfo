@@ -7,6 +7,7 @@ import { complaintPart } from '../utils/recalls';
 import { areaOfPart } from '@carinfo/shared/problem-areas';
 import { t, tp } from '../i18n';
 import { fmtNumber } from '../i18n/format';
+import { newPartNote } from '../utils/yearChanges';
 
 type Tone = 'good' | 'bad' | 'even';
 
@@ -146,6 +147,8 @@ export default function YearVerdict({
                       <PartLink part={row.complaintPart} modelPath={overview.path} />
                     ) : null,
                     firstOfGeneration ? t('first year of a generation') : null,
+                    // The part complained of, where it was new that year.
+                    newPartNote(row),
                   ])}
                 />
               ))

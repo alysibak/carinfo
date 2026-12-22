@@ -95,6 +95,42 @@ describe('YearVerdict', () => {
     );
   });
 
+  it('names a watch-out year’s new engine beside complaints about it, where most versions had it', () => {
+    const turbo = {
+      kind: 'engine' as const,
+      fuel: 'gasoline' as const,
+      now: { litres: 1.5, cylinders: 4, aspiration: 'turbocharged' as const },
+    };
+    renderVerdict(
+      overview([
+        year(2022, 30),
+        year(2021, 20),
+        year(2020, 500, { complaintPart: 'AIR BAGS', changes: [turbo], newParts: ['engine'] }),
+        year(2019, 25),
+        year(2018, 30),
+        year(2017, 600, { complaintPart: 'ENGINE', changes: [turbo], newParts: ['engine'] }),
+        year(2016, 25),
+        year(2015, 20),
+        // New on too few of its versions to speak for the complaints.
+        year(2014, 550, { complaintPart: 'ENGINE', changes: [turbo] }),
+        year(2013, 30),
+      ]),
+    );
+    const watch = within(screen.getByRole('region', { name: 'Which year to buy' })).getByRole(
+      'heading',
+      { name: 'Watch out for' },
+    ).parentElement as HTMLElement;
+    const note = (y: string) =>
+      within(watch).getByRole('link', { name: y }).nextElementSibling as HTMLElement;
+    expect(note('2017')).toHaveTextContent(
+      '600 complaints · mostly the engine · new 1.5L turbo 4-cylinder',
+    );
+    expect(note('2020')).toHaveTextContent('500 complaints · mostly the airbags');
+    expect(note('2020')).not.toHaveTextContent('new');
+    expect(note('2014')).toHaveTextContent('550 complaints · mostly the engine');
+    expect(note('2014')).not.toHaveTextContent('new');
+  });
+
   it('says so when no year stands out', () => {
     renderVerdict(overview([year(2022, 50), year(2021, 52), year(2020, 49), year(2019, 51)]));
     expect(screen.getByText(/No year stands out/)).toBeVisible();

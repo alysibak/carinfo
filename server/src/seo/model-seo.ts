@@ -8,6 +8,7 @@ import { COMMONS_FILE } from '../utils/car-photos.js';
 import type { PageSeo } from './vehicle-seo.js';
 import { theftSentence } from '../shared/theft.js';
 import { yearRunsText } from '../shared/year-runs.js';
+import { ENGLISH, yearChangeFacts } from '../shared/year-change-text.js';
 import { plainPartName } from '../shared/part-names.js';
 import { displayModelLabel } from '../shared/vehicle-labels.js';
 
@@ -234,7 +235,7 @@ function modelSummaryHtml(
             return (
               `<li><a href="${escapeHtml(href)}">${row.year} ${escapeHtml(name)}</a>` +
               `${yearFacts(row) ? `: ${escapeHtml(yearFacts(row))}` : ''}` +
-              `${row.changes ? `. ${escapeHtml(row.changes.join('; '))}` : ''}</li>`
+              `${row.changes ? `. ${escapeHtml(yearChangeFacts(row.changes, row.fuelTypes, ENGLISH).join('; '))}` : ''}</li>`
             );
           })
           .join('') +

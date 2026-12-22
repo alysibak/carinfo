@@ -49,6 +49,20 @@ describe('CarScorecard owner complaints', () => {
     expect(screen.queryByText(/worst/)).toBeNull();
   });
 
+  it('says where its gearbox was new that year, beside complaints about it alone', () => {
+    const { unmount } = renderCard(
+      withComplaints({ yearStanding: 'avoid', newThisYear: ['gearbox'] }),
+    );
+    expect(
+      screen.getByText('Most about the transmission · first year of this gearbox'),
+    ).toBeVisible();
+    unmount();
+    // A new engine is no news beside complaints about the transmission.
+    renderCard(withComplaints({ yearStanding: 'avoid', newThisYear: ['engine'] }));
+    expect(screen.getByText('Most about the transmission')).toBeVisible();
+    expect(screen.queryByText(/first year/)).toBeNull();
+  });
+
   it('ranks by count alone where the model has no verdict', () => {
     renderCard(withComplaints({ complaintRank: { position: 1, of: 10 } }));
     expect(screen.getByText('Its model’s worst year')).toBeVisible();

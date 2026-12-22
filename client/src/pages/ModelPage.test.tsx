@@ -28,7 +28,7 @@ const overview: ModelOverview = {
       fuelTypes: ['hybrid'],
       bodyStyles: ['sedan'],
       generation: 'XV80 · 9th generation (2025 on)',
-      changes: ['New generation', 'Gasoline dropped'],
+      changes: [{ kind: 'generation' }, { kind: 'fuel', was: 'gasoline' }],
     },
     {
       year: 2024,
@@ -39,6 +39,14 @@ const overview: ModelOverview = {
       fuelTypes: ['gasoline'],
       bodyStyles: ['sedan'],
       generation: 'XV70 · 8th generation (2018–2024)',
+      changes: [
+        {
+          kind: 'gearbox',
+          fuel: 'gasoline',
+          now: { type: 'automatic', speeds: 8 },
+          was: { type: 'automatic', speeds: 6 },
+        },
+      ],
     },
     {
       year: 2023,
@@ -100,6 +108,7 @@ describe('ModelPage', () => {
     );
     // What changed from the year before, under its year.
     expect(screen.getByText('Gasoline dropped')).toBeVisible();
+    expect(screen.getByText('8-speed automatic (was 6-speed automatic)')).toBeVisible();
     // A table per generation, a column a figure down the years.
     const table = screen
       .getAllByRole('table')
