@@ -42,7 +42,7 @@ describe('ErrorBoundary', () => {
 
     expect(screen.getByRole('heading', { name: /something went wrong/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /try again/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /search/i })).toHaveAttribute('href', '/home');
+    expect(screen.getByRole('link', { name: /search/i })).toHaveAttribute('href', '/search');
 
     spy.mockRestore();
   });

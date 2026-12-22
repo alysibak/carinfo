@@ -32,7 +32,7 @@ export default function SignIn() {
   usePageMeta(t('Sign in'), t('Sign in to CarInfo.'));
   useNoIndex();
   const [params] = useSearchParams();
-  const next = safeNext(params.get('next'), '/home');
+  const next = safeNext(params.get('next'), '/search');
   const account = useAccount();
   const status = useAccountStatus();
   const [last] = useState(lastSignInMethod);

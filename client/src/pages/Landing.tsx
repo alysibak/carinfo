@@ -22,13 +22,13 @@ const VIN_PATTERN = /^[A-HJ-NPR-Z0-9]{17}$/i;
 
 /** The shapes and power most look for, each a search of every make. */
 const CAR_SHORTCUTS = [
-  { to: '/home?sort=relevance&body=suv', label: msg('SUVs') },
-  { to: '/home?sort=relevance&body=sedan', label: msg('Sedans') },
-  { to: '/home?sort=relevance&body=truck', label: msg('Pickups') },
-  { to: '/home?sort=relevance&body=hatchback', label: msg('Hatchbacks') },
-  { to: '/home?sort=relevance&body=minivan', label: msg('Minivans') },
-  { to: '/home?sort=relevance&fuel=electric', label: msg('Electric') },
-  { to: '/home?sort=relevance&fuel=hybrid', label: msg('Hybrids') },
+  { to: '/search?sort=relevance&body=suv', label: msg('SUVs') },
+  { to: '/search?sort=relevance&body=sedan', label: msg('Sedans') },
+  { to: '/search?sort=relevance&body=truck', label: msg('Pickups') },
+  { to: '/search?sort=relevance&body=hatchback', label: msg('Hatchbacks') },
+  { to: '/search?sort=relevance&body=minivan', label: msg('Minivans') },
+  { to: '/search?sort=relevance&fuel=electric', label: msg('Electric') },
+  { to: '/search?sort=relevance&fuel=hybrid', label: msg('Hybrids') },
 ];
 
 /** The ways in beside the search box. */
@@ -100,7 +100,7 @@ export default function Landing() {
       params.set('q', trimmed);
       params.set('sort', 'relevance');
     }
-    navigate(`/home?${params.toString()}`);
+    navigate(`/search?${params.toString()}`);
   };
 
   return (
@@ -152,7 +152,7 @@ export default function Landing() {
                     />
                     {lastSearch && lastSearchLabel && (
                       <Link
-                        to={`/home${lastSearch}`}
+                        to={`/search${lastSearch}`}
                         className="mt-2 text-sm text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-600 min-h-[44px] inline-flex items-center"
                       >
                         {t('Your last search: {label}', { label: lastSearchLabel })}

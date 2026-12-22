@@ -52,6 +52,6 @@ describe('useSlashToSearch', () => {
       </MemoryRouter>,
     );
     fireEvent.keyDown(document.body, { key: '/' });
-    expect(screen.getByText('at /home')).toBeInTheDocument();
+    expect(screen.getByText('at /search')).toBeInTheDocument();
   });
 });

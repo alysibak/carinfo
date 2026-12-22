@@ -16,7 +16,7 @@ test.describe('Trust UI smoke path', () => {
     await expect(page.getByRole('heading', { name: /methodology/i })).toBeVisible();
     await expect(page.getByText('EPA', { exact: true }).first()).toBeVisible();
 
-    await page.goto('/home');
+    await page.goto('/search');
     const search = page.getByRole('combobox', { name: 'Search cars' });
     await search.fill('toyota');
     await search.press('Enter');

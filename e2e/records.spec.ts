@@ -39,7 +39,7 @@ test.describe('Records', () => {
   });
 
   test('a search for a model’s problems leads to its years ranked by them', async ({ page }) => {
-    await gotoReady(page, '/home?q=rav4+transmission+problems');
+    await gotoReady(page, '/search?q=rav4+transmission+problems');
     const link = page.getByRole('link', {
       name: 'Which Toyota RAV4 years owners complained of most about the transmission and drivetrain',
     });
@@ -86,7 +86,7 @@ test.describe('Records', () => {
   });
 
   test('a search for a model’s years to avoid leads to its page', async ({ page }) => {
-    await gotoReady(page, '/home?q=honda+civic+years+to+avoid');
+    await gotoReady(page, '/search?q=honda+civic+years+to+avoid');
     const link = page.getByRole('link', { name: 'Honda Civic years to avoid' });
     await expect(link).toBeVisible({ timeout: 60_000 });
     await link.click();

@@ -120,7 +120,7 @@ export default function YourCarVsThis({ dashboard }: { dashboard: CarDashboard }
             </div>
             <p className="mt-3 text-xs text-zinc-500">
               {t('Not this one?')}{' '}
-              <Link to="/home" className={linkClass}>
+              <Link to="/search" className={linkClass}>
                 {t('Find your car')}
               </Link>{' '}
               {t('and say so on its page.')}

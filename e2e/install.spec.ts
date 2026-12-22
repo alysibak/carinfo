@@ -72,7 +72,7 @@ test.describe('Install on a phone', () => {
     expect(manifest.shortcuts.map((shortcut: { url: string }) => shortcut.url)).toEqual([
       '/vin',
       '/check-ad',
-      '/home',
+      '/search',
       '/recalls',
       '/garage',
     ]);

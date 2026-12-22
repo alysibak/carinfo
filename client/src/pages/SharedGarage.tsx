@@ -129,7 +129,7 @@ export default function SharedGarage() {
       <ErrorState
         title={t('Shared garage unavailable')}
         message={error}
-        backTo="/home"
+        backTo="/search"
         backLabel={t('Search cars')}
       />
     );
@@ -161,7 +161,7 @@ export default function SharedGarage() {
             <p className="text-[15px] text-zinc-400 mb-6">
               {t('This shared garage link holds no cars.')}
             </p>
-            <Link to="/home" className="btn-primary">
+            <Link to="/search" className="btn-primary">
               {t('Search cars')}
             </Link>
           </div>

@@ -267,7 +267,7 @@ export default function MakePage() {
 
         <p className="mt-10 text-sm">
           <Link
-            to={`/home?make=${encodeURIComponent(overview.make)}`}
+            to={`/search?make=${encodeURIComponent(overview.make)}`}
             className="text-zinc-300 underline underline-offset-4 decoration-zinc-700 hover:text-white"
           >
             {t('Search every {make} version, with filters', { make: overview.make })}

@@ -9,7 +9,7 @@ import { trustDashboard } from '../test/fixtures';
 
 const sampleCar = trustDashboard.car;
 
-function renderBar(path = '/home') {
+function renderBar(path = '/search') {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <MobileTabBar />

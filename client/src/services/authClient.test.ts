@@ -13,7 +13,7 @@ describe('safeNext', () => {
       'https://evil.example',
       'javascript:alert(1)',
     ]) {
-      expect(safeNext(raw, '/home')).toBe('/home');
+      expect(safeNext(raw, '/search')).toBe('/search');
     }
     expect(safeNext(null)).toBe('/account');
   });

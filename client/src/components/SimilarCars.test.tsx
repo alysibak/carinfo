@@ -23,7 +23,7 @@ describe('SimilarCars', () => {
     });
     // The search reads "cars like …" as the rivals of the car named.
     expect(link.getAttribute('href')).toBe(
-      `/home?q=${encodeURIComponent('cars like 2020 toyota corolla')}`,
+      `/search?q=${encodeURIComponent('cars like 2020 toyota corolla')}`,
     );
   });
 

@@ -245,7 +245,7 @@ export default function ModelPage() {
         message={t(
           'No model by that name is on file. It may go by another name: search finds it by any of them.',
         )}
-        backTo={`/home?q=${encodeURIComponent(`${make} ${model}`.replace(/-/g, ' '))}`}
+        backTo={`/search?q=${encodeURIComponent(`${make} ${model}`.replace(/-/g, ' '))}`}
         backLabel={t('Search for it')}
       />
     );
@@ -256,7 +256,7 @@ export default function ModelPage() {
         title={t('Model unavailable')}
         message={t('Could not load this model. Check your connection and try again.')}
         onRetry={() => setAttempt((n) => n + 1)}
-        backTo="/home"
+        backTo="/search"
         backLabel={t('Search cars')}
       />
     );
@@ -264,7 +264,7 @@ export default function ModelPage() {
 
   const [newest] = overview.years;
   const hasPhoto = carPhotoSources(overview.lead.photo).length > 0;
-  const searchHref = `/home?q=${encodeURIComponent(name!)}`;
+  const searchHref = `/search?q=${encodeURIComponent(name!)}`;
 
   // The theft record, from the records.
   const records = (
@@ -317,7 +317,7 @@ export default function ModelPage() {
           </div>
         )}
         <div className="page-wrap pt-2 pb-8 sm:pb-10">
-          <BackLink to="/home" label={t('Search')} />
+          <BackLink to="/search" label={t('Search')} />
           <div
             className={`mt-1 grid min-w-0 ${
               hasPhoto

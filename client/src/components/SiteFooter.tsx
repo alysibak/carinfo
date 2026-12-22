@@ -9,7 +9,7 @@ import { rich } from '../i18n/rich';
 const linkClass = 'inline-flex items-center min-h-[36px] text-zinc-400 hover:text-white';
 
 const FIND = [
-  { to: '/home', label: msg('Search') },
+  { to: '/search', label: msg('Search') },
   { to: '/browse', label: msg('Browse') },
   { to: '/problems', label: msg('Search by problem') },
   { to: '/best-used', label: msg('Best used by budget') },

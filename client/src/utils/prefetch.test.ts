@@ -47,7 +47,7 @@ describe('prefetchForPath', () => {
   });
 
   it('leaves other pages, and a malformed address, to themselves', () => {
-    prefetchForPath('/home');
+    prefetchForPath('/search');
     prefetchForPath('/car/honda-civic-2022/checklist');
     expect(() => prefetchForPath('/car/%E0%A4%A')).not.toThrow();
     expect(api.getCarDashboard).not.toHaveBeenCalled();

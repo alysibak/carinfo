@@ -332,7 +332,7 @@ export default function CarDetail() {
         title={t('Could not load this car')}
         message={t('The page did not load. Check your connection and try again.')}
         onRetry={() => setAttempt((n) => n + 1)}
-        backTo="/home"
+        backTo="/search"
         backLabel={t('Search cars')}
       />
     );

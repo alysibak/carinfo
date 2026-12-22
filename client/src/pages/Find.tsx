@@ -86,7 +86,7 @@ export default function Find() {
     update({ [key]: answers[key] === value ? undefined : value } as Partial<FinderAnswers>);
 
   const query = useMemo(() => finderQuery(answers), [answers]);
-  const resultsLink = `/home?${searchQueryToParams(query, 1).toString()}`;
+  const resultsLink = `/search?${searchQueryToParams(query, 1).toString()}`;
 
   // How many models fit, a moment after the last answer.
   useEffect(() => {

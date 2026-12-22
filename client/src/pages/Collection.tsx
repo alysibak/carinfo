@@ -106,7 +106,7 @@ export default function Collection() {
     );
   }
 
-  const searchHref = `/home?${searchQueryToParams(
+  const searchHref = `/search?${searchQueryToParams(
     {
       ...collection.query,
       collapseByModel: true,

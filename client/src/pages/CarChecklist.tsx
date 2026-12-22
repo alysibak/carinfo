@@ -86,7 +86,7 @@ export default function CarChecklist() {
         message={t(
           'No car with that address is on file. It may have been renamed: search for it by make, model and year.',
         )}
-        backTo="/home"
+        backTo="/search"
         backLabel={t('Search cars')}
       />
     );

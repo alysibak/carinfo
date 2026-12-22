@@ -24,7 +24,7 @@ interface NavLinkItem {
 // Cars, the site's own: finding, browsing, comparing, checking a VIN. Then the
 // recall check for what is not a car, and the garage.
 const NAV_LINKS: NavLinkItem[] = [
-  { to: '/home', label: msg('Search') },
+  { to: '/search', label: msg('Search') },
   { to: '/browse', label: msg('Browse') },
   { to: '/makes', label: msg('Makes') },
   { to: '/compare', label: msg('Compare') },

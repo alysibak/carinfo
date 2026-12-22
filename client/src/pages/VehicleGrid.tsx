@@ -22,5 +22,5 @@ export default function VehicleGrid() {
   }
 
   const qs = params.toString();
-  return <Navigate to={qs ? `/home?${qs}` : '/home'} replace />;
+  return <Navigate to={qs ? `/search?${qs}` : '/search'} replace />;
 }

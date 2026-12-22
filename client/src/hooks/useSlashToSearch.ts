@@ -34,7 +34,7 @@ export function useSlashToSearch(): void {
         box.select();
         return;
       }
-      navigate('/home', { state: { focusSearch: true } });
+      navigate('/search', { state: { focusSearch: true } });
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);

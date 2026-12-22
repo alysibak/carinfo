@@ -638,7 +638,7 @@ export default function VinDecoder() {
                   </p>
                   <div className="flex flex-wrap gap-3">
                     <Link
-                      to={`/home?${searchQueryToParams(
+                      to={`/search?${searchQueryToParams(
                         {
                           query: [result.year, result.make, result.model].filter(Boolean).join(' '),
                           sort: { field: 'relevance', order: 'desc' },
@@ -654,7 +654,7 @@ export default function VinDecoder() {
                     </Link>
                     {result.make && result.model && (
                       <Link
-                        to={`/home?${searchQueryToParams(
+                        to={`/search?${searchQueryToParams(
                           {
                             filters: {
                               make: [result.make],

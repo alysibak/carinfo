@@ -61,7 +61,7 @@ describe('vercel.json', () => {
     // The recalls feed is the server's too.
     expect(destination('/recalls.xml')).toBe('/api/index');
     // The app's own pages and files stay with the app.
-    expect(destination('/home')).toBe('/index.html');
+    expect(destination('/search')).toBe('/index.html');
     expect(destination('/assets/index.js')).toBeUndefined();
   });
 });

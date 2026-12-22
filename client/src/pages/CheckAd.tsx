@@ -336,7 +336,7 @@ export default function CheckAd() {
             {t(
               'That picture could not be read. Try another screenshot, or look the car up by name.',
             )}{' '}
-            <Link to="/home" className={linkClass}>
+            <Link to="/search" className={linkClass}>
               {t('Search')}
             </Link>
           </p>

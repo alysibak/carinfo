@@ -110,7 +110,7 @@ function DidYouMean({ query }: { query: string }) {
       <ul className="flex flex-wrap gap-2">
         {shown.map((option) => (
           <li key={option.id}>
-            <Link to={`/home?q=${encodeURIComponent(option.query)}`} className="chip">
+            <Link to={`/search?q=${encodeURIComponent(option.query)}`} className="chip">
               {option.label}
             </Link>
           </li>
@@ -138,7 +138,7 @@ function resultNoun(total: number, onePerModel?: boolean): string {
   return tp(total, 'version', 'versions');
 }
 
-export default function Home() {
+export default function SearchPage() {
   usePageMeta(
     t('Search'),
     t(

@@ -26,7 +26,7 @@ export default function SignUp() {
   usePageMeta(t('Create an account'), t('Create a free CarInfo account.'));
   useNoIndex();
   const [params] = useSearchParams();
-  const next = safeNext(params.get('next'), '/home');
+  const next = safeNext(params.get('next'), '/search');
   const account = useAccount();
   const status = useAccountStatus();
 

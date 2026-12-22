@@ -62,12 +62,12 @@ for (const { name, viewport } of VIEWPORTS) {
       const modelYear = await firstMultiConfigYear(page, 'honda', 'civic');
       const pages = [
         '/',
-        '/home',
+        '/search',
         // Results with the filter bar; on a phone, the filter sheet open.
-        '/home?q=suv&sort=relevance&nhtsaMin=5',
-        '/home?filters=open',
+        '/search?q=suv&sort=relevance&nhtsaMin=5',
+        '/search?filters=open',
         // A search the most-stolen list answers, with its line above the results.
-        '/home?q=most+stolen&sort=relevance',
+        '/search?q=most+stolen&sort=relevance',
         '/browse',
         `/car/${a}`,
         `/car/${a}/checklist`,
@@ -136,7 +136,7 @@ for (const { name, viewport } of VIEWPORTS) {
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
       await auditPages(page, [
         '/',
-        '/home?q=suv&sort=relevance&nhtsaMin=5',
+        '/search?q=suv&sort=relevance&nhtsaMin=5',
         `/car/${a}`,
         '/models/toyota/rav4',
         `/compare?cars=${a},${b}`,

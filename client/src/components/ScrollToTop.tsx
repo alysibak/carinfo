@@ -10,7 +10,7 @@ const positions = new Map<string, number>();
  * so navigating from a scrolled-down page drops you into the middle of the next.
  *
  * Keyed on pathname only (not search params) so in-page pagination/filtering on
- * /home keeps its own scroll handling. A link to a section of another page
+^ * /search keeps its own scroll handling. A link to a section of another page
  * ("/browse#shortlists") lands on the section once the page has drawn it.
  */
 export default function ScrollToTop() {

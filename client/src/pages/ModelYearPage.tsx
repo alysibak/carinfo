@@ -188,7 +188,7 @@ export default function ModelYearPage() {
         title={t('Model year unavailable')}
         message={t('Could not load this model year. Check your connection and try again.')}
         onRetry={() => setAttempt((n) => n + 1)}
-        backTo="/home"
+        backTo="/search"
         backLabel={t('Search cars')}
       />
     );

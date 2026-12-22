@@ -51,7 +51,7 @@ test.describe('layout stability (phone)', () => {
     for (const path of [
       `/car/${id}`,
       `/compare?cars=${id}`,
-      '/home?q=toyota',
+      '/search?q=toyota',
       `/models/honda/civic/${year}`,
       // Past the cars: a kind's makes, a make's models, a model's recalls by year.
       '/motorcycles',

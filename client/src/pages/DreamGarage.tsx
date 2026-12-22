@@ -319,7 +319,7 @@ export default function DreamGarage() {
             </p>
             <GarageSuggestions onSaved={setToast} />
             <div className="flex flex-wrap gap-2 mt-6">
-              <Link to="/home" className="btn-primary">
+              <Link to="/search" className="btn-primary">
                 {t('Search cars')}
               </Link>
               <Link to="/browse" className="btn-secondary">

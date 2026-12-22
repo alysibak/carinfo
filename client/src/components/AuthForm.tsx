@@ -248,7 +248,7 @@ export function AccountsUnavailable() {
           )}
         </p>
       )}
-      <Link to="/home" className="btn-secondary w-full">
+      <Link to="/search" className="btn-secondary w-full">
         {t('Search cars')}
       </Link>
     </AuthCard>

@@ -45,7 +45,7 @@ const RECORD_LINKS: Array<{ label: string; note: string; filters: CarFilter }> =
 ];
 
 function homeLink(query: ReturnType<typeof presetToSearchQuery>) {
-  return `/home?${searchQueryToParams(query, 1).toString()}`;
+  return `/search?${searchQueryToParams(query, 1).toString()}`;
 }
 
 function filterLink(filters: Parameters<typeof presetToSearchQuery>[0]['filters']) {
@@ -145,7 +145,7 @@ export default function Browse() {
             {CLASS_LINKS.map((item) => (
               <Link
                 key={item.query}
-                to={`/home?${new URLSearchParams({ q: item.query }).toString()}`}
+                to={`/search?${new URLSearchParams({ q: item.query }).toString()}`}
                 className="chip"
               >
                 {t(item.label)}

@@ -35,7 +35,7 @@ export default function NotFound({
       navigate(`/vin?vin=${encodeURIComponent(trimmed.toUpperCase())}`);
       return;
     }
-    navigate(trimmed ? `/home?q=${encodeURIComponent(trimmed)}&sort=relevance` : '/home');
+    navigate(trimmed ? `/search?q=${encodeURIComponent(trimmed)}&sort=relevance` : '/search');
   };
 
   return (

@@ -370,7 +370,7 @@ export default function Methodology() {
         </section>
 
         <div className="pt-6 border-t border-zinc-900">
-          <Link to="/home" className="btn-primary">
+          <Link to="/search" className="btn-primary">
             {t('Search cars')}
           </Link>
         </div>

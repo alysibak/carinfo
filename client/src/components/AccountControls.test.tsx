@@ -13,7 +13,7 @@ function renderAt(path: string, ui = <AuthHeaderSlot />) {
 describe('header account controls', () => {
   it('shows nothing where accounts are not set up', async () => {
     fakeAuth.unavailable();
-    renderAt('/home');
+    renderAt('/search');
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull();
   });
@@ -44,7 +44,7 @@ describe('header account controls', () => {
   it('shows the account and signs out', async () => {
     fakeAuth.signedIn({ name: 'Sam' });
     const onNavigate = vi.fn();
-    renderAt('/home', <AuthHeaderSlot onNavigate={onNavigate} />);
+    renderAt('/search', <AuthHeaderSlot onNavigate={onNavigate} />);
     expect(await screen.findByRole('link', { name: 'Sam' })).toHaveAttribute('href', '/account');
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     expect(fakeAuthClient.signOut).toHaveBeenCalledOnce();

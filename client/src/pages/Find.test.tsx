@@ -16,7 +16,7 @@ function renderAt(path: string) {
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/find" element={<Find />} />
-        <Route path="/home" element={<p>results</p>} />
+        <Route path="/search" element={<p>results</p>} />
       </Routes>
       <Where />
     </MemoryRouter>,
@@ -41,7 +41,7 @@ describe('Find', () => {
       limit: 1,
     });
     const show = screen.getByRole('link', { name: 'Show them' });
-    expect(show.getAttribute('href')).toMatch(/^\/home\?.*rows=3/);
+    expect(show.getAttribute('href')).toMatch(/^\/search\?.*rows=3/);
     expect(show.getAttribute('href')).toContain('sort=runningCost');
   });
 

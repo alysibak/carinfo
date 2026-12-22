@@ -130,7 +130,7 @@ export default function MobileTabBar() {
           <Tab to="/" end label={t('Home')} icon={ICONS.home} />
         </li>
         <li>
-          <Tab to="/home" label={t('Search')} icon={ICONS.search} />
+          <Tab to="/search" label={t('Search')} icon={ICONS.search} />
         </li>
         <li>
           {/* Every kind of vehicle, then cars by need, shape, record, year and make. */}

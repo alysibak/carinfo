@@ -86,9 +86,9 @@ test.describe('what is clickable looks it', () => {
     const failures: string[] = [];
     for (const path of [
       '/',
-      '/home?q=toyota',
+      '/search?q=toyota',
       // A model's years to choose from above the rows, and the other models found.
-      '/home?q=f-150',
+      '/search?q=f-150',
       `/car/${id}`,
       '/models/honda/civic',
       `/models/honda/civic/${year}`,
@@ -107,7 +107,7 @@ test.describe('what is clickable looks it', () => {
       '/motorcycles/harley-davidson',
       '/motorcycles/harley-davidson/street-glide',
       '/car-seats/britax',
-      '/home?q=street%20glide',
+      '/search?q=street%20glide',
     ]) {
       const found = await problems(page, path);
       if (found.length) failures.push(`${path}\n  ${found.join('\n  ')}`);

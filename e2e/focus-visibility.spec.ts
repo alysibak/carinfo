@@ -105,7 +105,7 @@ test.describe('keyboard focus visibility', () => {
 
     for (const path of [
       '/',
-      '/home?q=toyota',
+      '/search?q=toyota',
       `/car/${id}`,
       '/vin',
       '/models/honda/civic',

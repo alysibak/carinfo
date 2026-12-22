@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Suspense, lazy } from 'react';
 import Layout from './components/Layout';
 import ScrollToTop from './components/ScrollToTop';
@@ -19,7 +19,7 @@ const ModelYearPage = lazy(() => import('./pages/ModelYearPage'));
 // search does not download the landing page first. A visit to / asks for it
 // as the app starts.
 const Landing = lazy(() => import('./pages/Landing'));
-const Home = lazy(() => import('./pages/Home'));
+const SearchPage = lazy(() => import('./pages/Search'));
 const Compare = lazy(() => import('./pages/Compare'));
 const Collection = lazy(() => import('./pages/Collection'));
 const DreamGarage = lazy(() => import('./pages/DreamGarage'));
@@ -69,6 +69,12 @@ const VALUE_CHART_GIVES = [
   msg('Pick a square to see the cars in it, and open any of them.'),
 ];
 
+/** An old address: the page at its new one, with the search and section kept. */
+function MovedTo({ to }: { to: string }) {
+  const { search, hash } = useLocation();
+  return <Navigate to={`${to}${search}${hash}`} replace />;
+}
+
 /** Outside the page frame, which has a loading boundary of its own (Layout). */
 function RouteFallback() {
   return <LoadingScreen />;
@@ -109,7 +115,8 @@ function App() {
                   <Route path="/makes/:make" element={<MakePage />} />
                   <Route path="/models/:make/:model/:year" element={<ModelYearPage />} />
                   <Route path="/models/:make/:model" element={<ModelPage />} />
-                  <Route path="/home" element={<Home />} />
+                  <Route path="/search" element={<SearchPage />} />
+                  <Route path="/home" element={<MovedTo to="/search" />} />
                   {/* Open to visitors: the tools shoppers reach for first. */}
                   <Route path="/compare" element={<Compare />} />
                   <Route path="/compare/:pair" element={<Compare />} />

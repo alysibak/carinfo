@@ -17,7 +17,7 @@ test.beforeEach(async ({ request }) => {
 test('a visitor browses, compares and decodes freely but signs in for the rest', async ({
   page,
 }) => {
-  await page.goto('/home');
+  await page.goto('/search');
   await expect(page.getByRole('combobox', { name: 'Search cars' })).toBeVisible();
 
   await page.goto('/vin');

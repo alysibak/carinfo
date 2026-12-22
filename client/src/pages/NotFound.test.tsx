@@ -16,7 +16,7 @@ describe('NotFound', () => {
       <MemoryRouter initialEntries={['/nope']}>
         <Routes>
           <Route path="/nope" element={<NotFound />} />
-          <Route path="/home" element={<Probe />} />
+          <Route path="/search" element={<Probe />} />
           <Route path="/vin" element={<Probe />} />
         </Routes>
       </MemoryRouter>,
@@ -32,7 +32,7 @@ describe('NotFound', () => {
     const box = screen.getByRole('combobox', { name: 'Search cars' });
     fireEvent.change(box, { target: { value: 'civic' } });
     fireEvent.keyDown(box, { key: 'Enter' });
-    expect(screen.getByTestId('at')).toHaveTextContent('/home?q=civic&sort=relevance');
+    expect(screen.getByTestId('at')).toHaveTextContent('/search?q=civic&sort=relevance');
   });
 
   it('keeps itself out of search results only while it is showing', () => {

@@ -31,7 +31,7 @@ async function drag(page: Page, x: number, y: number, dy: number) {
 
 test.describe('on a computer', () => {
   test('the sort list holds the page still and scrolls only itself', async ({ page }) => {
-    await gotoReady(page, '/home?q=suv');
+    await gotoReady(page, '/search?q=suv');
     const sort = page.getByRole('button', { name: /Sort results/ });
     await sort.click();
     const list = page.getByRole('listbox');
@@ -63,7 +63,7 @@ test.describe('on a phone', () => {
   test.use(pixel);
 
   test('the open menu holds the page and the header still', async ({ page }) => {
-    await gotoReady(page, '/home?q=suv');
+    await gotoReady(page, '/search?q=suv');
     await page.getByRole('button', { name: 'Open menu' }).click();
     const height = page.viewportSize()!.height;
     // On the header, then on the tab bar: the menu covers the rest.
@@ -78,7 +78,7 @@ test.describe('on a phone', () => {
   });
 
   test('the search suggestions close at a finger on the page', async ({ page }) => {
-    await gotoReady(page, '/home?q=suv');
+    await gotoReady(page, '/search?q=suv');
     await page.getByRole('combobox', { name: 'Search cars' }).tap();
     const list = page.getByRole('listbox');
     // Its full height, with the suggestions in: a drag under the list while

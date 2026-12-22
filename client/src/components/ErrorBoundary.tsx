@@ -99,7 +99,7 @@ export default class ErrorBoundary extends Component<Props, State> {
               >
                 {codeFailed ? t('Reload') : t('Try again')}
               </button>
-              <Link to={offline ? '/vin' : '/home'} className="btn-secondary">
+              <Link to={offline ? '/vin' : '/search'} className="btn-secondary">
                 {offline ? t('VIN page') : t('Search')}
               </Link>
             </div>

@@ -43,7 +43,7 @@
     {
       "name": "Search cars",
       "short_name": "Search",
-      "url": "/home",
+      "url": "/search",
       "icons": [{ "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" }]
     },
     {

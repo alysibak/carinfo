@@ -65,7 +65,7 @@ test('the main pages open, none on an error screen', async ({ page }) => {
 });
 
 test('search finds a model, and its car page opens with its records', async ({ page }) => {
-  await page.goto('/home?q=camry&sort=relevance');
+  await page.goto('/search?q=camry&sort=relevance');
   await expect(page.getByRole('link', { name: /Camry/ }).first()).toBeVisible();
 
   const found = await page.request.get('/api/cars/search?q=camry&limit=1');

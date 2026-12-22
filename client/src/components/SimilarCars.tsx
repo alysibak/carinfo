@@ -121,7 +121,7 @@ export default function SimilarCars({ car }: { car: CarSpecs }) {
         {cars != null && cars.length > 0 && (
           // The search lists up to 24, as the page's six are drawn: "cars like …".
           <Link
-            to={`/home?q=${encodeURIComponent(`cars like ${displayVehicleTitle(car)}`.toLowerCase())}`}
+            to={`/search?q=${encodeURIComponent(`cars like ${displayVehicleTitle(car)}`.toLowerCase())}`}
             className="inline-flex items-center min-h-[40px] mt-3 text-sm text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-500"
           >
             {t('More rivals of the {name}', { name: displayVehicleTitle(car) })}

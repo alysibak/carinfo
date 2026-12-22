@@ -10,7 +10,7 @@ export default function Explore() {
   if (category === 'brand') return <Navigate to="/browse" replace />;
   if (category === 'purpose') return <Navigate to="/browse" replace />;
   if (category === 'era') return <Navigate to="/browse" replace />;
-  if (category === 'fuel') return <Navigate to="/home?fuel=electric" replace />;
+  if (category === 'fuel') return <Navigate to="/search?fuel=electric" replace />;
 
   return <Navigate to="/browse" replace />;
 }
