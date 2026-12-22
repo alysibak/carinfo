@@ -219,22 +219,6 @@ export async function getStatistics(): Promise<DatabaseStatistics> {
   return api.get('/cars/stats/overview');
 }
 
-export interface ChartPoint {
-  id: string;
-  make: string;
-  model: string;
-  year: number;
-  price: number;
-  mpg: number;
-  displacement: number;
-  co2: number;
-  bodyStyle: string;
-  /** Plotted efficiency/emissions/engine fields come from EPA pipeline */
-  ySource: 'epa' | 'estimated';
-  /** X-axis price is always Ontario/CAD model estimate */
-  priceIsEstimated: boolean;
-}
-
 export interface VinDecodeResult {
   vin: string;
   decodedClean: boolean;
@@ -284,61 +268,4 @@ export interface VinDecodeResult {
 export async function decodeVin(vin: string, year?: number): Promise<VinDecodeResult> {
   const q = year ? `?year=${year}` : '';
   return api.get(`/vin/${encodeURIComponent(vin.trim())}${q}`);
-}
-
-export async function getChartPoints(params: {
-  priceMin?: number;
-  priceMax?: number;
-  bodyStyles?: string[];
-  yearMin?: number;
-  yearMax?: number;
-  limit?: number;
-}): Promise<{ points: ChartPoint[]; total: number; returned: number }> {
-  const query = new URLSearchParams();
-  if (params.priceMin != null) query.set('priceMin', String(params.priceMin));
-  if (params.priceMax != null) query.set('priceMax', String(params.priceMax));
-  if (params.bodyStyles?.length) query.set('bodyStyles', params.bodyStyles.join(','));
-  if (params.yearMin != null) query.set('yearMin', String(params.yearMin));
-  if (params.yearMax != null) query.set('yearMax', String(params.yearMax));
-  if (params.limit != null) query.set('limit', String(params.limit));
-  return api.get(`/cars/stats/chart-points?${query.toString()}`);
-}
-
-export interface ChartDensityCell {
-  priceMin: number;
-  priceMax: number;
-  yMin: number;
-  yMax: number;
-  count: number;
-  dominantBodyStyle: string;
-}
-
-export interface ChartDensityResult {
-  total: number;
-  metric: 'mpg' | 'displacement' | 'co2';
-  priceMin: number;
-  priceMax: number;
-  yMin: number;
-  yMax: number;
-  priceBins: number;
-  yBins: number;
-  cells: ChartDensityCell[];
-}
-
-export async function getChartDensity(params: {
-  priceMin?: number;
-  priceMax?: number;
-  bodyStyles?: string[];
-  yearMin?: number;
-  yearMax?: number;
-  metric?: 'mpg' | 'displacement' | 'co2';
-}): Promise<ChartDensityResult> {
-  const query = new URLSearchParams();
-  if (params.priceMin != null) query.set('priceMin', String(params.priceMin));
-  if (params.priceMax != null) query.set('priceMax', String(params.priceMax));
-  if (params.bodyStyles?.length) query.set('bodyStyles', params.bodyStyles.join(','));
-  if (params.yearMin != null) query.set('yearMin', String(params.yearMin));
-  if (params.yearMax != null) query.set('yearMax', String(params.yearMax));
-  if (params.metric) query.set('metric', params.metric);
-  return api.get(`/cars/stats/chart-density?${query.toString()}`);
 }

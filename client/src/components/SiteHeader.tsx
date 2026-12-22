@@ -294,13 +294,6 @@ export default function SiteHeader({ trailing, transparentUntilScroll = false }:
               {t('Find a car in 3 questions')}
             </NavLink>
             <NavLink
-              to="/value-matrix"
-              onClick={() => setMenuOpen(false)}
-              className="hover:text-white"
-            >
-              {t('Value chart')}
-            </NavLink>
-            <NavLink
               to="/methodology"
               onClick={() => setMenuOpen(false)}
               className="hover:text-white"

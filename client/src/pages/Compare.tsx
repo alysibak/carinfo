@@ -679,31 +679,6 @@ export default function Compare() {
           <div className="mb-8">
             <Matchups onPick={(matchup) => void pickMatchup(matchup)} picking={picking} />
           </div>
-          <h2 className="eyebrow mb-3">{t('Or start from')}</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <Link to="/browse" className="choice-tile">
-              <span>
-                <span className="block text-[15px] text-white">{t('A situation')}</span>
-                <span className="block text-[13px] text-zinc-400">
-                  {t('Daily driver, family hauler, first car')}
-                </span>
-              </span>
-              <span aria-hidden className="text-zinc-500">
-                →
-              </span>
-            </Link>
-            <Link to="/value-matrix" className="choice-tile">
-              <span>
-                <span className="block text-[15px] text-white">{t('The whole market')}</span>
-                <span className="block text-[13px] text-zinc-400">
-                  {t('Value against fuel use, on one chart')}
-                </span>
-              </span>
-              <span aria-hidden className="text-zinc-500">
-                →
-              </span>
-            </Link>
-          </div>
         </div>
       </div>
     );

@@ -86,9 +86,7 @@ export default function SignUp() {
   return (
     <AuthCard
       title={t('Create a free account')}
-      intro={t(
-        'For your garage and the Value chart. Search, car pages, Compare and the VIN lookup stay open to everyone.',
-      )}
+      intro={t('For your garage. Everything else on the site stays open to everyone.')}
       footer={
         <p>
           {rich(t('Already have an account? <0>Sign in</0>'), [

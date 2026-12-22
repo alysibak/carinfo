@@ -2,7 +2,6 @@
 const fr: Record<string, string> = {
   // RequireAccount gate and App.tsx gives
   'your garage': 'votre garage',
-  'the Value chart': 'le graphique des valeurs',
   'Checking your sign-in': 'Vérification de votre connexion',
   'Free with an account': 'Gratuit avec un compte',
   'Sign in to use {tool}': 'Connectez-vous pour utiliser {tool}',
@@ -57,8 +56,7 @@ const fr: Record<string, string> = {
 
   // Sign in / sign up
   'Sign in to CarInfo.': 'Connectez-vous à CarInfo.',
-  'Your garage and the Value chart are free with an account.':
-    'Votre garage et le graphique des valeurs sont gratuits avec un compte.',
+  'Your garage is free with an account.': 'Votre garage est gratuit avec un compte.',
   'New to CarInfo? <0>Create a free account</0>':
     'Nouveau sur CarInfo\u00a0? <0>Créer un compte gratuit</0>',
   'Forgot your password?': 'Mot de passe oublié\u00a0?',
@@ -68,8 +66,8 @@ const fr: Record<string, string> = {
   'Create a free account': 'Créer un compte gratuit',
   'Create account': 'Créer un compte',
   'Creating account…': 'Création du compte…',
-  'For your garage and the Value chart. Search, car pages, Compare and the VIN lookup stay open to everyone.':
-    'Pour votre garage et le graphique des valeurs. La recherche, les pages de véhicules, Comparer et la recherche par NIV restent ouvertes à tous.',
+  'For your garage. Everything else on the site stays open to everyone.':
+    'Pour votre garage. Tout le reste du site reste ouvert à tous.',
   'Already have an account? <0>Sign in</0>': 'Vous avez déjà un compte\u00a0? <0>Se connecter</0>',
   'Name (optional)': 'Nom (facultatif)',
   'At least 8 characters.': 'Au moins 8 caractères.',

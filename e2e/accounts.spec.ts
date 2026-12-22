@@ -29,13 +29,8 @@ test('a visitor browses, compares and decodes freely but signs in for the rest',
   await page.goto('/battle');
   await expect(page.getByRole('heading', { name: 'Compare', exact: true })).toBeVisible();
 
-  for (const [path, tool] of [
-    ['/garage', 'your garage'],
-    ['/value-matrix', 'the Value chart'],
-  ]) {
-    await page.goto(path);
-    await expect(page.getByRole('heading', { name: `Sign in to use ${tool}` })).toBeVisible();
-  }
+  await page.goto('/garage');
+  await expect(page.getByRole('heading', { name: 'Sign in to use your garage' })).toBeVisible();
 });
 
 test('signing up opens the tool that asked, and signing out closes it', async ({ page }) => {

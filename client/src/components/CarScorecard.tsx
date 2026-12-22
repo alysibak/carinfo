@@ -444,18 +444,12 @@ export default function CarScorecard({
         </div>
       )}
 
-      <p className="mt-3 flex flex-wrap gap-x-5">
+      <p className="mt-3">
         <Link
           to={`/car/${encodeURIComponent(dashboard.car.id)}/checklist`}
           className="inline-flex items-center min-h-[40px] text-[13px] text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-500"
         >
           {t('Checklist to take to the car')}
-        </Link>
-        <Link
-          to={`/car/${encodeURIComponent(dashboard.car.id)}/window-card`}
-          className="inline-flex items-center min-h-[40px] text-[13px] text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-500"
-        >
-          {t('Selling one? Print a window card')}
         </Link>
       </p>
     </section>

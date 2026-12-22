@@ -93,7 +93,7 @@ export default function SignIn() {
   return (
     <AuthCard
       title={t('Sign in')}
-      intro={t('Your garage and the Value chart are free with an account.')}
+      intro={t('Your garage is free with an account.')}
       footer={
         <>
           <p>

@@ -7,9 +7,9 @@ import { t, tp } from '../i18n';
 import { LoadingScreen } from './ui';
 
 /**
- * The garage and the Value chart are for members; car and
- * model pages, search, Compare and the VIN decoder are open to all: the home
- * page told visitors to paste a VIN and then asked them to sign in.
+ * The garage is for members; car and model pages, search, Compare and the
+ * VIN decoder are open to all: the home page told visitors to paste a VIN and
+ * then asked them to sign in.
  * Where accounts are not set up, nothing is gated.
  */
 export default function RequireAccount({

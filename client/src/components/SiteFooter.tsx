@@ -25,10 +25,7 @@ const FIND = [
   { to: '/vehicles', label: msg('Recall check') },
 ] as const;
 
-const ABOUT = [
-  { to: '/methodology', label: msg('Methodology and data policy') },
-  { to: '/value-matrix', label: msg('Value chart') },
-] as const;
+const ABOUT = [{ to: '/methodology', label: msg('Methodology and data policy') }] as const;
 
 const SOURCES = [
   { href: 'https://www.fueleconomy.gov', label: 'EPA', gives: msg('Fuel use from <0>EPA</0>') },

@@ -281,13 +281,6 @@ describe('cars API', () => {
     expect(res.status).toBe(200);
     expect(Object.keys(res.body.data)).toEqual(['raw', 'enriched', 'normalized']);
   });
-
-  it('computes chart density and points', async () => {
-    const density = await request(app).get('/api/cars/stats/chart-density?metric=mpg');
-    expect(density.body.data.cells.length).toBeGreaterThan(0);
-    const points = await request(app).get('/api/cars/stats/chart-points?limit=50');
-    expect(points.body.data.points.length).toBeLessThanOrEqual(50);
-  });
 });
 
 describe('VIN API', () => {
