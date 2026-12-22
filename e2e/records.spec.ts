@@ -125,7 +125,10 @@ test.describe('Records', () => {
     page,
   }) => {
     await gotoReady(page, '/recalls');
-    await page.getByRole('link', { name: 'The year in recalls' }).click();
+    await page
+      .getByRole('navigation', { name: 'Recalls' })
+      .getByRole('link', { name: 'By year' })
+      .click();
     await expect(page).toHaveURL(/\/recall-report$/);
     await expect(
       page.getByRole('heading', { level: 1, name: /^Recall report \d{4}$/ }),
