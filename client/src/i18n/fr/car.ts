@@ -597,6 +597,10 @@ const fr: Record<string, string> = {
   Maker: 'Fabricant',
   Estimated: 'Estimé',
   'Where each figure comes from': 'D’où vient chaque chiffre',
+  'Of the figures on this page, {verified} are from public records and {estimated} are estimates.':
+    'Des chiffres de cette page, {verified} viennent de dossiers publics et {estimated} sont des estimations.',
+  'All {verified} figures on this page are from public records.':
+    'Les {verified} chiffres de cette page viennent tous de dossiers publics.',
   '{verified} from public records, {estimated} estimated':
     '{verified} de dossiers publics, {estimated} estimés',
   '{verified} from public records': '{verified} de dossiers publics',

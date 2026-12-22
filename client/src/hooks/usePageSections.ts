@@ -3,12 +3,13 @@ import { msg, t } from '../i18n';
 
 /**
  * The car page's chapters, in page order, by the ids they render with: five
- * parts rather than fifteen sections (components/PageChapter.tsx).
+ * parts rather than fifteen sections (components/PageChapter.tsx). Whether
+ * it is safe and what goes wrong come before what it costs.
  */
 const SECTIONS: Array<[id: string, label: string]> = [
-  ['chapter-costs', msg('Costs')],
-  ['chapter-problems', msg('Problems')],
   ['chapter-safety', msg('Safety')],
+  ['chapter-problems', msg('Problems')],
+  ['chapter-costs', msg('Costs')],
   ['chapter-specs', msg('Size and specs')],
   ['chapter-alternatives', msg('Alternatives')],
 ];

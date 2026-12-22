@@ -1,28 +1,14 @@
 import { Link } from 'react-router-dom';
 import type { CarDashboard } from '../types/car.types';
-import {
-  buildProvenanceEntries,
-  isVerifiedSource,
-  provenanceGlossaryKey,
-} from '../utils/dataTrust';
-import { ExpandableSection } from './ui';
-import { SpecLabel } from './SpecExplain';
-import { msg, t } from '../i18n';
-import { rich } from '../i18n/rich';
+import { buildProvenanceEntries, isVerifiedSource } from '../utils/dataTrust';
+import { t } from '../i18n';
 
-const SOURCE_LABEL = {
-  epa: 'EPA',
-  nrcan: 'NRCan',
-  nhtsa: 'NHTSA',
-  curated: msg('Maker'),
-  estimated: msg('Estimated'),
-} as const;
-
-interface DataTrustPanelProps {
-  dashboard: CarDashboard;
-}
-
-export default function DataTrustPanel({ dashboard }: DataTrustPanelProps) {
+/**
+ * Where the page's figures come from, in a line: how many are from public
+ * records (EPA, NHTSA, NRCan, the maker's own) and how many are estimates,
+ * and where the estimates are explained.
+ */
+export default function DataTrustPanel({ dashboard }: { dashboard: CarDashboard }) {
   const entries = buildProvenanceEntries(dashboard);
   if (entries.length === 0) return null;
 
@@ -30,55 +16,19 @@ export default function DataTrustPanel({ dashboard }: DataTrustPanelProps) {
   const estimated = entries.filter((e) => e.source === 'estimated').length;
 
   return (
-    <section className="border-t border-zinc-900">
-      <div className="page-wrap-wide py-4">
-        <ExpandableSection
-          title={t('Where each figure comes from')}
-          summary={
-            estimated
-              ? t('{verified} from public records, {estimated} estimated', {
-                  verified,
-                  estimated,
-                })
-              : t('{verified} from public records', { verified })
-          }
-        >
-          <p className="text-xs text-zinc-500 leading-relaxed mb-3">
-            {rich(
-              t(
-                'Fuel economy and crash ratings come from EPA and NHTSA tests. Value and some performance figures are modeled. <0>Methodology</0>',
-              ),
-              [
-                (c) => (
-                  <Link
-                    to="/methodology"
-                    className="underline underline-offset-2 hover:text-zinc-300"
-                  >
-                    {c}
-                  </Link>
-                ),
-              ],
-            )}
-          </p>
-          <ul className="divide-y divide-zinc-800">
-            {entries.map((entry) => (
-              <li
-                key={entry.key}
-                className="flex items-baseline justify-between gap-4 py-2 text-sm"
-              >
-                <span className="min-w-0 text-zinc-400">
-                  <SpecLabel label={entry.label} glossaryKey={provenanceGlossaryKey(entry.key)} />
-                </span>
-                <span className="shrink-0 text-zinc-500">
-                  {entry.source === 'curated' || entry.source === 'estimated'
-                    ? t(SOURCE_LABEL[entry.source])
-                    : SOURCE_LABEL[entry.source]}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </ExpandableSection>
-      </div>
-    </section>
+    <p className="page-wrap-wide py-4 border-t border-zinc-900 text-xs text-zinc-500 leading-relaxed">
+      {estimated
+        ? t(
+            'Of the figures on this page, {verified} are from public records and {estimated} are estimates.',
+            { verified, estimated },
+          )
+        : t('All {verified} figures on this page are from public records.', { verified })}{' '}
+      <Link
+        to="/methodology"
+        className="text-zinc-400 underline underline-offset-4 decoration-zinc-700 hover:text-white"
+      >
+        {t('How we estimate value and running costs')}
+      </Link>
+    </p>
   );
 }

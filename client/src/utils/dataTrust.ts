@@ -1,5 +1,4 @@
 import type { CarDashboard, Provenance, ProvenanceSource } from '../types/car.types';
-import type { SpecGlossaryKey } from './specGlossary';
 import { hasNumericValue, hasTextValue } from './dataValue';
 import { formatAnnualEnergyCost } from './fuelLabels';
 import { msg, t } from '../i18n';
@@ -43,36 +42,6 @@ export const PROVENANCE_FIELD_LABELS: Record<string, string> = {
 export function provenanceFieldLabel(key: string): string | null {
   const label = PROVENANCE_FIELD_LABELS[key];
   return label ? t(label) : null;
-}
-
-/** Glossary keys for Data Sources rows that have explainer copy. */
-export const PROVENANCE_GLOSSARY_KEYS: Partial<Record<string, SpecGlossaryKey>> = {
-  bodyStyle: 'body',
-  'engine.cylinders': 'cylinders',
-  'engine.displacement': 'displacement',
-  'engine.horsepower': 'horsepower',
-  'engine.fuelType': 'fuel',
-  variant: 'variant',
-  fuelType: 'fuel',
-  'epa.annualFuelCost': 'annualFuelCost',
-  'epa.charge120Hours': 'charge120',
-  'epa.charge240Hours': 'charge240',
-  'epa.co2': 'co2',
-  'epa.rangeMiles': 'epaRange',
-  'epa.kWhPer100Mi': 'kwhPer100mi',
-  'fuelEconomy.city': 'mpgCity',
-  'fuelEconomy.highway': 'mpgHighway',
-  'fuelEconomy.combined': 'mpgCombined',
-  driveType: 'drivetrain',
-  transmission: 'transmission',
-  countryOfOrigin: 'countryOfOrigin',
-  safetyRating: 'safetyOverall',
-  'price.msrp': 'msrp',
-  'performance.zeroToSixty': 'zeroToSixty',
-};
-
-export function provenanceGlossaryKey(fieldKey: string): SpecGlossaryKey | undefined {
-  return PROVENANCE_GLOSSARY_KEYS[fieldKey];
 }
 
 /** How a provenance field should read in trust UI (display may differ from raw stored source). */

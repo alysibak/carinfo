@@ -768,6 +768,24 @@ export default function CarDetail() {
         <OnThisPage sections={sections} />
       </div>
 
+      {/* How it crashed, then its recalls: whether the work was done is a safety matter. */}
+      <PageChapter id="chapter-safety" label={t('Safety')}>
+        <CrashTests dashboard={dashboard} car={car} />
+
+        <SafetyRecords dashboard={dashboard} name={recordName} part="recalls" />
+      </PageChapter>
+
+      {/* What goes wrong: owners' complaints and NHTSA's investigations, the
+          makers' own fixes, thefts. Complaints are the model year's, not this
+          configuration's. */}
+      <PageChapter id="chapter-problems" label={t('Problems')}>
+        <SafetyRecords dashboard={dashboard} name={recordName} part="complaints" />
+
+        <KnownFixes dashboard={dashboard} />
+
+        {dashboard.theft && <TheftRecord theft={dashboard.theft} />}
+      </PageChapter>
+
       <PageChapter id="chapter-costs" label={t('Costs')}>
         {showEnergySection && (
           <section className="border-b border-zinc-900">
@@ -1054,24 +1072,6 @@ export default function CarDetail() {
             </div>
           </section>
         )}
-      </PageChapter>
-
-      {/* What goes wrong: owners' complaints and NHTSA's investigations, the
-          makers' own fixes, thefts. Complaints are the model year's, not this
-          configuration's. */}
-      <PageChapter id="chapter-problems" label={t('Problems')}>
-        <SafetyRecords dashboard={dashboard} name={recordName} part="complaints" />
-
-        <KnownFixes dashboard={dashboard} />
-
-        {dashboard.theft && <TheftRecord theft={dashboard.theft} />}
-      </PageChapter>
-
-      {/* How it crashed, then its recalls: whether the work was done is a safety matter. */}
-      <PageChapter id="chapter-safety" label={t('Safety')}>
-        <CrashTests dashboard={dashboard} car={car} />
-
-        <SafetyRecords dashboard={dashboard} name={recordName} part="recalls" />
       </PageChapter>
 
       <PageChapter id="chapter-specs" label={t('Size and specs')}>

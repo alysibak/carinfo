@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import type { ProvenanceSource } from '../types/car.types';
@@ -252,53 +252,6 @@ export function Chevron({ className = 'w-3.5 h-3.5 text-zinc-500' }: { className
 /** A <summary> without the browser's triangle, the text left and the arrow right. */
 export const foldSummaryClass =
   'flex items-center justify-between gap-3 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden';
-
-export function ExpandableSection({
-  title,
-  summary,
-  children,
-  defaultOpen = false,
-}: {
-  title: string;
-  summary?: string;
-  defaultOpen?: boolean;
-  children: React.ReactNode;
-}) {
-  const [open, setOpen] = useState(defaultOpen);
-  const panelId = useId();
-
-  return (
-    <div
-      className={`border bg-black rounded-none transition-colors duration-150 ${
-        open ? 'border-zinc-600' : 'border-zinc-800'
-      }`}
-    >
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((v) => !v)}
-        className="w-full px-4 py-3.5 flex items-center gap-4 text-left hover:bg-zinc-950/80 transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/25"
-      >
-        <div className="flex-1 min-w-0">
-          <span className="text-xs font-bold text-white block wrap-break-word">{title}</span>
-          {summary && !open && (
-            <p className="text-xs text-zinc-400 mt-1 leading-snug normal-case tracking-normal truncate">
-              {summary}
-            </p>
-          )}
-        </div>
-        <Chevron className={`w-4 h-4 text-zinc-500 ${open ? 'rotate-180' : ''}`} />
-      </button>
-      {open && (
-        <div id={panelId} className="px-4 pb-4 pt-2 border-t border-zinc-800 space-y-1">
-          {children}
-        </div>
-      )}
-    </div>
-  );
-}
-
 export function StatusToast({ message }: { message: string | null }) {
   if (!message) return null;
   return (
