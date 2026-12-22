@@ -29,6 +29,7 @@ import {
   bulletinSaysSomething,
   bulletinSplit,
   bulletinSystem,
+  programSplit,
   type BulletinKind,
 } from '../src/shared/bulletins.js';
 import { addBands, kmCounted } from '../src/shared/km-bands.js';
@@ -346,6 +347,7 @@ const BULLETIN_PARTS = 3;
 /** Warranty extensions and free repair programs kept for a year. */
 const BULLETIN_PROGRAMS = 4;
 const SUMMARY_CHARACTERS = 240;
+const PROGRAM_CHARACTERS = 400;
 
 /** A summary cut at its last full sentence within the limit, or at a word with "…". */
 function shortSummary(text: string, max = SUMMARY_CHARACTERS): string {
@@ -389,14 +391,15 @@ function bulletins(index: ReturnType<typeof govModelIndex>) {
       return null;
     }
     const clean = bulletinClean(raw);
+    // NHTSA's own kind where the file gives it; else the bulletin's words.
+    const kind = BULLETIN_TYPES[note.type?.trim().toUpperCase() ?? ''] ?? bulletinKind(raw);
     // Stored as its title and the rest, three spaces apart, which the page
-    // splits on (shared/bulletins.ts): the rest's own spacing is not kept.
-    const { headline, rest } = bulletinSplit(clean);
+    // splits on (shared/bulletins.ts): the rest's own spacing is not kept. A
+    // program's title says what it covers.
+    const { headline, rest } = kind ? programSplit(clean, kind) : bulletinSplit(clean);
     const one = (words: string) => words.replace(/\s+/g, ' ').trim();
     const stored = rest ? `${one(headline)}   ${one(rest)}` : one(headline);
     const date = isoDay(note.date);
-    // NHTSA's own kind where the file gives it; else the bulletin's words.
-    const kind = BULLETIN_TYPES[note.type?.trim().toUpperCase() ?? ''] ?? bulletinKind(raw);
     const components = [...new Set(note.components.map(bulletinSystem))];
     const made = {
       ...(note.number?.trim() ? { number: note.number.trim() } : {}),
@@ -500,7 +503,11 @@ function bulletins(index: ReturnType<typeof govModelIndex>) {
   let newest = '';
   for (const id of kept) {
     const { says: _says, text: _text, ...made } = records.get(id)!;
-    out[id] = { ...made, summary: shortSummary(made.summary) };
+    // A program's terms often come late: "…to 10 years, with no mileage limit".
+    out[id] = {
+      ...made,
+      summary: shortSummary(made.summary, made.kind ? PROGRAM_CHARACTERS : SUMMARY_CHARACTERS),
+    };
     if ((made.date ?? '') > newest) newest = made.date!;
   }
   const body = JSON.stringify({

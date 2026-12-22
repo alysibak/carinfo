@@ -34,6 +34,26 @@ describe('govModelIndex', () => {
     expect(match('CHEVROLET', 'PICKUP', 2000)).toBeNull();
     // One word of a longer name, when it names one line.
     expect(match('CHEVROLET', 'CAMARO ZL1', 2018)).toBe('chevrolet|camaro');
+    // Not a piece of another model's name: the CX-5's "5" is not the Mazda5,
+    // nor is the Saab 9000 the 900, though a trim follows each.
+    expect(match('MAZDA', 'CX-5 GS/GT', 2013)).toBe('mazda|cx-5');
+    expect(match('MAZDA', 'MAZDA5 GS/GT', 2013)).toBe('mazda|5');
+    expect(match('SAAB', '9000 CDE', 1995)).toBe('saab|9000');
+    expect(match('FORD', 'F-150 4X4', 2015)).toBe('ford|f150');
+    expect(match('MAZDA', 'MX-5 MIATA', 2006)).toBe('mazda|mx-5');
+    expect(match('CHEVROLET', 'U-VAN', 1999)).not.toBe('chevrolet|van');
+    expect(match('FORD', 'E-TRANSIT', 2022)).not.toBe('ford|transit');
+    // Nor a longer number's: the M550i is a 5 Series, not an M5.
+    expect(match('BMW', 'M550I', 2018)).toBe('bmw|5 series');
+    expect(match('MERCEDES BENZ', 'B-CLASS ELECTRIC', 2016)).toBe('mercedes-benz|b');
+    // A Super Duty is not the light-duty F-250 of its year.
+    expect(match('FORD', 'F-250 SUPER DUTY', 1999)).toBeNull();
+    // A number after a space is an engine, not a longer name.
+    expect(match('VOLVO', 'XC 90 2.5T/T6', 2003)).toBe('volvo|xc90');
+    // A version's letter after a hyphen leaves the name.
+    expect(match('ACURA', 'NSX-T', 1999)).toBe('acura|nsx');
+    expect(match('GMC', 'YUKON-XL SLE/SLT', 2005)).toBe(match('GMC', 'YUKON', 2005));
+    expect(match('BMW', '5-SERIES M5', 2019)).toBe('bmw|m5');
   });
 
   it('reads past what NHTSA writes into a name besides the model', () => {

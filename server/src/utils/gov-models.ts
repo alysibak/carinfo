@@ -111,6 +111,21 @@ function wordsInside(words: string[], name: string): boolean {
   return false;
 }
 
+/** A compact name with anything but letters and digits allowed between its characters. */
+const spaced = (word: string) => word.split('').join('[^a-z0-9]*');
+
+/**
+ * Whether a digit follows a line's name straight on where the record writes
+ * it, the make perhaps first: "9000 CDE" after "900", not "XC 90 2.5T" after
+ * "xc90", whose space the compact name lost.
+ */
+function runsOn(written: string, lineName: string, makeWord: string): boolean {
+  const text = written.toLowerCase().replace(/&/g, 'and');
+  return new RegExp(`^[^a-z0-9]*(?:${spaced(makeWord)}[^a-z0-9]*)?${spaced(lineName)}\\d`).test(
+    text,
+  );
+}
+
 /** True when every EPA model is this name plus a distinct submodel ("city"). */
 function onlyDistinctLonger(line: Line, n: string): boolean {
   return [...line.models].every(
@@ -181,8 +196,10 @@ export function govModelIndex(cars: readonly Car[], lineOf: (car: Car) => string
       model = `Cooper ${model}`;
     }
     // BMW's "650XI" is the 650i xDrive; "535I GT" the Gran Turismo.
+    // Transport Canada's "5-SERIES M5" is the M5, its "5-SERIES i5" the i5.
     if (ourMake === 'BMW') {
       model = model
+        .replace(/^\d-series\s+(?=[mi]\d\b)/i, '')
         .replace(/(\d)xi\b/i, '$1i')
         .replace(/\bgt\b/i, 'Gran Turismo')
         .replace(/\s+/g, ' ')
@@ -247,6 +264,11 @@ export function govModelIndex(cars: readonly Car[], lineOf: (car: Car) => string
         if (!n.startsWith(line.name) || line.name.length < 1) continue;
         const rest = n.slice(line.name.length);
         if (!rest && onlyDistinctLonger(line, line.name)) continue;
+        // A number running straight on is another name: "9000" is not the
+        // Saab 900, nor the "M550I" the M5; "XC 90 2.5T" is the XC90.
+        if (/\d$/.test(line.name) && /^\d/.test(rest) && runsOn(model, line.name, makeWord)) {
+          continue;
+        }
         const sameLine = SAME_LINE_AFTER.test(rest) || PERFORMANCE_TRIM.test(rest);
         if (rest && (!sameLine || HEAVY_DUTY.test(rest))) continue;
         if (!best || line.name.length > best.name.length) best = line;
@@ -277,13 +299,29 @@ export function govModelIndex(cars: readonly Car[], lineOf: (car: Car) => string
       if (worded.length === 1) return worded[0].key;
     }
     // One word of a longer name that is a line's own name: "C1500 SILVERADO",
-    // "CAMARO ZL1", "JETTA TDI DIESEL". Only when one line answers ("COROLLA
-    // MATRIX" names two), and never for a heavy-duty version.
+    // "CAMARO ZL1", "JETTA TDI DIESEL", "MAZDA5 GS/GT". Only when one line
+    // answers ("COROLLA MATRIX" names two), and never for a heavy-duty
+    // version. A hyphen joins a name: the "5" of "CX-5" is not the Mazda5.
     const words = model
       .toLowerCase()
-      .split(/[^a-z0-9]+/)
+      // Mercedes' "B-CLASS ELECTRIC" is the site's B.
+      .replace(/\b([a-z]{1,3})[-\s]?class\b/g, '$1')
+      .split(/[\s/!,()]+/)
+      // A version's letter after the name: "NSX-T", "CTS-V", "IS-C", "YUKON-XL".
+      .flatMap((w) => {
+        const lettered = /^([a-z0-9]{2,})-(?:[a-z]|xl)$/.exec(w);
+        return lettered ? [compact(w), lettered[1]] : [compact(w)];
+      })
+      .map((w) =>
+        w.startsWith(makeWord) && w.length > makeWord.length ? w.slice(makeWord.length) : w,
+      )
       .filter(Boolean);
-    if (words.length > 1 && !words.some((w) => HEAVY_DUTY.test(w))) {
+    // A Super Duty is a heavy-duty truck: the 1999 "F-250 SUPER DUTY" is not the F-250.
+    if (
+      words.length > 1 &&
+      !words.some((w) => HEAVY_DUTY.test(w)) &&
+      !/\bsuper\s*duty\b/i.test(model)
+    ) {
       const named = candidates.filter((line) => words.includes(line.name));
       if (named.length === 1) return named[0].key;
     }

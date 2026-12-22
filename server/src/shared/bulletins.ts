@@ -134,6 +134,94 @@ export function bulletinSplit(text: string): { headline: string; rest: string } 
   return { headline: `${cut.slice(0, cut.lastIndexOf(' '))}…`, rest: text };
 }
 
+/** A sentence's terms: "to 10 years", "7 years/84,000 miles", "no mileage limit". */
+const TERMS =
+  /\b\d+\s*-?\s*(?:years?|yrs?)\b|\b\d{1,3}(?:,\d{3})+\s*(?:miles|km)\b|\bunlimited\s+(?:miles|mileage)\b|\bno\s+mileage\s+limit/i;
+/** A clause that only leads in: "Because of this, Acura is extending…", "Regarding software…". */
+const LEAD_IN =
+  /^(?:(?:because of this|as a result|therefore|consequently|in addition|additionally|to increase (?:client|customer|owner) confidence)\s*,\s*|(?:regarding|concerning)\s+)/i;
+/** Words of a program's name and number: "Special service campaign 20E, supplement #1". */
+const LABEL_WORD =
+  /^(?:special|supplement(?:al)?|revised|revision|updated?|notice|memo|letter|no|number|re|subject|regarding|campaign|program|action|service|limited|voluntary|customer|satisfaction|product|improvement|warranty|extension|extended|coverage|enhancement|adjustment|the|a|an|of|for|and|on)$/i;
+
+/** The text's sentences, a wide gap ending one too. */
+function sentences(text: string): string[] {
+  const out: string[] = [];
+  for (const part of text.split(/\s{3,}/)) {
+    let rest = part.trim();
+    while (rest) {
+      const end = sentenceEnd(rest);
+      if (end < 0) {
+        out.push(rest);
+        break;
+      }
+      out.push(rest.slice(0, end).trim());
+      rest = rest.slice(end).trim();
+    }
+  }
+  return out;
+}
+
+const lead = (text: string) => text.replace(LEAD_IN, '').replace(/^[a-z]/, (c) => c.toUpperCase());
+
+/** Lines that are no subject: a document's headings, notes on the program's progress. */
+const NOT_A_SUBJECT =
+  /^(?:frequently asked questions|faqs?|questions and answers|information only|added population|phased launch complete|reprogramming resumed|[^.]{0,40}\bis conducting an? (?:[a-z]+\s+){0,2}(?:campaign|program)\.?$)/i;
+
+/**
+ * A warranty extension's or free repair's title and the rest, the title
+ * saying what it covers. The page says which kind it is where the title does
+ * not, so another sentence leads only where it tells more: one with the
+ * terms ("American Honda is extending the warranty on the A/C compressor
+ * shaft seal … to 10 years"), or one naming the part where the title names
+ * none; and where the title is only the program's name and number ("Special
+ * service campaign 20E"), its subject ("Rear brake tube"). The maker's own
+ * words each way, only their order changed.
+ */
+export function programSplit(
+  clean: string,
+  kind: BulletinKind,
+): { headline: string; rest: string } {
+  const split = bulletinSplit(clean);
+  const named = (text: string) => WARRANTY.test(text) || PROGRAM.test(text);
+  const parts = (text: string) => bulletinPartsNamed(text).length > 0;
+  const all = sentences(clean);
+  const stating = all.filter(
+    (s) =>
+      !DENIED.test(s) &&
+      !split.headline.includes(s) &&
+      (kind === 'warranty' ? WARRANTY : PROGRAM).test(s),
+  );
+  const promote = (title: string | undefined) =>
+    title && title.length <= 200 && !NOT_A_SUBJECT.test(title)
+      ? { headline: lead(title), rest: all.filter((s) => s !== title).join(' ') }
+      : undefined;
+  const withTerms = stating.find((s) => TERMS.test(s));
+  if (!named(split.headline)) {
+    return promote(withTerms ?? (parts(split.headline) ? undefined : stating.find(parts))) ?? split;
+  }
+  // "…is announcing a warranty extension … due to drivability concerns" names
+  // no part: the sentence after it names the camshafts and the new terms.
+  if (!parts(split.headline) && !TERMS.test(split.headline)) {
+    const better = promote(stating.find((s) => TERMS.test(s) && parts(s)));
+    if (better) return better;
+  }
+  const leftOver = split.headline
+    .replace(new RegExp(WARRANTY.source, 'gi'), ' ')
+    .replace(new RegExp(PROGRAM.source, 'gi'), ' ')
+    .split(/[^A-Za-z0-9#]+/)
+    .filter((w) => w && !/\d|#/.test(w) && !LABEL_WORD.test(w));
+  if (leftOver.length || !split.rest) return split;
+  const [subject, ...others] = sentences(split.rest);
+  if (!subject || subject.length < 10 || subject.length > 200 || NOT_A_SUBJECT.test(subject)) {
+    return split;
+  }
+  return {
+    headline: lead(subject),
+    rest: [`${split.headline.replace(/[\s:;,.–-]+$/, '')}.`, ...others].join(' '),
+  };
+}
+
 /** Titles that name only the kind of document, and notices that a bulletin is gone. */
 const SAYS_NOTHING =
   /^(?:service\s*bulletin|dealer\s+message|service\s*news\s+article|(?:honda\s+)?job\s+aid|tech(?:nical)?\s+tip|technical\s+information|service\s+information|bulletin|information|tsb)\.?$/i;
@@ -187,7 +275,7 @@ const PART_WORDS: Array<[string[], RegExp]> = [
   ],
   [
     ['ENGINE', 'ENGINE AND ENGINE COOLING'],
-    /\b(?:engines?|ecm|pcm|engine control module|oil consumption|oil leak|misfires?|timing (?:chain|belt)|turbo(?:charger)?s?|pistons?|cylinders?|camshaft|crankshaft|valve cover|head gasket|coolant|radiator|water pump|thermostat|overheat(?:s|ing)?)\b/i,
+    /\b(?:engines?|ecm|pcm|engine control module|oil consumption|oil leak|misfires?|timing (?:chain|belt)|turbo(?:charger)?s?|pistons?|cylinders?|camshafts?|crankshafts?|rocker arms?|valve cover|head gasket|coolant|radiator|water pump|thermostat|overheat(?:s|ing)?)\b/i,
   ],
   [['AIR BAGS'], /\b(?:air ?bags?|srs|occupant (?:classification|detection)|inflators?)\b/i],
   [['STEERING'], /\b(?:steering|tie rods?)\b/i],

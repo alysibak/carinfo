@@ -8,6 +8,7 @@ import {
   bulletinSplit,
   bulletinSystem,
   bulletinText,
+  programSplit,
 } from './bulletins';
 
 describe('bulletinText', () => {
@@ -237,5 +238,69 @@ describe('reading NHTSA’s manufacturer-communication summaries', () => {
     expect(
       bulletinKind('Check the gasket. If the service campaign was performed, replace the seal.'),
     ).toBeUndefined();
+  });
+});
+
+describe('programSplit', () => {
+  it('leads with the sentence that states the extension, not the reason before it', () => {
+    const text = bulletinClean(
+      'Service Bulletin - Due to a new North America regulation which introduces a new refrigerant and oil requirement, the compressor shaft seal may leak. American Honda is extending the warranty on the A/C compressor shaft seal from the original 3 years to 10 years from the original date of purchase, with no mileage limitation. The new refrigerant and oil may cause swelling of the compressor shaft seal.',
+    );
+    const { headline, rest } = programSplit(text, 'warranty');
+    expect(headline).toBe(
+      'American Honda is extending the warranty on the A/C compressor shaft seal from the original 3 years to 10 years from the original date of purchase, with no mileage limitation.',
+    );
+    expect(rest).toMatch(/^Due to a new North America regulation/);
+    expect(rest).toMatch(/swelling of the compressor shaft seal\.$/);
+  });
+
+  it('takes the sentence naming the part and terms over an announcement naming neither', () => {
+    const text = bulletinClean(
+      'Dealer Message - Today, April 5, 2019, American Honda is announcing a warranty extension for certain 2016-18 Civic and 2017-18 CR-V vehicles due to drivability concerns. American Honda is extending the powertrain warranty on the camshafts and rocker arm assemblies from the original 5 years/60,000 miles to 6 years/unlimited miles from the original date of sale.',
+    );
+    const { headline, rest } = programSplit(text, 'warranty');
+    expect(headline).toMatch(
+      /^American Honda is extending the powertrain warranty on the camshafts/,
+    );
+    expect(rest).toMatch(/^Today, April 5, 2019/);
+  });
+
+  it('puts the subject before a title that is only the program’s name and number', () => {
+    const { headline, rest } = programSplit(
+      'SPECIAL SERVICE CAMPAIGN 20E - REAR BRAKE TUBE.',
+      'program',
+    );
+    expect(headline).toBe('REAR BRAKE TUBE.');
+    expect(rest).toBe('SPECIAL SERVICE CAMPAIGN 20E.');
+    expect(
+      programSplit('SERVICE CAMPAIGN - REGARDING SOFTWARE DOWNLOAD PROCEDURES.', 'program')
+        .headline,
+    ).toBe('SOFTWARE DOWNLOAD PROCEDURES.');
+  });
+
+  it('keeps a title that says more than the sentence announcing the program', () => {
+    const text =
+      'THE PITMAN ARM RETAINING NUB MAY NOT BE TIGHTENED TO SPECIFICATIONS. FORD IS PROVIDING A NO-CHARGE CUSTOMER SATISFACTION PROGRAM, #03B08, TO TIGHTEN THE PITMAN ARM NUT.';
+    expect(programSplit(text, 'program')).toEqual(bulletinSplit(text));
+  });
+
+  it('never leads with a heading or a note on the program’s progress', () => {
+    const text = 'SPECIAL SERVICE CAMPAIGN K0B   Frequently Asked Questions   Q: Which cars?';
+    expect(programSplit(text, 'program')).toEqual(bulletinSplit(text));
+    const note =
+      'Customer Satisfaction Program   Phased launch complete. Dealers may now order parts.';
+    expect(programSplit(note, 'program')).toEqual(bulletinSplit(note));
+  });
+
+  it('keeps a title that already names the part', () => {
+    const text =
+      'ENGINE SHORT BLOCK WARRANTY EXTENSION   Hyundai is extending the warranty on the engine short block to 15 years/150,000 miles.';
+    expect(programSplit(text, 'warranty')).toEqual(bulletinSplit(text));
+  });
+
+  it('does not lead with a sentence saying the bulletin is no program', () => {
+    const text =
+      'Engine runs rough at idle. This bulletin is not a warranty extension. Reprogram the ECM.';
+    expect(programSplit(text, 'warranty')).toEqual(bulletinSplit(text));
   });
 });
