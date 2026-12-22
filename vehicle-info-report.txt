@@ -1,0 +1,22 @@
+
+> carinfo-server@1.0.0 build-vehicle-info
+> tsx scripts/build-vehicle-info.ts
+
+Wikipedia: 22 models to look up
+  20 with an article to read (3 searched)
+Done: Wikipedia, 18 models from 9 articles, 18 with a photo
+Makers: 112 makes to look up
+  98 articles to read (4 searched)
+Done: Wikipedia, 45 makers' articles
+Commons: 4 searches, a file for 0 models
+Done: Commons, a photo for 0 more models
+Car seats: https://data.transportation.gov/api/views/7p7r-tcww/rows.csv?accessType=DOWNLOAD failed: GET https://data.transportation.gov/api/views/7p7r-tcww/rows.csv?accessType=DOWNLOAD answered 410
+Car seats: https://data.transportation.gov/resource/7p7r-tcww.csv?$limit=50000 failed: GET https://data.transportation.gov/resource/7p7r-tcww.csv?$limit=50000 answered 403
+UTQGS: https://data.transportation.gov/resource/rfqx-2vcg.csv?$limit=2000000 failed: GET https://data.transportation.gov/resource/rfqx-2vcg.csv?$limit=2000000 answered 403
+UTQGS: https://data.transportation.gov/api/views/rfqx-2vcg/rows.csv?accessType=DOWNLOAD failed: GET https://data.transportation.gov/api/views/rfqx-2vcg/rows.csv?accessType=DOWNLOAD answered 410
+UTQGS: https://data.transportation.gov/resource/7wch-zrff.csv?$limit=2000000 failed: GET https://data.transportation.gov/resource/7wch-zrff.csv?$limit=2000000 answered 403
+UTQGS: https://data.transportation.gov/api/views/7wch-zrff/rows.csv?accessType=DOWNLOAD failed: GET https://data.transportation.gov/api/views/7wch-zrff/rows.csv?accessType=DOWNLOAD answered 410
+Tire grades part failed: Error: UTQGS: no listing answered with the grades
+    at tireGrades (/home/runner/work/carinfo/carinfo/server/scripts/build-vehicle-info.ts:207:9)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async main (/home/runner/work/carinfo/carinfo/server/scripts/build-vehicle-info.ts:340:17)
