@@ -16,6 +16,7 @@ import {
 import { efficiencyOf } from '../utils/efficiency';
 import { rankedFigure } from '../utils/rankedFigure';
 import { differentiateCars } from '../utils/differentiateCars';
+import { formatCompareIds, MAX_SHARED_CARS } from '../utils/compareIds';
 import VehiclePlaceholder from '../components/VehiclePlaceholder';
 import CarCard from '../components/CarCard';
 import CarRecordsNote from '../components/CarRecordsNote';
@@ -201,7 +202,10 @@ export default function DreamGarage() {
   }, [garage, recordsById]);
 
   const generateShareLink = async () => {
-    const carIds = garage.map((car) => car.id).join(',');
+    const carIds = formatCompareIds(
+      garage.map((car) => car.id),
+      MAX_SHARED_CARS,
+    );
     const link = `${window.location.origin}/shared-garage?cars=${carIds}`;
     setShareLink(link);
     setShowShareModal(true);

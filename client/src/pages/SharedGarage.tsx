@@ -7,7 +7,7 @@ import ToolPageHeader from '../components/ToolPageHeader';
 import { ErrorState, LoadingScreen, StatusToast } from '../components/ui';
 import CarCard from '../components/CarCard';
 import CarRecordsNote from '../components/CarRecordsNote';
-import { MAX_COMPARE as MAX_COMPARED } from '../utils/compareIds';
+import { MAX_COMPARE as MAX_COMPARED, MAX_SHARED_CARS, parseCompareIds } from '../utils/compareIds';
 import { differentiateCars } from '../utils/differentiateCars';
 import { displayVehicleTitle } from '../utils/trimLabel';
 import { t, tp } from '../i18n';
@@ -24,11 +24,7 @@ export default function SharedGarage() {
   const [recordsById, setRecordsById] = useState<Record<string, CarRecordsSummary>>({});
 
   useEffect(() => {
-    const raw = searchParams.get('cars') || '';
-    const ids = raw
-      .split(',')
-      .map((id) => id.trim())
-      .filter(Boolean);
+    const ids = parseCompareIds(searchParams.get('cars'), MAX_SHARED_CARS);
 
     if (ids.length === 0) {
       setError(t('This shared garage link is empty or invalid.'));
@@ -40,7 +36,13 @@ export default function SharedGarage() {
       setLoading(true);
       setError(null);
       try {
-        const results = await api.compareCars(ids);
+        // The records answer five cars at a time; a garage holds more. A
+        // garage of six or more came to its visitor as "Unable to load".
+        const batches: string[][] = [];
+        for (let i = 0; i < ids.length; i += MAX_COMPARED) {
+          batches.push(ids.slice(i, i + MAX_COMPARED));
+        }
+        const results = (await Promise.all(batches.map((batch) => api.compareCars(batch)))).flat();
         if (!results || results.length === 0) {
           setError(t('None of the cars in this shared garage are on file.'));
           setCars([]);
