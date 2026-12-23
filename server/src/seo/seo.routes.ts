@@ -13,7 +13,12 @@ import { modelYearsToAvoid, yearsToAvoidIndex } from '../services/years-to-avoid
 import { bestUsedIndexSeo, bestUsedSeo } from './best-used-seo.js';
 import { recallReportSeo } from './recall-report-seo.js';
 import { recallReport, recallReportYears } from '../services/recall-report.service.js';
-import { bestUsed, bestUsedIndex, parseBestUsedSlug } from '../services/best-used.service.js';
+import {
+  bestUsed,
+  bestUsedIndex,
+  bestUsedSlug,
+  parseBestUsedSlug,
+} from '../services/best-used.service.js';
 import { problemAreas, problemRanking } from '../services/problems.service.js';
 import { modelParam } from '../routes/problems.routes.js';
 import { investigationsSeo, recallsSeo } from './records-seo.js';
@@ -70,6 +75,18 @@ function sendPlainShell(res: Response): void {
   res.send(loadTemplate());
 }
 
+/**
+ * One address per page: capitals or a trailing slash ("/makes/Toyota",
+ * "/models/toyota/rav4/") lead to the page's own, with the query kept. A car
+ * or a model's years to avoid asked for in capitals was answered "not found".
+ */
+function toOwnAddress(req: Request, res: Response, path: string): boolean {
+  if (req.path === path) return false;
+  const query = req.originalUrl.indexOf('?');
+  res.redirect(301, query === -1 ? path : `${path}${req.originalUrl.slice(query)}`);
+  return true;
+}
+
 function requireTemplate(_req: Request, _res: Response, next: NextFunction): void {
   // No built client: let the normal SPA/dev handling own the route.
   if (!loadTemplate()) return next('router');
@@ -79,7 +96,8 @@ function requireTemplate(_req: Request, _res: Response, next: NextFunction): voi
 router.use(requireTemplate);
 
 router.get('/car/:id', (req, res) => {
-  const car = carService.getCarById(req.params.id);
+  const car =
+    carService.getCarById(req.params.id) ?? carService.getCarById(req.params.id.toLowerCase());
   if (!car) {
     // A real 404 status: the SPA fallback used to answer every unknown URL
     // with 200, which search engines treat as a low-quality "soft 404".
@@ -97,6 +115,7 @@ router.get('/car/:id', (req, res) => {
     );
     return;
   }
+  if (toOwnAddress(req, res, `/car/${encodeURIComponent(car.id)}`)) return;
   send(req, res, vehicleSeo(car));
 });
 
@@ -118,6 +137,7 @@ router.get('/models/:make/:model/:year', (req, res) => {
     );
     return;
   }
+  if (toOwnAddress(req, res, overview.path)) return;
   send(req, res, modelYearSeo(overview));
 });
 
@@ -138,6 +158,7 @@ router.get('/models/:make/:model', (req, res) => {
     );
     return;
   }
+  if (toOwnAddress(req, res, overview.path)) return;
   const vs = carService.getVsPages().filter((pair) => pair.modelPaths.includes(overview.path));
   send(req, res, modelSeo(overview, vs));
 });
@@ -183,7 +204,7 @@ router.get('/problems', (req, res) => {
 router.get('/problems/:area', (req, res) => {
   const body = typeof req.query.body === 'string' ? req.query.body.toLowerCase() : undefined;
   const model = modelParam(req.query.model);
-  const ranking = problemRanking(req.params.area, {
+  const ranking = problemRanking(req.params.area.toLowerCase(), {
     body: body && /^[a-z-]{2,20}$/.test(body) ? body : undefined,
     model,
   });
@@ -202,6 +223,7 @@ router.get('/problems/:area', (req, res) => {
     );
     return;
   }
+  if (toOwnAddress(req, res, `/problems/${ranking.area.slug}`)) return;
   send(req, res, problemSeo(ranking, body, model));
 });
 
@@ -225,8 +247,12 @@ router.get('/recall-report', (req, res) => {
 router.get('/recall-report/:year', (req, res) => {
   const year = /^\d{4}$/.test(req.params.year) ? Number(req.params.year) : NaN;
   const report = Number.isInteger(year) ? recallReport(year) : null;
-  if (report) send(req, res, recallReportSeo(report));
-  else send(req, res, notFound(req.path, 'No recalls on file for that year.'), 404);
+  if (!report) {
+    send(req, res, notFound(req.path, 'No recalls on file for that year.'), 404);
+    return;
+  }
+  if (toOwnAddress(req, res, `/recall-report/${year}`)) return;
+  send(req, res, recallReportSeo(report));
 });
 
 router.get('/best-used', (req, res) => {
@@ -234,10 +260,14 @@ router.get('/best-used', (req, res) => {
 });
 
 router.get('/best-used/:slug', (req, res) => {
-  const wanted = parseBestUsedSlug(req.params.slug);
+  const wanted = parseBestUsedSlug(req.params.slug.toLowerCase());
   const list = wanted && bestUsed(wanted.body, wanted.budget);
-  if (list) send(req, res, bestUsedSeo(list));
-  else send(req, res, notFound(req.path, 'No such list on CarInfo.'), 404);
+  if (!list) {
+    send(req, res, notFound(req.path, 'No such list on CarInfo.'), 404);
+    return;
+  }
+  if (toOwnAddress(req, res, `/best-used/${bestUsedSlug(list.body, list.budget)}`)) return;
+  send(req, res, bestUsedSeo(list));
 });
 
 router.get('/years-to-avoid', (req, res) => {
@@ -245,11 +275,16 @@ router.get('/years-to-avoid', (req, res) => {
 });
 
 router.get('/years-to-avoid/:make/:model', (req, res) => {
-  const { make, model } = req.params;
+  const make = req.params.make.toLowerCase();
+  const model = req.params.model.toLowerCase();
   const slug = /^[a-z0-9-]{1,60}$/;
   const found = slug.test(make) && slug.test(model) ? modelYearsToAvoid(make, model) : null;
-  if (found) send(req, res, modelYearsToAvoidSeo(found));
-  else send(req, res, notFound(req.path, 'No such model on CarInfo.'), 404);
+  if (!found) {
+    send(req, res, notFound(req.path, 'No such model on CarInfo.'), 404);
+    return;
+  }
+  if (toOwnAddress(req, res, found.page)) return;
+  send(req, res, modelYearsToAvoidSeo(found));
 });
 
 router.get('/recalls', (req, res) => {
@@ -260,8 +295,12 @@ router.get('/recalls', (req, res) => {
 
 router.get('/recalls/:month', (req, res) => {
   const feed = recallFeed(req.params.month);
-  if (feed) send(req, res, recallsSeo(feed));
-  else send(req, res, notFound(req.path, 'No recalls on file for that month.'), 404);
+  if (!feed) {
+    send(req, res, notFound(req.path, 'No recalls on file for that month.'), 404);
+    return;
+  }
+  if (toOwnAddress(req, res, `/recalls/${req.params.month}`)) return;
+  send(req, res, recallsSeo(feed));
 });
 
 router.get('/investigations', (req, res) => {
@@ -289,11 +328,7 @@ router.get('/makes/:make', (req, res) => {
     );
     return;
   }
-  // "/makes/Toyota" and a trailing slash lead to the one address.
-  if (req.path !== overview.path) {
-    res.redirect(301, overview.path);
-    return;
-  }
+  if (toOwnAddress(req, res, overview.path)) return;
   send(req, res, makeSeo(overview));
 });
 
@@ -314,12 +349,8 @@ router.get('/compare/:pair', (req, res) => {
     );
     return;
   }
-  // One address per pair: "honda-cr-v-vs-toyota-rav4" and capitals or a
-  // trailing slash lead to the match-up's own.
-  if (req.path !== page.path) {
-    res.redirect(301, page.path);
-    return;
-  }
+  // One address per pair: "honda-cr-v-vs-toyota-rav4" leads to the match-up's own.
+  if (toOwnAddress(req, res, page.path)) return;
   send(req, res, vsSeo(page));
 });
 
@@ -383,7 +414,7 @@ router.get('/:kind/:make', (req, res, next) => {
   if (!isVehicleKind(req.params.kind)) return next();
   const page = vehicles.getVehicleMake(req.params.kind, req.params.make);
   if (!page) return vehicleNotFound(req, res, 'Make');
-  if (req.path !== page.path) return res.redirect(301, page.path);
+  if (toOwnAddress(req, res, page.path)) return;
   send(req, res, vehicleMakeSeo(page));
 });
 
@@ -392,7 +423,7 @@ router.get('/:kind/:make/:model', (req, res, next) => {
   if (!isVehicleKind(req.params.kind)) return next();
   const page = vehicles.getVehicleModel(req.params.kind, req.params.make, req.params.model);
   if (!page) return vehicleNotFound(req, res, 'Model');
-  if (req.path !== page.path) return res.redirect(301, page.path);
+  if (toOwnAddress(req, res, page.path)) return;
   send(req, res, vehicleModelSeo(page));
 });
 
@@ -404,7 +435,7 @@ router.get('/:kind/:make/:model/:year', (req, res, next) => {
   if (!page || !(year >= page.first && year <= page.last)) {
     return vehicleNotFound(req, res, 'Model year');
   }
-  if (req.path !== `${page.path}/${year}`) return res.redirect(301, `${page.path}/${year}`);
+  if (toOwnAddress(req, res, `${page.path}/${year}`)) return;
   send(req, res, vehicleModelSeo(page, year));
 });
 

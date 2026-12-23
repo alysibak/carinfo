@@ -215,6 +215,28 @@ describe('SEO routes', () => {
     expect(res.text).toContain('<meta name="robots" content="noindex" data-ssr />');
   });
 
+  // As typed, or as another site links: the page's own address, the query
+  // kept. A car or a model's years to avoid in capitals was "not found".
+  it('leads an address in capitals or with a trailing slash to the page’s own', async () => {
+    const cases: Array<[string, string]> = [
+      [`/car/${sample.id.toUpperCase()}?ref=x`, `/car/${sample.id}?ref=x`],
+      [`/car/${sample.id}/`, `/car/${sample.id}`],
+      ['/models/Honda/Civic', '/models/honda/civic'],
+      ['/models/honda/civic/', '/models/honda/civic'],
+      ['/models/Honda/Civic/2022', '/models/honda/civic/2022'],
+      ['/years-to-avoid/Honda/Civic', '/years-to-avoid/honda/civic'],
+      ['/makes/Honda?y=2', '/makes/honda?y=2'],
+      ['/problems/Transmission?body=suv', '/problems/transmission?body=suv'],
+      ['/best-used/SUVs-under-15000', '/best-used/suvs-under-15000'],
+    ];
+    for (const [asked, own] of cases) {
+      const res = await request(app).get(asked);
+      expect(res.status, asked).toBe(301);
+      expect(res.headers.location, asked).toBe(own);
+    }
+    expect((await request(app).get('/models/honda/civic')).status).toBe(200);
+  });
+
   it('revalidates to 304', async () => {
     const first = await request(app).get(`/car/${sample.id}`);
     const second = await request(app)
