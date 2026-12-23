@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useNavigationType } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SearchPage from './Search';
 import * as api from '../services/apiCore';
@@ -36,13 +36,26 @@ function found(...cars: CarSpecs[]): SearchResults {
 const askedAt = (search: string) =>
   JSON.stringify(paramsToSearchQuery(new URLSearchParams(search)).query);
 
+/** How the page last moved the address: a new place in the history or not. */
+function LastMove() {
+  return <span data-testid="last-move">{useNavigationType()}</span>;
+}
+
 function renderAt(path: string) {
   // The live search reads the address bar itself, as the browser has it.
   window.history.replaceState(null, '', path);
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/search" element={<SearchPage />} />
+        <Route
+          path="/search"
+          element={
+            <>
+              <SearchPage />
+              <LastMove />
+            </>
+          }
+        />
       </Routes>
     </MemoryRouter>,
   );
@@ -111,5 +124,26 @@ describe('Search page: results come straight in', () => {
     renderAt('/search?q=civic');
     expect(searchCars).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('link', { name: /RAV4/ })).not.toBeInTheDocument();
+  });
+
+  // Typing writes the address at each pause: those writes are one search. New
+  // words a while later are another, and Back must return to the one before.
+  it('gives each new search a place in the history, not each pause in typing', async () => {
+    searchCars.mockResolvedValue(found(civic));
+    renderAt('/search?q=civic');
+    vi.useFakeTimers();
+    const typeAndPause = async (value: string) => {
+      fireEvent.change(screen.getByRole('combobox'), { target: { value } });
+      await act(async () => {
+        vi.advanceTimersByTime(250);
+      });
+    };
+    await typeAndPause('rav4');
+    expect(screen.getByTestId('last-move')).toHaveTextContent('PUSH');
+    await typeAndPause('rav4 2022');
+    expect(screen.getByTestId('last-move')).toHaveTextContent('REPLACE');
+    vi.advanceTimersByTime(5000);
+    await typeAndPause('mazda');
+    expect(screen.getByTestId('last-move')).toHaveTextContent('PUSH');
   });
 });

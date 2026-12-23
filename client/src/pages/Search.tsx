@@ -124,6 +124,8 @@ const VIN_PATTERN = /^[A-HJ-NPR-Z0-9]{17}$/i;
 
 /** A pause in typing this long searches what is typed so far. */
 const TYPING_PAUSE_MS = 200;
+/** Words written to the address this recently are still being typed. */
+const STILL_TYPING_MS = 3000;
 
 /** What a result row is: a model, a model year, or one version of a year. */
 /** "rav4 transmission problems": the ranking of that part's complaints, the model's years alone where one was named. */
@@ -139,13 +141,15 @@ function resultNoun(total: number, onePerModel?: boolean): string {
 }
 
 export default function SearchPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  // The words first, so tabs and history tell one search from another.
+  const askedFor = searchParams.get('q')?.trim();
   usePageMeta(
-    t('Search'),
+    askedFor ? `${askedFor} – ${t('Search')}` : t('Search'),
     t(
       'Search and filter 1,000+ models by type, make, year, EPA fuel use, NHTSA crash rating and power.',
     ),
   );
-  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { pathname, state } = useLocation();
   const {
@@ -249,15 +253,30 @@ export default function SearchPage() {
   const awaitingResults =
     !searchError && (!searchResults || (isSearching && searchResults.results.length === 0));
 
+  // New words are a new search, with its own place in the history: Back
+  // returns to the search before. Typing writes the address at each pause,
+  // though, so words written moments ago are still being typed: those are
+  // refined in place, not stacked up letter by letter.
+  // The same words again (Go pressed to put the keyboard away) are no change.
+  const wordsWrittenAt = useRef(0);
+  const newWordsEntry = useCallback((words: string | undefined) => {
+    const onScreen = new URLSearchParams(window.location.search);
+    if ((onScreen.get('q') ?? '').trim() === (words ?? '').trim()) return false;
+    const stillTyping = Date.now() - wordsWrittenAt.current < STILL_TYPING_MS;
+    wordsWrittenAt.current = Date.now();
+    return !stillTyping && hasActiveSearch(onScreen);
+  }, []);
+
   const pushSearch = useCallback(
-    (nextQuery: typeof searchQuery, page = 1) => {
+    (nextQuery: typeof searchQuery, page = 1, newWords = false) => {
       const params = searchQueryToParams(
         { ...nextQuery, limit: pageSize, offset: (page - 1) * pageSize },
         page,
       );
-      setSearchParams(params, { replace: page === 1 });
+      const newEntry = page > 1 || (newWords && newWordsEntry(nextQuery.query));
+      setSearchParams(params, { replace: !newEntry });
     },
-    [pageSize, setSearchParams],
+    [pageSize, setSearchParams, newWordsEntry],
   );
 
   // Live search: update results as the user types (debounced), including typo-tolerant API matching.
@@ -283,7 +302,7 @@ export default function SearchPage() {
           next.delete('q');
           next.delete('page');
           if (next.get('sort') === 'relevance') next.delete('sort');
-          setSearchParams(next, { replace: true });
+          setSearchParams(next, { replace: !newWordsEntry(undefined) });
         }
         return;
       }
@@ -300,17 +319,21 @@ export default function SearchPage() {
             ? true
             : defaultCollapseByModel(trimmed, current.filters);
 
-      pushSearch({
-        ...current,
-        query: trimmed,
-        collapseByModel,
-        sort: { field: 'relevance', order: 'desc' },
-        offset: 0,
-      });
+      pushSearch(
+        {
+          ...current,
+          query: trimmed,
+          collapseByModel,
+          sort: { field: 'relevance', order: 'desc' },
+          offset: 0,
+        },
+        1,
+        true,
+      );
     }, TYPING_PAUSE_MS);
 
     return () => window.clearTimeout(timer);
-  }, [searchText, pathname, pushSearch, setSearchParams]);
+  }, [searchText, pathname, pushSearch, setSearchParams, newWordsEntry]);
 
   const handleTextSearch = (text: string) => {
     const trimmed = text.trim();
@@ -327,15 +350,19 @@ export default function SearchPage() {
         : explicitOnePer === '1'
           ? true
           : defaultCollapseByModel(trimmed || undefined, searchQuery.filters);
-    pushSearch({
-      ...searchQuery,
-      query: text || undefined,
-      collapseByModel,
-      sort: text
-        ? { field: 'relevance', order: 'desc' }
-        : (searchQuery.sort ?? { field: 'relevance', order: 'desc' }),
-      offset: 0,
-    });
+    pushSearch(
+      {
+        ...searchQuery,
+        query: text || undefined,
+        collapseByModel,
+        sort: text
+          ? { field: 'relevance', order: 'desc' }
+          : (searchQuery.sort ?? { field: 'relevance', order: 'desc' }),
+        offset: 0,
+      },
+      1,
+      true,
+    );
   };
 
   const handleSortChange = (field: string) => {
