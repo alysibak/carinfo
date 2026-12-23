@@ -64,11 +64,11 @@ function ComplaintsChart({ model, className = '' }: { model: Model; className?: 
             </Link>
             <span className="relative h-3 bg-zinc-900" aria-hidden>
               <span
-                className={`absolute inset-y-0 left-0 ${tone(row.standing)}`}
+                className={`absolute inset-y-0 left-0 print-ink ${tone(row.standing)}`}
                 style={{ width: `${((row.complaints ?? 0) / most) * 100}%` }}
               />
               <span
-                className="absolute -inset-y-1 w-px bg-white/60"
+                className="absolute -inset-y-1 w-px bg-white/60 print-ink print:bg-[#000]"
                 style={{ left: `${typicalAt}%` }}
               />
             </span>
@@ -90,15 +90,15 @@ function ComplaintsChart({ model, className = '' }: { model: Model; className?: 
       </ol>
       <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-zinc-400" aria-hidden>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 bg-amber-300" />
+          <span className="w-2.5 h-2.5 bg-amber-300 print-ink" />
           {t('Year to avoid')}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 bg-accent" />
+          <span className="w-2.5 h-2.5 bg-accent print-ink" />
           {t('Best year')}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 bg-zinc-600" />
+          <span className="w-2.5 h-2.5 bg-zinc-600 print-ink" />
           {t('Too new to judge')}
         </span>
       </p>

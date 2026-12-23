@@ -1013,7 +1013,8 @@ export default function Compare() {
                     return (
                       <Fragment key={spec.key}>
                         {startsGroup && (
-                          <tr className="border-b border-zinc-800">
+                          // On paper, a group's name goes to the page with its rows.
+                          <tr className="border-b border-zinc-800 print:break-after-avoid">
                             <th
                               colSpan={pairs.length + 1}
                               scope="colgroup"

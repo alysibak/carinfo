@@ -24,9 +24,10 @@ export default function PageChapter({
     <div id={id} className="[&:not(:has(section))]:hidden scroll-mt-28">
       {/* A divider you can see while scrolling: the chapter's name, large,
           over a rule, so five parts read as five parts. A paragraph, not a
-          heading: each section under it keeps its own. */}
+          heading: each section under it keeps its own. On paper it goes to
+          the page with what it names, as the headings do. */}
       {showLabel && (
-        <div className="mt-6 sm:mt-10 border-t border-zinc-700 bg-zinc-950/60">
+        <div className="mt-6 sm:mt-10 border-t border-zinc-700 bg-zinc-950/60 print:break-after-avoid">
           <div className="page-wrap-wide pt-6 pb-1 sm:pt-8">
             <p className="flex items-center gap-3 text-2xl sm:text-[2rem] font-bold tracking-[-0.03em] text-white leading-tight">
               <span aria-hidden className="h-6 sm:h-7 w-1 bg-accent shrink-0" />

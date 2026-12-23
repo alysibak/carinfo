@@ -134,7 +134,7 @@ export default function ModelYearChart({
         <h2 id="years-chart-title" className="block-title">
           {t('Complaints and recalls, year by year')}
         </h2>
-        <p className="text-xs text-zinc-500">
+        <p className="text-xs text-zinc-500 print:hidden">
           {t('Point at, tap or slide across a year. Shading marks generations.')}
         </p>
       </div>
@@ -216,7 +216,8 @@ export default function ModelYearChart({
               const isActive = active === year;
               const complaints = row.complaints ?? 0;
               const recalls = row.recalls ?? 0;
-              const bar = `block w-[70%] max-w-6 mx-auto transition-colors duration-100 motion-reduce:transition-none ${
+              // On paper, each the same grey: no year is pointed at there.
+              const bar = `block w-[70%] max-w-6 mx-auto print-ink print:bg-zinc-500 transition-colors duration-100 motion-reduce:transition-none ${
                 isActive ? 'bg-white' : 'bg-zinc-500 group-hover:bg-zinc-300'
               }`;
               const count =
@@ -238,7 +239,8 @@ export default function ModelYearChart({
                   onFocus={() => setActive(year)}
                   onClick={() => setActive(year)}
                   onKeyDown={(event) => move(event, year)}
-                  className={`group flex-1 min-w-0 flex flex-col cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60 ${
+                  // Shown on paper, where buttons are not: the bars are the chart.
+                  className={`group flex-1 min-w-0 flex flex-col print:flex! cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60 ${
                     isActive ? 'bg-white/[0.06]' : 'hover:bg-white/[0.03]'
                   }`}
                 >
@@ -304,7 +306,7 @@ export default function ModelYearChart({
       </div>
 
       {/* The year pointed at or tapped, in words, with the way to it. */}
-      <div className="mt-3 ml-9 sm:ml-11 min-h-[4.5rem] border-t border-zinc-900 pt-3">
+      <div className="mt-3 ml-9 sm:ml-11 min-h-[4.5rem] border-t border-zinc-900 pt-3 print:hidden">
         {shown ? (
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-x-6 gap-y-2">
             <div className="min-w-0">

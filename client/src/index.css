@@ -760,11 +760,21 @@ a[aria-disabled='true']:is(.btn-primary, .bg-accent) {
   *::before,
   *::after {
     color: #000 !important;
-    background-color: transparent !important;
-    background-image: none !important;
     border-color: #bbb !important;
     box-shadow: none !important;
     text-shadow: none !important;
+  }
+
+  *:not(.print-ink),
+  *::before,
+  *::after {
+    background-color: transparent !important;
+    background-image: none !important;
+  }
+
+  /* A chart's bars and its legend's swatches: their fill is the figure. */
+  .print-ink {
+    print-color-adjust: exact;
   }
 
   /* Site chrome and controls mean nothing on paper. */
@@ -775,13 +785,8 @@ a[aria-disabled='true']:is(.btn-primary, .bg-accent) {
   select,
   .skip-link,
   [role='status'],
-  [role='img']:not(.print-keep) {
+  [role='img'] {
     display: none !important;
-  }
-
-  /* A page made to print (the window card) keeps its own rules and code. */
-  .print-keep {
-    display: block !important;
   }
 
   .sticky,
