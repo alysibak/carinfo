@@ -182,6 +182,35 @@ describe('displayVehicleTitle / model family', () => {
     expect(displayModelFamilyLabel(tesla)).toBe('Model 3');
     expect(displayVehicleTitle(tesla)).toBe('2026 Tesla Model 3');
   });
+
+  it('keeps a slash in its word, and stops at a trim inside one', () => {
+    const car = (year: number, make: string, model: string) => ({ ...mazda3, year, make, model });
+    expect(displayVehicleTitle(car(2025, 'Dodge', 'Charger Daytona R/T AWD 255/45R20'))).toBe(
+      '2025 Dodge Charger Daytona R/T',
+    );
+    const daytona = car(2024, 'Dodge', 'Charger 2-Dr Daytona R/T AWD 20in Goodyear');
+    expect(displayVehicleTitle(daytona)).toBe('2024 Dodge Charger Daytona R/T');
+    expect(displayConfigNotes(daytona)).toEqual(['20-inch wheels, Goodyear tires']);
+    // EPA's names for one car, as EPA gives them.
+    expect(displayVehicleTitle(car(1999, 'Dodge', 'Caravan/Grand Caravan 2WD'))).toBe(
+      '1999 Dodge Caravan/Grand Caravan',
+    );
+    expect(
+      displayVehicleTitle(car(2003, 'Chrysler', 'Town and Country/Voyager/Grand Voy. 2WD')),
+    ).toBe('2003 Chrysler Town and Country/Voyager/Grand Voyager');
+    const altima = car(1995, 'Nissan', 'Altima / Stanza');
+    expect(displayVehicleTitle(altima)).toBe('1995 Nissan Altima / Stanza');
+    expect(displayModelConfigRemainder(altima)).toBeNull();
+    // A trim stops the name inside a slash as outside one.
+    expect(displayVehicleTitle(car(2023, 'Toyota', 'Camry LE/SE'))).toBe('2023 Toyota Camry');
+    expect(displayVehicleTitle(car(2023, 'Volkswagen', 'Jetta Sport/SE/SEL'))).toBe(
+      '2023 Volkswagen Jetta Sport',
+    );
+    expect(displayVehicleTitle(car(1997, 'Volvo', 'S80/S80 Executive'))).toBe('1997 Volvo S80');
+    const cayenne = car(2026, 'Porsche', 'Cayenne Turbo Electric w/21in All-Season Tires');
+    expect(displayVehicleTitle(cayenne)).toBe('2026 Porsche Cayenne Turbo Electric');
+    expect(displayConfigNotes(cayenne)).toEqual(['21-inch wheels, all-season tires']);
+  });
 });
 
 describe('displayTrimLabel', () => {

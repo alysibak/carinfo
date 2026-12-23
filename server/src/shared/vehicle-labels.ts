@@ -25,11 +25,12 @@ const CONFIG_NOTES: Array<{ pattern: RegExp; note: (hit: RegExpExecArray) => str
     pattern: /\s*\([^)]*?\b(\d{2})\s*(?:-?\s?inch\b|in\b\.?|")\s*(alloy|steel)?[^)]*\)/i,
     note: (hit) => `${hit[1]}-inch ${hit[2] ? `${hit[2].toLowerCase()} ` : ''}wheels`,
   },
-  // "19in. Wheels", "with19 inch wheels", "w/19 inch wheels" (a Lucid read "Air Dream R AWD w/")
+  // "19in. Wheels", "with19 inch wheels", "w/19 inch wheels" (a Lucid read "Air Dream R AWD w/"),
+  // "w/21in All-Season Tires"
   {
     pattern:
-      /\s*\b(?:with\s?|w\/\s?)?(\d{2})\s*(?:-?\s?inch\b|in\b\.?)\s*(?:alloy\s+)?(?:wheels?|tires?)\b/i,
-    note: (hit) => `${hit[1]}-inch wheels`,
+      /\s*\b(?:with\s?|w\/\s?)?(\d{2})\s*(?:-?\s?inch\b|in\b\.?)\s*(?:alloy\s+|aero-design\s+)?(all-season\s+)?(?:wheels?|tires?)\b/i,
+    note: (hit) => `${hit[1]}-inch wheels${hit[2] ? ', all-season tires' : ''}`,
   },
   // Staggered wheels: "Gravity GT w/20F21R wheels (2R)"
   {
@@ -50,6 +51,8 @@ const CONFIG_NOTES: Array<{ pattern: RegExp; note: (hit: RegExpExecArray) => str
     pattern: /\s*\b(\d{3}\/\d{2}Z?R\d{2})\b(\s+rear)?/i,
     note: (hit) => `${hit[1].toUpperCase()}${hit[2] ? ' rear' : ''} tires`,
   },
+  // "Taycan Turbo 21in Aero-Design wheel (285/35)"
+  { pattern: /\s*\((\d{3}\/\d{2})\)/, note: (hit) => `${hit[1]} tires` },
   {
     pattern: /\s*\b(\d{2})in\s+(goodyear|nexen|michelin|pirelli|bridgestone)\b/i,
     note: (hit) =>
@@ -65,6 +68,8 @@ const CONFIG_NOTES: Array<{ pattern: RegExp; note: (hit: RegExpExecArray) => str
   },
   // EPA test annotations, and stop-start or driver monitoring every car has.
   { pattern: /\s*\(\d-mode(?: tm| transmission)?\)/i, note: () => null },
+  // "Corolla Hybrid (Sport/Normal/Eco Modes)", "Sentra with Normal/Eco Modes"
+  { pattern: /\s*(?:\(|\bwith\s+)(?:sport\/)?normal\/eco modes\)?/i, note: () => null },
   { pattern: /\s+w\/\s*(?:stop-start|start-stop|dms)\b/i, note: () => null },
   { pattern: /\s+(?:non-)?ISG\b/i, note: () => null },
   // The F-150's test set-ups: "F150 2WD FFV BASE PAYLOAD LT TIRE", "F150 5.0L
@@ -116,6 +121,10 @@ function stripEpaModelNoise(model: string): string {
     // LE, FF its front engine and drive. A name of its own keeps them ("FF").
     .replace(/(?<=\S\s)HEV\b/g, 'Hybrid')
     .replace(/(?<=\S)\s+FF\b/g, '')
+    // A door count inside the name ("Charger 2-Dr Daytona R/T"), EPA's
+    // shorthand for the Grand Voyager.
+    .replace(/(?<=\S)\s+\d-Dr\b/gi, '')
+    .replace(/\bGrand Voy\.(?=\s|\/|$)/g, 'Grand Voyager')
     .trim();
   return cleaned.replace(/\s{2,}/g, ' ');
 }
@@ -200,13 +209,26 @@ const MODEL_CONFIG_SUFFIX =
  */
 export function displayModelFamilyLabel(car: ModelCar): string {
   const full = baseModelLabel(car);
-  const parts = full.split(/[\s_/]+/).filter(Boolean);
-  const kept: string[] = [];
-  for (const part of parts) {
-    if (MODEL_CONFIG_SUFFIX.test(part)) break;
-    kept.push(part);
+  // A slash stays in its word: Dodge's R/T, and EPA's names for one car
+  // ("Caravan/Grand Caravan", "318i/318is"). The name still stops at a trim
+  // inside one: "Camry LE/SE" is a Camry.
+  let label = '';
+  let first = '';
+  let spaced = false;
+  name: for (const word of full.split(/[\s_]+/).filter(Boolean)) {
+    if (word === '/') {
+      spaced = true;
+      continue;
+    }
+    for (const [i, piece] of word.split('/').entries()) {
+      if (!piece) continue;
+      first ||= piece;
+      if (MODEL_CONFIG_SUFFIX.test(piece)) break name;
+      label += label ? (spaced ? ' / ' : i === 0 ? ' ' : '/') + piece : piece;
+      spaced = false;
+    }
   }
-  return (kept.length ? kept : parts.slice(0, 1)).join(' ') || full;
+  return label || first || full;
 }
 
 /**
