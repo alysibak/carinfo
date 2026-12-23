@@ -1,11 +1,15 @@
 /**
- * Build verified vehicle database from EPA FuelEconomy.gov bulk CSV + optional NHTSA enrichment.
+ * Build the vehicle database, data/cars.json, from EPA's FuelEconomy.gov file.
  *
  * Usage:
- *   tsx scripts/build-verified-database.ts [--skip-nhtsa] [--nhtsa-from=2011] [--limit=N] [--offline]
+ *   tsx scripts/build-verified-database.ts [--limit=N] [--offline]
  *
  * Downloads EPA's current vehicles.csv; --offline reads the copy an earlier
  * run saved in data/raw/ instead.
+ *
+ * The file it writes holds EPA's cars alone: run import-nrcan after it for the
+ * Canadian ones. Crash ratings, sizes and photos are matched to the cars when
+ * the site's own copy is built (scripts/build-runtime-database.ts).
  */
 
 import { createReadStream, existsSync, readFileSync, writeFileSync } from 'fs';
@@ -14,7 +18,6 @@ import { fileURLToPath } from 'url';
 import { parse } from 'csv-parse';
 import type { Car, Provenance, ProvenanceSource } from '../src/types/car.types.js';
 import { estimatePriceMsrp } from '../src/utils/ownership-economics.js';
-import { canonicalizeDisplayModel, resolveNhtsaSafety } from '../src/utils/vehicle-taxonomy.js';
 import { ensureUniqueIds } from '../src/utils/unique-ids.js';
 import {
   completenessScore,
@@ -26,31 +29,19 @@ import {
   variantCarId,
 } from './lib/epa-row.js';
 import { downloadEpaCsv } from './lib/epa-csv.js';
-import { fetchNhtsaSafety } from './lib/nhtsa-safety.js';
 
 const __scriptDir = dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = resolve(__scriptDir, '..', 'data');
 const RAW_DIR = join(DATA_DIR, 'raw');
 const CSV_PATH = join(RAW_DIR, 'vehicles.csv');
 const OUTPUT_PATH = join(DATA_DIR, 'cars.json');
-const NHTSA_CACHE_PATH = join(RAW_DIR, 'nhtsa-enrichment-cache.json');
 /** Optional MSRP overrides keyed by car id. File is not required; missing is a no-op. */
 const MANUAL_PRICES_PATH = join(DATA_DIR, 'manual-prices.json');
-interface NhtsaCacheEntry {
-  countryOfOrigin?: string;
-  safetyRating?: Car['safetyRating'];
-  fetchedAt: string;
-}
-
-type NhtsaCache = Record<string, NhtsaCacheEntry>;
 
 const args = process.argv.slice(2);
-const skipNhtsa = args.includes('--skip-nhtsa');
 const offline = args.includes('--offline');
 const limitArg = args.find((a) => a.startsWith('--limit='));
 const limit = limitArg ? parseInt(limitArg.split('=')[1], 10) : undefined;
-const nhtsaFromArg = args.find((a) => a.startsWith('--nhtsa-from='));
-const nhtsaFromYear = nhtsaFromArg ? parseInt(nhtsaFromArg.split('=')[1], 10) : 2011;
 
 function setProv(provenance: Provenance, field: string, source: ProvenanceSource): void {
   provenance[field] = source;
@@ -138,78 +129,6 @@ function selectListings(entries: { row: EpaRow; car: Car }[]): Car[] {
   return listings;
 }
 
-function loadNhtsaCache(): NhtsaCache {
-  if (!existsSync(NHTSA_CACHE_PATH)) return {};
-  return JSON.parse(readFileSync(NHTSA_CACHE_PATH, 'utf-8'));
-}
-
-function saveNhtsaCache(cache: NhtsaCache): void {
-  writeFileSync(NHTSA_CACHE_PATH, JSON.stringify(cache, null, 2));
-}
-
-async function enrichWithNhtsa(cars: Car[]): Promise<void> {
-  const cache = loadNhtsaCache();
-  const uniqueKeys = new Set<string>();
-  for (const car of cars) {
-    if (car.year < nhtsaFromYear) continue;
-    const displayModel = canonicalizeDisplayModel(car);
-    uniqueKeys.add(`${car.make}|${displayModel}|${car.year}`);
-    uniqueKeys.add(`${car.make}|${car.model}|${car.year}`);
-  }
-
-  let processed = 0;
-  const total = uniqueKeys.size;
-
-  for (const key of uniqueKeys) {
-    processed++;
-    const [make, model, yearStr] = key.split('|');
-    const year = parseInt(yearStr, 10);
-
-    if (cache[key]) {
-      if (processed % 500 === 0) console.log(`NHTSA cache hit progress: ${processed}/${total}`);
-      continue;
-    }
-
-    try {
-      const safety = await fetchNhtsaSafety(make, model, year);
-      cache[key] = {
-        safetyRating: safety,
-        fetchedAt: new Date().toISOString(),
-      };
-    } catch (err) {
-      console.warn(`NHTSA fetch failed for ${key}:`, (err as Error).message);
-      cache[key] = { fetchedAt: new Date().toISOString() };
-    }
-
-    if (processed % 25 === 0) {
-      saveNhtsaCache(cache);
-      console.log(`NHTSA enrichment: ${processed}/${total}`);
-    }
-
-    await new Promise((r) => setTimeout(r, 250));
-  }
-
-  saveNhtsaCache(cache);
-
-  const safetyIndex: Record<
-    string,
-    { overall: number; frontal?: number; side?: number; rollover?: number }
-  > = {};
-  for (const [key, entry] of Object.entries(cache)) {
-    if (entry.safetyRating?.overall) {
-      safetyIndex[key] = entry.safetyRating as { overall: number };
-    }
-  }
-
-  for (const car of cars) {
-    const resolved = resolveNhtsaSafety(car, safetyIndex, canonicalizeDisplayModel(car));
-    if (resolved) {
-      car.safetyRating = resolved;
-      setProv(car.provenance, 'safetyRating', 'nhtsa');
-    }
-  }
-}
-
 function reportCoverage(cars: Car[]): void {
   const provenanceCounts: Record<ProvenanceSource, number> = {
     epa: 0,
@@ -219,7 +138,6 @@ function reportCoverage(cars: Car[]): void {
     curated: 0,
   };
 
-  let withSafety = 0;
   let withPrice = 0;
   let estimatedPrice = 0;
 
@@ -227,7 +145,6 @@ function reportCoverage(cars: Car[]): void {
   let withCountry = 0;
 
   for (const car of cars) {
-    if (car.safetyRating) withSafety++;
     if (car.price?.msrp) withPrice++;
     if (car.price?.isEstimated) estimatedPrice++;
     if (car.fuelEconomy.combined) withEpaMpg++;
@@ -246,9 +163,6 @@ function reportCoverage(cars: Car[]): void {
   console.log('\n=== Build Summary ===');
   console.log(`Total records: ${cars.length}`);
   console.log(`With EPA MPG: ${withEpaMpg} (${((withEpaMpg / cars.length) * 100).toFixed(1)}%)`);
-  console.log(
-    `With safety ratings: ${withSafety} (${((withSafety / cars.length) * 100).toFixed(1)}%)`,
-  );
   console.log(
     `With country (estimated): ${withCountry} (${((withCountry / cars.length) * 100).toFixed(1)}%)`,
   );
@@ -281,17 +195,10 @@ async function main(): Promise<void> {
 
   applyPricing(cars);
 
-  if (!skipNhtsa) {
-    console.log(`Enriching with NHTSA (years >= ${nhtsaFromYear})...`);
-    await enrichWithNhtsa(cars);
-  } else {
-    console.log('Skipping NHTSA enrichment (--skip-nhtsa)');
-  }
-
   const output = {
     cars,
     lastUpdated: new Date().toISOString(),
-    sources: ['epa', skipNhtsa ? undefined : 'nhtsa'].filter(Boolean),
+    sources: ['epa'],
   };
 
   writeFileSync(OUTPUT_PATH, JSON.stringify(output));

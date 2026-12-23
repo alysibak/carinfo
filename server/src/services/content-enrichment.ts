@@ -2,7 +2,6 @@ import { readFileSync } from 'fs';
 import type { Car } from '../types/car.types.js';
 import { resolveDataFile } from '../utils/data-paths.js';
 import { estimateEvHorsepower } from '../utils/ev-power-estimates.js';
-import { canonicalizeDisplayModel, resolveNhtsaCountry } from '../utils/vehicle-taxonomy.js';
 import { isPlausibleRatedHorsepower } from '../utils/horsepower-plausibility.js';
 import { withCuratedMakerSpecs } from '../utils/curated-maker-specs.js';
 
@@ -83,49 +82,29 @@ function loadJson<T>(fileName: string): T | null {
   }
 }
 
-interface NhtsaCacheEntry {
-  countryOfOrigin?: string;
-}
-
 let epaEnrichment: Record<string, EpaEnrichmentEntry> = {};
-let nhtsaCountryIndex: Record<string, string> = {};
 let horsepower: Record<string, number> = {};
 let loaded = false;
-
-function buildNhtsaCountryIndex(cache: Record<string, NhtsaCacheEntry>): Record<string, string> {
-  const index: Record<string, string> = {};
-  for (const [key, entry] of Object.entries(cache)) {
-    if (entry.countryOfOrigin) index[key] = entry.countryOfOrigin;
-  }
-  return index;
-}
 
 function ensureLoaded(): void {
   if (loaded) return;
   epaEnrichment = loadJson<Record<string, EpaEnrichmentEntry>>('epa-enrichment.json') ?? {};
-  const nhtsaCache =
-    loadJson<Record<string, NhtsaCacheEntry>>('raw/nhtsa-enrichment-cache.json') ?? {};
-  nhtsaCountryIndex = buildNhtsaCountryIndex(nhtsaCache);
   horsepower = loadJson<Record<string, number>>('horsepower-enrichment.json') ?? {};
   loaded = true;
   console.log(
-    `[content-enrichment] Loaded ${Object.keys(epaEnrichment).length} EPA + ${Object.keys(nhtsaCountryIndex).length} NHTSA country entries + ${Object.keys(horsepower).length} horsepower entries.`,
+    `[content-enrichment] Loaded ${Object.keys(epaEnrichment).length} EPA + ${Object.keys(horsepower).length} horsepower entries.`,
   );
 }
 
-/** Attach offline EPA/NHTSA enrichment to a record. Returns a new object when changed. */
+/** Attach EPA's extra figures and rated horsepower to a record. Returns a new object when changed. */
 export function enrichCar(car: Car): Car {
   ensureLoaded();
 
   const epaEntry = car.epaId != null ? epaEnrichment[String(car.epaId)] : undefined;
-  const displayModel = canonicalizeDisplayModel(car);
   const hp = car.epaId != null ? horsepower[String(car.epaId)] : undefined;
   const evHpCandidate = estimateEvHorsepower(car);
-  const nhtsaCountry = car.countryOfOrigin
-    ? resolveNhtsaCountry(car, nhtsaCountryIndex, displayModel)
-    : undefined;
 
-  if (!epaEntry && hp == null && evHpCandidate == null && !nhtsaCountry) return car;
+  if (!epaEntry && hp == null && evHpCandidate == null) return car;
 
   const next: Car = { ...car };
 
@@ -182,10 +161,6 @@ export function enrichCar(car: Car): Car {
   if (evHp != null && next.engine.horsepower == null) {
     next.engine = { ...next.engine, horsepower: evHp, horsepowerBasis: 'manufacturer' };
     next.provenance = { ...next.provenance, 'engine.horsepower': 'estimated' };
-  }
-
-  if (nhtsaCountry) {
-    next.provenance = { ...next.provenance, countryOfOrigin: 'nhtsa' };
   }
 
   // Maker torque, seats and towing: matched by model family and engine, not
