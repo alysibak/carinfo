@@ -85,11 +85,13 @@ function figuresFor(car: CarSpecs): Figure[] {
     figures.push({ label, value: String(rangeKm(car.epa.rangeMiles)), unit: 'km' });
   } else {
     const efficiency = efficiencyOf(car);
-    const [number, ...unit] = efficiency?.text.split(' ') ?? [];
     figures.push({
-      label: efficiency?.label === 'Gas-mode fuel use' ? t('Gas mode') : t('Fuel use'),
-      value: number ?? '—',
-      unit: unit.join(' ') || undefined,
+      label:
+        efficiency?.label === 'Gas-mode fuel use'
+          ? t('Gas mode')
+          : t(efficiency?.label ?? 'Fuel use'),
+      value: efficiency?.figure ?? '—',
+      unit: efficiency?.unit,
     });
   }
   figures.push({

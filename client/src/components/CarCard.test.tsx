@@ -43,6 +43,22 @@ describe('CarCard', () => {
     expect(meta.textContent?.toLowerCase().match(/electric/g) ?? []).toHaveLength(1);
   });
 
+  it('calls an electric car’s use energy, where it has no range on file', () => {
+    // It read "Fuel use 21.7 kWh/100 km".
+    const ev = {
+      ...car,
+      engine: { fuelType: 'electric' as const },
+      fuelEconomy: { combined: 96.5 },
+    };
+    render(
+      <MemoryRouter>
+        <CarCard car={ev} />
+      </MemoryRouter>,
+    );
+    const use = screen.getByText('Energy use').parentElement!;
+    expect(use).toHaveTextContent(/21\.7\s?kWh\/100 km/);
+  });
+
   it('sends a multi-version year to the model-year page when the family path is known', () => {
     render(
       <MemoryRouter>
