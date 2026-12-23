@@ -48,8 +48,6 @@ const fr: Record<string, string> = {
     'À {gap} de plus, il est rentabilisé en environ {years} an.',
   'At {gap} more, it pays for itself in about {years} years.':
     'À {gap} de plus, il est rentabilisé en environ {years} ans.',
-  'EPA fuel use, {region} pump prices, {km} km a year. Resale, insurance and upkeep not counted.':
-    'Consommation EPA, prix à la pompe ({region}), {km} km par an. Revente, assurance et entretien non comptés.',
   'EPA fuel use, at the prices and distance above. Resale, insurance and upkeep not counted.':
     'Consommation EPA, aux prix et à la distance ci-dessus. Revente, assurance et entretien non comptés.',
   'Hybrid or gas?': 'Hybride ou essence?',
@@ -65,7 +63,7 @@ const fr: Record<string, string> = {
   'Properly equipped, from the maker': 'Bien équipé, selon le constructeur',
   'Matched from VIN {vin}. Check the badge and the window sticker against this version; the VIN does not always say which trim it is.':
     'Associé au NIV {vin}. Comparez l’écusson et l’étiquette de la vitre à cette version; le NIV ne dit pas toujours de quelle version il s’agit.',
-  cars: 'véhicules',
+  cars: 'voitures',
   sedans: 'berlines',
   'Fuel cell': 'Pile à combustible',
   Problems: 'Problèmes',
@@ -73,10 +71,6 @@ const fr: Record<string, string> = {
   'Size and specs': 'Dimensions et fiche technique',
   pickups: 'camionnettes',
   hatchbacks: 'voitures à hayon',
-  coupes: 'coupés',
-  convertibles: 'décapotables',
-  wagons: 'familiales',
-  minivans: 'fourgonnettes',
   vans: 'fourgons',
   'Gas-mode fuel use': 'Consommation en mode essence',
   ' ({count} more are for {powertrains} alone)':
@@ -118,12 +112,9 @@ const fr: Record<string, string> = {
     'Un avertissement à temps peut prévenir une collision par l’arrière.',
   'AWD/4WD helps in snow; RWD can feel more balanced; FWD is common and efficient.':
     'AWD/4WD aide dans la neige ; RWD peut sembler plus équilibré ; FWD est courant et efficace.',
-  'About average tailpipe emissions': 'Émissions à l’échappement à peu près moyennes',
   'About the same as {typical}': 'À peu près comme {typical}',
   'Affects how the car feels day to day and how it sips fuel on the highway.':
     'Influe sur la sensation au quotidien et sur la consommation sur autoroute.',
-  'Among the cleanest-running vehicles': 'Parmi les véhicules les plus propres',
-  'Among the highest-emitting vehicles': 'Parmi les véhicules les plus émetteurs',
   'An easy way to see which car is thirstier for oil.':
     'Un moyen simple de voir quel véhicule est le plus gourmand en pétrole.',
   'Annual fuel cost': 'Coût annuel de carburant',
@@ -145,8 +136,6 @@ const fr: Record<string, string> = {
   'Bigger often means more power, but turbos let small engines punch above their weight.':
     'Plus gros signifie souvent plus de puissance, mais les turbos permettent aux petits moteurs de frapper au-dessus de leur poids.',
   'Blended plug-in efficiency': 'Efficacité hybride rechargeable combinée',
-  'Body style': 'Style de carrosserie',
-  'Brand origin': 'Origine de la marque',
   'Broad type for comparing similar cars': 'Type large pour comparer des véhicules semblables',
   'CO₂ emissions': 'Émissions de CO₂',
   'Cargo space, all seats up': 'Espace cargo, toutes les places relevées',
@@ -156,7 +145,6 @@ const fr: Record<string, string> = {
   'Check it against your longest regular trip, with buffer for weather.':
     'Comparez-la à votre plus long trajet habituel, avec une marge pour la météo.',
   'City fuel economy': 'Consommation en ville',
-  'Cleaner-running than most new vehicles': 'Plus propre que la plupart des véhicules neufs',
   'Combined fuel economy': 'Consommation combinée',
   'Country associated with the make, not always where your VIN was built.':
     'Pays associé à la marque, pas toujours celui où votre NIV a été assemblé.',
@@ -164,7 +152,6 @@ const fr: Record<string, string> = {
   'Crash safety': 'Sécurité collision',
   Cylinders: 'Cylindres',
   'Defect petition': 'Pétition pour un défaut',
-  'Dirtier-running than most new vehicles': 'Plus polluant que la plupart des véhicules neufs',
   'Distance before the gas engine kicks in.':
     'Distance avant que le moteur à essence ne prenne le relais.',
   'Distance between the front and rear wheels': 'Distance entre les roues avant et arrière',
@@ -205,7 +192,6 @@ const fr: Record<string, string> = {
     'Le contrôle électronique de la stabilité freine des roues individuelles lorsque le véhicule commence à glisser, pour le garder dans la direction voulue.',
   'Energy consumption': 'Consommation d’énergie',
   'Energy use': 'Consommation d’énergie',
-  Engine: 'Moteur',
   'Engine displacement': 'Cylindrée',
   'Engine size, not the only measure of power':
     'Taille du moteur, pas la seule mesure de la puissance',
@@ -215,7 +201,6 @@ const fr: Record<string, string> = {
   'Especially worth checking on tall SUVs and trucks.':
     'Surtout à vérifier sur les VUS hauts et les camionnettes.',
   'Est. current value': 'Valeur actuelle estimée',
-  'Est. value': 'Valeur estimée',
   'Estimated MSRP when new, anchored to EPA and market data.':
     'PDSF estimé à l’état neuf, ancré aux données EPA et du marché.',
   'Estimated annual fuel spend at EPA assumptions (15,000 mi/yr, US avg prices).':
@@ -234,11 +219,8 @@ const fr: Record<string, string> = {
   'From the centre of the front wheels to the centre of the rear wheels, as Transport Canada measured it.':
     'Du centre des roues avant au centre des roues arrière, tel que mesuré par Transports Canada.',
   'Frontal crash': 'Collision frontale',
-  'Fuel a year': 'Carburant par année',
   'Fuel cost vs. an average new car': 'Coût de carburant vs un véhicule neuf moyen',
-  'Fuel economy': 'Consommation',
   'Fuel type': 'Type de carburant',
-  'Fuel use': 'Consommation',
   'Gas, diesel, hybrid, plug-in hybrid, electric, or hydrogen fuel cell. A mild hybrid is listed by its fuel: its 48-volt motor helps the engine but never drives the car alone.':
     'Essence, diesel, hybride, hybride rechargeable, électrique ou pile à hydrogène. Un hybride léger est classé selon son carburant : son moteur 48 volts aide le moteur mais ne propulse jamais seul.',
   'Gas-only fuel economy once the plug-in battery is depleted.':
@@ -339,11 +321,9 @@ const fr: Record<string, string> = {
   'Miles you can drive on battery alone': 'Milles que vous pouvez parcourir sur la batterie seule',
   'Miles-per-gallon equivalent for electric energy use.':
     'Équivalent milles au gallon pour la consommation électrique.',
-  Model: 'Modèle',
   'More cylinders can feel smoother': 'Plus de cylindres peuvent donner une sensation plus douce',
   'Most about the {parts}{most}. Worth a look on a test drive.':
     'Surtout au sujet de : {parts}{most}. À vérifier lors d’un essai routier.',
-  'Most stolen in Canada': 'Le plus volé au Canada',
   'Most useful on wet, snowy or icy roads.':
     'Surtout utile sur routes mouillées, enneigées ou glacées.',
   'NHTSA (U.S.) has had an investigation open since {opened} into its {part}: {subject}. A recall may follow.':
@@ -367,7 +347,6 @@ const fr: Record<string, string> = {
   'NHTSA rating for frontal impacts.': 'Cote NHTSA pour les impacts frontaux.',
   'NHTSA rating for side impacts.': 'Cote NHTSA pour les impacts latéraux.',
   'NHTSA rollover rating.': 'Cote de retournement NHTSA.',
-  'NHTSA {stars}/5': 'NHTSA {stars}/5',
   'NHTSA’s estimate, from how top-heavy the vehicle is (its static stability factor) and a driving test of whether it tips.':
     'Estimation de la NHTSA, selon le centre de gravité du véhicule (son facteur de stabilité statique) et un essai de conduite sur le risque de basculement.',
   'NHTSA’s overall rating.{fcw}': 'Cote globale de la NHTSA.{fcw}',
@@ -382,8 +361,6 @@ const fr: Record<string, string> = {
   'None for this version. {elsewhere}': 'Aucun pour cette version. {elsewhere}',
   'None listed for the {name}.': 'Aucun consigné pour le {name}.',
   'Not listed': 'Non indiqué',
-  'Not on file': 'Non consigné',
-  'On a full charge': 'Sur une charge complète',
   'Open NHTSA investigation': 'Enquête NHTSA ouverte',
   'Open NHTSA investigations': 'Enquêtes NHTSA ouvertes',
   'Open-road efficiency': 'Efficacité sur route ouverte',
@@ -404,17 +381,12 @@ const fr: Record<string, string> = {
     'Puissance maximale du moteur à combustion ou électrique.',
   'Peak power the engine can put out, like the engine’s top strength.':
     'Puissance maximale que le moteur peut fournir, comme sa force de pointe.',
-  Power: 'Puissance',
   'Power: {hp} hp': 'Puissance : {hp} ch',
   'Preliminary evaluation': 'Évaluation préliminaire',
   'Pulling power from a standstill': 'Force de traction à l’arrêt',
-  Range: 'Autonomie',
-  'Real range varies with cold weather, speed, and hills. Use it to compare models.':
-    'L’autonomie réelle varie selon le froid, la vitesse et les côtes. Servez-vous-en pour comparer les modèles.',
   'Recall petition': 'Pétition pour un rappel',
   'Recall query': 'Enquête sur un rappel',
   'Recall {number} · {date}': 'Rappel {number} · {date}',
-  'Recalls in Canada': 'Rappels au Canada',
   'Relevant for highway and intersection collisions.':
     'Pertinent pour les collisions sur autoroute et aux intersections.',
   'Resistance to tipping over': 'Résistance au retournement',
@@ -422,7 +394,6 @@ const fr: Record<string, string> = {
   'Room for the people inside': 'Espace pour les occupants',
   'Rough hours to fully charge on a standard 120V household outlet.':
     'Heures approximatives pour une charge complète sur une prise domestique standard 120 V.',
-  Safety: 'Sécurité',
   'Same engine in this model': 'Même moteur dans ce modèle',
   'Same model year can list several trims with different engines and MPG.':
     'La même année modèle peut consigner plusieurs finitions avec des moteurs et des mi/gal différents.',
@@ -483,7 +454,6 @@ const fr: Record<string, string> = {
   'Theft and insurance': 'Vol et assurance',
   'This EPA configuration': 'Cette configuration EPA',
   'Time to go from 0 to 60 mph.': 'Temps pour passer de 0 à 60 mi/h.',
-  Transmission: 'Boîte de vitesses',
   'Transport Canada lists no recalls for the {name}.':
     'Transports Canada ne consigne aucun rappel pour le {name}.',
   'Transport Canada lists no recalls for this version of the {name}.{others}':
@@ -506,11 +476,7 @@ const fr: Record<string, string> = {
     'Force de torsion en lb-pi, ce que vous sentez en accélérant à partir de l’arrêt.',
   'Typical overnight home charge': 'Charge domestique typique pendant la nuit',
   'US${amount} less': 'US${amount} de moins',
-  'US${amount} less in fuel over 5 years than the average new vehicle, by EPA’s estimate at US fuel prices.':
-    'US${amount} de moins en carburant sur 5 ans que le véhicule neuf moyen, selon l’estimation de l’EPA aux prix américains.',
   'US${amount} more': 'US${amount} de plus',
-  'US${amount} more in fuel over 5 years than the average new vehicle, by EPA’s estimate at US fuel prices.':
-    'US${amount} de plus en carburant sur 5 ans que le véhicule neuf moyen, selon l’estimation de l’EPA aux prix américains.',
   'Useful context for how much value may have left the vehicle.':
     'Contexte utile sur la valeur qui a pu quitter le véhicule.',
   'Useful for comparing get-up-and-go between similar cars.':
@@ -527,26 +493,20 @@ const fr: Record<string, string> = {
   'Where the engine sits': 'Où se trouve le moteur',
   'Which version of the model': 'Quelle génération du modèle',
   'Which wheels get the power': 'Quelles roues reçoivent la puissance',
-  Year: 'Année',
-  'Zero tailpipe CO₂ emissions.': 'Zéro émission de CO₂ à l’échappement.',
-  'Zero tailpipe emissions from hydrogen fuel cell':
-    'Zéro émission à l’échappement grâce à la pile à hydrogène',
-  'a typical {noun}': 'une {noun} typique',
   'cargo van': 'fourgon',
   convertible: 'décapotable',
   'crew cab pickup': 'camionnette à cabine multiplace',
   'extended cab pickup': 'camionnette à cabine allongée',
-  hp: 'ch',
   optional: 'en option',
   'passenger van': 'fourgonnette',
   'regular cab pickup': 'camionnette à cabine simple',
   standard: 'de série',
   'standard on some versions': 'de série sur certaines versions',
   wagon: 'familiale',
-  '{amount} hp less than {typical}': '{amount} ch de moins que {typical}',
-  '{amount} hp more than {typical}': '{amount} ch de plus que {typical}',
-  '{amount} {unit} less than {typical}': '{amount} {unit} de moins que {typical}',
-  '{amount} {unit} more than {typical}': '{amount} {unit} de plus que {typical}',
+  '{amount} hp less than {typical}': '{amount} ch de moins qu’{typical}',
+  '{amount} hp more than {typical}': '{amount} ch de plus qu’{typical}',
+  '{amount} {unit} less than {typical}': '{amount} {unit} de moins qu’{typical}',
+  '{amount} {unit} more than {typical}': '{amount} {unit} de plus qu’{typical}',
   '{count} complaint': '{count} plainte',
   '{count} complaints': '{count} plaintes',
   '{count} more for {powertrains} only.': '{count} de plus pour {powertrains} seulement.',
@@ -556,17 +516,12 @@ const fr: Record<string, string> = {
   '{count} owner complaints': '{count} plaintes de propriétaires',
   '{count} owner complaints about the {name} to NHTSA (U.S.), by part. Check these on the test drive, and ask whether any were repaired.':
     '{count} plaintes de propriétaires concernant le {name} auprès de la NHTSA (É.-U.), par pièce. Vérifiez-les à l’essai routier et demandez si des réparations ont été faites.',
-  '{count} recall in Canada': '{count} rappel au Canada',
   '{count} recall in Canada for the {name}{others}: ask for proof the work was done, or check the VIN with the maker or Transport Canada.':
     '{count} rappel au Canada pour le {name}{others} : demandez une preuve que le travail a été fait, ou vérifiez le NIV auprès du fabricant ou de Transports Canada.',
-  '{count} recalls in Canada': '{count} rappels au Canada',
   '{count} recalls in Canada for the {name}{others}: ask for proof the work was done, or check the VIN with the maker or Transport Canada.':
     '{count} rappels au Canada pour le {name}{others} : demandez une preuve que le travail a été fait, ou vérifiez le NIV auprès du fabricant ou de Transports Canada.',
-  '{head} and {tail}': '{head} et {tail}',
-  '{hp} hp': '{hp} ch',
   '{kg} kg': '{kg} kg',
   '{kind} {id} · opened {date}': '{kind} {id} · ouverte le {date}',
-  '{km} km range': '{km} km d’autonomie',
   '{label}: {value} combined': '{label} : {value} combinée',
   '{label}: {value}/5': '{label} : {value}/5',
   '{litres} L ({cuFt} cu ft)': '{litres} L ({cuFt} pi³)',
@@ -574,11 +529,8 @@ const fr: Record<string, string> = {
   '{n}-door hatchback': 'voiture à hayon {n} portes',
   '{ordinal} most stolen in Canada': '{ordinal} plus volé au Canada',
   '{overall}-star crash rating': 'Cote de sécurité {overall} étoiles',
-  'Équité Association, Top 10 Most Stolen Vehicles in Canada':
-    'Association Équité, Top 10 des véhicules les plus volés au Canada',
   '“Competes as” is the class shoppers compare it within.':
     '« Rivalise comme » est la classe dans laquelle les acheteurs le comparent.',
-  'Theft in Canada': 'Vol au Canada',
   'Ask your insurer about premiums and anti-theft devices.':
     'Demandez à votre assureur la prime et s’il faut un antivol.',
   'Équité’s top {of}': 'Top {of} d’Équité',
@@ -591,45 +543,23 @@ const fr: Record<string, string> = {
   '{count} recalls in Canada for this model year':
     '{count} rappels au Canada pour cette année modèle',
   'Before you buy': 'Avant d’acheter',
-  'Checklist to take to the car': 'Liste à emporter au véhicule',
-  '{count} to check': '{count} à vérifier',
-  Maker: 'Fabricant',
-  Estimated: 'Estimé',
-  'Where each figure comes from': 'D’où vient chaque chiffre',
   'Of the figures on this page, {verified} are from public records and {estimated} are estimates.':
     'Des chiffres de cette page, {verified} viennent de dossiers publics et {estimated} sont des estimations.',
   'All {verified} figures on this page are from public records.':
     'Les {verified} chiffres de cette page viennent tous de dossiers publics.',
-  '{verified} from public records, {estimated} estimated':
-    '{verified} de dossiers publics, {estimated} estimés',
-  '{verified} from public records': '{verified} de dossiers publics',
-  'Fuel economy and crash ratings come from EPA and NHTSA tests. Value and some performance figures are modeled. <0>Methodology</0>':
-    'La consommation et les cotes de sécurité viennent des essais de l’EPA et de la NHTSA. La valeur et certains chiffres de performance sont modélisés. <0>Méthodologie</0>',
   'Save to garage': 'Enregistrer au garage',
   '✓ In your garage': '✓ Dans votre garage',
   '✓ Saved': '✓ Enregistré',
   'Cargo space': 'Espace de chargement',
-  'In the middle of its {count} rivals': 'Au milieu de ses {count} rivaux',
-  '{n} of its {count} rivals': '{n} de ses {count} rivaux',
-  'all {count} of its rivals': 'tous ses {count} rivaux',
-  'typical {value}': 'typique {value}',
-  'Against its rivals': 'Face à ses rivaux',
-  'How it stacks up': 'Comment il se classe',
-  'Each bar lines up the {count} other {class} models from {from} to {to}, each at its typical version, from the lowest figure to the highest. The {name} is the green block.':
-    'Chaque barre aligne les {count} autres modèles de la catégorie {class}, de {from} à {to}, chacun dans sa version typique, du chiffre le plus bas au plus haut. La {name} est le bloc vert.',
-  'Fewer measures': 'Moins de mesures',
-  '{count} more: {measures}': '{count} de plus : {measures}',
-  'Compare the {name} with': 'Comparer la {name} avec',
-  'Add the {name} to compare': 'Ajouter la {name} à Comparer',
+  'Compare the {name} with': 'Comparer le {name} avec',
+  'Add the {name} to compare': 'Ajouter le {name} à Comparer',
   'Another car…': 'Un autre véhicule…',
   'In compare': 'Dans Comparer',
   'Add to compare': 'Ajouter à Comparer',
-  Save: 'Enregistrer',
   '+ Compare': '+ Comparer',
   '5-yr fuel vs. average': 'Carburant sur 5 ans vs la moyenne',
   'Back to the car': 'Retour au véhicule',
   'Blended MPGe': 'mi/gal éq combiné',
-  Body: 'Carrosserie',
   Car: 'Véhicule',
   'Car not found': 'Véhicule introuvable',
   Checklist: 'Liste',
@@ -653,7 +583,6 @@ const fr: Record<string, string> = {
   'Engine position': 'Position du moteur',
   'From the public records on file, to take when you see the car: keep it open on your phone or print it. Ticks are for the visit and are not saved.':
     'D’après les dossiers publics consignés, à emporter quand vous voyez le véhicule : gardez-la ouverte sur votre téléphone ou imprimez-la. Les coches sont pour la visite et ne sont pas enregistrées.',
-  Fuel: 'Carburant',
   'Gas-mode MPG': 'mi/gal en mode essence',
   Generation: 'Génération',
   'Highway MPG': 'Route (mi/gal)',
@@ -664,7 +593,6 @@ const fr: Record<string, string> = {
   'Level 2 charge': 'Charge de niveau 2',
   'Loading the checklist': 'Chargement de la liste',
   Market: 'Marché',
-  'Max towing': 'Remorquage max.',
   'Mid-engine': 'Moteur central',
   'NHTSA overall': 'Globale NHTSA',
   'No car with that address is on file. It may have been renamed: search for it by make, model and year.':
@@ -675,29 +603,23 @@ const fr: Record<string, string> = {
   Powertrain: 'Groupe motopropulseur',
   Print: 'Imprimer',
   'Rear-engine': 'Moteur arrière',
-  'Search cars': 'Rechercher des véhicules',
-  Seats: 'Places',
-  'Size and space': 'Taille et espace',
   'Source: {source}.': 'Source : {source}.',
   Specifications: 'Fiche technique',
-  Torque: 'Couple',
   Trim: 'Finition',
   'Value confidence': 'Confiance de la valeur',
   Vehicle: 'Véhicule',
   'What to check when seeing a {name}: its recalls in Canada, what owners complained of, NHTSA’s ratings and investigations, and theft, from the public records.':
     'Quoi vérifier en voyant un {name} : ses rappels au Canada, ce dont les propriétaires se sont plaints, les cotes et enquêtes de la NHTSA, et le vol, d’après les dossiers publics.',
   Wheelbase: 'Empattement',
-  'est.': 'est.',
+  'est.': 'estim.',
   '{count} more figure on file for this version':
     '{count} autre chiffre consigné pour cette version',
   '{count} more figures on file for this version':
     '{count} autres chiffres consignés pour cette version',
-  '{lb} lb': '{lb} lb',
   '{name} on CarInfo: {url}': '{name} sur CarInfo : {url}',
   '{n} barrels/yr': '{n} barils/an',
   '{n}/5 stars': '{n}/5 étoiles',
   '{short} over 5 yr': '{short} sur 5 ans',
-  '{torque} lb-ft': '{torque} lb-pi',
   '~{seconds}s': '~{seconds}s',
   '~{seconds}s (est.)': '~{seconds}s (est.)',
   'The {name}’s page': 'La page du {name}',
@@ -762,7 +684,7 @@ const fr: Record<string, string> = {
   '{count} possible defects looked into': '{count} défauts possibles examinés',
   'The most of the {model}’s {of} years on file.': 'Le plus des {of} années du {model} au dossier.',
   '{ordinal} most of the {model}’s {of} years on file.':
-    '{ordinal}e plus élevé des {of} années du {model} au dossier.',
+    '{ordinal} plus élevé des {of} années du {model} au dossier.',
   'The fewest of the {model}’s {of} years on file.':
     'Le moins des {of} années du {model} au dossier.',
   'Fewer than {count} of the {model}’s {of} years on file.':
@@ -882,9 +804,7 @@ const fr: Record<string, string> = {
   wide: 'large',
   tall: 'haut',
   heavy: 'lourd',
-  'About as {words} as {typical}. ': 'À peu près aussi {words} que {typical}. ',
-  'Against the middle of other {classPlural}, {min}–{max}.':
-    'Par rapport au milieu des autres {classPlural}, {min}–{max}.',
+  'About as {words} as {typical}. ': 'À peu près aussi {words} qu’{typical}. ',
   'Width without mirrors': 'Largeur sans rétroviseurs',
   '{litres} L': '{litres} L',
   '{cuFt} cu ft': '{cuFt} pi³',
@@ -893,19 +813,11 @@ const fr: Record<string, string> = {
   '{count} versions measured; where they differ, both ends are shown.':
     '{count} versions mesurées ; lorsqu’elles diffèrent, les deux extrémités sont affichées.',
   'How these estimates work': 'Comment ces estimations fonctionnent',
-  'About these price estimates': 'À propos de ces estimations de prix',
   'Individual condition, mileage, and local demand still move real prices. Check marketplaces when you are ready to buy or sell.':
     'L’état particulier, le kilométrage et la demande locale font encore bouger les vrais prix. Consultez les places de marché quand vous êtes prêt à acheter ou à vendre.',
   Assumptions: 'Hypothèses',
-  'Annual driving: {value}': 'Conduite annuelle : {value}',
-  'Energy / fuel: {value}': 'Énergie / carburant : {value}',
-  'Insurance: {value}': 'Assurance : {value}',
-  'Depreciation: {value}': 'Dépréciation : {value}',
-  'Region: {value}': 'Région : {value}',
   'Derived comparison only': 'Comparaison dérivée seulement',
   'Natural gas': 'Gaz naturel',
-  MPGe: 'mi/gal éq',
-  MPG: 'mi/gal',
   Electricity: 'Électricité',
   'Fuel & electricity': 'Carburant et électricité',
   'TOTAL COST OF OWNERSHIP': 'COÛT TOTAL DE POSSESSION',
@@ -919,7 +831,7 @@ const fr: Record<string, string> = {
   'Distance per year': 'Distance par année',
   'Pump prices for': 'Prix à la pompe pour',
   'Statistics Canada’s self-serve average, {from}–{through}. Insurance and registration stay {region}’s.':
-    'Moyenne libre-service de Statistique Canada, {from}–{through}. L’assurance et l’immatriculation restent celles de {region}.',
+    'Moyenne libre-service de Statistique Canada, {from}–{through}. L’assurance et l’immatriculation restent celles de votre province ({region}).',
   'Gas price': 'Prix de l’essence',
   'Regular. EPA rates this car on premium, costed at this plus ${amount}/L.':
     'Ordinaire. L’EPA cote ce véhicule à l’essence super, coûtée à ce prix plus {amount} $/L.',
@@ -962,12 +874,8 @@ const fr: Record<string, string> = {
   Registration: 'Immatriculation',
   'Electric mode': 'Mode électrique',
   '{mpge} MPGe': '{mpge} mi/gal éq',
-  ' · {mi} mi': ' · {mi} mi',
-  'Drives on battery power for about {mi} miles after a full charge, like an EV, then switches to gas automatically.':
-    'Roule sur la batterie environ {mi} milles après une charge complète, comme un VE, puis passe à l’essence automatiquement.',
   'Drives on battery power after a full charge, like an EV, then switches to gas automatically.':
     'Roule sur la batterie après une charge complète, comme un VE, puis passe à l’essence automatiquement.',
-  '{mpg} MPG': '{mpg} mi/gal',
   'Once the battery is used up it runs like a regular hybrid on gasoline. No plugging in required.':
     'Une fois la batterie épuisée, il roule comme un hybride ordinaire à l’essence. Aucune recharge requise.',
   'Recharges in about {hours} h on a 240V Level 2 charger.':
@@ -979,7 +887,7 @@ const fr: Record<string, string> = {
     'La page ne s’est pas chargée. Vérifiez votre connexion et réessayez.',
   '{km} km a year': '{km} km par année',
   '${price}/L {kind}, {city}’s average from {from} to {through} (Statistics Canada)':
-    '{price} $/L {kind}, moyenne de {city} de {from} à {through} (Statistique Canada)',
+    '{price} $/L {kind}, moyenne de {city}, {from} à {through} (Statistique Canada)',
   'From EPA’s rating, at ${price}/kg of hydrogen and {distance}.':
     'Selon la cote de l’EPA, à {price} $/kg d’hydrogène et {distance}.',
   'From EPA’s yearly fuel cost, in Canadian dollars, for {distance}.':
@@ -1008,11 +916,11 @@ const fr: Record<string, string> = {
   'EPA’s MPGe reads as miles per kilogram of hydrogen.':
     'Le mi/gal éq de l’EPA se lit en milles par kilogramme d’hydrogène.',
   'Fuel cost uses {region}’s posted pump price, about ${price}/kg; public stations are few, so check the one you would use.':
-    'Le coût du carburant utilise le prix à la pompe affiché de {region}, environ {price} $/kg ; les stations publiques sont rares, alors vérifiez celle que vous utiliseriez.',
+    'Le coût du carburant utilise le prix affiché à la pompe ({region}), environ {price} $/kg ; les stations publiques sont rares, alors vérifiez celle que vous utiliseriez.',
   '{region} has no posted retail hydrogen price (its one public station is at Toronto Pearson), so fuel is left out of the yearly cost.':
-    '{region} n’a pas de prix de détail affiché pour l’hydrogène (sa seule station publique est à Toronto Pearson), alors le carburant est omis du coût annuel.',
+    '{region} : aucun prix de détail affiché pour l’hydrogène (la seule station publique est à Toronto Pearson), alors le carburant est omis du coût annuel.',
   '{region} has no posted retail hydrogen price, so fuel is left out of the yearly cost.':
-    '{region} n’a pas de prix de détail affiché pour l’hydrogène, alors le carburant est omis du coût annuel.',
+    '{region} : aucun prix de détail affiché pour l’hydrogène, alors le carburant est omis du coût annuel.',
   'Every year of the {name}': 'Toutes les années du {name}',
   'NHTSA {value}/5': 'NHTSA {value}/5',
   'Electric and gas modes': 'Modes électrique et essence',
@@ -1023,7 +931,7 @@ const fr: Record<string, string> = {
   'In Canadian dollars.': 'En dollars canadiens.',
   'Electricity a year': 'Électricité par année',
   'Fuel is left out: there is no posted hydrogen price for {region}.':
-    'Le carburant est omis : il n’y a pas de prix d’hydrogène affiché pour {region}.',
+    'Le carburant est omis : aucun prix affiché pour l’hydrogène ({region}).',
   'Value, insurance, upkeep and resale: rougher estimates':
     'Valeur, assurance, entretien et revente : estimations plus approximatives',
   'Est. value range': 'Fourchette de valeur estimée',
@@ -1064,10 +972,6 @@ const fr: Record<string, string> = {
   'Against {count} other {class} models, {min}–{max}':
     'Par rapport à {count} autres modèles de la catégorie {class}, {min}–{max}',
   'Worth checking': 'À vérifier',
-  'The {count} other {class} models from {from} to {to}, lowest to highest, each at its typical version.':
-    'Les {count} autres modèles de la catégorie {class} de {from} à {to}, du plus bas au plus haut, chacun dans sa version typique.',
-  'Scan or type its VIN: what it is, what it costs to run, its crash rating and its record':
-    'Balayez ou entrez son NIV : ce que c’est, ce qu’il coûte à utiliser, sa cote de sécurité et son dossier',
   'Any car or truck since 1995: running costs where you live, crash tests, complaints and recalls in Canada. Every figure shows its source.':
     'Toute voiture ou camionnette depuis 1995 : coûts d’utilisation chez vous, essais de collision, plaintes et rappels au Canada. Chaque chiffre indique sa source.',
   // Search by problem.
@@ -1105,9 +1009,6 @@ const fr: Record<string, string> = {
   '{share}% of the year’s {total} complaints': '{share} % des {total} plaintes de l’année',
   'From owners’ complaints to NHTSA in the United States, where the same models are sold. Counts are not adjusted for how many of each were sold: a best seller gathers more. A model page compares a model’s years with each other.':
     'D’après les plaintes des propriétaires à la NHTSA aux États-Unis, où les mêmes modèles sont vendus. Les chiffres ne tiennent pas compte du nombre vendu : un modèle très vendu en reçoit davantage. La page d’un modèle compare ses années entre elles.',
-  'A problem to avoid': 'Un problème à éviter',
-  'The model years owners complained of most about each part, from NHTSA’s records.':
-    'Les années-modèles qui ont reçu le plus de plaintes pour chaque pièce, d’après les dossiers de la NHTSA.',
   // Which year to buy.
   'Which year to buy': 'Quelle année acheter',
   'No year stands out: owners’ complaints are spread evenly over its years.':
@@ -1128,13 +1029,8 @@ const fr: Record<string, string> = {
     'Plaintes des propriétaires (NHTSA) et rappels au Canada, comparés aux {count} autres années du modèle depuis {from}. Non ajustés selon les ventes.',
   'and {count} more model': 'et {count} autre modèle',
   'and {count} more models': 'et {count} autres modèles',
-  'Latest recalls': 'Derniers rappels',
   'Open investigations': 'Enquêtes en cours',
   'Latest recalls in Canada': 'Derniers rappels au Canada',
-  'Each new recall and the models it covers, month by month':
-    'Chaque nouveau rappel et les modèles visés, mois par mois',
-  'The possible defects NHTSA is looking into now':
-    'Les défauts possibles sur lesquels la NHTSA enquête en ce moment',
   'Someone asked NHTSA to look into a possible defect; it decides whether to open an investigation.':
     'Quelqu’un a demandé à la NHTSA d’examiner un défaut possible; elle décide s’il faut ouvrir une enquête.',
   'The first look: the complaints, and what the maker says about them.':
@@ -1219,5 +1115,66 @@ const fr: Record<string, string> = {
   'New for {year}:': 'Nouveautés {year}\u00a0:',
   'first year of this engine': 'première année de ce moteur',
   'first year of this gearbox': 'première année de cette boîte',
+  'Against the middle of other {class} models, {min}–{max}.':
+    'Par rapport au milieu des autres modèles de la catégorie {class}, {min}–{max}.',
+  '${k}k': '{k} k$',
+  '{price}+': '{price} et plus',
+  '{amount} (est.)': '{amount} (estim.)',
+  NRCan: 'RNCan',
+  '{mpg} US mpg': '{mpg} mi/gal US',
+  '{fuel} {body}': '{fuel} · {body}',
+  '{litres}L': '{litres} L',
+  Rotary: 'Rotatif',
+  '~{amount}/yr fuel in {region} (est.)': '~{amount}/an de carburant (estim., {region})',
+  '~{amount}/yr charging in {region} (est.)': '~{amount}/an de recharge (estim., {region})',
+  '{stars}/5 overall (this one {own}/5)': '{stars}/5 au total (celui-ci : {own}/5)',
+  '{stars}/5 overall and forward collision warning standard':
+    '{stars}/5 au total et alerte de collision frontale de série',
+  '{size}-inch wheels': 'Roues de {size} po',
+  '{size}-inch alloy wheels': 'Roues en alliage de {size} po',
+  '{size}-inch steel wheels': 'Roues en acier de {size} po',
+  '{front}-inch front, {rear}-inch rear wheels': 'Roues avant de {front} po, arrière de {rear} po',
+  '{size}-inch wheels, {brand} tires': 'Roues de {size} po, pneus {brand}',
+  '{size} tires': 'Pneus {size}',
+  '{size} rear tires': 'Pneus arrière {size}',
+  'All-season tires': 'Pneus toutes saisons',
+  'Mud-terrain tires': 'Pneus pour terrain boueux',
+  'LT tires': 'Pneus LT',
+  '{count}-module battery': 'Batterie à {count} modules',
+  '{power} kW onboard charger': 'Chargeur embarqué de {power} kW',
+  'Sport mode': 'Mode sport',
+  'GVWR over {weight} lb': 'PNBV de plus de {weight} lb',
+  'GVWR up to {weight} lb': 'PNBV jusqu’à {weight} lb',
+  'Payload package': 'Ensemble charge utile',
+  'Flex fuel (E85)': 'Polycarburant (E85)',
+  '{speeds}-Speed Automatic': 'Automatique à {speeds} rapports',
+  '{speeds}-Speed Manual': 'Manuelle à {speeds} rapports',
+  '{speeds}-Speed Automated Manual': 'Manuelle automatisée à {speeds} rapports',
+  '{speeds}-Speed Dual-clutch': 'Double embrayage à {speeds} rapports',
+  'Automated Manual': 'Manuelle automatisée',
+  'Dual-clutch': 'Double embrayage',
+  '1st': '1er',
+  '{n}st': '{n}e',
+  '{n}nd': '{n}e',
+  '{n}rd': '{n}e',
+  '{n}th': '{n}e',
+  'the most stolen vehicle in Canada in {year}': 'le véhicule le plus volé au Canada en {year}',
+  'the {rank} most stolen vehicle in Canada in {year}':
+    'le {rank} véhicule le plus volé au Canada en {year}',
+  'The {model} was {place}, by Équité Association’s count.':
+    'Le {model} était {place}, selon le décompte de l’Association Équité.',
+  'The most stolen in Canada': 'Le plus volé au Canada',
+  'gasoline engines': 'les moteurs à essence',
+  'diesel engines': 'les moteurs diesel',
+  'the hybrid': 'la version hybride',
+  'the plug-in hybrid': 'la version hybride rechargeable',
+  'the electric version': 'la version électrique',
+  'natural-gas versions': 'les versions au gaz naturel',
+  '1st generation': '1re génération',
+  '{ordinal} generation': '{ordinal} génération',
+  '{year} on': 'depuis {year}',
+  'Drives on battery power for about {km} km after a full charge, like an EV, then switches to gas automatically.':
+    'Roule sur la batterie environ {km} km après une charge complète, comme un VE, puis passe à l’essence automatiquement.',
+  '{size}-inch wheels, all-season tires': 'Roues de {size} po, pneus toutes saisons',
 };
 export default fr;

@@ -8,7 +8,7 @@ describe('ValuationLinks', () => {
 
   it('names the region the reader picked, not always Ontario', () => {
     useRegionStore.setState({ region: 'british-columbia' });
-    render(<ValuationLinks compact />);
+    render(<ValuationLinks />);
     fireEvent.click(screen.getByRole('button', { name: /how these estimates work/i }));
     expect(screen.getByRole('dialog')).toHaveTextContent('built for British Columbia drivers');
     expect(document.body).not.toHaveTextContent(/Ontario/);

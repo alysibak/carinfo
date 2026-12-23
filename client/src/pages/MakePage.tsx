@@ -10,7 +10,9 @@ import { carPhotoSources, getBodyTypeImage } from '../utils/carImages';
 import { bodyStyleLabel } from '../utils/bodyStyleLabel';
 import { FUEL_TYPES } from '../config/browseTaxonomy';
 import { usePageMeta, useNoIndex } from '../utils/pageMeta';
-import { intlLocale, msg, t, tp } from '../i18n';
+import { msg, t, tp } from '../i18n';
+import { fmtNumber } from '../i18n/format';
+import { litresPer100Km, rangeKm } from '../utils/efficiency';
 import { lastItem } from '@carinfo/shared/last';
 
 /** What a shopper narrows a make's models by: its shape, or a battery. */
@@ -38,11 +40,11 @@ const span = (from: number, to: number) => (from === to ? `${from}` : `${from}�
 /** "from 5.5 L/100 km" or "up to 515 km range", as the newest year reads. */
 function figure(model: MakeModel): string | null {
   if (model.combinedMpg) {
-    return t('from {value} L/100 km', { value: (235.215 / model.combinedMpg).toFixed(1) });
+    return t('from {value} L/100 km', { value: litresPer100Km(model.combinedMpg) });
   }
   if (model.rangeMiles) {
     return t('up to {km} km range', {
-      km: Math.round(model.rangeMiles * 1.609344).toLocaleString(intlLocale()),
+      km: fmtNumber(rangeKm(model.rangeMiles)),
     });
   }
   return null;
@@ -52,7 +54,7 @@ function kinds(model: MakeModel): string {
   const fuels = model.fuelTypes
     .filter((fuel) => fuel !== 'gasoline')
     .map((fuel) => t(FUEL_TYPES.find((type) => type.id === fuel)?.label ?? fuel));
-  return [...model.bodyStyles.map((body) => t(bodyStyleLabel(body))), ...fuels].join(' · ');
+  return [...model.bodyStyles.map((body) => bodyStyleLabel(body)), ...fuels].join(' · ');
 }
 
 function ModelCard({ make, model }: { make: string; model: MakeModel }) {

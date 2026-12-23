@@ -13,6 +13,7 @@ import { powertrainNames, splitRecalls } from '@carinfo/shared/recall-scope';
 import type { CanadianRecall } from '../types/car.types';
 import { t, tp } from '../i18n';
 import { fmtNumber } from '../i18n/format';
+import { wording } from '../i18n/wording';
 
 const CANADA_RECALLS = 'https://recalls-rappels.canada.ca/en';
 const NHTSA_LOOKUP = 'https://www.nhtsa.gov/recalls';
@@ -42,7 +43,7 @@ function rankSentence(
         ? t('The fewest of the {model}’s {of} years on file.', { model, of })
         : position <= of / 2
           ? t('{ordinal} most of the {model}’s {of} years on file.', {
-              ordinal: ordinal(position),
+              ordinal: ordinal(position, wording),
               model,
               of,
             })
@@ -157,7 +158,7 @@ export default function SafetyRecords({
                     {t('{count} more for {powertrains} only', {
                       count: others.length,
                       powertrains: [
-                        ...new Set(others.map((o) => powertrainNames(o.powertrains))),
+                        ...new Set(others.map((o) => powertrainNames(o.powertrains, wording))),
                       ].join(t(' or ')),
                     })}
                   </span>
@@ -168,7 +169,7 @@ export default function SafetyRecords({
                     <CarRecall
                       key={recall.number}
                       recall={recall}
-                      forOther={powertrainNames(powertrains)}
+                      forOther={powertrainNames(powertrains, wording)}
                     />
                   ))}
                 </ol>

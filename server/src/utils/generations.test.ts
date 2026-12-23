@@ -52,6 +52,8 @@ describe('readGeneration', () => {
     });
     expect(readGeneration('third generation prius')?.year).toEqual({ min: 2010, max: 2015 });
     expect(readGeneration('gen 4 4runner')?.year).toEqual({ min: 2003, max: 2009 });
+    // The one on sale runs on: it read "2022–2027", as if it ended there.
+    expect(readGeneration('11th gen civic')?.label).toBe('11th-generation Honda Civic, 2022 on');
     // A number the line never had reads as nothing.
     expect(readGeneration('gen 9 tacoma')).toBeNull();
   });

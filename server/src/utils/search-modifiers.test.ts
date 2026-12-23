@@ -1,8 +1,51 @@
 import { describe, expect, it } from 'vitest';
 import { LATEST_FULL_MODEL_YEAR } from '../config/model-years.js';
+import { SEARCHED_CLASSES } from '../shared/class-names.js';
 import { extractQueryModifiers } from './search-modifiers.js';
 
 describe('extractQueryModifiers', () => {
+  it('names the vehicles asked for in words the app can translate', () => {
+    // The app shows "Showing compact SUVs, classed by model." from this label.
+    const sizes = [
+      'subcompact',
+      'small',
+      'compact',
+      'midsize',
+      'full-size',
+      'heavy duty',
+      'family',
+    ];
+    const kinds = ['car', 'sedan', 'hatchback', 'suv', 'pickup truck', 'van', ''];
+    const phrases = [
+      'rear wheel drive sports car',
+      'fun cheap car',
+      'truck that can tow',
+      'muscle car',
+      'pony car',
+      'supercar',
+      'hot hatch',
+      'sport sedan',
+      'sport compact',
+      'sports car',
+      'grand tourer',
+      'off-road',
+      'economy car',
+      'uber car',
+    ];
+    const queries = [
+      ...sizes.flatMap((size) => kinds.map((kind) => `${size} ${kind}`.trim())),
+      ...kinds.map((kind) => `luxury ${kind}`.trim()),
+      ...sizes.flatMap((size) => kinds.map((kind) => `luxury ${size} ${kind}`.trim())),
+      ...phrases,
+    ];
+    const labels = queries.flatMap((query) => {
+      const label = extractQueryModifiers(query).vehicleClass?.label;
+      return label ? [label.replace(/^luxury /, '')] : [];
+    });
+    expect(new Set(labels).size).toBeGreaterThan(40);
+    expect([...new Set(labels)].filter((label) => !SEARCHED_CLASSES.includes(label))).toEqual([]);
+  });
+
   it('sets places aside: where the shopper is, not what they want', () => {
     // "canada" was searched as a word of a name, and emptied the search.
     expect(extractQueryModifiers('car for winter in canada')).toEqual({

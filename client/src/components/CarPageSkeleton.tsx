@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 /**
  * The car page's outline while it loads: the photo, the name and its lines,
  * the two buttons and the four figures, where each will land, so nothing
@@ -7,7 +9,7 @@ export default function CarPageSkeleton() {
   const block = 'bg-zinc-900';
   return (
     <div className="bg-black" role="status" aria-live="polite">
-      <span className="sr-only">Loading the car</span>
+      <span className="sr-only">{t('Loading the car')}</span>
       <div
         className="page-wrap-wide pt-5 sm:pt-6 pb-10 animate-pulse motion-reduce:animate-none"
         aria-hidden

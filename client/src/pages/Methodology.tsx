@@ -8,7 +8,7 @@ import { rich } from '../i18n/rich';
 /** Where the facts come from, what each gives, and on what terms. */
 const SOURCES = [
   {
-    name: 'U.S. EPA, FuelEconomy.gov',
+    name: msg('U.S. EPA, FuelEconomy.gov'),
     url: 'https://www.fueleconomy.gov/feg/download.shtml',
     gives: msg(
       'fuel use and EV range, engines and gearboxes, CO₂ and greenhouse rating, trunk and passenger space.',
@@ -16,13 +16,13 @@ const SOURCES = [
     terms: msg('U.S. government data, public domain.'),
   },
   {
-    name: 'Natural Resources Canada, Fuel Consumption Ratings',
+    name: msg('Natural Resources Canada, Fuel Consumption Ratings'),
     url: 'https://open.canada.ca/data/en/dataset/98f1a129-f628-4ce4-b24d-6f16bf24dd64',
     gives: msg('the cars sold in Canada that EPA never rated.'),
     terms: msg('Open Government Licence – Canada.'),
   },
   {
-    name: 'NHTSA, 5-Star Safety Ratings',
+    name: msg('NHTSA, 5-Star Safety Ratings'),
     url: 'https://www.nhtsa.gov/ratings',
     gives: msg(
       'crash-test stars, rollover risk and the safety technology listed, from each model year since 2011 that NHTSA tested in the car’s body and drivetrain.',
@@ -30,7 +30,7 @@ const SOURCES = [
     terms: msg('U.S. government data, public domain.'),
   },
   {
-    name: 'NHTSA, Office of Defects Investigation complaints',
+    name: msg('NHTSA, Office of Defects Investigation complaints'),
     url: 'https://www.nhtsa.gov/recalls',
     gives: msg(
       'owner complaints by model year and part: owners’ reports, not confirmed defects, not adjusted for sales.',
@@ -38,7 +38,7 @@ const SOURCES = [
     terms: msg('U.S. government data, public domain.'),
   },
   {
-    name: 'NHTSA, Office of Defects Investigation investigations',
+    name: msg('NHTSA, Office of Defects Investigation investigations'),
     url: 'https://www.nhtsa.gov/recalls',
     gives: msg(
       'the defect investigations covering each model year, with NHTSA’s number, dates and the recall each led to: an investigation is not a finding that the defect exists.',
@@ -46,7 +46,7 @@ const SOURCES = [
     terms: msg('U.S. government data, public domain.'),
   },
   {
-    name: 'Transport Canada, Canadian Vehicle Specifications (through NHTSA’s vPIC)',
+    name: msg('Transport Canada, Canadian Vehicle Specifications (through NHTSA’s vPIC)'),
     url: 'https://vpic.nhtsa.dot.gov/api/',
     gives: msg(
       'length, width without mirrors, height, wheelbase and curb weight, as Transport Canada measured each version of a model year.',
@@ -54,7 +54,7 @@ const SOURCES = [
     terms: msg('Government data, published openly through vPIC.'),
   },
   {
-    name: 'Transport Canada, Motor Vehicle Safety Recalls Database',
+    name: msg('Transport Canada, Motor Vehicle Safety Recalls Database'),
     url: 'https://open.canada.ca/data/en/dataset/1ec92326-47ef-4110-b7ca-959fab03f96d',
     gives: msg(
       'recalls in Canada by model year, with Transport Canada’s recall number and its notice.',
@@ -62,7 +62,9 @@ const SOURCES = [
     terms: msg('Open Government Licence – Canada.'),
   },
   {
-    name: 'Statistics Canada, monthly average retail prices for gasoline (table 18-10-0001-01)',
+    name: msg(
+      'Statistics Canada, monthly average retail prices for gasoline (table 18-10-0001-01)',
+    ),
     url: 'https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000101',
     gives: msg(
       'the pump prices fuel costs are figured at: the region’s city’s self-serve regular, premium and diesel, averaged over the last twelve months.',
@@ -70,7 +72,7 @@ const SOURCES = [
     terms: msg('Statistics Canada Open Licence.'),
   },
   {
-    name: 'Équité Association, Top 10 Most Stolen Vehicles in Canada',
+    name: msg('Équité Association, Top 10 Most Stolen Vehicles in Canada'),
     url: 'https://www.equiteassociation.com/top-10-most-stolen-vehicles',
     gives: msg(
       'where a model stands among the ten stolen most in Canada in the latest year counted: a count, so models with many on the road rank higher.',
@@ -80,7 +82,7 @@ const SOURCES = [
     ),
   },
   {
-    name: 'Wikimedia Commons',
+    name: msg('Wikimedia Commons'),
     url: 'https://commons.wikimedia.org',
     gives: msg('photos of a car’s own model year, on request.'),
     terms: msg('Each under its own free licence, credited beside it.'),
@@ -126,7 +128,7 @@ export default function Methodology() {
                   rel="noreferrer"
                   className="text-zinc-200 font-medium underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-400"
                 >
-                  {source.name}
+                  {t(source.name)}
                 </a>
                 : {t(source.gives)} <span className="text-zinc-500">{t(source.terms)}</span>
               </li>

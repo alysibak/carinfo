@@ -1,14 +1,8 @@
 import type { ModelYearSummary } from '../types/car.types';
-import { newPartNames, yearChangeFacts, type Wording } from '@carinfo/shared/year-change-text';
+import { newPartNames, yearChangeFacts } from '@carinfo/shared/year-change-text';
 import { areaOfPart } from '@carinfo/shared/problem-areas';
 import { t } from '../i18n';
-import { fmtNumber } from '../i18n/format';
-
-/** The shared words in the reader's language, with its decimal mark: "1.5L", "1,5 L". */
-const wording: Wording = {
-  t,
-  litres: (value) => fmtNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
-};
+import { wording } from '../i18n/wording';
 
 /** A model year's changes from the year before, a line each: "CVT (was 5-speed automatic)". */
 export function yearChangeLines(row: Pick<ModelYearSummary, 'changes' | 'fuelTypes'>): string[] {

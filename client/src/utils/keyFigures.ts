@@ -3,8 +3,9 @@ import type { SpecGlossaryKey } from './specGlossary';
 import { efficiencyOf, rangeKm } from './efficiency';
 import { formatEngineForDetail, hasNumericValue } from './dataValue';
 import { formatTransmissionLabel } from './trimLabel';
-import { formatMoney } from './money';
+import { typicalOf } from './classNames';
 import { t } from '../i18n';
+import { fmtDecimal, fmtMoney, fmtNumber } from '../i18n/format';
 
 /**
  * The share of its rated range an EV kept at −7 °C (20 °F) with the heater on:
@@ -38,12 +39,6 @@ export interface KeyFigure {
   missing?: boolean;
 }
 
-/** "a typical sport compact", "a typical compact SUV". */
-export function typicalOf(className: string): string {
-  const noun = className.charAt(0).toLowerCase() + className.slice(1);
-  return t('a typical {noun}', { noun });
-}
-
 function fuelVsClass(
   fuel: NonNullable<ClassComparison['fuel']>,
   className: string,
@@ -57,7 +52,7 @@ function fuelVsClass(
       tone: 'neutral',
     };
   }
-  const amount = Math.abs(diff).toFixed(1);
+  const amount = fmtDecimal(Math.abs(diff), 1);
   return {
     text:
       diff < 0
@@ -164,23 +159,14 @@ export function buildKeyFigures(
   }
 
   if (efficiency) {
-    const [number, ...unitWords] = efficiency.text.split(' ');
     // A plug-in hybrid's figure is its gas-mode use: said beneath, so the
     // label stays short enough for a phone.
     const gasMode = efficiency.label === 'Gas-mode fuel use';
-    const efficiencyLabel =
-      gasMode || efficiency.label === 'Fuel use'
-        ? t('Fuel use')
-        : efficiency.label === 'Energy use'
-          ? t('Energy use')
-          : efficiency.label === 'Hydrogen use'
-            ? t('Hydrogen use')
-            : t('Fuel use');
     figures.push({
       id: isEv ? 'energy' : 'fuel',
-      label: efficiencyLabel,
-      value: number,
-      unit: unitWords.join(' '),
+      label: gasMode ? t('Fuel use') : t(efficiency.label),
+      value: efficiency.figure,
+      unit: efficiency.unit,
       // EPA's US miles per gallon left to the spec list: a Canadian reads litres.
       detail: gasMode ? t('In gas mode') : undefined,
       source: recordSource,
@@ -262,7 +248,7 @@ export function buildKeyFigures(
     figures.push({
       id: 'towing',
       label: t('Tows up to'),
-      value: car.towingCapacityLb!.toLocaleString('en-CA'),
+      value: fmtNumber(car.towingCapacityLb!),
       unit: t('lb'),
       detail: t('Properly equipped, from the maker'),
       source: car.provenance?.towingCapacityLb ?? 'curated',
@@ -273,7 +259,7 @@ export function buildKeyFigures(
     figures.push({
       id: 'fuelCost',
       label: fuelCost.electric ? t('Charging a year') : t('Fuel a year'),
-      value: formatMoney(fuelCost.amount),
+      value: fmtMoney(fuelCost.amount),
       detail: fuelCost.basis,
       source: 'estimated',
     });
@@ -327,7 +313,7 @@ export function buildSpecLine(
     parts.push(formatTransmissionLabel(car.transmission));
   if (car.driveType) parts.push(car.driveType);
   if (dashboard.zeroToSixty?.method === 'actual') {
-    parts.push(t('0–60 mph {seconds} s', { seconds: dashboard.zeroToSixty.value.toFixed(1) }));
+    parts.push(t('0–60 mph {seconds} s', { seconds: fmtDecimal(dashboard.zeroToSixty.value, 1) }));
   }
   return parts;
 }

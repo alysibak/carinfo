@@ -1,25 +1,10 @@
 import type { EngineSpec, FuelType, GearboxSpec, YearChange } from '../types/car.types.js';
+import type { Wording } from './wording.js';
 
-/**
- * How a model year's changes (services/year-changes.ts) are said: in the
- * app's language through its t(), and in English on the pages the server
- * renders, from the same words. Their French is in the client's dictionary,
- * whose coverage test reads this file.
+/*
+ * How a model year's changes (services/year-changes.ts) are said, on the
+ * model page and in the HTML crawlers get.
  */
-export interface Wording {
-  t(text: string, vars?: Record<string, string | number>): string;
-  /** A size in litres as the reader writes it: "1.5", or "1,5". */
-  litres(value: number): string;
-}
-
-/** English, for the pages the server renders. */
-export const ENGLISH: Wording = {
-  t: (text, vars) =>
-    text.replace(/\{(\w+)\}/g, (match, key: string) =>
-      vars && key in vars ? String(vars[key]) : match,
-    ),
-  litres: (value) => value.toFixed(1),
-};
 
 export function fuelName(fuel: FuelType, { t }: Wording): string {
   switch (fuel) {
@@ -41,8 +26,8 @@ export function fuelName(fuel: FuelType, { t }: Wording): string {
 }
 
 /** "1.5L turbo 4-cylinder". */
-export function engineName(engine: EngineSpec, { t, litres }: Wording): string {
-  const vars = { litres: litres(engine.litres), cylinders: engine.cylinders };
+export function engineName(engine: EngineSpec, { t, number }: Wording): string {
+  const vars = { litres: number(engine.litres, 1), cylinders: engine.cylinders };
   switch (engine.aspiration) {
     case 'turbocharged':
       return t('{litres}L turbo {cylinders}-cylinder', vars);

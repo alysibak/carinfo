@@ -6,10 +6,17 @@ import {
   formatEngineSystem,
   usesMpge,
 } from './fuelDisplay';
+import type { Wording } from '@carinfo/shared/wording';
 import type { CarSpecs } from '../types/car.types';
+import { msg, t } from '../i18n';
+import { fmtMoney } from '../i18n/format';
+import { thousands } from './money';
 
-/** Single label for missing / invalid field values across the app. */
-export const UNAVAILABLE_LABEL = 'Not on file';
+/**
+ * Single label for missing / invalid field values across the app: compared
+ * against in English, and translated where it is shown.
+ */
+export const UNAVAILABLE_LABEL = msg('Not on file');
 
 export interface FormatOptions {
   suffix?: string;
@@ -51,37 +58,19 @@ export function formatCurrencyOrFallback(
   isEstimated = false,
 ): string {
   if (!hasNumericValue(value)) return UNAVAILABLE_LABEL;
-  const formatted = `$${Math.round(value!).toLocaleString()}`;
-  if (isEstimated) return `${formatted} ${DISPLAY_CURRENCY} (est.)`;
-  return `${formatted} ${DISPLAY_CURRENCY}`;
+  const formatted = `${fmtMoney(value!)} ${DISPLAY_CURRENCY}`;
+  return isEstimated ? t('{amount} (est.)', { amount: formatted }) : formatted;
 }
 
 const KM_PER_MILE = 1.609344;
 
-export function formatCostPerKm(
-  costPerMile: number | undefined | null,
-  range?: { low?: number | null; high?: number | null },
-): string {
+export function formatCostPerKm(costPerMile: number | undefined | null): string {
   if (!hasNumericValue(costPerMile)) return UNAVAILABLE_LABEL;
-  const perKm = costPerMile! / KM_PER_MILE;
-  const mid = `$${perKm.toFixed(2)}/km ${DISPLAY_CURRENCY}`;
-  if (range?.low != null && range?.high != null && range.low !== range.high) {
-    const lowKm = range.low / KM_PER_MILE;
-    const highKm = range.high / KM_PER_MILE;
-    return `$${lowKm.toFixed(2)}-$${highKm.toFixed(2)}/km ${DISPLAY_CURRENCY}`;
-  }
-  return mid;
+  return `${fmtMoney(costPerMile! / KM_PER_MILE, 2)}/km ${DISPLAY_CURRENCY}`;
 }
 
 export function formatCurrency(value: number | undefined | null, isEstimated?: boolean): string {
   return formatCurrencyOrFallback(value, isEstimated);
-}
-
-export function formatEngineForCard(fuelType: string, displacement?: number | null): string {
-  if (usesMpge(fuelType)) {
-    return fuelType === 'hydrogen' ? 'FCEV' : 'EV';
-  }
-  return formatOrFallback(displacement, { suffix: 'L' });
 }
 
 /** Engine line with displacement + layout when EPA carries both. */
@@ -93,7 +82,7 @@ export function formatEngineDetailForCard(engine: {
   aspiration?: CarSpecs['engine']['aspiration'];
 }): string {
   if (usesMpge(engine.fuelType)) {
-    return engine.fuelType === 'hydrogen' ? 'FCEV' : 'Electric';
+    return engine.fuelType === 'hydrogen' ? 'FCEV' : t('Electric');
   }
   const parts: string[] = [];
   if (hasNumericValue(engine.displacement)) parts.push(engineLitres(engine.displacement!));
@@ -101,28 +90,32 @@ export function formatEngineDetailForCard(engine: {
   if (layout) parts.push(layout);
   const induction = aspirationLabel(engine.aspiration);
   if (induction && parts.length) parts.push(induction);
-  return parts.length ? parts.join(' ') : formatEngineForCard(engine.fuelType, engine.displacement);
+  return parts.join(' ') || UNAVAILABLE_LABEL;
 }
 
 /** Full engine descriptor for detail views. */
-export function formatEngineForDetail(engine: {
-  fuelType: string;
-  displacement?: number | null;
-  configuration?: string;
-  cylinders?: number;
-  aspiration?: CarSpecs['engine']['aspiration'];
-}): string {
+export function formatEngineForDetail(
+  engine: {
+    fuelType: string;
+    displacement?: number | null;
+    configuration?: string;
+    cylinders?: number;
+    aspiration?: CarSpecs['engine']['aspiration'];
+  },
+  w?: Wording,
+): string {
   return formatEngineSystem(
     engine.fuelType,
     engine.displacement,
     engine.configuration,
     engine.cylinders,
     engine.aspiration,
+    w,
   );
 }
 
 export function formatPriceShort(msrp?: number | null, isEstimated = false): string {
   if (!hasNumericValue(msrp)) return UNAVAILABLE_LABEL;
-  const base = `$${Math.round(msrp! / 1000)}k`;
+  const base = thousands(msrp!);
   return isEstimated ? `${base} ${DISPLAY_CURRENCY}` : base;
 }

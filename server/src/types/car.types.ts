@@ -570,12 +570,15 @@ export interface CarRecordsSummary {
   theft: TheftRank | null;
 }
 
-/** A rival NHTSA's records put ahead on safety, and why: "5/5 overall (this one 4/5)". */
+/** A rival NHTSA's records put ahead on safety. */
 export interface SaferAlternative {
   id: string;
   /** "2018 Mazda CX-5". */
   label: string;
-  reason: string;
+  /** Its overall stars. */
+  stars: number;
+  /** As many stars as the car, but with forward collision warning standard. */
+  warns?: true;
 }
 
 /**
@@ -914,13 +917,15 @@ export interface VsPage {
   related: Array<{ label: string; path: string }>;
 }
 
+/**
+ * What the estimates rest on that depends on the car: the region's prices and
+ * distance, the app has. The texts sent with an estimate, these included, are
+ * English marked with msg(), and translated where they are shown.
+ */
 export interface OwnershipAssumptions {
-  annualKm: string;
-  annualMiles: number;
-  energyPriceNote: string;
+  /** "an everyday car", "a heavy electric truck". */
   insuranceTier: string;
-  depreciationNote: string;
-  regionNote: string;
+  depreciationCurve: string;
 }
 
 export interface BatteryHealthEstimate {
@@ -1009,7 +1014,10 @@ export interface UnvaluedReason {
   kind: 'collector' | 'not-retailed';
   /** "Collector car", "Lease or fleet only". */
   label: string;
+  /** With "{why}" in it for a car never sold to the public. */
   note: string;
+  /** Who had it: "Honda leased it only, with no option to buy". */
+  why?: string;
 }
 
 export interface AnnualCostRange {

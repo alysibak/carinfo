@@ -21,6 +21,7 @@ import VehiclePlaceholder from '../components/VehiclePlaceholder';
 import CarCard from '../components/CarCard';
 import CarRecordsNote from '../components/CarRecordsNote';
 import { t, tp } from '../i18n';
+import { fmtDecimal } from '../i18n/format';
 import { usePageMeta } from '../utils/pageMeta';
 
 interface GarageStat {
@@ -117,7 +118,7 @@ function GarageSuggestions({ onSaved }: { onSaved: (message: string) => void }) 
                 {car.year} {car.make} {displayModelLabel(car)}
               </span>
               <span className="block text-xs text-zinc-400 truncate">
-                {[list, figure].filter(Boolean).join(' · ')}
+                {[t(list), figure].filter(Boolean).join(' · ')}
               </span>
             </Link>
             <button
@@ -236,7 +237,7 @@ export default function DreamGarage() {
     },
     {
       label: t('Lowest fuel use'),
-      value: thriftiest ? thriftiest.value.toFixed(1) : '—',
+      value: thriftiest ? fmtDecimal(thriftiest.value, 1) : '—',
       unit: thriftiest ? 'L/100 km' : undefined,
       car: thriftiest?.car,
     },

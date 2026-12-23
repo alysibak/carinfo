@@ -32,9 +32,19 @@ function remember(next: Locale) {
   }
 }
 
+/**
+ * French sets a space before : ; ! ? % $ and inside « », which must not end a
+ * line there: "Rappels au Canada" with the colon alone on the next.
+ */
+export function unbroken(text: string): string {
+  return text.replace(/ (?=[:;!?%$»])/g, '\u00a0').replace(/« /g, '«\u00a0');
+}
+
 /** The French dictionary loads only for those who read French: its own chunk. */
 async function dictionaryFor(next: Locale): Promise<Record<string, string>> {
-  return next === 'fr' ? (await import('./fr')).default : {};
+  if (next !== 'fr') return {};
+  const { default: french } = await import('./fr');
+  return Object.fromEntries(Object.entries(french).map(([en, fr]) => [en, unbroken(fr)]));
 }
 
 interface LocaleStore {

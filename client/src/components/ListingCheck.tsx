@@ -7,7 +7,8 @@ import { listingVerdict } from '../utils/listingCheck';
 import { complaintPart } from '../utils/recalls';
 import { formatCurrency } from '../utils/dataValue';
 import { DEFAULT_LOAN_RATE, monthlyPayment } from '../utils/tco';
-import { intlLocale, locale, t } from '../i18n';
+import { t } from '../i18n';
+import { fmtMoney, fmtNumber } from '../i18n/format';
 
 const inputClass =
   'w-full bg-zinc-900 border border-zinc-700 px-3 py-2 text-base text-white placeholder-zinc-500 focus:border-zinc-400 focus:outline-none';
@@ -20,7 +21,7 @@ function digits(text: string): number | null {
 /** "23400" as typed reads back "23,400": a long number checked at a glance. */
 function grouped(text: string): string {
   const n = digits(text);
-  return n == null ? '' : n.toLocaleString(intlLocale());
+  return n == null ? '' : fmtNumber(n);
 }
 
 /** Loan terms a dealer offers; 84 months is common now, and costs the most. */
@@ -30,11 +31,6 @@ const LOAN_TERMS = [48, 60, 72, 84];
  * The asking price as a monthly payment, the way a dealer quotes it, with the
  * interest a longer term adds. On the whole price, before tax and fees.
  */
-/** "$414": in a sentence, without the currency code the other lines carry. */
-function dollars(amount: number): string {
-  return '$' + Math.round(amount).toLocaleString('en-CA');
-}
-
 function LoanLine({ asking }: { asking: number }) {
   const [months, setMonths] = useState(72);
   const [rateText, setRateText] = useState((DEFAULT_LOAN_RATE * 100).toFixed(2));
@@ -48,9 +44,9 @@ function LoanLine({ asking }: { asking: number }) {
       <p className="text-sm text-zinc-200 leading-relaxed" aria-live="polite">
         {valid
           ? t('Financed: about {payment} a month for {months} months, {interest} in interest.', {
-              payment: dollars(payment),
+              payment: fmtMoney(payment),
               months,
-              interest: dollars(interest),
+              interest: fmtMoney(interest),
             })
           : t('Financed: enter a rate to see the payment.')}
       </p>
@@ -189,7 +185,6 @@ export default function ListingCheck({
       }),
     [car.year, price, km, value, annualKm],
   );
-  const number = new Intl.NumberFormat(locale() === 'fr' ? 'fr-CA' : 'en-CA');
   const money = (n: number) => formatCurrency(n);
   const place = regionName(region);
 
@@ -220,23 +215,23 @@ export default function ListingCheck({
   const kmLine = verdict.km
     ? {
         typical: t('About {perYear} km a year, close to the {typical} km typical in {region}.', {
-          perYear: number.format(verdict.km.perYear),
-          typical: number.format(verdict.km.typicalPerYear),
+          perYear: fmtNumber(verdict.km.perYear),
+          typical: fmtNumber(verdict.km.typicalPerYear),
           region: place,
         }),
         high: t(
           'About {perYear} km a year, well above the {typical} km typical in {region}: expect more wear.',
           {
-            perYear: number.format(verdict.km.perYear),
-            typical: number.format(verdict.km.typicalPerYear),
+            perYear: fmtNumber(verdict.km.perYear),
+            typical: fmtNumber(verdict.km.typicalPerYear),
             region: place,
           },
         ),
         low: t(
           'About {perYear} km a year, well below the {typical} km typical in {region}: ask how it was used.',
           {
-            perYear: number.format(verdict.km.perYear),
-            typical: number.format(verdict.km.typicalPerYear),
+            perYear: fmtNumber(verdict.km.perYear),
+            typical: fmtNumber(verdict.km.typicalPerYear),
             region: place,
           },
         ),
@@ -247,7 +242,7 @@ export default function ListingCheck({
   const trouble = troublePart(dashboard.complaints);
   const troubleWords = trouble && {
     part: complaintPart(trouble.part),
-    half: number.format(trouble.half),
+    half: fmtNumber(trouble.half),
   };
   const troubleLine =
     trouble && troubleWords && odometer

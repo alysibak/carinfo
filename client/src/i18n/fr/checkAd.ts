@@ -1,7 +1,5 @@
 /** Checking a car from a screenshot of its ad (components/AdCheck.tsx). */
 const fr: Record<string, string> = {
-  'No VIN in the ad? Check it from a screenshot':
-    'Pas de NIV dans l’annonce? Vérifiez-la à partir d’une capture d’écran',
   'Take a screenshot of a car ad on Marketplace, Kijiji or AutoTrader and choose it here. CarInfo reads its year, model, price and kilometres, then sets them against the records.':
     'Faites une capture d’écran d’une annonce de voiture sur Marketplace, Kijiji ou AutoTrader et choisissez-la ici. CarInfo en lit l’année, le modèle, le prix et le kilométrage, puis les compare aux dossiers.',
   'The screenshot is read on this device and never uploaded.':

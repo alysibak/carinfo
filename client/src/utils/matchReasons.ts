@@ -1,6 +1,6 @@
 import type { CarFilter, CarSpecs, SearchInterpretation } from '../types/car.types';
 import { efficiencyOf, rangeKm } from './efficiency';
-import { formatMoneyShort } from './money';
+import { formatPriceLimit } from './money';
 import { t } from '../i18n';
 
 const isAwd = (drive?: string) => drive === 'AWD' || drive === '4WD';
@@ -22,9 +22,9 @@ export function matchReasons(
   const price = interpretation?.price ?? filters?.price;
   if (price && value != null && value > 0) {
     if (price.max != null && value <= price.max) {
-      reasons.push(t('Under {price}', { price: formatMoneyShort(price.max) }));
+      reasons.push(t('Under {price}', { price: formatPriceLimit(price.max) }));
     } else if (price.min != null && value >= price.min) {
-      reasons.push(t('Over {price}', { price: formatMoneyShort(price.min) }));
+      reasons.push(t('Over {price}', { price: formatPriceLimit(price.min) }));
     }
   }
 

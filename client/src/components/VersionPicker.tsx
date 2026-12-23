@@ -11,7 +11,7 @@ import { displayConfigNotes, displayModelLabel, formatTransmissionLabel } from '
 import { Chevron } from './ui';
 import VersionChooser from './VersionChooser';
 import { matchVersions, type Picks } from '../utils/versionChoice';
-import { t } from '../i18n';
+import { t, tp } from '../i18n';
 
 /** "2.0L 4-cyl · CVT · FWD": what tells one version from another. */
 function configOf(car: CarSpecs): string {
@@ -145,7 +145,7 @@ export default function VersionPicker({
     >
       <summary className="inline-flex items-center gap-2 min-h-[44px] px-3 border border-zinc-700 hover:border-zinc-400 text-sm text-zinc-200 hover:text-white cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
         <span>
-          {t('{count} versions in {year}', { count, year: car.year })}
+          {tp(count, '{count} version in {year}', '{count} versions in {year}', { year: car.year })}
           <span className="text-zinc-400">{t(' · change version')}</span>
         </span>
         <Chevron className="w-3.5 h-3.5 group-open/versions:rotate-180" />

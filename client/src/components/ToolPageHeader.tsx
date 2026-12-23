@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { BackLink } from './ui';
+import { t } from '../i18n';
 
 /**
  * Shared page header — use this instead of hand-rolled sticky bars.
@@ -9,7 +10,7 @@ import { BackLink } from './ui';
  */
 export default function ToolPageHeader({
   backTo,
-  backLabel = 'Back',
+  backLabel = t('Back'),
   title,
   subtitle,
   action,

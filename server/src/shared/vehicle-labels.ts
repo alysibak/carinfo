@@ -1,4 +1,5 @@
 import type { CarSpecs, GearboxSpec } from '../types/car.types.js';
+import { ENGLISH, type Wording } from './wording.js';
 
 type TransmissionInfo = CarSpecs['transmission'];
 type ListingCar = Pick<CarSpecs, 'trim' | 'model' | 'transmission'>;
@@ -19,52 +20,73 @@ const EPA_MODEL_SUFFIX = /\s+(?:FFV|4WD|AWD|FWD|RWD|2WD|4\s*Dr|2\s*Dr|5\s*Dr)\s*
  * under the name, not in it: a card read "2026 BMW i4 eDrive40 Gran Coupe (19
  * inch Wheels)", "Sentra (3-mode)", "Elantra w Stop-Start".
  */
-const CONFIG_NOTES: Array<{ pattern: RegExp; note: (hit: RegExpExecArray) => string | null }> = [
+const CONFIG_NOTES: Array<{
+  pattern: RegExp;
+  note: (hit: RegExpExecArray, wording: Wording) => string | null;
+}> = [
   // "(19 inch Wheels)", "(22in)", "(20in Cyber wheels)", "(20 inch All-Season Tires)"
   {
     pattern: /\s*\([^)]*?\b(\d{2})\s*(?:-?\s?inch\b|in\b\.?|")\s*(alloy|steel)?[^)]*\)/i,
-    note: (hit) => `${hit[1]}-inch ${hit[2] ? `${hit[2].toLowerCase()} ` : ''}wheels`,
+    note: ([, size, metal], { t }) => {
+      if (!metal) return t('{size}-inch wheels', { size });
+      return metal.toLowerCase() === 'alloy'
+        ? t('{size}-inch alloy wheels', { size })
+        : t('{size}-inch steel wheels', { size });
+    },
   },
   // "19in. Wheels", "with19 inch wheels", "w/19 inch wheels" (a Lucid read "Air Dream R AWD w/"),
   // "w/21in All-Season Tires"
   {
     pattern:
       /\s*\b(?:with\s?|w\/\s?)?(\d{2})\s*(?:-?\s?inch\b|in\b\.?)\s*(?:alloy\s+|aero-design\s+)?(all-season\s+)?(?:wheels?|tires?)\b/i,
-    note: (hit) => `${hit[1]}-inch wheels${hit[2] ? ', all-season tires' : ''}`,
+    note: ([, size, allSeason], { t }) =>
+      allSeason
+        ? t('{size}-inch wheels, all-season tires', { size })
+        : t('{size}-inch wheels', { size }),
   },
   // Staggered wheels: "Gravity GT w/20F21R wheels (2R)"
   {
     pattern: /\s*\bw\/\s?(\d{2})F(\d{2})R wheels\b/i,
-    note: (hit) => `${hit[1]}-inch front, ${hit[2]}-inch rear wheels`,
+    note: ([, front, rear], { t }) =>
+      t('{front}-inch front, {rear}-inch rear wheels', { front, rear }),
   },
-  { pattern: /\s*\bmud terrain tires\b/i, note: () => 'Mud-terrain tires' },
+  { pattern: /\s*\bmud terrain tires\b/i, note: (_hit, { t }) => t('Mud-terrain tires') },
   // Electric pickups name their battery and charger: "Silverado EV 24-mod
   // battery, 19kW 6-mode charger", "OPTIQ ... 11 kW Charger 15 modes".
-  { pattern: /\s*\b(\d{1,2})-mod battery,?/i, note: (hit) => `${hit[1]}-module battery` },
+  {
+    pattern: /\s*\b(\d{1,2})-mod battery,?/i,
+    note: ([, count], { t }) => t('{count}-module battery', { count }),
+  },
   {
     pattern: /\s*\b(\d{1,2})\s?kW\s+(?:\d{1,2}-mode\s+)?charger(?:\s+\d{1,2}\s+modes)?/i,
-    note: (hit) => `${hit[1]} kW onboard charger`,
+    note: ([, power], { t }) => t('{power} kW onboard charger', { power }),
   },
   // Tire sizes and brands: "Charger Daytona R/T AWD 255/45R20", "... 325/35ZR20 Rear A/S",
   // "AWD 20in Goodyear", "AWD 18in".
   {
     pattern: /\s*\b(\d{3}\/\d{2}Z?R\d{2})\b(\s+rear)?/i,
-    note: (hit) => `${hit[1].toUpperCase()}${hit[2] ? ' rear' : ''} tires`,
+    note: ([, size, rear], { t }) =>
+      rear
+        ? t('{size} rear tires', { size: size.toUpperCase() })
+        : t('{size} tires', { size: size.toUpperCase() }),
   },
   // "Taycan Turbo 21in Aero-Design wheel (285/35)"
-  { pattern: /\s*\((\d{3}\/\d{2})\)/, note: (hit) => `${hit[1]} tires` },
+  { pattern: /\s*\((\d{3}\/\d{2})\)/, note: ([, size], { t }) => t('{size} tires', { size }) },
   {
     pattern: /\s*\b(\d{2})in\s+(goodyear|nexen|michelin|pirelli|bridgestone)\b/i,
-    note: (hit) =>
-      `${hit[1]}-inch wheels, ${hit[2].charAt(0).toUpperCase()}${hit[2].slice(1).toLowerCase()} tires`,
+    note: ([, size, maker], { t }) =>
+      t('{size}-inch wheels, {brand} tires', {
+        size,
+        brand: maker.charAt(0).toUpperCase() + maker.slice(1).toLowerCase(),
+      }),
   },
-  { pattern: /\s+(\d{2})in$/i, note: (hit) => `${hit[1]}-inch wheels` },
-  { pattern: /\s+A\/S$/i, note: () => 'All-season tires' },
-  { pattern: /\s*\(?\bwith sport mode\b\)?/i, note: () => 'Sport mode' },
+  { pattern: /\s+(\d{2})in$/i, note: ([, size], { t }) => t('{size}-inch wheels', { size }) },
+  { pattern: /\s+A\/S$/i, note: (_hit, { t }) => t('All-season tires') },
+  { pattern: /\s*\(?\bwith sport mode\b\)?/i, note: (_hit, { t }) => t('Sport mode') },
   // A bare charger rating: "TZ 450e 11kW (20 inch Wheels)". Not kWh, a battery.
   {
     pattern: /\s+(\d{1,2}(?:\.\d)?)\s?kW\b(?!h)/i,
-    note: (hit) => `${hit[1]} kW onboard charger`,
+    note: ([, power], { t }) => t('{power} kW onboard charger', { power }),
   },
   // EPA test annotations, and stop-start or driver monitoring every car has.
   { pattern: /\s*\(\d-mode(?: tm| transmission)?\)/i, note: () => null },
@@ -77,38 +99,43 @@ const CONFIG_NOTES: Array<{ pattern: RegExp; note: (hit: RegExpExecArray) => str
   // set-ups apart; "base payload" is the standard one.
   {
     pattern: /\s+GVWR\s*([<>])=?\s*(\d{4,5})\s*LBS?\b/i,
-    note: (hit) =>
-      `GVWR ${hit[1] === '>' ? 'over' : 'up to'} ${Number(hit[2]).toLocaleString('en-US')} lb`,
+    note: ([, over, pounds], { t, number }) => {
+      const weight = number(Number(pounds));
+      return over === '>'
+        ? t('GVWR over {weight} lb', { weight })
+        : t('GVWR up to {weight} lb', { weight });
+    },
   },
   {
     pattern: /\s+(?:BASE\s+)?PAYLOAD(\s+PACKAGE)?(\s+LT(?:\s+TIRES?)?)?\b/i,
-    note: (hit) => (hit[2] ? 'LT tires' : hit[1] ? 'Payload package' : null),
+    note: ([, kit, tires], { t }) => (tires ? t('LT tires') : kit ? t('Payload package') : null),
   },
-  { pattern: /\s+LT\s+TIRES?\b/i, note: () => 'LT tires' },
+  { pattern: /\s+LT\s+TIRES?\b/i, note: (_hit, { t }) => t('LT tires') },
   // Flex fuel, bare or in brackets: "Taurus FWD FFV", "Crown Victoria (FFV)".
-  { pattern: /\s*\(?\bFFV\b\)?/i, note: () => 'Flex fuel (E85)' },
+  { pattern: /\s*\(?\bFFV\b\)?/i, note: (_hit, { t }) => t('Flex fuel (E85)') },
 ];
 
-function takeConfigNotes(model: string): { rest: string; notes: string[] } {
+function takeConfigNotes(model: string, wording: Wording): { rest: string; notes: string[] } {
   let rest = model;
   const notes: string[] = [];
   for (const { pattern, note } of CONFIG_NOTES) {
     const hit = pattern.exec(rest);
     if (!hit) continue;
     rest = rest.replace(hit[0], '');
-    const text = note(hit);
+    const text = note(hit, wording);
     if (text && !notes.includes(text)) notes.push(text);
   }
   return { rest: rest.trim(), notes };
 }
 
 /** "19-inch wheels", "Mud-terrain tires": what EPA's name says about this configuration. */
-export function displayConfigNotes(car: Pick<CarSpecs, 'model'>): string[] {
-  return takeConfigNotes(car.model).notes;
+export function displayConfigNotes(car: Pick<CarSpecs, 'model'>, wording: Wording): string[] {
+  return takeConfigNotes(car.model, wording).notes;
 }
 
 function stripEpaModelNoise(model: string): string {
-  let cleaned = takeConfigNotes(model.trim()).rest;
+  // The notes themselves are not used here, so their language does not matter.
+  let cleaned = takeConfigNotes(model.trim(), ENGLISH).rest;
   let prev = '';
   while (prev !== cleaned) {
     prev = cleaned;
@@ -422,13 +449,6 @@ export function displayTrimLabel(car: Pick<CarSpecs, 'trim' | 'model'>): string 
   return meaningful.map(titleToken).join(' ');
 }
 
-const TRANSMISSION_TYPE_LABELS: Record<TransmissionInfo['type'], string> = {
-  manual: 'Manual',
-  automatic: 'Automatic',
-  cvt: 'CVT',
-  'dual-clutch': 'Dual-clutch',
-};
-
 /** Valid passenger-car gear counts only — never parse model names like S90. */
 function isPlausibleSpeedCount(n: number): boolean {
   return Number.isFinite(n) && n >= 1 && n <= 12;
@@ -475,7 +495,7 @@ function isCvtDescription(description?: string, type?: TransmissionInfo['type'])
 /** Human-readable transmission — e.g. "6-Speed Automatic", "CVT". */
 export function formatTransmissionLabel(
   trans: Pick<TransmissionInfo, 'type' | 'speeds' | 'description'>,
-  _trim?: string,
+  { t }: Wording,
 ): string {
   if (isCvtDescription(trans.description, trans.type)) return 'CVT';
 
@@ -483,17 +503,18 @@ export function formatTransmissionLabel(
   // mostly with two clutches (PDK, DSG), in older cars with one (a smart).
   const automatedManual =
     trans.type === 'automatic' && /\(AM(?:-S)?\d*\)/i.test(trans.description ?? '');
-  const type = automatedManual
-    ? 'Automated Manual'
-    : (TRANSMISSION_TYPE_LABELS[trans.type] ?? 'Automatic');
   const speeds = parseEpaTransmissionSpeeds(trans.speeds, trans.description);
-
-  if (speeds && trans.type !== 'cvt') return `${speeds}-Speed ${type}`;
-  return type;
+  if (automatedManual) {
+    return speeds ? t('{speeds}-Speed Automated Manual', { speeds }) : t('Automated Manual');
+  }
+  if (trans.type === 'manual') {
+    return speeds ? t('{speeds}-Speed Manual', { speeds }) : t('Manual');
+  }
+  if (trans.type === 'dual-clutch') {
+    return speeds ? t('{speeds}-Speed Dual-clutch', { speeds }) : t('Dual-clutch');
+  }
+  return speeds ? t('{speeds}-Speed Automatic', { speeds }) : t('Automatic');
 }
-
-/** Alias used across the UI — single normalization entry point. */
-export const displayTransmissionLabel = formatTransmissionLabel;
 
 /**
  * The gearbox an EPA code names, by the rules the label above reads it with:
@@ -518,12 +539,12 @@ export function gearboxOf(
  * Line under the model name in lists/cards. Uses trim when readable; otherwise
  * surfaces transmission so same-year/model variants are distinguishable.
  */
-export function displayListingSubtitle(car: ListingCar): string | null {
+export function displayListingSubtitle(car: ListingCar, wording: Wording): string | null {
   const trim = displayTrimLabel(car);
   if (trim) return trim;
 
   if (car.transmission?.type) {
-    return formatTransmissionLabel(car.transmission);
+    return formatTransmissionLabel(car.transmission, wording);
   }
 
   return null;
@@ -533,10 +554,10 @@ export function displayListingSubtitle(car: ListingCar): string | null {
  * The line under a card or page title: the configuration notes taken out of
  * the name ("19-inch wheels"), then the trim, gearbox or the rest of the name.
  */
-export function displayConfigSubtitle(car: ListingCar & ModelCar): string | null {
+export function displayConfigSubtitle(car: ListingCar & ModelCar, wording: Wording): string | null {
   const parts = [
-    ...displayConfigNotes(car),
-    displayListingSubtitle(car) ?? displayModelConfigRemainder(car),
+    ...displayConfigNotes(car, wording),
+    displayListingSubtitle(car, wording) ?? displayModelConfigRemainder(car),
   ].filter((part): part is string => !!part);
   return parts.length ? parts.join(' · ') : null;
 }

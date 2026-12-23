@@ -27,12 +27,6 @@ const fr: Record<string, string> = {
   '{count} models fit': '{count} modèles conviennent',
   'Start over': 'Recommencer',
   'Show them': 'Les voir',
-  'Not sure where to start? Answer 3 questions':
-    'Vous ne savez pas par où commencer\u00a0? Répondez à 3 questions',
-  'What it carries, what it runs on, how new: see how many models fit as you go.':
-    'Ce qu’elle transporte, son énergie, son année\u00a0: voyez combien de modèles conviennent au fur et à mesure.',
-  'from ~{amount}/yr fuel in {region} (est.)':
-    'à partir d’environ {amount}/an en carburant en {region} (est.)',
   'Forget {vin}': 'Oublier {vin}',
   'Most efficient first': 'Les plus efficaces d’abord',
   'Least efficient first': 'Les moins efficaces d’abord',
@@ -61,10 +55,6 @@ const fr: Record<string, string> = {
   'Your last search: {label}': 'Votre dernière recherche : {label}',
   ' and the ': ' et le ',
   ' on': ' actifs',
-  ' · one trim per model': ' · une finition par modèle',
-  ' · {count}+ more in Search': ' · {count}+ de plus dans Recherche',
-  '$${amount}k+': '{amount} 000 $ et plus',
-  '$${min}k-$${max}k': '{min} 000 $–{max} 000 $',
   '$15k-$25k': '15 000 $–25 000 $',
   '$25k-$40k': '25 000 $–40 000 $',
   '$40k-$60k': '40 000 $–60 000 $',
@@ -91,31 +81,22 @@ const fr: Record<string, string> = {
   '6.7 L/100 km or less': '6,7 L/100 km ou moins',
   '9.4 L/100 km or less': '9,4 L/100 km ou moins',
   '; electric cars are left out': ' ; les voitures électriques sont exclues',
-  'A body style': 'Une carrosserie',
   'A car with a long roof over the cargo area':
     'Une voiture au toit long au-dessus de l’espace de chargement',
-  'A class': 'Une catégorie',
   'A clean record': 'Un dossier propre',
   'A diesel engine': 'Un moteur diesel',
   'A fuel cell, filled with hydrogen': 'Une pile à combustible, alimentée à l’hydrogène',
   'A gas engine': 'Un moteur à essence',
-  'A manufacturer': 'Un fabricant',
-  'A model year': 'Une année modèle',
   'A rear door that lifts with the glass': 'Une porte arrière qui se soulève avec la vitre',
   'A rival of the {label}': 'Un rival du {label}',
   'A roof that folds away': 'Un toit qui se replie',
-  'A shortlist of cars, from the public records.':
-    'Une sélection de véhicules, tirée des dossiers publics.',
-  'a typical {className}': 'un {className} typique',
-  'A typical {className} falls within this range':
-    'Un {className} typique se situe dans cette plage',
-  'About as heavy as {who}': 'À peu près aussi lourd que {who}',
-  'About as roomy as {who}': 'À peu près aussi spacieux que {who}',
-  'About as tall as {who}': 'À peu près aussi haut que {who}',
-  'About as wide as {who}': 'À peu près aussi large que {who}',
-  'About the same as {who}’s cargo space': 'À peu près comme l’espace de chargement de {who}',
-  'About the same as {who}’s trunk': 'À peu près comme le coffre de {who}',
-  'About the same length as {who}': 'À peu près la même longueur que {who}',
+  'About as heavy as {who}': 'À peu près aussi lourd qu’{who}',
+  'About as roomy as {who}': 'À peu près aussi spacieux qu’{who}',
+  'About as tall as {who}': 'À peu près aussi haut qu’{who}',
+  'About as wide as {who}': 'À peu près aussi large qu’{who}',
+  'About the same as {who}’s cargo space': 'À peu près comme l’espace de chargement d’{who}',
+  'About the same as {who}’s trunk': 'À peu près comme le coffre d’{who}',
+  'About the same length as {who}': 'À peu près la même longueur qu’{who}',
   'All- and four-wheel drive only, for snow: EPA records the drive, not the tires, which matter as much.':
     'Transmission intégrale et quatre roues motrices seulement, pour la neige : l’EPA enregistre la transmission, pas les pneus, qui comptent autant.',
   'All-wheel': 'Intégrale',
@@ -133,9 +114,7 @@ const fr: Record<string, string> = {
   'Best match': 'Meilleure correspondance',
   'Best NHTSA crash rating first, ties by its crash scores and the safety technology it lists; its ratings start with 2011 models':
     'Meilleure cote de sécurité NHTSA d’abord, égalités selon ses notes de collision et les technologies de sécurité listées ; ses cotes commencent avec les modèles 2011',
-  'Browse all {count} in Search': 'Parcourir les {count} dans Recherche',
   'Budget picks': 'Choix économiques',
-  'Building shortlist': 'Préparation de la sélection',
   'By model': 'Par modèle',
   'By year': 'Par année',
   'Cargo and passenger vans': 'Fourgons utilitaires et pour passagers',
@@ -143,19 +122,14 @@ const fr: Record<string, string> = {
     'Véhicules pour lesquels la NHTSA liste {features} de série sur chaque version testée (à partir de 2011).',
   'Cars NHTSA lists with {features}, standard or optional (2011 on); cars it did not test are left out.':
     'Véhicules pour lesquels la NHTSA liste {features}, de série ou en option (à partir de 2011) ; les véhicules non testés sont exclus.',
-  'Cars of one size and purpose, the ones shoppers compare: a Camry with an Accord.':
-    'Des véhicules d’une même taille et d’un même usage, ceux que les acheteurs comparent : une Camry avec une Accord.',
   'Cheapest first by estimated value': 'Les moins chers d’abord selon la valeur estimée',
   'Check your connection, then try again.': 'Vérifiez votre connexion, puis réessayez.',
   'Classic era': 'Ère classique',
   'Clean recall record': 'Dossier de rappels propre',
   'Clear and start over': 'Effacer et recommencer',
   'Close filters': 'Fermer les filtres',
-  Collection: 'Collection',
   'Collision warning standard': 'Alerte de collision de série',
   'Compare the {cars} side by side': 'Comparer {cars} côte à côte',
-  'Could not load this shortlist. Check your connection and try again.':
-    'Impossible de charger cette sélection. Vérifiez votre connexion et réessayez.',
   'Could not search just now.': 'La recherche est impossible pour le moment.',
   'Crash-test stars': 'Étoiles d’essai de collision',
   'Current gen': 'Génération actuelle',
@@ -191,7 +165,6 @@ const fr: Record<string, string> = {
   'EPA’s rating, new.': 'Cote de l’EPA, à neuf.',
   'Est. running cost': 'Coût d’utilisation est.',
   'Est. value (CAD)': 'Valeur est. ($ CA)',
-  'est. value ~{price}': 'valeur est. ~{price}',
   'estimated value': 'valeur estimée',
   'Estimated value over {min}.': 'Valeur estimée au-dessus de {min}.',
   'Estimated value under {max}.': 'Valeur estimée sous {max}.',
@@ -238,14 +211,11 @@ const fr: Record<string, string> = {
   Grid: 'Grille',
   'Higher seats and a rear door that lifts':
     'Sièges plus hauts et une porte arrière qui se soulève',
-  Horsepower: 'Puissance',
-  'How the top picks differ': 'En quoi les meilleurs choix diffèrent',
   Hydrogen: 'Hydrogène',
   'Hydrogen and natural-gas cars are left out: they sell cheaply because there is almost nowhere in Canada to fill them.':
     'Les voitures à hydrogène et au gaz naturel sont exclues : elles se vendent à bas prix parce qu’il n’y a presque nulle part au Canada pour les faire le plein.',
   'I know the name': 'Je connais le nom',
   'I know the situation': 'Je connais la situation',
-  'If you already know the make you want.': 'Si vous connaissez déjà la marque voulue.',
   'lane departure warning': 'alerte de sortie de voie',
   'Leaves out the 10 models Équité Association counted as most stolen in Canada in 2024.':
     'Exclut les 10 modèles que l’Association Équité a comptés comme les plus volés au Canada en 2024.',
@@ -257,18 +227,14 @@ const fr: Record<string, string> = {
   'Lowest estimated yearly running cost first: fuel, insurance, upkeep and tires, at the chosen region’s baseline':
     'Plus bas coût d’utilisation annuel estimé d’abord : carburant, assurance, entretien et pneus, selon la base de la région choisie',
   'Luxury, a few years old': 'Luxe, quelques années',
-  Make: 'Marque',
   'Make, model, year or VIN': 'Marque, modèle, année ou NIV',
   'Best known first': 'Les plus connus d’abord',
   'Answer 3 questions': 'Répondre à 3 questions',
   'What it carries, what it runs on, how new': 'Ce qu’il transporte, son énergie, son année',
   'Then its models, on sale first': 'Puis ses modèles, ceux en vente d’abord',
-  'By situation, body, class, year or fuel':
-    'Par situation, carrosserie, catégorie, année ou énergie',
   Manual: 'Manuelle',
   Max: 'Max.',
   'Maximum {label}': '{label} maximum',
-  'Mid-engine': 'Moteur central',
   'Mid-engined cars, by model: EPA records no engine position.':
     'Véhicules à moteur central, par modèle : l’EPA n’enregistre pas la position du moteur.',
   'Mild hybrids only: a 12-48 volt motor helps the engine but never drives the car, so they are listed by their fuel.':
@@ -310,10 +276,7 @@ const fr: Record<string, string> = {
     'Aucune donnée enregistrée ne mesure {words}, donc elles n’ont pas servi.',
   'No make on file matches “{query}”.': 'Aucune marque enregistrée ne correspond à « {query} ».',
   'No recalls': 'Aucun rappel',
-  'No recalls in Canada': 'Aucun rappel au Canada',
   'No recalls in Canada, 2019–2023': 'Aucun rappel au Canada, 2019–2023',
-  'No shortlist goes by that address. It may have been renamed.':
-    'Aucune sélection ne porte cette adresse. Elle a peut-être été renommée.',
   'No source on file rates reliability. Each car’s page lists its model year’s recalls in Canada and owner complaints to NHTSA.':
     'Aucune source enregistrée ne cote la fiabilité. La page de chaque véhicule liste les rappels de son année modèle au Canada et les plaintes des propriétaires à la NHTSA.',
   'None for its model year, as Transport Canada lists them. Newer cars have had less time to be recalled.':
@@ -322,14 +285,10 @@ const fr: Record<string, string> = {
     'Aucun enregistré pour {asked}. Voici les années disponibles : {years}.',
   'Not most stolen': 'Pas les plus volés',
   'Not on the most-stolen list': 'Absents de la liste des plus volés',
-  'Nothing matched this shortlist.': 'Rien ne correspond à cette sélection.',
   'Nothing matched “{query}” with {filters}.': 'Rien ne correspond à « {query} » avec {filters}.',
   'Older models ({count})': 'Modèles plus anciens ({count})',
   'On the most-stolen list': 'Sur la liste des plus volés',
-  'Open filters in Search': 'Ouvrir les filtres dans Recherche',
-  'Open in Search': 'Ouvrir dans Recherche',
   'Opens a filtered set you can refine.': 'Ouvre un ensemble filtré que vous pouvez préciser.',
-  'Other shortlists and ways to start': 'Autres sélections et façons de commencer',
   'Our model’s estimate in Canadian dollars, not an asking price: a car can sell for more or less.':
     'L’estimation de notre modèle en dollars canadiens, pas un prix demandé : un véhicule peut se vendre plus cher ou moins cher.',
   'Over {price}': 'Plus de {price}',
@@ -339,13 +298,10 @@ const fr: Record<string, string> = {
   'Premium brands, 2018 to 2023': 'Marques premium, 2018 à 2023',
   'Premium brands, 2018–2023': 'Marques premium, 2018–2023',
   'Range on a charge': 'Autonomie sur une charge',
-  'Ranked picks for common needs, one per model, with the rule each is ranked by.':
-    'Choix classés pour des besoins courants, un par modèle, avec la règle de classement de chacun.',
   'Read as a first car, as the First car preset: {minYear} or newer, {minStars} or more NHTSA crash-test stars, {weight} kg or heavier (IIHS and Consumer Reports list no car under 2,750 lb for teens), {maxHp} hp or less, {litres} L/100 km or less.':
     'Interprété comme une première voiture, comme le préréglage Première voiture : {minYear} ou plus récent, {minStars} étoiles d’essai de collision NHTSA ou plus, {weight} kg ou plus (l’IIHS et Consumer Reports n’inscrivent aucune voiture sous 2 750 lb pour les ados), {maxHp} ch ou moins, {litres} L/100 km ou moins.',
-  'Read as the {generation}.': 'Interprété comme le {generation}.',
+  'Read as the {generation}.': 'Interprété comme : {generation}.',
   'Read as {family}.': 'Interprété comme {family}.',
-  'Rear-engine': 'Moteur arrière',
   'Rear-engined cars, by model: EPA records no engine position.':
     'Véhicules à moteur arrière, par modèle : l’EPA n’enregistre pas la position du moteur.',
   'Rear-wheel': 'Propulsion',
@@ -369,20 +325,15 @@ const fr: Record<string, string> = {
   'Search results for “{query}”': 'Résultats de recherche pour « {query} »',
   'Search “{query}” in every year': 'Chercher « {query} » pour toutes les années',
   'Seats and gearbox': 'Places et boîte de vitesses',
-  'Sedan, SUV, pickup and the rest, from every make.':
-    'Berline, VUS, camionnette et le reste, de toutes les marques.',
   'Sedans, hatchbacks and SUVs from 2020 on, 7.8 L/100 km or less':
     'Berlines, voitures à hayon et VUS à partir de 2020, 7,8 L/100 km ou moins',
-  'See all shortlists': 'Voir toutes les sélections',
   'See the {label}': 'Voir le {label}',
-  'Shortlist not found': 'Sélection introuvable',
-  'Shortlist unavailable': 'Sélection indisponible',
-  Shortlists: 'Sélections',
   'Show results': 'Afficher les résultats',
   'Show results as': 'Afficher les résultats en',
   'Show {results}': 'Afficher {results}',
   'Showing results for': 'Résultats pour',
-  'Showing {className}, classed by model.': 'Affichage de {className}, classés par modèle.',
+  'Showing {className}, classed by model.':
+    'Affichage : {className}, selon la catégorie de chaque modèle.',
   'Showing {parts} together.': 'Affichage de {parts} ensemble.',
   'Sliding side doors and three rows': 'Portes latérales coulissantes et trois rangées',
   Sort: 'Trier',
@@ -395,14 +346,9 @@ const fr: Record<string, string> = {
   'stability control': 'contrôle de stabilité',
   'Standard on the car, not an option, as NHTSA lists it.':
     'De série sur le véhicule, pas en option, selon la NHTSA.',
-  'Start from what you need the car for, its shape, its record, a year or a make.':
-    'Partez de l’usage, de la forme, du dossier, d’une année ou d’une marque.',
-  Supercars: 'Supercars',
   'The least fuel, gas and hybrid': 'La moindre consommation, essence et hybride',
   'The models on Équité Association’s list of the most stolen in Canada in {year}, in its order: a count, so models with many on the road rank higher.':
     'Les modèles de la liste des plus volés au Canada de l’Association Équité en {year}, dans son ordre : un décompte, donc les modèles nombreux sur la route se classent plus haut.',
-  'The newest, the last ten years, or older.':
-    'Les plus récents, les dix dernières années, ou plus anciens.',
   'The {label} is not among the 10 vehicles stolen most in Canada in {year}, by Équité Association’s count, which does not make it safe from thieves.':
     'Le {label} ne figure pas parmi les 10 véhicules les plus volés au Canada en {year}, selon le décompte de l’Association Équité, ce qui ne le met pas à l’abri des voleurs.',
   'The {model} was the most stolen vehicle in Canada in {year}, by Équité Association’s count.':
@@ -412,7 +358,6 @@ const fr: Record<string, string> = {
   'these {count} filters': 'ces {count} filtres',
   'Three rows': 'Trois rangées',
   'Three rows, the best crash ratings': 'Trois rangées, les meilleures cotes de sécurité',
-  'Toggle sort direction': 'Inverser l’ordre de tri',
   'Trunk space (EPA)': 'Espace de coffre (EPA)',
   'Try a different spelling, or the make and model, like “Toyota RAV4”.':
     'Essayez une autre orthographe, ou la marque et le modèle, comme « Toyota RAV4 ».',
@@ -427,7 +372,6 @@ const fr: Record<string, string> = {
   'Two seats': 'Deux places',
   'Two-seaters: EPA’s two-seater class.': 'Deux places : la classe deux places de l’EPA.',
   'Type above, or jump to a common search.': 'Tapez ci-dessus, ou allez à une recherche courante.',
-  'Under $${amount}k': 'Moins de {amount} 000 $',
   'Under $15k': 'Moins de 15 000 $',
   'Under 150 hp': 'Moins de 150 ch',
   'Under {price}': 'Moins de {price}',
@@ -439,26 +383,25 @@ const fr: Record<string, string> = {
   'Weekend warriors': 'Guerriers du week-end',
   'Work and tow': 'Travail et remorquage',
   'Work horses': 'Bêtes de somme',
-  '{amount} heavier than {who}': '{amount} plus lourd que {who}',
-  '{amount} less room than {who}': '{amount} de moins d’espace que {who}',
-  '{amount} less than {who}’s cargo space': '{amount} de moins que l’espace de chargement de {who}',
-  '{amount} less than {who}’s trunk': '{amount} de moins que le coffre de {who}',
-  '{amount} lighter than {who}': '{amount} plus léger que {who}',
-  '{amount} longer than {who}': '{amount} plus long que {who}',
-  '{amount} lower than {who}': '{amount} plus bas que {who}',
-  '{amount} more room than {who}': '{amount} de plus d’espace que {who}',
-  '{amount} more than {who}’s cargo space': '{amount} de plus que l’espace de chargement de {who}',
-  '{amount} more than {who}’s trunk': '{amount} de plus que le coffre de {who}',
-  '{amount} narrower than {who}': '{amount} plus étroit que {who}',
-  '{amount} shorter than {who}': '{amount} plus court que {who}',
-  '{amount} taller than {who}': '{amount} plus haut que {who}',
-  '{amount} wider than {who}': '{amount} plus large que {who}',
+  '{amount} heavier than {who}': '{amount} de plus qu’{who}',
+  '{amount} less room than {who}': '{amount} d’espace de moins qu’{who}',
+  '{amount} less than {who}’s cargo space': '{amount} de moins que l’espace de chargement d’{who}',
+  '{amount} less than {who}’s trunk': '{amount} de moins que le coffre d’{who}',
+  '{amount} lighter than {who}': '{amount} de moins qu’{who}',
+  '{amount} longer than {who}': '{amount} plus long qu’{who}',
+  '{amount} lower than {who}': '{amount} plus bas qu’{who}',
+  '{amount} more room than {who}': '{amount} d’espace de plus qu’{who}',
+  '{amount} more than {who}’s cargo space': '{amount} de plus que l’espace de chargement d’{who}',
+  '{amount} more than {who}’s trunk': '{amount} de plus que le coffre d’{who}',
+  '{amount} narrower than {who}': '{amount} plus étroit qu’{who}',
+  '{amount} shorter than {who}': '{amount} plus court qu’{who}',
+  '{amount} taller than {who}': '{amount} plus haut qu’{who}',
+  '{amount} wider than {who}': '{amount} plus large qu’{who}',
   '{a} and {b}': '{a} et {b}',
   '{a} – {b}': '{a} – {b}',
   '{cm} cm': '{cm} cm',
   '{count} filter on': '{count} filtre actif',
   '{count} filters on': '{count} filtres actifs',
-  '{count} ranked picks': '{count} choix classés',
   '{doors} doors': '{doors} portes',
   '{doors}-door models: named so, or coupes and convertibles, as EPA records no doors.':
     'Modèles à {doors} portes : ainsi nommés, ou coupés et décapotables, car l’EPA n’enregistre pas les portes.',
@@ -469,7 +412,6 @@ const fr: Record<string, string> = {
   '{feet} ft': '{feet} pi',
   '{feet} ft {inches} in': '{feet} pi {inches} po',
   '{inches} in': '{inches} po',
-  '{kg} kg': '{kg} kg',
   '{km}+ km range': '{km} km d’autonomie et plus',
   '{list} and {last}': '{list} et {last}',
   '{litres} L/100 km or less': '{litres} L/100 km ou moins',
@@ -515,6 +457,9 @@ const fr: Record<string, string> = {
   'Équité Association’s 10 most stolen in Canada, 2024':
     'Les 10 plus volés au Canada selon l’Association Équité, 2024',
   '← Previous': '← Précédent',
+  '{who} falls within this range': '{who} se situe dans cette plage',
+  '1st-generation {model}': '{model} de 1re génération',
+  '{ordinal}-generation {model}': '{model} de {ordinal} génération',
 };
 
 export default fr;

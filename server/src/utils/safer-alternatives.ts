@@ -19,12 +19,10 @@ export function saferAlternatives(
   for (const car of rivals) {
     const theirs = car.safetyRating?.overall;
     if (!theirs) continue;
-    let reason: string | null = null;
-    if (theirs > stars) reason = `${theirs}/5 overall (this one ${stars}/5)`;
+    if (theirs > stars) out.push({ id: car.id, label: label(car), stars: theirs });
     else if (theirs === stars && !anchorWarns && car.safetyTech?.fcw === 'standard') {
-      reason = `${theirs}/5 overall and forward collision warning standard`;
+      out.push({ id: car.id, label: label(car), stars: theirs, warns: true });
     }
-    if (reason) out.push({ id: car.id, label: label(car), reason });
     if (out.length >= limit) break;
   }
   return out;

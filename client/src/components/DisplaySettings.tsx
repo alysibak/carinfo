@@ -53,7 +53,7 @@ export default function DisplaySettings({ className = '' }: { className?: string
           onClick={() => setTextSize('standard')}
           className={option(textSize === 'standard')}
         >
-          {t('Standard')}
+          {t('Normal')}
         </button>
         <button
           type="button"

@@ -1,10 +1,6 @@
 import type { Car, ClassComparison } from '../types/car.types.js';
-import {
-  COMPETITIVE_SET_LABELS,
-  competitiveSets,
-  primaryCompetitiveSet,
-  type CompetitiveSet,
-} from './competitive-sets.js';
+import { CLASS_NAMES, type CompetitiveSet } from '../shared/class-names.js';
+import { competitiveSets, primaryCompetitiveSet } from './competitive-sets.js';
 import { correctedKWhPer100Mi, estimateMarketValue } from './ownership-economics.js';
 import { unvaluedReason } from './unvalued.js';
 
@@ -157,7 +153,7 @@ export function compareWithClass(
   };
 
   const comparison: ClassComparison = {
-    className: COMPETITIVE_SET_LABELS[set],
+    className: CLASS_NAMES[set],
     models: lines.size,
     years,
   };

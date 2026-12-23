@@ -1,15 +1,8 @@
 import type { CarSpecs } from '../types/car.types';
+import { t } from '../i18n';
+import { fmtMoney } from '../i18n/format';
 import { DISPLAY_CURRENCY } from './currency';
 import { usesMpge } from './fuelDisplay';
-
-export {
-  isFuelCellVehicle,
-  usesMpge,
-  formatFuelTypeLabel,
-  formatFuelBadge,
-  formatPowertrainLabel,
-  formatEngineSystem,
-} from './fuelDisplay';
 
 export function efficiencyUnit(car: CarSpecs): 'MPG' | 'MPGe' {
   return usesMpge(car.engine.fuelType) ? 'MPGe' : 'MPG';
@@ -24,5 +17,8 @@ export function efficiencyUnit(car: CarSpecs): 'MPG' | 'MPGe' {
  */
 export function formatAnnualEnergyCost(annualCad: number | null | undefined): string | null {
   if (annualCad == null || !(annualCad > 0)) return null;
-  return `$${Math.round(annualCad).toLocaleString()} ${DISPLAY_CURRENCY}/yr (est.)`;
+  return t('{amount} {currency}/yr (est.)', {
+    amount: fmtMoney(annualCad),
+    currency: DISPLAY_CURRENCY,
+  });
 }

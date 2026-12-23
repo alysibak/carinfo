@@ -1,4 +1,7 @@
 import type { CarSpecs } from '../types/car.types.js';
+import { CLASS_NAMES, type CompetitiveSet } from '../shared/class-names.js';
+
+type Member = RegExp | ((name: string, car: CarSpecs) => boolean);
 
 /**
  * The classes shoppers compare within: a Camry against an Accord, a Sonata
@@ -8,45 +11,6 @@ import type { CarSpecs } from '../types/car.types.js';
  * beside a Wrangler. Nameplates are matched on "make model trim", lower case,
  * and one can sit in two sets (a Supra rivals both a BRZ and a Cayman).
  */
-export type CompetitiveSet =
-  | 'subcompact-car'
-  | 'compact-car'
-  | 'sport-compact'
-  | 'midsize-car'
-  | 'large-car'
-  | 'entry-luxury-car'
-  | 'midsize-luxury-car'
-  | 'flagship-sedan'
-  | 'subcompact-suv'
-  | 'compact-suv'
-  | 'midsize-suv'
-  | 'three-row-suv'
-  | 'full-size-suv'
-  | 'off-roader'
-  | 'subcompact-luxury-suv'
-  | 'compact-luxury-suv'
-  | 'midsize-luxury-suv'
-  | 'full-size-luxury-suv'
-  | 'compact-pickup'
-  | 'midsize-pickup'
-  | 'full-size-pickup'
-  | 'heavy-duty-pickup'
-  | 'pony-car'
-  | 'affordable-sports-car'
-  | 'premium-sports-car'
-  | 'grand-tourer'
-  | 'supercar'
-  | 'small-ev'
-  | 'ev-sedan'
-  | 'ev-suv'
-  | 'ev-pickup'
-  | 'minivan'
-  | 'compact-van'
-  | 'full-size-van'
-  | 'family-coupe';
-
-type Member = RegExp | ((name: string, car: CarSpecs) => boolean);
-
 const SETS: Record<CompetitiveSet, Member[]> = {
   'subcompact-car': [
     /^toyota (yaris|echo|prius c)\b/,
@@ -610,45 +574,6 @@ export function competitiveSets(car: CarSpecs & { id?: string }): CompetitiveSet
   return sets;
 }
 
-/** One vehicle of each set, for the spec table: "Class: Compact SUV". */
-export const COMPETITIVE_SET_LABELS: Record<CompetitiveSet, string> = {
-  'subcompact-car': 'Subcompact car',
-  'compact-car': 'Compact car',
-  'sport-compact': 'Sport compact',
-  'midsize-car': 'Midsize car',
-  'large-car': 'Full-size car',
-  'entry-luxury-car': 'Entry luxury car',
-  'midsize-luxury-car': 'Midsize luxury car',
-  'flagship-sedan': 'Flagship sedan',
-  'subcompact-suv': 'Subcompact SUV',
-  'compact-suv': 'Compact SUV',
-  'midsize-suv': 'Midsize SUV',
-  'three-row-suv': 'Three-row SUV',
-  'full-size-suv': 'Full-size SUV',
-  'off-roader': 'Off-roader',
-  'subcompact-luxury-suv': 'Subcompact luxury SUV',
-  'compact-luxury-suv': 'Compact luxury SUV',
-  'midsize-luxury-suv': 'Midsize luxury SUV',
-  'full-size-luxury-suv': 'Full-size luxury SUV',
-  'compact-pickup': 'Compact pickup',
-  'midsize-pickup': 'Midsize pickup',
-  'full-size-pickup': 'Full-size pickup',
-  'heavy-duty-pickup': 'Heavy-duty pickup',
-  'pony-car': 'Pony car',
-  'affordable-sports-car': 'Sports car',
-  'premium-sports-car': 'Premium sports car',
-  'grand-tourer': 'Grand tourer',
-  supercar: 'Supercar',
-  'small-ev': 'Small EV',
-  'ev-sedan': 'Electric sedan',
-  'ev-suv': 'Electric SUV',
-  'ev-pickup': 'Electric pickup',
-  minivan: 'Minivan',
-  'compact-van': 'Compact van',
-  'full-size-van': 'Full-size van',
-  'family-coupe': 'Family coupe',
-};
-
 /**
  * Classes that qualify a size and price class rather than stand for one: a
  * G-Class is a full-size luxury SUV that is also an off-roader, a Model X a
@@ -698,7 +623,7 @@ export function competitiveClassLabel(car: CarSpecs & { id?: string }): string |
   const shown = sets.length > 1 && !REDUNDANT_PAIRS.has(`${sets[0]}|${sets[1]}`) ? 2 : 1;
   return sets
     .slice(0, shown)
-    .map((set) => COMPETITIVE_SET_LABELS[set])
+    .map((set) => CLASS_NAMES[set])
     .join(' · ');
 }
 

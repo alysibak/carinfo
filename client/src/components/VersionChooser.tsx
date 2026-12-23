@@ -24,8 +24,6 @@ export default function VersionChooser({
   const choices = useMemo(() => versionChoices(cars), [cars]);
   if (!choices.length) return null;
   const picked = Object.values(picks).some(Boolean);
-  const optionLabel = (id: string, value: string) =>
-    id === 'doors' ? t('{count}-door', { count: value }) : t(value);
 
   return (
     <div className="space-y-3.5">
@@ -33,7 +31,7 @@ export default function VersionChooser({
         <div key={choice.id} role="group" aria-label={t(choice.label)}>
           <p className="text-xs text-zinc-400 mb-1.5">{t(choice.label)}</p>
           <div className="flex flex-wrap gap-2">
-            {choice.options.map((value) => {
+            {choice.options.map(({ value, label }) => {
               const on = picks[choice.id] === value;
               const count = countWith(cars, picks, choice.id, value);
               return (
@@ -45,7 +43,7 @@ export default function VersionChooser({
                   onClick={() => onChange({ ...picks, [choice.id]: on ? undefined : value })}
                   className={`chip ${on ? 'chip-on' : ''} disabled:opacity-35 disabled:cursor-not-allowed`}
                 >
-                  {optionLabel(choice.id, value)}
+                  {label}
                   <span className="ml-1.5 text-zinc-500 tabular-nums">{count}</span>
                 </button>
               );

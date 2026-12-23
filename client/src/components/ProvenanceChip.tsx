@@ -2,14 +2,14 @@ import { useId } from 'react';
 import { createPortal } from 'react-dom';
 import type { ProvenanceSource } from '../types/car.types';
 import { useAnchoredPanel } from '../hooks/useAnchoredPanel';
-import { t } from '../i18n';
+import { msg, t } from '../i18n';
 
 const LABELS: Record<ProvenanceSource, string> = {
   epa: 'EPA',
-  nrcan: 'NRCan',
+  nrcan: msg('NRCan'),
   nhtsa: 'NHTSA',
-  estimated: 'Est.',
-  curated: 'Maker',
+  estimated: msg('Est.'),
+  curated: msg('Maker'),
 };
 
 /**
@@ -73,7 +73,7 @@ export default function ProvenanceChip({
   if (!explain) {
     return (
       <span className={`${chip} cursor-help ${className}`} title={explanation(source)}>
-        {LABELS[source]}
+        {t(LABELS[source])}
       </span>
     );
   }
@@ -87,7 +87,7 @@ export default function ProvenanceChip({
         onClick={toggle}
         className={`${chip} tap-target -m-2 p-2 underline decoration-dotted underline-offset-[3px] decoration-zinc-600 hover:text-white`}
       >
-        {LABELS[source]}
+        {t(LABELS[source])}
       </button>
       {open &&
         createPortal(

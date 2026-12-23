@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useCarStore } from '../stores/carStore';
 import { displayModelLabel } from '../utils/trimLabel';
 import { formatCompareIds, MAX_COMPARE } from '../utils/compareIds';
+import { t } from '../i18n';
 
 /** Sticky shortlist that follows the user until they open Compare. */
 export default function CompareTray() {
@@ -40,7 +41,7 @@ export default function CompareTray() {
       // Where the tab bar shows, its Compare tab carries the count instead.
       className="tabbar-shown:hidden fixed bottom-0 inset-x-0 z-40 border-t border-zinc-700 bg-black pb-[env(safe-area-inset-bottom)]"
       role="region"
-      aria-label="Compare shortlist"
+      aria-label={t('Compare shortlist')}
     >
       <div className="page-wrap py-2.5 flex items-center gap-2 sm:gap-3">
         <p className="text-xs text-zinc-500 shrink-0 tabular-nums">
@@ -64,7 +65,10 @@ export default function CompareTray() {
                 type="button"
                 onClick={() => removeCarFromComparison(car.id)}
                 className="w-7 h-7 flex items-center justify-center text-zinc-500 hover:text-white text-sm"
-                aria-label={`Remove ${car.year} ${car.make} from compare`}
+                aria-label={t('Remove {year} {make} from compare', {
+                  year: car.year,
+                  make: car.make,
+                })}
               >
                 ×
               </button>
@@ -77,13 +81,13 @@ export default function CompareTray() {
           onClick={clearComparison}
           className="min-h-9 px-1 text-xs text-zinc-400 hover:text-white shrink-0 hidden sm:inline-flex items-center"
         >
-          Clear
+          {t('Clear')}
         </button>
         <Link
           to={compareHref}
           className="shrink-0 px-3 py-2 bg-accent text-accent-ink text-xs font-semibold hover:bg-accent-hover"
         >
-          Compare
+          {t('Compare')}
         </Link>
       </div>
     </div>

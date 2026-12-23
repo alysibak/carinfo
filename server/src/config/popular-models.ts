@@ -1,3 +1,5 @@
+import { msg } from '../shared/wording.js';
+
 /**
  * Canada's ten best-selling vehicles of 2025, by units sold, as The Car Guide
  * (Guide de l'auto) counted them from the makers' reports. Ford's own release
@@ -10,7 +12,7 @@
 export const BEST_SELLERS = {
   year: 2025,
   source: {
-    name: 'The Car Guide',
+    name: msg('The Car Guide'),
     url: 'https://www.guideautoweb.com/en/articles/80882/top-10-best-selling-vehicles-in-canada-in-2025',
   },
   models: [
@@ -39,7 +41,7 @@ export const BEST_SELLERS = {
     },
     {
       rank: 6,
-      sales: 'Ram 1500 and Heavy Duty',
+      sales: msg('Ram 1500 and Heavy Duty'),
       sold: 42759,
       label: 'Ram 1500',
       path: '/models/ram/1500',

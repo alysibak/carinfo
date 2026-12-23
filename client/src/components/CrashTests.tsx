@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import type { CarDashboard, CarSpecs, NhtsaRating } from '../types/car.types';
+import type { CarDashboard, CarSpecs, NhtsaRating, SaferAlternative } from '../types/car.types';
 import { availabilityLabel, rolloverRiskText, testedLabel } from '../utils/safetyTech';
 import { recallDate } from '../utils/recalls';
 import { SpecLabel } from './SpecExplain';
@@ -30,6 +30,13 @@ function scoreLine(test: NhtsaRating): string {
     ([key, label]) => `${t(label)} ${test[key]}/5`,
   );
   return scores.length ? scores.join(' · ') : t('No star ratings');
+}
+
+/** Why a rival is named: "5/5 overall (this one 4/5)". */
+function saferReason(rival: SaferAlternative, stars: number | undefined): string {
+  return rival.warns
+    ? t('{stars}/5 overall and forward collision warning standard', { stars: rival.stars })
+    : t('{stars}/5 overall (this one {own}/5)', { stars: rival.stars, own: stars ?? '—' });
 }
 
 /**
@@ -153,7 +160,9 @@ export default function CrashTests({ dashboard, car }: { dashboard: CarDashboard
                   <Link to={`/car/${encodeURIComponent(alt.id)}`} className={linkClass}>
                     {alt.label}
                   </Link>
-                  <span className="text-zinc-500">{t(': {reason}', { reason: alt.reason })}</span>
+                  <span className="text-zinc-500">
+                    {t(': {reason}', { reason: saferReason(alt, car.safetyRating?.overall) })}
+                  </span>
                 </li>
               ))}
             </ul>

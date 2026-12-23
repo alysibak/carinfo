@@ -21,6 +21,12 @@ describe('matchReasons', () => {
     ).toEqual(['Under $40k', 'Three rows', 'AWD']);
   });
 
+  it('gives an odd limit as it was typed, not rounded past the car', () => {
+    // "Under $12k", said of a $12,300 car by a search for under $12,400.
+    const cheap = { ...sorento, price: { msrp: 12300, isEstimated: true } } as CarSpecs;
+    expect(matchReasons(cheap, { price: { max: 12400 } }, undefined)).toEqual(['Under $12,400']);
+  });
+
   it('gives the car’s own figure for a fuel or power bound', () => {
     expect(
       matchReasons(sorento, { fuelEconomy: { min: 24 }, horsepower: { min: 250 } }, undefined),

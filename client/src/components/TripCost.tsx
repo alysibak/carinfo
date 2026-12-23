@@ -2,9 +2,9 @@ import { useId, useState } from 'react';
 import { tripCostPerKm, type EnergyCostBasis } from '@carinfo/shared/energy-cost';
 import type { RegionalAssumptions, RegionId } from '@carinfo/config/regional-assumptions';
 import type { CarSpecs } from '../types/car.types';
-import { formatMoney } from '../utils/money';
+import { fmtMoney, fmtNumber } from '../i18n/format';
 import { TRIPS } from '../config/trips';
-import { intlLocale, t } from '../i18n';
+import { t } from '../i18n';
 
 /** "About $48 in gas for 540 km", by what the car runs on. */
 function tripSentence(basis: EnergyCostBasis, car: CarSpecs, cost: string, km: string): string {
@@ -61,7 +61,6 @@ export default function TripCost({
   const trip = choice === 'own' ? null : trips[choice];
   const ownKm = Number(ownText.replace(/[^\d]/g, ''));
   const km = trip ? trip.km : ownKm > 0 && ownKm <= 20_000 ? ownKm : null;
-  const number = (n: number) => n.toLocaleString(intlLocale());
 
   return (
     <div>
@@ -92,7 +91,7 @@ export default function TripCost({
             onChange={(e) => {
               setChoice('own');
               const n = Number(e.target.value.replace(/[^\d]/g, ''));
-              setOwnText(e.target.value.trim() && n > 0 ? number(n) : '');
+              setOwnText(e.target.value.trim() && n > 0 ? fmtNumber(n) : '');
             }}
             className={`w-20 bg-black border px-2 py-1.5 text-sm text-white tabular-nums focus:outline-hidden focus:border-accent ${
               choice === 'own' ? 'border-zinc-400' : 'border-zinc-700'
@@ -103,7 +102,7 @@ export default function TripCost({
       </div>
       <p className="mt-2 text-sm text-zinc-200 leading-relaxed" aria-live="polite">
         {km
-          ? tripSentence(rate.basis, car, formatMoney(rate.perKmCad * km), number(km))
+          ? tripSentence(rate.basis, car, fmtMoney(rate.perKmCad * km), fmtNumber(km))
           : t('Type a distance in kilometres.')}
       </p>
       <p className="mt-1 text-xs text-zinc-500 leading-relaxed">

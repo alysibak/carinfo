@@ -3,13 +3,14 @@ import type { CarDashboard } from '../types/car.types';
 import { buildKeyFigures, type KeyFigure } from '../utils/keyFigures';
 import { beforeYouBuy } from '../utils/beforeYouBuy';
 import { complaintPart } from '../utils/recalls';
+import { classInSentence } from '../utils/classNames';
 import { litres, luggageLabel } from '../utils/space';
 import { volumeVsClass } from '../utils/size';
 import { splitRecalls } from '@carinfo/shared/recall-scope';
 import { areaOfPart } from '@carinfo/shared/problem-areas';
 import RatingStars from './RatingStars';
 import Gauge, { SegmentMeter, type GaugeTone } from './Gauge';
-import { fmtNumber } from '../i18n/format';
+import { fmtDecimal, fmtNumber } from '../i18n/format';
 import { t, tp } from '../i18n';
 
 type Tone = 'good' | 'bad' | 'even';
@@ -36,7 +37,7 @@ interface Cell {
 }
 
 /** "9.3", "182": a class's middle as the figure beside it is written. */
-const typicalFigure = (n: number) => (Number.isInteger(n) ? fmtNumber(n) : n.toFixed(1));
+const typicalFigure = (n: number) => fmtDecimal(n, Number.isInteger(n) ? 0 : 1);
 
 function dialFor(
   scale: { car: number; typical: number } | undefined,
@@ -322,7 +323,7 @@ export default function CarScorecard({
           <p className="text-xs text-zinc-500">
             {t('Against {count} other {class} models, {min}–{max}', {
               count: cls.models,
-              class: cls.className.charAt(0).toLowerCase() + cls.className.slice(1),
+              class: classInSentence(cls.className),
               min: cls.years.min,
               max: cls.years.max,
             })}

@@ -2,18 +2,18 @@ import { useId, useMemo, useState } from 'react';
 import type { CarSpecs, OwnershipEconomics } from '../types/car.types';
 import {
   getRegionalAssumptions,
-  monthLabel,
   type RegionalAssumptions,
   type RegionId,
 } from '@carinfo/config/regional-assumptions';
 import { PUMP_PRICES } from '@carinfo/config/pump-prices';
 import { DISPLAY_CURRENCY } from '../utils/currency';
-import { usesMpge } from '../utils/fuelDisplay';
+import { efficiencyOf } from '../utils/efficiency';
 import { useModalFocus } from '../hooks/useModalFocus';
 import { computeTco, defaultTcoInputs, type TcoInputs } from '../utils/tco';
-import { useRegionStore } from '../stores/regionStore';
+import { regionName, useRegionStore } from '../stores/regionStore';
 import { t } from '../i18n';
-import { fmtMoney } from '../i18n/format';
+import { placeName } from '../utils/places';
+import { fmtDecimal, fmtMoney, fmtMonth } from '../i18n/format';
 import TripCost from './TripCost';
 import HybridPayback from './HybridPayback';
 
@@ -163,8 +163,7 @@ export default function TCOCalculator({ car, ownership, region, onClose }: TCOCa
         ? t('Natural gas')
         : t('Fuel');
 
-  const efficiency = car.fuelEconomy?.combined;
-  const efficiencyLabel = usesMpge(fuelType) ? t('MPGe') : t('MPG');
+  const efficiency = efficiencyOf(car);
   const energyLabel = isElectric
     ? t('Electricity')
     : isPlugIn
@@ -271,7 +270,7 @@ export default function TCOCalculator({ car, ownership, region, onClose }: TCOCa
                   >
                     {PUMP_CITIES.map((place) => (
                       <option key={place} value={place}>
-                        {place}
+                        {placeName(place)}
                       </option>
                     ))}
                   </select>
@@ -279,9 +278,9 @@ export default function TCOCalculator({ car, ownership, region, onClose }: TCOCa
                     {t(
                       'Statistics Canada’s self-serve average, {from}–{through}. Insurance and registration stay {region}’s.',
                       {
-                        from: monthLabel(PUMP_PRICES.from),
-                        through: monthLabel(PUMP_PRICES.through),
-                        region: getRegionalAssumptions(region).label,
+                        from: fmtMonth(PUMP_PRICES.from),
+                        through: fmtMonth(PUMP_PRICES.through),
+                        region: regionName(region),
                       },
                     )}
                   </p>
@@ -299,8 +298,10 @@ export default function TCOCalculator({ car, ownership, region, onClose }: TCOCa
                       ? t(
                           'Regular. EPA rates this car on premium, costed at this plus ${amount}/L.',
                           {
-                            amount:
-                              getRegionalAssumptions(region).premiumOverRegularCadPerL.toFixed(2),
+                            amount: fmtDecimal(
+                              getRegionalAssumptions(region).premiumOverRegularCadPerL,
+                              2,
+                            ),
                           },
                         )
                       : undefined
@@ -327,14 +328,14 @@ export default function TCOCalculator({ car, ownership, region, onClose }: TCOCa
               )}
               <NumberField
                 label={t('Insurance')}
-                suffix={`${DISPLAY_CURRENCY}/yr`}
+                suffix={t('{currency}/yr', { currency: DISPLAY_CURRENCY })}
                 value={inputs.insurancePerYear}
                 onChange={set('insurancePerYear')}
                 step={100}
               />
               <NumberField
                 label={t('Maintenance')}
-                suffix={`${DISPLAY_CURRENCY}/yr`}
+                suffix={t('{currency}/yr', { currency: DISPLAY_CURRENCY })}
                 value={inputs.maintenancePerYear}
                 onChange={set('maintenancePerYear')}
                 step={100}
@@ -363,7 +364,7 @@ export default function TCOCalculator({ car, ownership, region, onClose }: TCOCa
                     />
                     <NumberField
                       label={t('Interest rate')}
-                      suffix="% APR"
+                      suffix={t('% APR')}
                       value={Math.round(inputs.loanRate * 10000) / 100}
                       onChange={(pct) => set('loanRate')(pct / 100)}
                       step={0.1}
@@ -471,10 +472,15 @@ export default function TCOCalculator({ car, ownership, region, onClose }: TCOCa
                 </p>
                 <p className="text-2xl font-bold tabular-nums">{money(result.resaleValue)}</p>
               </div>
-              <div className="bg-zinc-950 border border-zinc-900 p-4">
-                <p className="text-xs text-zinc-300 mb-2">{efficiencyLabel}</p>
-                <p className="text-2xl font-bold tabular-nums">{efficiency ? efficiency : '—'}</p>
-              </div>
+              {efficiency && (
+                <div className="bg-zinc-950 border border-zinc-900 p-4">
+                  <p className="text-xs text-zinc-300 mb-2">{t(efficiency.label)}</p>
+                  <p className="text-2xl font-bold tabular-nums">
+                    {efficiency.figure}{' '}
+                    <span className="text-sm font-normal text-zinc-400">{efficiency.unit}</span>
+                  </p>
+                </div>
+              )}
               {result.energy && (
                 <div className="bg-zinc-950 border border-zinc-900 p-4">
                   <p className="text-xs text-zinc-300 mb-2">

@@ -1,6 +1,10 @@
 import type { Car } from '../types/car.types.js';
-import { displayListingSubtitle, formatTransmissionLabel } from '../utils/trim-label.js';
-import { displayVehicleTitle } from '../shared/vehicle-labels.js';
+import {
+  displayListingSubtitle,
+  displayVehicleTitle,
+  formatTransmissionLabel,
+} from '../shared/vehicle-labels.js';
+import { ENGLISH } from '../shared/wording.js';
 import { escapeHtml } from './html.js';
 import { absoluteUrl } from './site.js';
 import { COMMONS_FILE } from '../utils/car-photos.js';
@@ -377,7 +381,7 @@ function vehicleSummaryHtml(
   if (car.engine.horsepower) rows.push(['Horsepower', `${car.engine.horsepower} hp`]);
   if (car.transmission?.type) {
     // The page's own label: "CVT", not "7-speed cvt".
-    rows.push(['Transmission', formatTransmissionLabel(car.transmission)]);
+    rows.push(['Transmission', formatTransmissionLabel(car.transmission, ENGLISH)]);
   }
   if (car.safetyRating?.overall) rows.push(['NHTSA overall', `${car.safetyRating.overall} / 5`]);
   if (car.safetyRating?.rolloverRisk != null) {
@@ -388,7 +392,7 @@ function vehicleSummaryHtml(
   if (tech?.ldw) rows.push(['Lane departure warning (NHTSA)', TECH_WORDS[tech.ldw]]);
 
   const list = rows.map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join('');
-  const configuration = displayListingSubtitle(car);
+  const configuration = displayListingSubtitle(car, ENGLISH);
 
   return (
     `<main class="seo-prerender">` +

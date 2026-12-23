@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { msg, t } from '../i18n';
 
-const DEFAULT_TITLE = 'CarInfo | Compare cars with facts you can check';
-const DEFAULT_DESCRIPTION =
-  'Fuel use from EPA tests, crash-test stars from NHTSA, recalls in Canada and owners’ complaints for every car since 1995, in litres and kilometres. Anything we estimate is marked.';
+const DEFAULT_TITLE = msg('CarInfo | Compare cars with facts you can check');
+const DEFAULT_DESCRIPTION = msg(
+  'Fuel use from EPA tests, crash-test stars from NHTSA, recalls in Canada and owners’ complaints for every car since 1995, in litres and kilometres. Anything we estimate is marked.',
+);
 
 /** The path the document was served for; server-rendered tags describe it. */
 const INITIAL_PATH = typeof window !== 'undefined' ? window.location.pathname : '';
@@ -40,8 +42,8 @@ let rendered = 0;
 /** The tab and the description, from the innermost name on screen. */
 function showInnermostName(): void {
   const { title, description } = names.get(Math.max(...names.keys())) ?? {};
-  const fullTitle = title ? `${title} | CarInfo` : DEFAULT_TITLE;
-  const desc = description ?? DEFAULT_DESCRIPTION;
+  const fullTitle = title ? `${title} | CarInfo` : t(DEFAULT_TITLE);
+  const desc = description ?? t(DEFAULT_DESCRIPTION);
   document.title = fullTitle;
   const setMeta = (selector: string, attr: string, value: string) => {
     const el = document.querySelector(selector);
@@ -79,5 +81,3 @@ export function usePageMeta(title?: string, description?: string) {
     [order],
   );
 }
-
-export { DEFAULT_TITLE, DEFAULT_DESCRIPTION };

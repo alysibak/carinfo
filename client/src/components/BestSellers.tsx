@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { loadBestSellers } from '../services/bestSellers';
 import type { BestSellers as BestSellerList } from '../types/car.types';
-import { rangeKm } from '../utils/efficiency';
+import { litresPer100Km, rangeKm } from '../utils/efficiency';
 import { carPhotoSources } from '../utils/carImages';
 import BodyTypeIllustration from './BodyTypeIllustration';
+import Facts from './Facts';
 import { t } from '../i18n';
 import { fmtNumber } from '../i18n/format';
 
@@ -15,7 +16,7 @@ function newestFacts(newest: BestSeller['newest']): string[] {
   return [
     t('{year} model', { year: newest.year }),
     newest.combinedMpg
-      ? t('from {value} L/100 km', { value: (235.215 / newest.combinedMpg).toFixed(1) })
+      ? t('from {value} L/100 km', { value: litresPer100Km(newest.combinedMpg) })
       : newest.rangeMiles
         ? t('up to {km} km range', { km: rangeKm(newest.rangeMiles) })
         : null,
@@ -61,8 +62,9 @@ function Row({ model, leader }: { model: BestSeller; leader: number }) {
         </span>
         <span className="min-w-0">
           <span className="flex items-baseline justify-between gap-3">
-            <span className="text-[15px] sm:text-base font-semibold text-white truncate">
-              {model.sales}
+            {/* On a phone a long name takes a second line: "Ram 1500 and He…" named no truck. */}
+            <span className="text-[15px] sm:text-base font-semibold text-white sm:truncate">
+              {t(model.sales)}
             </span>
             <span className="shrink-0 text-sm tabular-nums text-zinc-200">
               {fmtNumber(model.sold)}
@@ -78,8 +80,8 @@ function Row({ model, leader }: { model: BestSeller; leader: number }) {
           </span>
           {/* Seen, not read out: the link is named by its rank, name, sales and
               where it goes, not every figure on the row. */}
-          <span aria-hidden className="mt-1.5 block text-xs text-zinc-500 truncate">
-            {newestFacts(model.newest).join(' · ')}
+          <span aria-hidden className="mt-1.5 block text-xs text-zinc-500 sm:truncate">
+            <Facts facts={newestFacts(model.newest)} />
           </span>
           <span className="sr-only">{t('Every {model} year', { model: model.label })}</span>
         </span>
@@ -140,7 +142,7 @@ export default function BestSellers({
               rel="noreferrer"
               className="text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-500"
             >
-              {data.source.name}
+              {t(data.source.name)}
             </a>
           </p>
         )}

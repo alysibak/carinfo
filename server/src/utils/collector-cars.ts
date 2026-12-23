@@ -1,5 +1,6 @@
 import type { CarSpecs } from '../types/car.types.js';
 import { isPorsche911 } from './porsche-911.js';
+import { msg } from '../shared/wording.js';
 
 /**
  * Cars whose used price is set by collectors, not by depreciation.
@@ -99,8 +100,9 @@ const RULES: CollectorRule[] = [
   { test: (c) => /^(bugatti|bugatti rimac|pagani|koenigsegg)$/i.test(c.make) },
 ];
 
-export const COLLECTOR_NOTE =
-  'Collector car. Its price follows auction results, condition and provenance, and often rises with age, so a depreciation model cannot estimate it. We do not value it, and running costs depend on how it is stored, insured and driven.';
+export const COLLECTOR_NOTE = msg(
+  'Collector car. Its price follows auction results, condition and provenance, and often rises with age, so a depreciation model cannot estimate it. We do not value it, and running costs depend on how it is stored, insured and driven.',
+);
 
 export function isCollectorCar(car: CarSpecs): boolean {
   const age = Math.max(0, REFERENCE_YEAR - car.year);

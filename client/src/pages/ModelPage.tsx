@@ -14,12 +14,12 @@ import PhotoGlow from '../components/PhotoGlow';
 import { carPhotoSources } from '../utils/carImages';
 import VehiclePlaceholder from '../components/VehiclePlaceholder';
 import {
-  generationParts,
   generationSummary,
   modelYearCells,
   modelYearFacts,
   yearSpan,
 } from '../utils/modelYearFacts';
+import { generationParts } from '../utils/generationLabel';
 import { usePageMeta } from '../utils/pageMeta';
 import { theftSentence } from '@carinfo/shared/theft';
 import { vsPath } from '@carinfo/shared/vs-path';
@@ -28,6 +28,8 @@ import { modelKey, takePrefetched } from '../utils/prefetch';
 import { t, tp } from '../i18n';
 import Breadcrumbs from '../components/Breadcrumbs';
 import { rich } from '../i18n/rich';
+import { wording } from '../i18n/wording';
+import Facts from '../components/Facts';
 import YearVerdict from '../components/YearVerdict';
 import ModelInvestigations from '../components/ModelInvestigations';
 import ModelProblems from '../components/ModelProblems';
@@ -35,22 +37,6 @@ import { lastItem } from '@carinfo/shared/last';
 import { yearChangeLines } from '../utils/yearChanges';
 
 type Status = 'loading' | 'ready' | 'missing' | 'error';
-
-/** "5.9 L/100 km · 202–301 hp", each short figure kept whole when the line wraps. */
-function Facts({ facts }: { facts: string[] }) {
-  return (
-    <>
-      {facts.map((fact, i) => (
-        <span key={fact}>
-          {i > 0 && ' · '}
-          {/* A short figure stays whole; a long list ("Gasoline, Hybrid · Sedan,
-              Hatchback") may wrap, or it ran past a small phone's edge. */}
-          <span className={fact.length <= 24 ? 'whitespace-nowrap' : undefined}>{fact}</span>
-        </span>
-      ))}
-    </>
-  );
-}
 
 /** Years of one generation together, newest first; years of no known generation on their own. */
 function byGeneration(years: ModelYearSummary[]) {
@@ -277,7 +263,7 @@ export default function ModelPage() {
       {overview.theft && (
         <section className="mt-6">
           <h2 className="block-title mb-2">{t('Theft in Canada')}</h2>
-          <p className="text-sm text-zinc-300">{theftSentence(overview.theft)}</p>
+          <p className="text-sm text-zinc-300">{theftSentence(overview.theft, wording)}</p>
           <p className="text-xs text-zinc-500 mt-2 leading-relaxed max-w-xl">
             {rich(
               t(

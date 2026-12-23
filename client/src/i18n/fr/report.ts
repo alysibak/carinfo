@@ -4,7 +4,6 @@ const fr: Record<string, string> = {
   'By month': 'Par mois',
   'Under investigation': 'Sous enquête',
   'Recall report {year}': 'Bilan des rappels {year}',
-  'The year in recalls': 'L’année en rappels',
   'Car recalls in Canada for the cars on CarInfo, year by year: month by month, the makes and models recalled most, the biggest recalls, and NHTSA’s investigations.':
     'Les rappels de voitures au Canada pour les voitures sur CarInfo, année par année : mois par mois, les marques et les modèles les plus rappelés, les plus grands rappels et les enquêtes de la NHTSA.',
   'Car recalls in Canada in {year} so far, for the cars on CarInfo: month by month, the makes and models recalled most, the biggest recalls, and NHTSA’s investigations.':

@@ -1,10 +1,11 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import type { ModelYearSummary } from '../types/car.types';
-import { generationParts } from '../utils/modelYearFacts';
+import { generationParts } from '../utils/generationLabel';
 import { complaintPart } from '../utils/recalls';
 import { gridStep, labelStep } from '../utils/chartScale';
 import { t, tp } from '../i18n';
+import { fmtNumber } from '../i18n/format';
 import { lastItem } from '@carinfo/shared/last';
 
 function yearSentence(row: ModelYearSummary): string {
@@ -16,7 +17,7 @@ function yearSentence(row: ModelYearSummary): string {
             '{count} owner complaint to NHTSA, most about {part}',
             '{count} owner complaints to NHTSA, most about {part}',
             {
-              count: row.complaints.toLocaleString('en-CA'),
+              count: fmtNumber(row.complaints),
               part: complaintPart(row.complaintPart).toLowerCase(),
             },
           )
@@ -24,7 +25,7 @@ function yearSentence(row: ModelYearSummary): string {
             row.complaints,
             '{count} owner complaint to NHTSA',
             '{count} owner complaints to NHTSA',
-            { count: row.complaints.toLocaleString('en-CA') },
+            { count: fmtNumber(row.complaints) },
           )
       : t('No complaint count on file');
   const recalls =
@@ -148,7 +149,7 @@ export default function ModelYearChart({
           <div className={`relative ${COMPLAINTS_H}`}>
             {complaintGrid > 0 && (
               <span className={tick} style={{ bottom: at(complaintGrid, complaintScale) }}>
-                {complaintGrid.toLocaleString('en-CA')}
+                {fmtNumber(complaintGrid)}
               </span>
             )}
             <span className={`${tick} bottom-0`}>0</span>
@@ -251,7 +252,7 @@ export default function ModelYearChart({
                         style={{ bottom: `calc(${at(complaints, complaintScale)} + 3px)` }}
                         aria-hidden
                       >
-                        {complaints.toLocaleString('en-CA')}
+                        {fmtNumber(complaints)}
                       </span>
                     )}
                     <span className={bar} style={{ height: at(complaints, complaintScale) }} />

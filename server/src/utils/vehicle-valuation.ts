@@ -7,6 +7,7 @@ import {
 import { inferEffectiveFuelType } from './fuel-type-inference.js';
 import { deriveVariant } from './performance-trims.js';
 import { isPorsche911 } from './porsche-911.js';
+import { msg } from '../shared/wording.js';
 
 const REFERENCE_YEAR = new Date().getFullYear();
 
@@ -1486,28 +1487,29 @@ export function estimateBatteryHealth(car: CarSpecs): BatteryHealthEstimate | un
   const key = modelKey(car);
 
   let factor: number;
-  let chemistryNote = 'Modern lithium-ion pack (estimated)';
+  let chemistryNote = msg('Modern lithium-ion pack (estimated)');
 
   if (key.includes('leaf') && car.year <= 2016) {
-    chemistryNote = 'Early Leaf. Air-cooled pack, higher degradation risk';
+    chemistryNote = msg('Early Leaf. Air-cooled pack, higher degradation risk');
     factor = age <= 3 ? 0.82 : age <= 6 ? 0.68 : age <= 10 ? 0.55 : 0.42;
   } else if (key.includes('leaf')) {
-    chemistryNote = 'Leaf. Moderate battery aging expected with age';
+    chemistryNote = msg('Leaf. Moderate battery aging expected with age');
     factor = age <= 3 ? 0.9 : age <= 6 ? 0.78 : age <= 10 ? 0.65 : 0.5;
   } else if (key.includes('500e') || key.includes('i-miev') || key.includes('focus electric')) {
-    chemistryNote = 'Compliance-era EV. Limited range and aging chemistry';
+    chemistryNote = msg('Compliance-era EV. Limited range and aging chemistry');
     factor = age <= 4 ? 0.75 : age <= 8 ? 0.58 : 0.4;
   } else if (car.make === 'Chevrolet' && key.includes('bolt') && car.year <= 2022) {
     // NHTSA recalls 21V-560 (2017–19) and 21V-650 (2019–22 Bolt EV, 2022
     // EUV): GM replaced battery modules, so many run newer cells than their age.
-    chemistryNote =
-      "Covered by GM's 2021 battery recall, under which many had battery modules replaced. Check the service record";
+    chemistryNote = msg(
+      'Covered by GM’s 2021 battery recall, under which many had battery modules replaced. Check the service record',
+    );
     factor = age <= 6 ? 0.92 : 0.85;
   } else if (car.make === 'Tesla') {
-    chemistryNote = 'Tesla pack. Relatively strong retention vs early EVs';
+    chemistryNote = msg('Tesla pack. Relatively strong retention vs early EVs');
     factor = age <= 3 ? 0.96 : age <= 6 ? 0.88 : age <= 10 ? 0.78 : 0.68;
   } else if (range > 0 && range < 100) {
-    chemistryNote = 'Short-range pack. Degradation weighs heavily on value';
+    chemistryNote = msg('Short-range pack. Degradation weighs heavily on value');
     factor = age <= 4 ? 0.72 : age <= 8 ? 0.58 : 0.45;
   } else {
     factor = age <= 3 ? 0.95 : age <= 6 ? 0.85 : age <= 10 ? 0.72 : 0.58;
@@ -1519,10 +1521,10 @@ export function estimateBatteryHealth(car: CarSpecs): BatteryHealthEstimate | un
 
   factor = Math.max(0.35, Math.min(1, factor));
 
-  let label = '90-100% (excellent)';
-  if (factor < 0.6) label = 'Below 60% (poor)';
-  else if (factor < 0.75) label = '60-74% (fair)';
-  else if (factor < 0.9) label = '75-89% (good)';
+  let label = msg('90–100% (excellent)');
+  if (factor < 0.6) label = msg('Below 60% (poor)');
+  else if (factor < 0.75) label = msg('60–74% (fair)');
+  else if (factor < 0.9) label = msg('75–89% (good)');
 
   return { factor, label, chemistryNote };
 }
@@ -1827,8 +1829,9 @@ export function assessMsrpAnchor(car: CarSpecs): {
   return { source: 'segment-inferred', confidence: 'medium' };
 }
 
-export const LOW_VOLUME_CONFIDENCE_LABEL =
-  'Limited comparable data for low-volume vehicles. Estimate is approximate.';
+export const LOW_VOLUME_CONFIDENCE_LABEL = msg(
+  'Limited comparable data for low-volume vehicles. Estimate is approximate.',
+);
 
 /** True when projected resale is physically implausible relative to current value. */
 export function isImplausibleResaleProjection(
@@ -1897,7 +1900,9 @@ export function applyValuationReliabilityGuard(
         mid: adjustedMarket.mid,
       },
       projectedResale5Year: { low: resaleLow, mid: resaleMid, high: resaleHigh },
-      note: 'Depreciation is realized when you sell, not a per-mile driving expense. Resale projection assumes typical condition. High uncertainty for this vehicle; resale band is illustrative only.',
+      note: msg(
+        'Depreciation is realized when you sell, not a per-mile driving expense. Resale projection assumes typical condition. High uncertainty for this vehicle; resale band is illustrative only.',
+      ),
     },
   };
 }
@@ -1933,8 +1938,9 @@ const CONVERSIONS: ReadonlyArray<{ make: RegExp; model: RegExp; base: [string, s
   { make: /^quantum technologies$/i, model: /\bcavalier\b/i, base: ['Chevrolet', 'Cavalier'] },
 ];
 
-export const CONVERSION_CONFIDENCE_LABEL =
-  'Valued as the car it is built on: the conversion’s premium is not on file, so it is likely worth more.';
+export const CONVERSION_CONFIDENCE_LABEL = msg(
+  'Valued as the car it is built on: the conversion’s premium is not on file, so it is likely worth more.',
+);
 
 /** The car a conversion is built on, with the conversion's specs, or null for any other car. */
 export function conversionBase<T extends CarSpecs>(car: T): T | null {
@@ -1990,9 +1996,17 @@ function marketValueOf(car: CarSpecs, region: RegionalAssumptions): MarketValueE
     // healthy one above it. The average band used to reach higher (+10%)
     // than the excellent band (+8%).
     conditionBands = [
-      { label: 'Low battery condition', low: poorMid, high: roundMoney(mid * (mult.poor + 0.1)) },
-      { label: 'Average condition', low: roundMoney(mid * 0.92), high: roundMoney(mid * 1.08) },
-      { label: 'Excellent condition', low: roundMoney(mid * 1.04), high: excMid },
+      {
+        label: msg('Low battery condition'),
+        low: poorMid,
+        high: roundMoney(mid * (mult.poor + 0.1)),
+      },
+      {
+        label: msg('Average condition'),
+        low: roundMoney(mid * 0.92),
+        high: roundMoney(mid * 1.08),
+      },
+      { label: msg('Excellent condition'), low: roundMoney(mid * 1.04), high: excMid },
     ];
     low = conditionBands[0].low;
     high = conditionBands[2].high;
@@ -2007,7 +2021,7 @@ function marketValueOf(car: CarSpecs, region: RegionalAssumptions): MarketValueE
   if (mid > high) mid = roundMoney((low + high) / 2);
 
   let confidence: Confidence = 'medium';
-  let confidenceLabel = `${region.label}-baseline model estimate, not a live listing quote`;
+  let confidenceLabel = msg('Model estimate, not a live listing quote');
 
   const anchor = assessMsrpAnchor(car);
   if (anchor.confidence === 'low') {
@@ -2018,23 +2032,23 @@ function marketValueOf(car: CarSpecs, region: RegionalAssumptions): MarketValueE
     (segment === 'exotic' || flatCurveRetention(car) != null)
   ) {
     // Options, mileage and history move these prices more than age does.
-    confidenceLabel = 'Model-anchored, but a thin market where options and history matter';
+    confidenceLabel = msg('Model-anchored, but a thin market where options and history matter');
   } else if (anchor.confidence === 'high' && anchor.source === 'model-rule') {
     confidence = 'high';
-    confidenceLabel = 'Model-anchored CAD value with age and condition curve';
+    confidenceLabel = msg('Model-anchored CAD value with age and condition curve');
   } else if (anchor.source === 'curated-price') {
     confidence = 'high';
-    confidenceLabel = 'Model-anchored CAD value with age and condition curve';
+    confidenceLabel = msg('Model-anchored CAD value with age and condition curve');
   } else if (fuelType === 'electric' && age > 10) {
-    confidenceLabel = 'Model estimate. Older EV values vary by battery health';
+    confidenceLabel = msg('Model estimate. Older EV values vary by battery health');
   } else if (fuelType === 'hydrogen') {
     confidence = 'low';
-    confidenceLabel = 'Rare FCEV. Thin market, infrastructure risk, high value uncertainty';
+    confidenceLabel = msg('Rare FCEV. Thin market, infrastructure risk, high value uncertainty');
   } else if (segment === 'exotic') {
     confidence = 'low';
-    confidenceLabel = 'Thin-market vehicle. Estimate uses segment baseline';
+    confidenceLabel = msg('Thin-market vehicle. Estimate uses segment baseline');
   } else if (age > 15) {
-    confidenceLabel = 'Aged vehicle. Condition affects value more than age curve';
+    confidenceLabel = msg('Aged vehicle. Condition affects value more than age curve');
   }
 
   return {

@@ -1,7 +1,8 @@
 import type { ClassComparison, VehicleSize } from '../types/car.types';
+import { typicalOf } from './classNames';
 import { litres } from './space';
 import { t } from '../i18n';
-import { fmtNumber } from '../i18n/format';
+import { fmtDecimal, fmtNumber } from '../i18n/format';
 
 const CM_PER_INCH = 2.54;
 const LB_PER_KG = 2.20462;
@@ -19,7 +20,7 @@ export function feetAndInches(cm: number): string {
 
 /** "4.59 m", "5.32–5.89 m" across the versions measured. */
 export function formatMetres([low, high]: Span): string {
-  const m = (cm: number) => (cm / 100).toFixed(2);
+  const m = (cm: number) => fmtDecimal(cm / 100, 2);
   return low === high
     ? t('{m} m', { m: m(low) })
     : t('{low}–{high} m', { low: m(low), high: m(high) });
@@ -48,11 +49,6 @@ export function formatLb([low, high]: Span): string {
     : t('{low}–{high} lb', { low: lb(low), high: lb(high) });
 }
 
-function typical(className: string): string {
-  const name = `${className.charAt(0).toLowerCase()}${className.slice(1)}`;
-  return t('a typical {className}', { className: name });
-}
-
 type Measure = 'length' | 'width' | 'height' | 'weight';
 
 const SAME: Record<Measure, (diff: number, median: number) => boolean> = {
@@ -69,11 +65,11 @@ export function sizeVsClass(
   className: string,
 ): string {
   const [low, high] = span;
-  const who = typical(className);
+  const who = typicalOf(className);
   const same = SAME[measure];
   if (low !== high && low <= median && median <= high) {
-    return t('A typical {className} falls within this range', {
-      className: `${className.charAt(0).toLowerCase()}${className.slice(1)}`,
+    return t('{who} falls within this range', {
+      who: who.charAt(0).toUpperCase() + who.slice(1),
     });
   }
   const nearer = median < low ? low : high;
@@ -119,7 +115,7 @@ export function volumeVsClass(
   stat: NonNullable<ClassComparison['luggage']>,
   className: string,
 ): string {
-  const who = typical(className);
+  const who = typicalOf(className);
   const close = kind === 'passenger' ? 2 : 1;
   if (Math.abs(stat.car - stat.median) < close) {
     return kind === 'passenger'
@@ -162,5 +158,5 @@ export function formatGap(cm: number, unit: 'm' | 'ft'): string {
   if (unit === 'ft') return feetAndInches(abs);
   return abs < 100
     ? t('{cm} cm', { cm: Math.round(abs) })
-    : t('{m} m', { m: (abs / 100).toFixed(2) });
+    : t('{m} m', { m: fmtDecimal(abs / 100, 2) });
 }

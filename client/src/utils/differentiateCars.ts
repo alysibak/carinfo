@@ -1,7 +1,7 @@
 import type { CarSpecs } from '../types/car.types';
-import { t } from '../i18n';
+import { msg, t } from '../i18n';
 import { efficiencyOf, rangeKm } from './efficiency';
-import { formatFuelBadge, usesMpge } from './fuelDisplay';
+import { usesMpge } from './fuelDisplay';
 import { litres } from './space';
 import { displayModelLabel } from './trimLabel';
 
@@ -18,7 +18,7 @@ export interface DiffResult {
   axes: string[];
 }
 
-type MetricKey = 'mpg' | 'price' | 'hp' | 'safety' | 'year' | 'range';
+type MetricKey = 'mpg' | 'hp' | 'safety' | 'year' | 'range';
 
 interface MetricDef {
   key: MetricKey;
@@ -30,7 +30,7 @@ interface MetricDef {
   minRelDelta?: number;
   labelBest: (car: CarSpecs, value: number, peers: string) => string;
   labelWorst?: (car: CarSpecs, value: number, peers: string) => string;
-  axisLabel: (spread: string) => string;
+  axisLabel: (spread: string, set: CarSpecs[]) => string;
 }
 
 function mpgUnit(car: CarSpecs): string {
@@ -39,33 +39,37 @@ function mpgUnit(car: CarSpecs): string {
 
 /**
  * Efficiency is compared on EPA's miles-per-gallon figure (the thresholds are
- * in it) but said in L/100 km or kWh/100 km, as Canadians read it. Litres
- * fall as miles-per-gallon rise, so a spread is re-ordered after converting.
+ * in it) but said in L/100 km or kWh/100 km, as Canadians read it. Always the
+ * car's own figure: converted from another's miles per gallon, an electric
+ * car's gave EPA's measured kilowatt-hours back, its own, and a 2022 Model 3
+ * was said to use the least of two, "15.8 kWh/100 km vs 15.8", beside a Bolt
+ * EV that uses 17.5.
  */
-function fuelUse(car: CarSpecs, mpg: number): string {
-  const eff = efficiencyOf({ ...car, fuelEconomy: { ...car.fuelEconomy, combined: mpg } });
-  return eff ? eff.text.split(' ')[0] : String(Math.round(mpg));
+function fuelUse(car: CarSpecs): string {
+  return efficiencyOf(car)?.figure ?? String(Math.round(car.fuelEconomy.combined ?? 0));
 }
 
 function fuelUnit(car: CarSpecs): string {
   return efficiencyOf(car)?.unit ?? mpgUnit(car);
 }
 
-function fuelSpread(car: CarSpecs, values: number[]): string {
-  const converted = values.map((v) => Number(fuelUse(car, v))).sort((a, b) => a - b);
-  const lo = converted[0].toFixed(1);
-  const hi = converted[converted.length - 1].toFixed(1);
+/** "15.8 kWh/100 km". */
+const consumption = (car: CarSpecs) => `${fuelUse(car)} ${fuelUnit(car)}`;
+
+/** An electric car uses energy, not fuel. */
+const isElectric = (car: CarSpecs) => car.engine.fuelType === 'electric';
+
+/** "6.9–8.4", the least first, or one figure where every car uses the same. */
+function fuelSpread(cars: CarSpecs[]): string {
+  const uses = cars.flatMap((car) => efficiencyOf(car) ?? []).sort((a, b) => a.value - b.value);
+  const lo = uses[0]?.figure ?? '';
+  const hi = uses[uses.length - 1]?.figure ?? '';
   return lo === hi ? lo : `${lo}–${hi}`;
 }
 
 /** One efficiency unit across a set, or none: litres and kilowatt-hours do not compare. */
 function sharedFuelUnit(set: CarSpecs[]): boolean {
   return new Set(set.map(fuelUnit)).size === 1;
-}
-
-function formatMoneyShort(n: number): string {
-  if (n >= 1000) return `$${Math.round(n / 1000)}k`;
-  return `$${Math.round(n)}`;
 }
 
 const METRICS: MetricDef[] = [
@@ -75,20 +79,24 @@ const METRICS: MetricDef[] = [
     higherIsBetter: true,
     minAbsDelta: 2,
     minRelDelta: 0.06,
-    labelBest: (car, value, peers) =>
-      peers
-        ? t('Uses the least fuel here ({use} vs {peers})', {
-            use: `${fuelUse(car, value)} ${fuelUnit(car)}`,
-            peers,
-          })
-        : t('Uses the least fuel here ({use})', {
-            use: `${fuelUse(car, value)} ${fuelUnit(car)}`,
-          }),
-    labelWorst: (car, value) =>
-      t('Uses the most fuel here ({use})', {
-        use: `${fuelUse(car, value)} ${fuelUnit(car)}`,
-      }),
-    axisLabel: (spread) => t('Fuel use runs {spread}', { spread }),
+    labelBest: (car, _value, peers) => {
+      const use = consumption(car);
+      if (isElectric(car))
+        return peers
+          ? t('Uses the least energy here ({use} vs {peers})', { use, peers })
+          : t('Uses the least energy here ({use})', { use });
+      return peers
+        ? t('Uses the least fuel here ({use} vs {peers})', { use, peers })
+        : t('Uses the least fuel here ({use})', { use });
+    },
+    labelWorst: (car) =>
+      isElectric(car)
+        ? t('Uses the most energy here ({use})', { use: consumption(car) })
+        : t('Uses the most fuel here ({use})', { use: consumption(car) }),
+    axisLabel: (spread, set) =>
+      isElectric(set[0])
+        ? t('Energy use runs {spread}', { spread })
+        : t('Fuel use runs {spread}', { spread }),
   },
   {
     key: 'hp',
@@ -144,24 +152,51 @@ const METRICS: MetricDef[] = [
         : t('The longest electric range ({km} km)', { km: rangeKm(value) }),
     axisLabel: (spread) => t('Electric range runs {spread}', { spread }),
   },
-  {
-    key: 'price',
-    get: (car) => car.price?.msrp ?? null,
-    higherIsBetter: false,
-    minAbsDelta: 1500,
-    minRelDelta: 0.08,
-    labelBest: (_car, value, peers) =>
-      peers
-        ? t('Costs the least to buy (est. {price} vs {peers})', {
-            price: formatMoneyShort(value),
-            peers,
-          })
-        : t('Costs the least to buy (est. {price})', { price: formatMoneyShort(value) }),
-    labelWorst: (_car, value) =>
-      t('Costs the most to buy (est. {price})', { price: formatMoneyShort(value) }),
-    axisLabel: (spread) => t('Estimated values run {spread}', { spread }),
-  },
 ];
+
+/** What a car is alone in here, by its fuel and by its body: each whole, as French agrees with it. */
+const ONLY_FUEL: Record<string, string> = {
+  gasoline: msg('The only gasoline here'),
+  diesel: msg('The only diesel here'),
+  hybrid: msg('The only hybrid here'),
+  'plug-in hybrid': msg('The only plug-in hybrid here'),
+  electric: msg('The only electric here'),
+  hydrogen: msg('The only fuel cell here'),
+  'natural gas': msg('The only natural gas here'),
+};
+const ONLY_BODY: Record<string, string> = {
+  sedan: msg('The only sedan here'),
+  hatchback: msg('The only hatchback here'),
+  coupe: msg('The only coupe here'),
+  convertible: msg('The only convertible here'),
+  wagon: msg('The only wagon here'),
+  suv: msg('The only SUV here'),
+  truck: msg('The only pickup here'),
+  minivan: msg('The only minivan here'),
+  van: msg('The only van here'),
+};
+
+/** Fuels and bodies in a list: "gasoline, hybrid", "SUV, sedan". */
+const FUEL_WORDS: Record<string, string> = {
+  gasoline: msg('gasoline'),
+  diesel: msg('diesel'),
+  hybrid: msg('hybrid'),
+  'plug-in hybrid': msg('plug-in hybrid'),
+  electric: msg('electric'),
+  hydrogen: msg('fuel cell'),
+  'natural gas': msg('natural gas'),
+};
+const BODY_WORDS: Record<string, string> = {
+  sedan: msg('sedan'),
+  hatchback: msg('hatchback'),
+  coupe: msg('coupe'),
+  convertible: msg('convertible'),
+  wagon: msg('wagon'),
+  suv: msg('SUV'),
+  truck: msg('pickup'),
+  minivan: msg('minivan'),
+  van: msg('van'),
+};
 
 function meaningfulSpread(values: number[], minAbs: number, minRel?: number): boolean {
   if (values.length < 2) return false;
@@ -190,9 +225,7 @@ function categoricalEdge(car: CarSpecs, set: CarSpecs[]): string | null {
   if (fuels.size > 1) {
     const sameFuel = set.filter((c) => c.engine.fuelType === car.engine.fuelType);
     if (sameFuel.length === 1) {
-      return t('The only {fuel} here', {
-        fuel: formatFuelBadge(car.engine.fuelType).toLowerCase(),
-      });
+      return t(ONLY_FUEL[car.engine.fuelType] ?? msg('The only one with its fuel here'));
     }
   }
 
@@ -214,15 +247,7 @@ function categoricalEdge(car: CarSpecs, set: CarSpecs[]): string | null {
   const bodies = new Set(set.map((c) => c.bodyStyle).filter(Boolean));
   if (bodies.size > 1 && car.bodyStyle) {
     const alone = set.filter((c) => c.bodyStyle === car.bodyStyle).length === 1;
-    if (alone) {
-      const label =
-        car.bodyStyle === 'suv'
-          ? t('SUV')
-          : car.bodyStyle === 'truck'
-            ? t('pickup')
-            : car.bodyStyle;
-      return t('The only {label} here', { label });
-    }
+    if (alone && ONLY_BODY[car.bodyStyle]) return t(ONLY_BODY[car.bodyStyle]);
   }
 
   return null;
@@ -233,8 +258,6 @@ function pickMetricEdge(car: CarSpecs, set: CarSpecs[]): string | null {
 
   for (const metric of METRICS) {
     if (metric.key === 'mpg' && !sharedFuelUnit(set)) continue;
-    // Estimated prices set no car apart: most are drawn from the size class.
-    if (metric.key === 'price') continue;
     const scored = set
       .map((c) => ({ car: c, value: metric.get(c) }))
       .filter((x): x is { car: CarSpecs; value: number } => x.value != null);
@@ -261,10 +284,7 @@ function pickMetricEdge(car: CarSpecs, set: CarSpecs[]): string | null {
     if (mine.value === best && uniqueBest) {
       const peers =
         metric.key === 'mpg'
-          ? fuelSpread(
-              car,
-              values.filter((v) => v !== mine.value),
-            )
+          ? fuelSpread(scored.filter((x) => x.value !== mine.value).map((x) => x.car))
           : peerRange(values, mine.value, fmt);
       candidates.push({
         score: Math.abs(best - worst) / (metric.minAbsDelta || 1),
@@ -294,13 +314,10 @@ function buildAxes(set: CarSpecs[]): string[] {
     const values = scored.map((x) => x.value);
     if (!meaningfulSpread(values, metric.minAbsDelta, metric.minRelDelta)) continue;
 
-    // Estimated values stay out of the summary: most come from the size class.
-    if (metric.key === 'price') continue;
-
     if (metric.key === 'mpg') {
       // MPGe apart can be one figure in kWh/100 km: "runs 17.5" said nothing.
-      const spread = fuelSpread(set[0], values);
-      if (spread.includes('–')) axes.push(metric.axisLabel(`${spread} ${fuelUnit(set[0])}`));
+      const spread = fuelSpread(scored.map((x) => x.car));
+      if (spread.includes('–')) axes.push(metric.axisLabel(`${spread} ${fuelUnit(set[0])}`, set));
       continue;
     }
 
@@ -315,20 +332,16 @@ function buildAxes(set: CarSpecs[]): string[] {
           : metric.key === 'range'
             ? t('{km} km', { km: `${rangeKm(lo)}–${rangeKm(hi)}` })
             : `${lo}–${hi}`;
-    axes.push(metric.axisLabel(span));
+    axes.push(metric.axisLabel(span, set));
   }
 
-  const fuels = [...new Set(set.map((c) => formatFuelBadge(c.engine.fuelType)))];
+  const fuels = [...new Set(set.map((c) => t(FUEL_WORDS[c.engine.fuelType] ?? c.engine.fuelType)))];
   if (fuels.length > 1)
     axes.unshift(t('Different powertrains: {fuels}', { fuels: fuels.join(', ') }));
 
   const bodies = [
     ...new Set(
-      set
-        .map((c) =>
-          c.bodyStyle === 'suv' ? t('SUV') : c.bodyStyle === 'truck' ? t('pickup') : c.bodyStyle,
-        )
-        .filter(Boolean),
+      set.flatMap((c) => (c.bodyStyle ? [t(BODY_WORDS[c.bodyStyle] ?? c.bodyStyle)] : [])),
     ),
   ];
   if (bodies.length > 1) axes.push(t('Different shapes: {bodies}', { bodies: bodies.join(', ') }));
@@ -344,11 +357,11 @@ function closeCallFallback(car: CarSpecs, set: CarSpecs[]): string {
     .filter((c) => c.id !== car.id)
     .slice(0, 2)
     .map((c) => `${c.make} ${displayModelLabel(c)}`);
-  return similarNames.length > 0
-    ? t('Close to the {names} on every figure on file', {
-        names: similarNames.join(' and the '),
-      })
-    : t('Close to the others on every figure on file');
+  if (similarNames.length === 0) return t('Close to the others on every figure on file');
+  const [name, other] = similarNames;
+  return other
+    ? t('Close to the {name} and the {other} on every figure on file', { name, other })
+    : t('Close to the {name} on every figure on file', { name });
 }
 
 /**
@@ -376,37 +389,27 @@ export function differentiateCars(cars: CarSpecs[]): DiffResult {
   return { byCarId, axes: buildAxes(set) };
 }
 
-const POWERTRAIN_KEY: Record<string, string> = {
-  gasoline: 'gas',
-  diesel: 'diesel',
-  hybrid: 'hybrid',
-  'plug-in hybrid': 'plug-in hybrid',
-  electric: 'electric',
-  hydrogen: 'fuel cell',
-  'natural gas': 'natural gas',
-};
-
+/** "Hybrid, not gas". */
 function powertrainWord(fuelType: string): string {
-  const key = POWERTRAIN_KEY[fuelType] ?? fuelType;
-  if (key === 'gas') return t('gas');
-  if (key === 'diesel') return t('diesel');
-  if (key === 'hybrid') return t('hybrid');
-  if (key === 'plug-in hybrid') return t('plug-in hybrid');
-  if (key === 'electric') return t('electric');
-  if (key === 'fuel cell') return t('fuel cell');
-  if (key === 'natural gas') return t('natural gas');
-  return key;
+  return fuelType === 'gasoline' ? t('gas') : t(FUEL_WORDS[fuelType] ?? fuelType);
 }
 
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-function bodyNoun(style: string): string {
-  if (style === 'suv') return t('an SUV');
-  if (style === 'truck') return t('a pickup');
-  return /^[aeiou]/i.test(style) ? t('an {body}', { body: style }) : t('a {body}', { body: style });
-}
+const BODY_NOUNS: Record<string, string> = {
+  sedan: msg('a sedan'),
+  hatchback: msg('a hatchback'),
+  coupe: msg('a coupe'),
+  convertible: msg('a convertible'),
+  wagon: msg('a wagon'),
+  suv: msg('an SUV'),
+  truck: msg('a pickup'),
+  minivan: msg('a minivan'),
+  van: msg('a van'),
+};
+const bodyNoun = (style: string) => t(BODY_NOUNS[style] ?? style);
 
 const isAwd = (drive?: string) => drive === 'AWD' || drive === '4WD';
 const isManual = (car: CarSpecs) => car.transmission?.type === 'manual';
@@ -424,8 +427,8 @@ function kindDifference(anchor: CarSpecs, alt: CarSpecs): string | null {
     return a && b && fuelUnit(alt) === fuelUnit(anchor)
       ? t('{kind} ({a} vs {b} {unit})', {
           kind: text,
-          a: fuelUse(alt, a),
-          b: fuelUse(anchor, b),
+          a: fuelUse(alt),
+          b: fuelUse(anchor),
           unit: fuelUnit(alt),
         })
       : text;
@@ -463,7 +466,7 @@ interface PairMetric {
   minAbs: number;
   minRel: number;
   higherIsBetter: boolean;
-  text: (better: boolean, alt: number, anchor: number, car: CarSpecs) => string;
+  text: (better: boolean, a: number, b: number, alt: CarSpecs, anchor: CarSpecs) => string;
   /** Below 1, the difference speaks only when nothing measured differs as much. */
   weight?: number;
 }
@@ -474,18 +477,16 @@ const PAIR_METRICS: PairMetric[] = [
     minAbs: 2,
     minRel: 0.06,
     higherIsBetter: true,
-    text: (better, a, b, car) =>
-      better
-        ? t('Uses less fuel ({a} vs {b} {unit})', {
-            a: fuelUse(car, a),
-            b: fuelUse(car, b),
-            unit: fuelUnit(car),
-          })
-        : t('Uses more fuel ({a} vs {b} {unit})', {
-            a: fuelUse(car, a),
-            b: fuelUse(car, b),
-            unit: fuelUnit(car),
-          }),
+    text: (better, _a, _b, alt, anchor) => {
+      const vars = { a: fuelUse(alt), b: fuelUse(anchor), unit: fuelUnit(alt) };
+      if (isElectric(alt))
+        return better
+          ? t('Uses less energy ({a} vs {b} {unit})', vars)
+          : t('Uses more energy ({a} vs {b} {unit})', vars);
+      return better
+        ? t('Uses less fuel ({a} vs {b} {unit})', vars)
+        : t('Uses more fuel ({a} vs {b} {unit})', vars);
+    },
   },
   {
     get: (car) => car.engine.horsepower ?? null,
@@ -565,7 +566,7 @@ function metricDifference(anchor: CarSpecs, alt: CarSpecs, skipMpg: boolean): st
     // Relative to each threshold, so 121 hp of 301 does not outshout 6 MPG of 26.
     const size = metric.minRel > 0 && b > 0 ? delta / b / metric.minRel : delta / metric.minAbs;
     const score = size * (better ? 1.25 : 1) * (metric.weight ?? 1);
-    if (!best || score > best.score) best = { score, text: metric.text(better, a, b, alt) };
+    if (!best || score > best.score) best = { score, text: metric.text(better, a, b, alt, anchor) };
   }
   return best?.text ?? null;
 }
@@ -576,7 +577,9 @@ function muchTheSame(anchor: CarSpecs, alt: CarSpecs): string {
   const a = alt.fuelEconomy.combined;
   const b = anchor.fuelEconomy.combined;
   if (a && b && fuelUnit(alt) === fuelUnit(anchor)) {
-    figures.push(`${fuelUse(alt, a)} vs ${fuelUse(anchor, b)} ${fuelUnit(alt)}`);
+    figures.push(
+      t('{a} vs {b} {unit}', { a: fuelUse(alt), b: fuelUse(anchor), unit: fuelUnit(alt) }),
+    );
   }
   const hpA = alt.engine.horsepower;
   const hpB = anchor.engine.horsepower;

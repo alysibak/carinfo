@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { CarSpecs } from '../types/car.types';
 import { photoImageAttributes } from '../utils/carImages';
 import VehiclePlaceholder from './VehiclePlaceholder';
+import { t } from '../i18n';
 
 type ImageCar = Pick<
   CarSpecs,
@@ -10,7 +11,7 @@ type ImageCar = Pick<
 
 /** "2019 photo" on a photo of another model year of the car's generation. */
 function otherYearLabel(photo: CarSpecs['photo']): string | null {
-  return photo?.otherYear ? `${photo.otherYear.year} photo` : null;
+  return photo?.otherYear ? t('{year} photo', { year: photo.otherYear.year }) : null;
 }
 
 /**
@@ -49,7 +50,7 @@ export default function CarImage({
         srcSet={image.srcSet}
         sizes={image.sizes}
         alt=""
-        title={`Photo: ${car.photo.credit}, via Wikimedia Commons`}
+        title={t('Photo: {credit}, via Wikimedia Commons', { credit: car.photo.credit })}
         referrerPolicy="no-referrer"
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"

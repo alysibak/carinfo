@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { ModelYearChoice } from '../types/car.types';
-import { generationParts } from '../utils/modelYearFacts';
+import { generationParts } from '../utils/generationLabel';
 import { t, tp } from '../i18n';
 import { lastItem } from '@carinfo/shared/last';
 

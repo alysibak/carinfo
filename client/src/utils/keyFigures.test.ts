@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CarDashboard } from '../types/car.types';
-import { buildKeyFigures, buildSpecLine, typicalOf } from './keyFigures';
+import { buildKeyFigures, buildSpecLine } from './keyFigures';
 import { formatMoneyRange } from './money';
 import { sparseDashboard, trustDashboard } from '../test/fixtures';
 
@@ -151,12 +151,6 @@ describe('buildSpecLine', () => {
       zeroToSixty: { value: 6.2, method: 'actual' as const, confidence: 'high' },
     };
     expect(buildSpecLine(measured)).toContain('0–60 mph 6.2 s');
-  });
-});
-
-describe('typicalOf', () => {
-  it('keeps acronyms in a class name', () => {
-    expect(typicalOf('Compact SUV')).toBe('a typical compact SUV');
   });
 });
 

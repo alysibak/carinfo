@@ -7,6 +7,7 @@ import {
   splitInvestigations,
   splitRecalls,
 } from './recall-scope.js';
+import { ENGLISH } from './wording.js';
 
 describe('recall scope', () => {
   it('reads the powertrains a notice opens with, and none where it names none', () => {
@@ -57,11 +58,13 @@ describe('recall scope', () => {
     ];
     const { applies, other } = splitRecalls(recalls, { fuelType: 'gasoline' });
     expect(applies).toHaveLength(1);
-    expect(other.map((o) => powertrainNames(o.powertrains))).toEqual([
+    expect(other.map((o) => powertrainNames(o.powertrains, ENGLISH))).toEqual([
       'the plug-in hybrid',
       'the plug-in hybrid',
     ]);
-    expect(powertrainNames(['hybrid', 'plug-in hybrid'])).toBe('the hybrid and the plug-in hybrid');
+    expect(powertrainNames(['hybrid', 'plug-in hybrid'], ENGLISH)).toBe(
+      'the hybrid and the plug-in hybrid',
+    );
   });
 
   it('reads an investigation’s powertrain from its component and subject', () => {

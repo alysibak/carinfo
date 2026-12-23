@@ -1,10 +1,9 @@
-import type { CarSpecs, UnvaluedReason } from '../types/car.types.js';
+import type { CarSpecs, OwnershipAssumptions, UnvaluedReason } from '../types/car.types.js';
 import { unvaluedReason } from './unvalued.js';
 import { estimateAnnualEnergyCost } from '../shared/energy-cost.js';
+import { msg } from '../shared/wording.js';
 import {
   annualKmToMiles,
-  formatEnergyAssumptionNote,
-  formatRegionNote,
   getRegionalAssumptions,
   type RegionalAssumptions,
   type RegionId,
@@ -83,15 +82,6 @@ export interface TcoEstimate {
   registration: number;
   mode: 'full' | 'operating';
   disclaimer?: string;
-}
-
-export interface OwnershipAssumptions {
-  annualKm: string;
-  annualMiles: number;
-  energyPriceNote: string;
-  insuranceTier: string;
-  depreciationNote: string;
-  regionNote: string;
 }
 
 export interface OwnershipEconomics {
@@ -302,7 +292,9 @@ export function calculateResaleImpact(car: CarSpecs, market: MarketValueEstimate
       mid: projectedMid,
     },
     estimatedLoss5Year: dep,
-    note: 'Depreciation is realized when you sell, not a per-mile driving expense. Projected resale assumes typical condition.',
+    note: msg(
+      'Depreciation is realized when you sell, not a per-mile driving expense. Projected resale assumes typical condition.',
+    ),
   };
 }
 
@@ -321,8 +313,9 @@ function buildDerivedComparison(
   return {
     fuelCostPerMile: fuelCpm,
     effectiveCostPerMile: effectiveCpm,
-    disclaimer:
+    disclaimer: msg(
       'Derived comparison metric only. Fuel/energy is usage-based; insurance, maintenance, and depreciation are annual lifecycle costs divided by mileage for ranking, not how you pay for them.',
+    ),
   };
 }
 
@@ -377,21 +370,48 @@ export function estimateTco5Year(
 
 function practicalityNote(car: CarSpecs, marketMid: number, region: RegionalAssumptions): string {
   if (isBeaterTier(car, marketMid, region)) {
-    return 'Very aged or low-value vehicle. Repair costs can spike unpredictably. Annual baseline understates tail-risk.';
+    return msg(
+      'Very aged or low-value vehicle. Repair costs can spike unpredictably. Annual baseline understates tail-risk.',
+    );
   }
   if (car.engine.fuelType === 'hydrogen') {
-    return `Hydrogen fueling is sparse outside a few regions. High fuel and resale uncertainty for ${region.label}.`;
+    return msg(
+      'Hydrogen fueling is sparse outside a few regions. Fuel and resale costs are highly uncertain.',
+    );
   }
   if (isHeavyEvTruck(car)) {
-    return 'Large EV truck. Plan for home charging, tire wear, and higher insurance.';
+    return msg('Large EV truck. Plan for home charging, tire wear, and higher insurance.');
   }
   if (effectiveFuelType(car) === 'electric' && (car.epa?.rangeMiles ?? 0) < 120) {
-    return 'Short-range EV. Battery health strongly affects usable range and resale.';
+    return msg('Short-range EV. Battery health strongly affects usable range and resale.');
   }
   if (effectiveFuelType(car) === 'electric') {
-    return 'Battery condition and charging access materially affect real-world ownership cost.';
+    return msg(
+      'Battery condition and charging access materially affect real-world ownership cost.',
+    );
   }
-  return 'Annual costs are time-based estimates. Resale value is separate from day-to-day running costs.';
+  return msg(
+    'Annual costs are time-based estimates. Resale value is separate from day-to-day running costs.',
+  );
+}
+
+/** The insurance baseline a car is costed on, as the page names it. */
+function insuranceTier(car: CarSpecs, beater: boolean): string {
+  if (beater) return msg('an aged car, mostly liability cover');
+  if (isHeavyEvTruck(car)) return msg('a heavy electric truck');
+  if (isLuxuryPerformance(car)) return msg('a luxury coupe or convertible');
+  if (isTwoDoor(car)) return msg('a coupe or convertible');
+  return car.bodyStyle === 'truck' ? msg('a truck') : msg('an everyday car');
+}
+
+/** The curve a car's value falls along. */
+function depreciationCurve(car: CarSpecs): string {
+  if (effectiveFuelType(car) === 'electric') {
+    return msg('EV age curve fitted to Canadian listings; battery health sets the condition range');
+  }
+  return car.engine.fuelType === 'hydrogen'
+    ? msg('FCEV curve with infrastructure risk penalty')
+    : msg('Segment age curve (economy / luxury / utility)');
 }
 
 export function computeOwnershipEconomics(
@@ -426,30 +446,22 @@ export function computeOwnershipEconomics(
 
   const warnings: string[] = [];
   if (beater) {
-    warnings.push('Beater-tier vehicle: maintenance baseline may not capture sudden repair bills.');
+    warnings.push(
+      msg('Beater-tier vehicle: maintenance baseline may not capture sudden repair bills.'),
+    );
   }
   if (car.engine.fuelType === 'hydrogen') {
     warnings.push(
-      'Hydrogen fuel costs and infrastructure vary sharply. Energy costs may be incomplete.',
-    );
-  }
-  if (effectiveFuelType(car) === 'electric' && market.batteryHealth) {
-    warnings.push(
-      `Battery health estimate: ${market.batteryHealth.label}. ${market.batteryHealth.chemistryNote}`,
+      msg('Hydrogen fuel costs and infrastructure vary sharply. Energy costs may be incomplete.'),
     );
   }
   if (isHeavyEvTruck(car)) {
     warnings.push(
-      'Heavy EV trucks carry high insurance, tire, and depreciation costs beyond efficiency alone.',
+      msg(
+        'Heavy EV trucks carry high insurance, tire, and depreciation costs beyond efficiency alone.',
+      ),
     );
   }
-
-  const depNote =
-    effectiveFuelType(car) === 'electric'
-      ? 'EV age curve fitted to Canadian listings; battery health sets the condition range'
-      : car.engine.fuelType === 'hydrogen'
-        ? 'FCEV curve with infrastructure risk penalty'
-        : 'Segment age curve (economy / luxury / utility)';
 
   return {
     marketValue: market,
@@ -458,18 +470,8 @@ export function computeOwnershipEconomics(
     derivedComparison,
     tco5Year,
     assumptions: {
-      annualKm: `~${region.annualKm.toLocaleString()} km / year`,
-      annualMiles,
-      energyPriceNote: formatEnergyAssumptionNote(region),
-      insuranceTier: beater
-        ? `Aged vehicle / liability-focused ${region.label} estimate`
-        : isHeavyEvTruck(car)
-          ? `Heavy EV / truck (${region.label} baseline)`
-          : isLuxuryPerformance(car)
-            ? `Luxury coupe or convertible (${region.label} baseline)`
-            : `${isTwoDoor(car) ? 'coupe / convertible' : car.bodyStyle} baseline (${region.label})`,
-      depreciationNote: `${depNote}; US MSRP anchors × ${region.vehiclePriceCadPerUsd} (Canadian vs US sticker prices)`,
-      regionNote: formatRegionNote(region),
+      insuranceTier: insuranceTier(car, beater),
+      depreciationCurve: depreciationCurve(car),
     },
     warnings,
     practicalityNote: practicalityNote(car, market.mid, region),

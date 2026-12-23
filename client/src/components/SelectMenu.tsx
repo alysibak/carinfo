@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useScrollLock } from '../hooks/useScrollLock';
+import { t } from '../i18n';
 
 export interface SelectOption {
   value: string;
@@ -175,17 +176,17 @@ export default function SelectMenu({
 
   const runTypeahead = (char: string) => {
     const now = Date.now();
-    const t = typeahead.current;
-    t.buffer = now - t.at > TYPEAHEAD_RESET_MS ? char : t.buffer + char;
-    t.at = now;
+    const typed = typeahead.current;
+    typed.buffer = now - typed.at > TYPEAHEAD_RESET_MS ? char : typed.buffer + char;
+    typed.at = now;
 
-    const from = t.buffer.length === 1 ? activeIndex + 1 : activeIndex;
+    const from = typed.buffer.length === 1 ? activeIndex + 1 : activeIndex;
     const ordered = options
       .map((option, index) => ({ option, index }))
       .slice(Math.max(from, 0))
       .concat(options.map((option, index) => ({ option, index })).slice(0, Math.max(from, 0)));
 
-    const hit = ordered.find(({ option }) => option.label.toLowerCase().startsWith(t.buffer));
+    const hit = ordered.find(({ option }) => option.label.toLowerCase().startsWith(typed.buffer));
     if (hit) setActiveIndex(hit.index);
   };
 
@@ -331,7 +332,7 @@ export default function SelectMenu({
             button's name left out the value it shows. */}
         <span className="truncate min-w-0">
           {ariaLabel && <span className="sr-only">{ariaLabel}: </span>}
-          {selected?.label ?? 'Select'}
+          {selected?.label ?? t('Select')}
         </span>
         <ChevronDown
           className={`shrink-0 text-zinc-500 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}

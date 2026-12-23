@@ -7,6 +7,7 @@ import { regionName } from '../stores/regionStore';
 import { hybridSaving, SAVING_YEARS } from '../utils/payback';
 import { paybackSentence, savingSentence } from '../utils/paybackText';
 import { t } from '../i18n';
+import { fmtMoney, fmtNumber } from '../i18n/format';
 
 /**
  * Hybrid or gas, in the cost calculator (components/TCOCalculator.tsx): on a
@@ -52,13 +53,13 @@ export default function HybridPayback({
     <div>
       <h3 className="text-sm font-semibold text-white">{t('Hybrid or gas?')}</h3>
       <p className="mt-1.5 text-sm text-zinc-300 leading-relaxed">
-        {savingSentence(saving, t(regionName(region)), car)}
+        {savingSentence(saving, regionName(region), car)}
       </p>
       <p className="mt-1.5 text-sm text-zinc-300 leading-relaxed">
         {t(
           'On fuel alone, the hybrid is worth paying up to about {total} more if you keep it {years} years.',
           {
-            total: '$' + Math.round(saving.yearlySaving * SAVING_YEARS).toLocaleString('en-CA'),
+            total: fmtMoney(saving.yearlySaving * SAVING_YEARS),
             years: SAVING_YEARS,
           },
         )}
@@ -76,7 +77,7 @@ export default function HybridPayback({
           value={gapText}
           onChange={(e) => {
             const digits = e.target.value.replace(/[^\d]/g, '');
-            setGapText(digits ? Number(digits).toLocaleString('en-CA') : '');
+            setGapText(digits ? fmtNumber(Number(digits)) : '');
           }}
           className="w-28 bg-zinc-900 border border-zinc-700 px-2 py-1.5 text-sm text-white focus:border-zinc-400 focus:outline-none"
         />

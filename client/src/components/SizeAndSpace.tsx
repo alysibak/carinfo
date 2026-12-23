@@ -12,7 +12,7 @@ import {
   volumeVsClass,
 } from '../utils/size';
 import type { SpecGlossaryKey } from '../utils/specGlossary';
-import { typicalOf } from '../utils/keyFigures';
+import { classInSentence, typicalOf } from '../utils/classNames';
 import { SpecLabel } from './SpecExplain';
 import { Chevron, foldSummaryClass } from './ui';
 import { msg, t } from '../i18n';
@@ -63,12 +63,6 @@ function listWords(words: readonly string[]): string {
     list: words.slice(0, -1).join(', '),
     last: lastItem(words)!,
   });
-}
-
-/** "compact SUVs", "sport compacts". */
-function classPlural(className: string): string {
-  const noun = className.charAt(0).toLowerCase() + className.slice(1);
-  return noun.endsWith('s') ? noun : `${noun}s`;
 }
 
 /**
@@ -259,8 +253,8 @@ export default function SizeAndSpace({ dashboard }: { dashboard: CarDashboard })
                 })}
               </span>
             )}
-            {t('Against the middle of other {classPlural}, {min}–{max}.', {
-              classPlural: classPlural(className!),
+            {t('Against the middle of other {class} models, {min}–{max}.', {
+              class: classInSentence(className!),
               min: cls!.years.min,
               max: cls!.years.max,
             })}

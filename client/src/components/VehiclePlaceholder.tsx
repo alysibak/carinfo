@@ -1,6 +1,7 @@
 import type { CarSpecs } from '../types/car.types';
 import { getBodySilhouettePath, getBodyTypeImage } from '../utils/carImages';
 import { displayModelLabel } from '../utils/trimLabel';
+import { t } from '../i18n';
 
 interface VehiclePlaceholderProps {
   car: Pick<CarSpecs, 'make' | 'model' | 'year' | 'bodyStyle' | 'trim' | 'engine'>;
@@ -27,7 +28,11 @@ export default function VehiclePlaceholder({
     <div
       className={`relative w-full h-full flex items-center justify-center overflow-hidden bg-zinc-950 ${className}`}
       role="img"
-      aria-label={`${car.year} ${car.make} ${displayModelLabel(car)}, illustration placeholder`}
+      aria-label={t('{year} {make} {model}, illustration placeholder', {
+        year: car.year,
+        make: car.make,
+        model: displayModelLabel(car),
+      })}
     >
       {bodyTypeImg ? (
         <img
@@ -53,7 +58,7 @@ export default function VehiclePlaceholder({
           <p className="text-sm font-bold text-white truncate">
             {car.make} {displayModelLabel(car)}
           </p>
-          <p className="text-xs text-zinc-400 mt-1">Body-type illustration</p>
+          <p className="text-xs text-zinc-400 mt-1">{t('Body-type illustration')}</p>
         </div>
       )}
     </div>

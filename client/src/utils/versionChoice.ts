@@ -1,9 +1,11 @@
+import { ENGLISH, type Wording } from '@carinfo/shared/wording';
 import type { CarSpecs } from '../types/car.types';
 import { formatEngineForDetail } from './dataValue';
 import { formatCarFuelLabel } from './fuelDisplay';
 import { displayModelLabel } from './trimLabel';
 import { bodyStyleLabel } from './bodyStyleLabel';
-import { msg } from '../i18n';
+import { msg, t } from '../i18n';
+import { wording } from '../i18n/wording';
 
 /**
  * A model year's versions, told apart the way a buyer knows them: what it
@@ -18,9 +20,10 @@ export interface Choice {
   id: ChoiceId;
   label: string;
   /** Each value the year's versions have, in a sensible order. */
-  options: string[];
+  options: Array<{ value: string; label: string }>;
 }
 
+/** The values picked, in English in both languages: the page's address keeps them. */
 export type Picks = Partial<Record<ChoiceId, string>>;
 
 export const CHOICE_IDS: ChoiceId[] = [
@@ -65,6 +68,9 @@ const TEST_SETUP =
 const asBadge = (word: string) =>
   /^[A-Z]{4,}$/.test(word) ? word[0] + word.slice(1).toLowerCase() : word;
 
+/** The edition of a version whose name has no word of its own. */
+const STANDARD = msg('Standard');
+
 /** The words of each version's name that are its own: "Tremor", "Type R", "Rubicon". */
 function editions(cars: CarSpecs[]): Map<string, string> {
   const words = cars.map((car) =>
@@ -75,44 +81,55 @@ function editions(cars: CarSpecs[]): Map<string, string> {
   return new Map(
     cars.map((car, i) => {
       const own = words[i].slice(common).filter((word) => !SAID_ELSEWHERE.test(word));
-      return [car.id, own.map(asBadge).join(' ') || 'Standard'];
+      return [car.id, own.map(asBadge).join(' ') || STANDARD];
     }),
   );
 }
 
-function valueOf(car: CarSpecs, id: ChoiceId, edition: Map<string, string>): string | null {
+/** A version's value for a choice, in English for matching or as the reader sees it. */
+function valueOf(
+  car: CarSpecs,
+  id: ChoiceId,
+  edition: Map<string, string>,
+  w: Wording,
+): string | null {
   switch (id) {
     case 'power':
-      return formatCarFuelLabel(car);
+      return formatCarFuelLabel(car, w);
     case 'drive':
       return car.driveType || null;
     case 'body':
-      return bodyStyleLabel(car.bodyStyle) || null;
+      return bodyStyleLabel(car.bodyStyle, w) || null;
     case 'doors':
       return doorsOf(car);
     case 'engine': {
-      const engine = formatEngineForDetail(car.engine);
+      const engine = formatEngineForDetail(car.engine, w);
       return engine === 'Not on file' ? null : engine;
     }
     case 'gearbox':
       return car.transmission
         ? car.transmission.type === 'manual'
-          ? 'Manual'
-          : 'Automatic'
+          ? w.t('Manual')
+          : w.t('Automatic')
         : null;
-    case 'edition':
-      return edition.get(car.id) ?? null;
+    case 'edition': {
+      const name = edition.get(car.id) ?? null;
+      return name === STANDARD ? w.t(STANDARD) : name;
+    }
   }
 }
 
-/** A version's value for each choice, for matching. */
-export function versionValues(cars: CarSpecs[]): Map<string, Partial<Record<ChoiceId, string>>> {
+/** A version's value for each choice. */
+function versionValues(
+  cars: CarSpecs[],
+  w: Wording = ENGLISH,
+): Map<string, Partial<Record<ChoiceId, string>>> {
   const edition = editions(cars);
   return new Map(
     cars.map((car) => [
       car.id,
       Object.fromEntries(
-        CHOICE_IDS.map((id) => [id, valueOf(car, id, edition)]).filter(([, value]) => value),
+        CHOICE_IDS.map((id) => [id, valueOf(car, id, edition, w)]).filter(([, value]) => value),
       ) as Partial<Record<ChoiceId, string>>,
     ]),
   );
@@ -134,23 +151,28 @@ function splitBy(cars: CarSpecs[], values: ReturnType<typeof versionValues>, id:
 /** The choices that tell this year's versions apart: those with two values or more. */
 export function versionChoices(cars: CarSpecs[]): Choice[] {
   const values = versionValues(cars);
+  const labels = versionValues(cars, wording);
   // The doors say nothing the body has not where every sedan has four and
   // every hatchback five.
   const doorsSayBody = splitBy(cars, values, 'doors') === splitBy(cars, values, 'body');
   return CHOICE_IDS.flatMap((id): Choice[] => {
     if (id === 'doors' && doorsSayBody) return [];
-    const seen = new Set<string>();
+    const seen = new Map<string, string>();
     for (const car of cars) {
       const value = values.get(car.id)?.[id];
-      if (value) seen.add(value);
+      if (!value) continue;
+      const label = id === 'doors' ? t('{count}-door', { count: value }) : labels.get(car.id)?.[id];
+      seen.set(value, label ?? value);
     }
     if (seen.size < 2) return [];
-    const options = [...seen].sort((a, b) => {
-      if (id === 'drive') return DRIVE_ORDER.indexOf(a) - DRIVE_ORDER.indexOf(b);
-      if (id === 'edition' && (a === 'Standard' || b === 'Standard'))
-        return a === 'Standard' ? -1 : 1;
-      return a.localeCompare(b, undefined, { numeric: true });
-    });
+    const options = [...seen]
+      .map(([value, label]) => ({ value, label }))
+      .sort((a, b) => {
+        if (id === 'drive') return DRIVE_ORDER.indexOf(a.value) - DRIVE_ORDER.indexOf(b.value);
+        if (id === 'edition' && (a.value === STANDARD || b.value === STANDARD))
+          return a.value === STANDARD ? -1 : 1;
+        return a.label.localeCompare(b.label, undefined, { numeric: true });
+      });
     return [{ id, label: LABELS[id], options }];
   });
 }

@@ -1,8 +1,8 @@
+import { displayModelConfigRemainder } from '@carinfo/shared/vehicle-labels';
 import { describe, expect, it } from 'vitest';
 import {
   displayConfigNotes,
   displayConfigSubtitle,
-  displayModelConfigRemainder,
   displayModelFamilyLabel,
   displayModelLabel,
   displayTrimLabel,

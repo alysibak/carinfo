@@ -15,6 +15,7 @@ import { formatFeet, formatKg, formatMetres } from './size';
 import { formatTransmissionLabel } from './trimLabel';
 import { t, tp } from '../i18n';
 import { fmtNumber } from '../i18n/format';
+import { wording } from '../i18n/wording';
 
 export interface ChecklistItem {
   text: string;
@@ -62,7 +63,9 @@ export function checklistSections(dashboard: CarDashboard): ChecklistSection[] {
       fuelType: car.engine.fuelType,
       mildHybrid: car.engine.mildHybrid,
     });
-    const powertrains = [...new Set(other.map((o) => powertrainNames(o.powertrains)))].join(' or ');
+    const powertrains = [
+      ...new Set(other.map((o) => powertrainNames(o.powertrains, wording))),
+    ].join(t(' or '));
     const others = other.length
       ? tp(
           other.length,
@@ -265,7 +268,7 @@ export function checklistSections(dashboard: CarDashboard): ChecklistSection[] {
       id: 'theft',
       title: t('Theft and insurance'),
       items: [
-        { text: theftSentence(theft) },
+        { text: theftSentence(theft, wording) },
         {
           text: t(
             'Get an insurance quote before you buy, and ask whether the insurer requires an anti-theft device.',

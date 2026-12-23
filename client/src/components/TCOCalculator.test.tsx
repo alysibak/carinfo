@@ -82,6 +82,13 @@ describe('TCOCalculator', () => {
     expect(screen.getByText(/matches the dossier’s estimate/i)).toBeInTheDocument();
   });
 
+  it('gives fuel use in litres, as the rest of the site does', () => {
+    // It read "MPG 32".
+    const { dialog } = renderCalc();
+    expect(dialog).toHaveTextContent('Fuel use7.4 L/100 km');
+    expect(dialog.textContent).not.toContain('MPG');
+  });
+
   it('recomputes when an assumption changes, and can be reset', () => {
     renderCalc();
     const years = screen.getByLabelText(/years owned/i);

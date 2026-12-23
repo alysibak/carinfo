@@ -11,7 +11,7 @@ import {
   formatTransmissionLabel,
 } from '../utils/trimLabel';
 import { efficiencyOf, rangeKm } from '../utils/efficiency';
-import { formatMoney, formatMoneyRange, formatMoneyShort } from '../utils/money';
+import { formatMoneyRange, formatMoneyShort } from '../utils/money';
 import { summarizeComparison } from '../utils/compareSummary';
 import { fuelSavingBetween } from '../utils/payback';
 import { costAssumptions } from '../utils/costAssumptions';
@@ -40,7 +40,9 @@ import { splitRecalls } from '@carinfo/shared/recall-scope';
 import { vsTitle } from '@carinfo/shared/vs-path';
 import { vsDescription } from '@carinfo/shared/vs-differences';
 import { locale, msg, t, tp } from '../i18n';
+import { fmtDecimal, fmtMoney, fmtNumber } from '../i18n/format';
 import { rich } from '../i18n/rich';
+import { wording } from '../i18n/wording';
 
 function isUnavailable(value: string | number): boolean {
   return value === UNAVAILABLE_LABEL;
@@ -178,7 +180,7 @@ const ALL_SPECS: SpecRow[] = [
     provenanceKey: 'price.msrp',
     getValue: (car, dash) => {
       if (dash.ownership.unvalued)
-        return t('{label}: not valued', { label: dash.ownership.unvalued.label });
+        return t('{label}: not valued', { label: t(dash.ownership.unvalued.label) });
       const { low, high, mid } = dash.ownership.marketValue;
       if (low > 0 && high > 0) return formatMoneyRange(low, high);
       if (mid > 0) return formatMoneyShort(mid);
@@ -207,7 +209,7 @@ const ALL_SPECS: SpecRow[] = [
     provenanceKey: 'analytics.annualCost',
     getValue: (_car, dash) =>
       dash.ownership.annualCost.energy != null && !dash.ownership.unvalued
-        ? formatMoney(dash.ownership.annualCost.energy)
+        ? fmtMoney(dash.ownership.annualCost.energy)
         : UNAVAILABLE_LABEL,
     getNumeric: (_car, dash) =>
       dash.ownership.unvalued ? null : (dash.ownership.annualCost.energy ?? null),
@@ -351,7 +353,7 @@ const ALL_SPECS: SpecRow[] = [
     provenanceKey: 'towingCapacityLb',
     getValue: (car) =>
       car.towingCapacityLb != null
-        ? t('{lb} lb', { lb: car.towingCapacityLb.toLocaleString() })
+        ? t('{lb} lb', { lb: fmtNumber(car.towingCapacityLb) })
         : UNAVAILABLE_LABEL,
     getNumeric: (car) => car.towingCapacityLb ?? null,
     higherIsBetter: true,
@@ -384,8 +386,8 @@ const ALL_SPECS: SpecRow[] = [
     label: msg('0–60 mph'),
     provenanceKey: 'performance.zeroToSixty',
     getValue: (car, dash) => {
-      if (dash.zeroToSixty) return `~${dash.zeroToSixty.value} s`;
-      if (car.performance?.zeroToSixty) return `${car.performance.zeroToSixty.toFixed(1)} s`;
+      if (dash.zeroToSixty) return `~${fmtDecimal(dash.zeroToSixty.value, 1)} s`;
+      if (car.performance?.zeroToSixty) return `${fmtDecimal(car.performance.zeroToSixty, 1)} s`;
       return UNAVAILABLE_LABEL;
     },
     getNumeric: (car, dash) => dash.zeroToSixty?.value ?? car.performance?.zeroToSixty ?? null,
@@ -434,7 +436,7 @@ const ALL_SPECS: SpecRow[] = [
     label: msg('Owner complaints'),
     hint: msg('NHTSA, model year'),
     getValue: (_car, dash) =>
-      dash.complaints ? dash.complaints.complaints.toLocaleString('en-CA') : UNAVAILABLE_LABEL,
+      dash.complaints ? fmtNumber(dash.complaints.complaints) : UNAVAILABLE_LABEL,
   },
   {
     key: 'complaintPart',
@@ -442,9 +444,7 @@ const ALL_SPECS: SpecRow[] = [
     hint: msg('NHTSA, by part'),
     getValue: (_car, dash) => {
       const top = dash.complaints?.parts[0];
-      return top
-        ? `${complaintPart(top[0])} (${top[1].toLocaleString('en-CA')})`
-        : UNAVAILABLE_LABEL;
+      return top ? `${complaintPart(top[0])} (${fmtNumber(top[1])})` : UNAVAILABLE_LABEL;
     },
   },
   {
@@ -453,7 +453,7 @@ const ALL_SPECS: SpecRow[] = [
     hint: msg('Équité Association, top 10'),
     getValue: (_car, dash) =>
       dash.theft
-        ? t('{rank} in {year}', { rank: ordinal(dash.theft.rank), year: dash.theft.year })
+        ? t('{rank} in {year}', { rank: ordinal(dash.theft.rank, wording), year: dash.theft.year })
         : t('Not in the top 10'),
   },
   {
@@ -906,7 +906,7 @@ export default function Compare() {
                 )}
                 {saving && (
                   <p className="text-sm text-zinc-300 mt-3 leading-relaxed max-w-3xl">
-                    {savingSentence(saving, t(regionName(region)), null)}
+                    {savingSentence(saving, regionName(region), null)}
                   </p>
                 )}
               </section>
@@ -1141,7 +1141,7 @@ export default function Compare() {
               {rich(
                 t(
                   'Values and costs are estimates in CAD for {region}; fuel use and CO₂ are EPA ratings, converted to litres and grams per kilometre. <0>How we estimate</0>',
-                  { region: t(regionName(region)) },
+                  { region: regionName(region) },
                 ),
                 [
                   (c) => (

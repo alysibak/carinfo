@@ -24,17 +24,13 @@ describe('saferAlternatives', () => {
         label,
       ),
     ).toEqual([
-      { id: 'Tucson', label: '2018 Tucson', reason: '5/5 overall (this one 4/5)' },
-      {
-        id: 'Rogue',
-        label: '2018 Rogue',
-        reason: '4/5 overall and forward collision warning standard',
-      },
+      { id: 'Tucson', label: '2018 Tucson', stars: 5 },
+      { id: 'Rogue', label: '2018 Rogue', stars: 4, warns: true },
     ]);
     const five = car('CR-V', 5, 'optional');
-    expect(saferAlternatives(five, [car('Tucson', 5, 'standard')], label)[0].reason).toBe(
-      '5/5 overall and forward collision warning standard',
-    );
+    expect(saferAlternatives(five, [car('Tucson', 5, 'standard')], label)).toEqual([
+      { id: 'Tucson', label: '2018 Tucson', stars: 5, warns: true },
+    ]);
   });
 
   it('says nothing of a car NHTSA did not rate', () => {

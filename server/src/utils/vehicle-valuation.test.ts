@@ -313,7 +313,7 @@ describe('vehicle-valuation (Ontario/CAD)', () => {
       high: 14_000,
       mid: 12_000,
       confidence: 'medium' as const,
-      confidenceLabel: 'Ontario-baseline model estimate, not a live listing quote',
+      confidenceLabel: 'Model estimate, not a live listing quote',
       msrpAnchor: 50_000,
       retainedFraction: 0.3,
     };

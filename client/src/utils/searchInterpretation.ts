@@ -1,11 +1,13 @@
 import { ordinal } from '@carinfo/shared/theft';
+import { searchedGeneration } from './generationLabel';
 import type { SearchInterpretation } from '../types/car.types';
-import { locale, t } from '../i18n';
-import { fmtMoney, fmtNumber } from '../i18n/format';
+import { t } from '../i18n';
+import { fmtDecimal, fmtMoney, fmtNumber } from '../i18n/format';
+import { wording } from '../i18n/wording';
+import { searchedClass } from './classNames';
 import { countryName } from './countries';
+import { LITRES_AT_1_MPG, litresPer100Km } from './efficiency';
 import { lastItem } from '@carinfo/shared/last';
-
-const LITRES_AT_1_MPG = 235.215;
 
 function joinAnd(parts: string[]): string {
   if (parts.length <= 1) return parts[0] ?? '';
@@ -21,7 +23,7 @@ function describeFuelEconomy(
   evsLeftOut: boolean,
 ): string {
   const { min, max, unit, basis = 'combined' } = bound;
-  const litres = (mpg: number) => `${(LITRES_AT_1_MPG / mpg).toFixed(1)} L/100 km`;
+  const litres = (mpg: number) => `${litresPer100Km(mpg)} L/100 km`;
   const mpg = (litresVal: number, round: (n: number) => number) =>
     `${round(LITRES_AT_1_MPG / litresVal)} MPG`;
   const leftOut = evsLeftOut ? t('; electric cars are left out') : '';
@@ -168,13 +170,15 @@ export function describeSearchInterpretation(
   }
   if (interpretation.horsepower) lines.push(describeHorsepower(interpretation.horsepower));
   if (interpretation.engineSize != null) {
-    lines.push(t('{size}-litre engines only.', { size: interpretation.engineSize.toFixed(1) }));
+    lines.push(t('{size}-litre engines only.', { size: fmtDecimal(interpretation.engineSize, 1) }));
   }
   if (interpretation.engineFamily) {
     lines.push(t('Read as {family}.', { family: interpretation.engineFamily }));
   }
   if (interpretation.generation) {
-    lines.push(t('Read as the {generation}.', { generation: interpretation.generation }));
+    lines.push(
+      t('Read as the {generation}.', { generation: searchedGeneration(interpretation.generation) }),
+    );
   }
   if (interpretation.layouts?.length) {
     lines.push(
@@ -224,7 +228,7 @@ export function describeSearchInterpretation(
           minStars,
           weight: fmtNumber(minWeightKg),
           maxHp,
-          litres: (235.215 / minMpg).toFixed(1),
+          litres: litresPer100Km(minMpg),
         },
       ),
     );
@@ -263,11 +267,14 @@ export function describeSearchInterpretation(
             ),
           );
         } else {
-          const rankLabel = locale() === 'fr' ? `${rank}e` : ordinal(rank);
           lines.push(
             t(
               'The {model} was the {rank} most stolen vehicle in Canada in {year}, by Équité Association’s count.',
-              { model: model.rank.model, rank: rankLabel, year: model.rank.year },
+              {
+                model: model.rank.model,
+                rank: ordinal(rank, wording),
+                year: model.rank.year,
+              },
             ),
           );
         }
@@ -407,7 +414,9 @@ export function describeSearchInterpretation(
   }
   if (interpretation.vehicleClass) {
     lines.push(
-      t('Showing {className}, classed by model.', { className: interpretation.vehicleClass }),
+      t('Showing {className}, classed by model.', {
+        className: searchedClass(interpretation.vehicleClass),
+      }),
     );
   }
   if (interpretation.compared?.length) {

@@ -13,7 +13,7 @@ const { estimateMarketValue, effectiveFuelType } =
 const { computeOwnershipEconomics, calculateResaleImpact } =
   await import('../dist/utils/ownership-economics.js');
 const { normalizeCarRecord: norm } = await import('../dist/utils/car-normalize.js');
-const { displayTrimLabel } = await import('../dist/utils/trim-label.js');
+const { displayTrimLabel } = await import('../dist/shared/vehicle-labels.js');
 const { inferEffectiveFuelType } = await import('../dist/utils/fuel-type-inference.js');
 
 const data = JSON.parse(fs.readFileSync(path.join(root, 'data/cars.json'), 'utf8'));

@@ -59,7 +59,8 @@ describe('cars never sold to the public', () => {
       kind: 'not-retailed',
       label: 'Lease or fleet only',
     });
-    expect(dashboard.ownership.unvalued?.note).toMatch(/^Never sold to the public: Honda leased/);
+    expect(dashboard.ownership.unvalued?.note).toMatch(/^Never sold to the public: \{why\}\./);
+    expect(dashboard.ownership.unvalued?.why).toMatch(/^Honda leased/);
     expect(dashboard.car.price).toBeUndefined();
 
     // A Lordstown Endurance led "cheap electric truck" at $16,500.

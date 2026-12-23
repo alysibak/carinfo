@@ -1,8 +1,14 @@
 import type { CarSpecs } from '../types/car.types';
+import { msg, t } from '../i18n';
+import { fmtDecimal } from '../i18n/format';
 
 const KM_PER_MILE = 1.609344;
 /** Miles in 100 km: hydrogen's "MPGe" is miles per kilogram. */
 const MILES_PER_100KM = 100 / KM_PER_MILE;
+/** L/100 km at one mile per US gallon; the two are inverses. */
+export const LITRES_AT_1_MPG = 235.215;
+/** The same for an electric car's MPGe: EPA counts 33.7 kWh as a gallon. */
+const KWH_AT_1_MPGE = 3370 / KM_PER_MILE;
 
 export type EfficiencyUnit = 'L/100 km' | 'kWh/100 km' | 'kg/100 km';
 
@@ -10,12 +16,29 @@ export interface Efficiency {
   /** In `unit`; lower is better for every unit. */
   value: number;
   unit: EfficiencyUnit;
+  /** The figure alone, as the reader writes it: "7.6", or "7,6" in French. */
+  figure: string;
   /** "7.6 L/100 km". */
   text: string;
-  /** The EPA figure it comes from, for readers who think in it: "31 mpg". */
+  /** The EPA figure it comes from, for readers who think in it: "31 US mpg". */
   epa: string;
-  /** What the figure is: "Fuel use", "Energy use", "Gas-mode fuel use", "Hydrogen use". */
+  /** What the figure is, translated where it is shown: "Fuel use", "Gas-mode fuel use". */
   label: string;
+}
+
+/** EPA's miles per gallon as litres per 100 km: "7.6", or "7,6" in French. */
+export function litresPer100Km(mpg: number): string {
+  return fmtDecimal(LITRES_AT_1_MPG / mpg, 1);
+}
+
+/** An electric car's MPGe as kWh per 100 km: "22.3". */
+export function kWhPer100Km(mpge: number): string {
+  return fmtDecimal(KWH_AT_1_MPGE / mpge, 1);
+}
+
+/** A figure in a unit, to the decimals the unit is read to. */
+export function efficiencyFigure(value: number, unit: string): string {
+  return fmtDecimal(value, unit === 'kg/100 km' ? 2 : 1);
 }
 
 type Basis = 'combined' | 'city' | 'highway';
@@ -40,41 +63,38 @@ export function efficiencyOf(
       kWhPerMi && kWhPerMi > 0
         ? kWhPerMi / KM_PER_MILE
         : rating && rating > 0
-          ? 3370 / (rating * KM_PER_MILE)
+          ? KWH_AT_1_MPGE / rating
           : null;
     if (value == null) return null;
     return {
-      value: round1(value),
-      unit: 'kWh/100 km',
-      text: `${round1(value).toFixed(1)} kWh/100 km`,
-      epa: rating && rating > 0 ? `${Math.round(rating)} MPGe` : '',
-      label: 'Energy use',
+      ...inUnit(round1(value), 'kWh/100 km'),
+      epa: rating && rating > 0 ? t('{mpge} MPGe', { mpge: Math.round(rating) }) : '',
+      label: msg('Energy use'),
     };
   }
 
   if (!rating || rating <= 0) return null;
 
   if (fuel === 'hydrogen') {
-    const value = MILES_PER_100KM / rating;
     return {
-      value: Math.round(value * 100) / 100,
-      unit: 'kg/100 km',
-      text: `${value.toFixed(2)} kg/100 km`,
-      epa: `${Math.round(rating)} MPGe`,
-      label: 'Hydrogen use',
+      ...inUnit(Math.round((MILES_PER_100KM / rating) * 100) / 100, 'kg/100 km'),
+      epa: t('{mpge} MPGe', { mpge: Math.round(rating) }),
+      label: msg('Hydrogen use'),
     };
   }
 
-  const value = round1(235.215 / rating);
   return {
-    value,
-    unit: 'L/100 km',
-    text: `${value.toFixed(1)} L/100 km`,
+    ...inUnit(round1(LITRES_AT_1_MPG / rating), 'L/100 km'),
     // EPA rates per US gallon: an imperial-gallon mpg is a fifth higher.
-    epa: `${Math.round(rating)} US mpg`,
+    epa: t('{mpg} US mpg', { mpg: Math.round(rating) }),
     // A plug-in hybrid's combined rating is its gas-mode figure.
-    label: fuel === 'plug-in hybrid' ? 'Gas-mode fuel use' : 'Fuel use',
+    label: fuel === 'plug-in hybrid' ? msg('Gas-mode fuel use') : msg('Fuel use'),
   };
+}
+
+function inUnit(value: number, unit: EfficiencyUnit) {
+  const figure = efficiencyFigure(value, unit);
+  return { value, unit, figure, text: `${figure} ${unit}` };
 }
 
 function round1(n: number): number {

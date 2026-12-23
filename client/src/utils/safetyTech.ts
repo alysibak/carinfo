@@ -1,5 +1,5 @@
 import type { SafetyAvailability } from '../types/car.types';
-import { t } from '../i18n';
+import { msg, t } from '../i18n';
 
 /** How NHTSA lists a safety technology, in words: "Standard on some versions". */
 export function availabilityLabel(value: SafetyAvailability | undefined): string {
@@ -30,9 +30,9 @@ const cabPickup =
 
 /** NHTSA's body codes, in words. */
 const BODY_CODES: Array<[RegExp, string | ((match: string, ...groups: string[]) => string)]> = [
-  [/\bPU\/CC\b/i, cabPickup('crew cab pickup')],
-  [/\bPU\/EC\b/i, cabPickup('extended cab pickup')],
-  [/\bPU\/RC\b/i, cabPickup('regular cab pickup')],
+  [/\bPU\/CC\b/i, cabPickup(msg('crew cab pickup'))],
+  [/\bPU\/EC\b/i, cabPickup(msg('extended cab pickup'))],
+  [/\bPU\/RC\b/i, cabPickup(msg('regular cab pickup'))],
   [/\b([2-5]) DR\b/i, (_m, n) => t('{n}-door', { n })],
   [/\b([35]) HB\b/i, (_m, n) => t('{n}-door hatchback', { n })],
   [/\bSW\b/, () => t('wagon')],

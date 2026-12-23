@@ -18,6 +18,7 @@ import { PASSES } from '../utils/vinPixels';
 import { holdVinReader, readText, watchVinReader, type ReaderStage } from '../utils/vinReader';
 import { barcodeIn, prepareForReading, slantIn, stopVinWork } from '../utils/vinWork';
 import { t } from '../i18n';
+import { fmtDecimal } from '../i18n/format';
 import { useScrollLock } from '../hooks/useScrollLock';
 import {
   backLenses,
@@ -945,7 +946,7 @@ export default function VinScanner({ onDetected, onClose }: VinScannerProps) {
                 />
               )}
               <span className="sr-only">
-                {canTorch ? t('Light') : t('Light: not available here')}
+                {canTorch ? t('Flashlight') : t('Flashlight: not available here')}
               </span>
             </button>
           </div>
@@ -1039,7 +1040,7 @@ export default function VinScanner({ onDetected, onClose }: VinScannerProps) {
                   }`}
                 >
                   <span className="sr-only">{t('Zoom ')}</span>
-                  {active && zoom !== step ? zoom.toFixed(1) : step}×
+                  {fmtDecimal(active ? zoom : step, active && zoom !== step ? 1 : 0)}×
                 </button>
               );
             })}

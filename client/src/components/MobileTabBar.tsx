@@ -109,7 +109,7 @@ export default function MobileTabBar() {
   const setMenuOpen = useMenuStore((s) => s.setOpen);
   return (
     <nav
-      aria-label="Main"
+      aria-label={t('Main')}
       className="tabbar-shown:block hidden fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-black/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]"
       onClick={(e) => {
         // A tab closes the header's menu, left open from a phone held sideways.

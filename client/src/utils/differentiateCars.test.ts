@@ -55,6 +55,29 @@ describe('differentiateCars', () => {
     expect(axes).toContain('Fuel use runs 6.9–8.4 L/100 km');
   });
 
+  it('gives each electric car its own energy use, as EPA measured it', () => {
+    // Both figures came from the same car: "15.8 kWh/100 km vs 15.8".
+    const ev = (id: string, make: string, model: string, mpge: number, kWhPer100Mi: number) =>
+      car({
+        id,
+        make,
+        model,
+        engine: { fuelType: 'electric', horsepower: undefined },
+        fuelEconomy: { city: mpge, highway: mpge, combined: mpge },
+        epa: { kWhPer100Mi } as CarSpecs['epa'],
+      });
+    const tesla = ev('t', 'Tesla', 'Model 3 RWD', 132, 25.5);
+    const bolt = ev('b', 'Chevrolet', 'Bolt EV', 120, 28.1);
+
+    const { byCarId, axes } = differentiateCars([tesla, bolt]);
+    expect(byCarId.t.edge).toBe('Uses the least energy here (15.8 kWh/100 km vs 17.5)');
+    expect(byCarId.b.edge).toBe('Uses the most energy here (17.5 kWh/100 km)');
+    expect(axes).toContain('Energy use runs 15.8–17.5 kWh/100 km');
+    expect(differentiateVsAnchor(tesla, [bolt]).b).toBe(
+      'Uses more energy (17.5 vs 15.8 kWh/100 km)',
+    );
+  });
+
   it('flags a unique powertrain in the set', () => {
     const gas = car({ id: 'g', make: 'Toyota', model: 'Camry' });
     const ev = car({

@@ -4,6 +4,7 @@ import { getCarRecords } from '../services/api';
 import type { CarRecordsSummary } from '../types/car.types';
 import { theftPlace } from '@carinfo/shared/theft';
 import { t, tp } from '../i18n';
+import { wording } from '../i18n/wording';
 
 const linkClass =
   'hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-500';
@@ -44,7 +45,7 @@ export default function CarRecordsNote({ carId }: { carId: string }) {
           <Link to={`${carPath}#theft`} className={linkClass}>
             {t('The {model} was {place}', {
               model: records.theft.model,
-              place: theftPlace(records.theft),
+              place: theftPlace(records.theft, wording),
             })}
           </Link>
           {t(': ask your insurer about anti-theft devices.')}

@@ -6,9 +6,8 @@ import {
   regionName,
   useRegionStore,
 } from '../stores/regionStore';
-import { intlLocale, t } from '../i18n';
-
-const grouped = (km: number) => km.toLocaleString(intlLocale());
+import { t } from '../i18n';
+import { fmtNumber } from '../i18n/format';
 
 /**
  * The region cost estimates are worked out for, and the distance: the
@@ -24,18 +23,18 @@ export default function RegionSelect({ className = '' }: { className?: string })
   const setAnnualKm = useRegionStore((s) => s.setAnnualKm);
   const regionalKm = getRegionalAssumptions(region).annualKm;
   const shownKm = ownKm ?? regionalKm;
-  const [text, setText] = useState(() => grouped(shownKm));
+  const [text, setText] = useState(() => fmtNumber(shownKm));
   const kmId = useId();
 
   // Another region's average, or a distance set elsewhere on the page.
-  useEffect(() => setText(grouped(shownKm)), [shownKm]);
+  useEffect(() => setText(fmtNumber(shownKm)), [shownKm]);
 
   const commit = () => {
     const km = Number(text.replace(/[^\d]/g, ''));
     // Cleared, or the average itself: the region's, following the region.
     const next = !text.trim() || km === regionalKm ? null : plausibleAnnualKm(km) ? km : ownKm;
     setAnnualKm(next);
-    setText(grouped(next ?? regionalKm));
+    setText(fmtNumber(next ?? regionalKm));
   };
 
   return (
@@ -67,7 +66,7 @@ export default function RegionSelect({ className = '' }: { className?: string })
           value={text}
           onChange={(e) => {
             const km = Number(e.target.value.replace(/[^\d]/g, ''));
-            setText(e.target.value.trim() && Number.isFinite(km) ? grouped(km) : '');
+            setText(e.target.value.trim() && Number.isFinite(km) ? fmtNumber(km) : '');
           }}
           onBlur={commit}
           onKeyDown={(e) => {
@@ -82,15 +81,15 @@ export default function RegionSelect({ className = '' }: { className?: string })
           type="button"
           onClick={() => {
             setAnnualKm(null);
-            setText(grouped(regionalKm));
+            setText(fmtNumber(regionalKm));
           }}
           className="min-h-[36px] text-zinc-500 underline underline-offset-2 decoration-zinc-700 hover:text-zinc-200"
         >
-          {t('Use the {region} average', { region: t(regionName(region)) })}
+          {t('Use the {region} average', { region: regionName(region) })}
         </button>
       ) : (
         <span className="text-zinc-500">
-          {t('({region} average)', { region: t(regionName(region)) })}
+          {t('({region} average)', { region: regionName(region) })}
         </span>
       )}
     </span>

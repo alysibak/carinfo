@@ -1,6 +1,7 @@
-import { mpgToLPer100Km } from '@carinfo/config/regional-assumptions';
-import { intlLocale, t, tp } from '../i18n';
+import { t, tp } from '../i18n';
+import { fmtMoney, fmtNumber } from '../i18n/format';
 import type { CarSpecs } from '../types/car.types';
+import { litresPer100Km } from './efficiency';
 import { displayModelLabel } from './trimLabel';
 import {
   PAYBACK_HORIZON_YEARS,
@@ -9,8 +10,6 @@ import {
   SAVING_YEARS,
   type FuelSaving,
 } from './payback';
-
-const dollars = (amount: number) => '$' + Math.round(amount).toLocaleString('en-CA');
 
 /** A hybrid's name says so: EPA files Honda's as plain "CR-V", like the gasoline one. */
 function named(car: CarSpecs): string {
@@ -21,7 +20,7 @@ function named(car: CarSpecs): string {
 }
 const litres = (car: CarSpecs) => {
   const mpg = car.fuelEconomy?.combined;
-  return mpg && mpg > 0 ? mpgToLPer100Km(mpg).toFixed(1) : null;
+  return mpg && mpg > 0 ? litresPer100Km(mpg) : null;
 };
 
 /**
@@ -37,8 +36,8 @@ export function savingSentence(
   const vars = {
     efficient: named(saving.efficient),
     base: named(saving.base),
-    saving: dollars(saving.yearlySaving),
-    total: dollars(saving.yearlySaving * SAVING_YEARS),
+    saving: fmtMoney(saving.yearlySaving),
+    total: fmtMoney(saving.yearlySaving * SAVING_YEARS),
     years: SAVING_YEARS,
     region,
   };
@@ -65,7 +64,7 @@ export function savingSentence(
 /** "At $3,000 more, it pays for itself in about 7 years." */
 export function paybackSentence(priceGap: number, yearlySaving: number): string {
   const years = paybackYears(priceGap, yearlySaving);
-  const gap = dollars(priceGap);
+  const gap = fmtMoney(priceGap);
   if (years === 0) return t('At no extra price, it pays for itself from the first tank.');
   if (years > PAYBACK_HORIZON_YEARS)
     return t('At {gap} more, it takes more than {horizon} years to pay for itself on fuel alone.', {
@@ -77,6 +76,6 @@ export function paybackSentence(priceGap: number, yearlySaving: number): string 
     rounded,
     'At {gap} more, it pays for itself in about {years} year.',
     'At {gap} more, it pays for itself in about {years} years.',
-    { gap, years: rounded.toLocaleString(intlLocale()) },
+    { gap, years: fmtNumber(rounded) },
   );
 }

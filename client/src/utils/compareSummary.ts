@@ -1,7 +1,8 @@
 import type { CarDashboard, CarSpecs } from '../types/car.types';
 import { stillOpen } from '@carinfo/shared/investigation-status';
-import { t } from '../i18n';
-import { efficiencyOf, rangeKm } from './efficiency';
+import { msg, t } from '../i18n';
+import { wording } from '../i18n/wording';
+import { efficiencyFigure, efficiencyOf, rangeKm } from './efficiency';
 import { displayModelLabel } from './trimLabel';
 import { rolloverRiskText } from './safetyTech';
 import { splitInvestigations, splitRecalls } from '@carinfo/shared/recall-scope';
@@ -24,29 +25,25 @@ export interface CompareLine {
 
 const isAwd = (drive?: string) => drive === 'AWD' || drive === '4WD';
 
-function bodyWord(style?: string): string | null {
-  if (!style) return null;
-  if (style === 'suv') return 'SUV';
-  if (style === 'truck') return 'pickup';
-  return style;
-}
-
-const FUEL_WORD: Record<string, string> = {
-  hybrid: 'hybrid',
-  'plug-in hybrid': 'plug-in hybrid',
-  electric: 'EV',
-  diesel: 'diesel',
-  hydrogen: 'fuel-cell car',
+/** What a car is alone in here, by its body and by its fuel: each whole, as French agrees with it. */
+const THE_BODY: Record<string, string> = {
+  sedan: msg('the sedan'),
+  hatchback: msg('the hatchback'),
+  coupe: msg('the coupe'),
+  convertible: msg('the convertible'),
+  wagon: msg('the wagon'),
+  suv: msg('the SUV'),
+  truck: msg('the pickup'),
+  minivan: msg('the minivan'),
+  van: msg('the van'),
 };
-
-function fuelWord(fuel: string): string {
-  if (fuel === 'hybrid') return t('hybrid');
-  if (fuel === 'plug-in hybrid') return t('plug-in hybrid');
-  if (fuel === 'EV') return t('EV');
-  if (fuel === 'diesel') return t('diesel');
-  if (fuel === 'fuel-cell car') return t('fuel-cell car');
-  return fuel;
-}
+const ONLY_FUEL: Record<string, string> = {
+  hybrid: msg('the only hybrid'),
+  'plug-in hybrid': msg('the only plug-in hybrid'),
+  electric: msg('the only EV'),
+  diesel: msg('the only diesel'),
+  hydrogen: msg('the only fuel-cell car'),
+};
 
 interface Scored {
   id: string;
@@ -96,26 +93,14 @@ export function summarizeComparison(pairs: ComparePair[]): CompareLine[] {
 
   // What kind of car it is, when it is the only one of its kind here.
   const kinds = new Map<string, string>();
-  const bodies = new Set(cars.map((c) => bodyWord(c.bodyStyle)));
   for (const car of cars) {
-    const body = bodyWord(car.bodyStyle);
-    if (
-      bodies.size > 1 &&
-      body &&
-      cars.filter((c) => bodyWord(c.bodyStyle) === body).length === 1
-    ) {
-      kinds.set(
-        car.id,
-        body === 'SUV'
-          ? t('the SUV')
-          : body === 'pickup'
-            ? t('the pickup')
-            : t('the {body}', { body }),
-      );
+    const body = THE_BODY[car.bodyStyle ?? ''];
+    if (body && cars.filter((c) => c.bodyStyle === car.bodyStyle).length === 1) {
+      kinds.set(car.id, t(body));
     }
-    const fuel = FUEL_WORD[car.engine.fuelType];
+    const fuel = ONLY_FUEL[car.engine.fuelType];
     if (fuel && cars.filter((c) => c.engine.fuelType === car.engine.fuelType).length === 1) {
-      add(car.id, t('the only {fuel}', { fuel: fuelWord(fuel) }));
+      add(car.id, t(fuel));
     }
     if (isAwd(car.driveType) && cars.filter((c) => isAwd(c.driveType)).length === 1) {
       add(car.id, t('the only {drive} (better in snow)', { drive: car.driveType }));
@@ -142,13 +127,16 @@ export function summarizeComparison(pairs: ComparePair[]): CompareLine[] {
     );
     if (fuel) {
       const unit = efficiencies[0].eff!.unit;
+      const vars = {
+        best: efficiencyFigure(fuel.best, unit),
+        next: efficiencyFigure(fuel.next, unit),
+        unit,
+      };
       add(
         fuel.id,
-        t('the least fuel ({best} against {next} {unit})', {
-          best: fuel.best.toFixed(1),
-          next: fuel.next.toFixed(1),
-          unit: unit!,
-        }),
+        cars[0].engine.fuelType === 'electric'
+          ? t('the least energy ({best} against {next} {unit})', vars)
+          : t('the least fuel ({best} against {next} {unit})', vars),
       );
     }
   }
@@ -286,7 +274,7 @@ export function summarizeComparison(pairs: ComparePair[]): CompareLine[] {
       dashboard?.yearStanding === 'avoid' ? t('one of its model’s years to watch out for') : null,
       dashboard?.theft
         ? t('{rank} on Canada’s most-stolen list ({year})', {
-            rank: ordinal(dashboard.theft.rank),
+            rank: ordinal(dashboard.theft.rank, wording),
             year: dashboard.theft.year,
           })
         : null,

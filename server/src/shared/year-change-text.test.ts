@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ENGLISH, newPartNames, yearChangeFacts, type Wording } from './year-change-text.js';
+import { newPartNames, yearChangeFacts } from './year-change-text.js';
+import { ENGLISH, type Wording } from './wording.js';
 import type { YearChange } from '../types/car.types.js';
 
 describe('a model year’s changes in words', () => {
@@ -72,7 +73,7 @@ describe('a model year’s changes in words', () => {
           '{fuel}: {fact}': `${vars?.fuel} : ${vars?.fact}`,
           Hybrid: 'Hybride',
         })[text] ?? text,
-      litres: (value) => value.toFixed(1).replace('.', ','),
+      number: (value, decimals = 0) => value.toFixed(decimals).replace('.', ','),
     };
     const changes: YearChange[] = [
       { kind: 'gearbox', fuel: 'gasoline', was: { type: 'manual', speeds: 6 } },

@@ -20,10 +20,6 @@ const fr: Record<string, string> = {
     'Voyez en quoi votre liste diffère, et quels véhicules enregistrés font l’objet d’un rappel au Canada.',
   'Compare saved cars side by side, or share the list with a link.':
     'Comparez vos véhicules enregistrés côte à côte, ou partagez la liste avec un lien.',
-  'Every car’s estimated value against its fuel use, on one chart.':
-    'La valeur estimée de chaque véhicule face à sa consommation, sur un seul graphique.',
-  'Pick a square to see the cars in it, and open any of them.':
-    'Choisissez une case pour voir les véhicules qu’elle contient, et ouvrez n’importe lequel.',
 
   // AuthForm
   or: 'ou',
@@ -35,10 +31,8 @@ const fr: Record<string, string> = {
     'La connexion n’est pas configurée sur ce site pour le moment. Toutes les pages et tous les outils restent ouverts entre-temps.',
   'Set <0>DATABASE_URL</0> and <1>BETTER_AUTH_SECRET</1> on the server to turn them on.':
     'Définissez <0>DATABASE_URL</0> et <1>BETTER_AUTH_SECRET</1> sur le serveur pour les activer.',
-  'Search cars': 'Rechercher des véhicules',
 
   // EmailCodeForm and shared field labels
-  Email: 'Courriel',
   Password: 'Mot de passe',
   Code: 'Code',
   'Email me a code': 'M’envoyer un code par courriel',
@@ -199,6 +193,10 @@ const fr: Record<string, string> = {
   'This link is not valid. Turn alerts off from your account instead.':
     'Ce lien n’est pas valide. Désactivez plutôt les alertes depuis votre compte.',
   'Could not turn alerts off. Try again.': 'Impossible de désactiver les alertes. Réessayez.',
+  'Cancel Pro under Manage billing before deleting your account.':
+    'Annulez Pro sous Gérer la facturation avant de supprimer votre compte.',
+  'A payment for Pro is still open. Choose Upgrade to Pro to cancel it, then delete your account.':
+    'Un paiement pour Pro est encore ouvert. Choisissez Passer à Pro pour l’annuler, puis supprimez votre compte.',
 };
 
 export default fr;

@@ -5,11 +5,27 @@ export function fmtNumber(value: number, options?: Intl.NumberFormatOptions): st
   return new Intl.NumberFormat(intlLocale(), options).format(value);
 }
 
-/** Whole Canadian dollars: "$1,234" in English, "1 234 $" in French. */
-export function fmtMoney(value: number): string {
-  const amount = fmtNumber(Math.round(Math.abs(value)));
+/**
+ * A figure to so many decimals: "7.6", or "7,6" in French. Rounded as the
+ * server's pages round it (toFixed), so both read the same.
+ */
+export function fmtDecimal(value: number, decimals: number): string {
+  return fmtNumber(Number(value.toFixed(decimals)), {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+}
+
+/** Canadian dollars, whole unless told otherwise: "$1,234" in English, "1 234 $" in French. */
+export function fmtMoney(value: number, decimals = 0): string {
+  const amount = fmtDecimal(Math.abs(value), decimals);
   const sign = value < 0 ? '−' : '';
-  return locale() === 'fr' ? `${sign}${amount} $` : `${sign}$${amount}`;
+  return locale() === 'fr' ? `${sign}${amount}\u00a0$` : `${sign}$${amount}`;
+}
+
+/** "Oct 2025" or "oct. 2025", from Statistics Canada's "2025-10". */
+export function fmtMonth(month: string): string {
+  return fmtDate(`${month}-01`, { month: 'short', year: 'numeric' });
 }
 
 /** "November 4, 2026" or "4 novembre 2026", from an ISO date, whatever the timezone. */

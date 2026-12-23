@@ -14,7 +14,8 @@ import {
   RUNS_ON,
   type FinderAnswers,
 } from '../utils/finder';
-import { intlLocale, t, tp } from '../i18n';
+import { t, tp } from '../i18n';
+import { fmtNumber } from '../i18n/format';
 
 function Choice({
   on,
@@ -197,7 +198,7 @@ export default function Find() {
               : count === 0
                 ? t('No model fits all of these. Take one away.')
                 : tp(count, '{count} model fits', '{count} models fit', {
-                    count: count.toLocaleString(intlLocale()),
+                    count: fmtNumber(count),
                   })}
           </p>
           <div className="flex items-center gap-2 shrink-0">

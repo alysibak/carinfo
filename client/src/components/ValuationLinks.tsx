@@ -3,75 +3,37 @@ import { useModalFocus } from '../hooks/useModalFocus';
 import type { DerivedComparisonMetric, OwnershipAssumptions } from '../types/car.types';
 import { formatCostPerKm } from '../utils/dataValue';
 import { currencyMethodologyNote } from '../utils/currency';
-import { regionName, useRegionStore } from '../stores/regionStore';
+import { useCostAssumptions } from '../utils/costAssumptions';
+import { regionName } from '../stores/regionStore';
 import { t } from '../i18n';
+import { cityName } from '../utils/places';
+import { fmtDecimal, fmtMonth, fmtNumber } from '../i18n/format';
 
-interface ValuationLinksProps {
-  compact?: boolean;
+interface Methodology {
   assumptions?: OwnershipAssumptions;
   derivedComparison?: DerivedComparisonMetric | null;
   warnings?: string[];
   practicalityNote?: string;
 }
 
-export default function ValuationLinks({
-  compact = false,
-  assumptions,
-  derivedComparison,
-  warnings = [],
-  practicalityNote,
-}: ValuationLinksProps) {
+/** A link that opens what the page's cost and value estimates rest on. */
+export default function ValuationLinks(props: Methodology) {
   const [open, setOpen] = useState(false);
-
-  if (compact) {
-    return (
-      <>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          className="inline-flex items-center min-h-6 self-start text-xs text-zinc-300 underline underline-offset-2 hover:text-white transition-colors"
-        >
-          {t('How these estimates work')}
-        </button>
-        {open && (
-          <MethodologyModal
-            onClose={() => setOpen(false)}
-            assumptions={assumptions}
-            derivedComparison={derivedComparison}
-            warnings={warnings}
-            practicalityNote={practicalityNote}
-          />
-        )}
-      </>
-    );
-  }
-
   return (
-    <div className="surface-card p-5 space-y-3">
-      <p className="text-sm font-semibold text-white">{t('About these price estimates')}</p>
-      <MethodologyBody
-        assumptions={assumptions}
-        derivedComparison={derivedComparison}
-        warnings={warnings}
-        practicalityNote={practicalityNote}
-      />
-    </div>
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="inline-flex items-center min-h-6 self-start text-xs text-zinc-300 underline underline-offset-2 hover:text-white transition-colors"
+      >
+        {t('How these estimates work')}
+      </button>
+      {open && <MethodologyModal {...props} onClose={() => setOpen(false)} />}
+    </>
   );
 }
 
-function MethodologyModal({
-  onClose,
-  assumptions,
-  derivedComparison,
-  warnings,
-  practicalityNote,
-}: {
-  onClose: () => void;
-  assumptions?: OwnershipAssumptions;
-  derivedComparison?: DerivedComparisonMetric | null;
-  warnings?: string[];
-  practicalityNote?: string;
-}) {
+function MethodologyModal({ onClose, ...methodology }: Methodology & { onClose: () => void }) {
   const containerRef = useModalFocus(true, onClose);
 
   return (
@@ -100,12 +62,7 @@ function MethodologyModal({
             ×
           </button>
         </div>
-        <MethodologyBody
-          assumptions={assumptions}
-          derivedComparison={derivedComparison}
-          warnings={warnings}
-          practicalityNote={practicalityNote}
-        />
+        <MethodologyBody {...methodology} />
       </div>
     </div>
   );
@@ -116,40 +73,64 @@ function MethodologyBody({
   derivedComparison,
   warnings = [],
   practicalityNote,
-}: {
-  assumptions?: OwnershipAssumptions;
-  derivedComparison?: DerivedComparisonMetric | null;
-  warnings?: string[];
-  practicalityNote?: string;
-}) {
-  const region = regionName(useRegionStore((s) => s.region));
+}: Methodology) {
+  // The prices and distance the figures were worked out from, on this region
+  // and the visitor's own kilometres.
+  const regional = useCostAssumptions();
+  const { place, from, through, latest } = regional.pumpPrices;
   return (
     <div className="text-xs text-zinc-400 leading-relaxed space-y-4">
       <p>
-        {currencyMethodologyNote(region)}{' '}
+        {currencyMethodologyNote(regionName(regional.id))}{' '}
         {t(
           'Individual condition, mileage, and local demand still move real prices. Check marketplaces when you are ready to buy or sell.',
         )}
       </p>
       {practicalityNote && (
-        <p className="text-zinc-400 border-l-2 border-zinc-800 pl-3">{practicalityNote}</p>
+        <p className="text-zinc-400 border-l-2 border-zinc-800 pl-3">{t(practicalityNote)}</p>
       )}
       {assumptions && (
         <div className="space-y-2">
           <p className="text-xs text-zinc-400">{t('Assumptions')}</p>
           <ul className="space-y-1 list-none">
-            <li>{t('Annual driving: {value}', { value: assumptions.annualKm })}</li>
-            <li>{t('Energy / fuel: {value}', { value: assumptions.energyPriceNote })}</li>
-            <li>{t('Insurance: {value}', { value: assumptions.insuranceTier })}</li>
-            <li>{t('Depreciation: {value}', { value: assumptions.depreciationNote })}</li>
-            <li>{t('Region: {value}', { value: assumptions.regionNote })}</li>
+            <li>{t('Distance: {km} km a year', { km: fmtNumber(regional.annualKm) })}</li>
+            <li>
+              {t(
+                'Fuel: ${regular}/L regular and ${diesel}/L diesel, {city}’s average from {from} to {through} (Statistics Canada). Premium adds ${premium}/L.',
+                {
+                  regular: fmtDecimal(regional.gasPriceCadPerL, 2),
+                  diesel: fmtDecimal(regional.dieselPriceCadPerL, 2),
+                  premium: fmtDecimal(regional.premiumOverRegularCadPerL, 2),
+                  city: cityName(place),
+                  from: fmtMonth(from),
+                  through: fmtMonth(through),
+                },
+              )}{' '}
+              {latest.regular != null &&
+                t('In {month} alone, regular was ${price}/L.', {
+                  month: fmtMonth(through),
+                  price: fmtDecimal(latest.regular, 2),
+                })}
+            </li>
+            <li>
+              {t('Home charging: ${rate}/kWh', {
+                rate: fmtDecimal(regional.electricityRateCadPerKwh, 3),
+              })}
+            </li>
+            <li>{t('Insurance: costed as {tier}', { tier: t(assumptions.insuranceTier) })}</li>
+            <li>
+              {t('Loss of value: {curve}. New prices are US stickers × {ratio}.', {
+                curve: t(assumptions.depreciationCurve),
+                ratio: fmtDecimal(regional.vehiclePriceCadPerUsd, 2),
+              })}
+            </li>
           </ul>
         </div>
       )}
       {derivedComparison && (
         <div className="space-y-2">
           <p className="text-xs text-zinc-400">{t('Derived comparison only')}</p>
-          <p className="text-zinc-400">{derivedComparison.disclaimer}</p>
+          <p className="text-zinc-400">{t(derivedComparison.disclaimer)}</p>
           {derivedComparison.fuelCostPerMile != null && (
             <p>
               {t('Fuel / energy per km: {value}', {
@@ -168,9 +149,9 @@ function MethodologyBody({
       )}
       {warnings.length > 0 && (
         <div className="space-y-2">
-          {warnings.map((w) => (
-            <p key={w} className="text-amber-200/80 border-l-2 border-amber-800 pl-3">
-              {w}
+          {warnings.map((warning) => (
+            <p key={warning} className="text-amber-200/80 border-l-2 border-amber-800 pl-3">
+              {t(warning)}
             </p>
           ))}
         </div>

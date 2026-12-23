@@ -44,14 +44,7 @@ const emptyOwnership = {
   },
   derivedComparison: null,
   tco5Year: null,
-  assumptions: {
-    annualKm: '20,000 km',
-    annualMiles: 12427,
-    energyPriceNote: '',
-    insuranceTier: 'sedan',
-    depreciationNote: '',
-    regionNote: 'Ontario, CAD',
-  },
+  assumptions: { insuranceTier: 'an everyday car', depreciationCurve: 'Segment age curve' },
   warnings: [],
   practicalityNote: '',
 };

@@ -44,7 +44,7 @@ const SOURCES = [
  * each, laid out and worded differently.
  */
 export default function SiteFooter() {
-  const regionLabel = t(regionName(useRegionStore((s) => s.region)));
+  const regionLabel = regionName(useRegionStore((s) => s.region));
   return (
     <footer className="border-t border-zinc-900 mt-auto">
       <div className="page-wrap py-10 grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-[minmax(0,1.4fr)_repeat(2,minmax(0,1fr))] text-sm">

@@ -8,8 +8,8 @@ import type { CarDashboard, CarSpecs } from '../types/car.types';
 import { displayConfigSubtitle, displayModelLabel, displayVehicleTitle } from '../utils/trimLabel';
 import { hasNumericValue } from '../utils/dataValue';
 import { currencySectionNote } from '../utils/currency';
-import { formatMoney, formatMoneyRange } from '../utils/money';
-import { getRegionalAssumptions, monthLabel } from '@carinfo/config/regional-assumptions';
+import { formatMoneyRange } from '../utils/money';
+import { getRegionalAssumptions } from '@carinfo/config/regional-assumptions';
 import { PUMP_PRICES } from '@carinfo/config/pump-prices';
 import { useCarStore } from '../stores/carStore';
 import { useGarageStore } from '../stores/garageStore';
@@ -35,11 +35,14 @@ import { efficiencyOf, type Efficiency } from '../utils/efficiency';
 import { formatCarFuelLabel } from '../utils/fuelDisplay';
 import { formatKwhPer100KmFromMi } from '../utils/fuelEconomyUnits';
 import { formatTransmissionLabel } from '../utils/trimLabel';
-import { phevModes, type PhevModes } from '../utils/epaContent';
+import { phevModes } from '../utils/epaContent';
+import PhevModes from '../components/PhevModes';
 import type { AnnualCostBreakdown } from '../types/car.types';
 import { TIER_HELPER } from '../utils/visualTiers';
 import { usePageMeta } from '../utils/pageMeta';
 import { bodyStyleLabel } from '../utils/bodyStyleLabel';
+import { classLabel } from '../utils/classNames';
+import { cityName } from '../utils/places';
 import SafetyRecords from '../components/SafetyRecords';
 import CrashTests from '../components/CrashTests';
 import TheftRecord from '../components/TheftRecord';
@@ -56,7 +59,7 @@ import { dashboardKey, takePrefetched } from '../utils/prefetch';
 import { costAssumptions } from '../utils/costAssumptions';
 import { msg, t } from '../i18n';
 import Breadcrumbs from '../components/Breadcrumbs';
-import { fmtNumber } from '../i18n/format';
+import { fmtDecimal, fmtMoney, fmtMonth, fmtNumber } from '../i18n/format';
 
 function Subheading({ children }: { children: React.ReactNode }) {
   return <p className="text-sm font-semibold text-zinc-200 pt-3 pb-1">{children}</p>;
@@ -133,68 +136,13 @@ function FuelBar({ label, efficiency }: { label: string; efficiency: Efficiency 
       <div className="flex items-center justify-between mb-1.5">
         <span className="text-[13px] text-zinc-400">{label}</span>
         <div className="text-right">
-          <span className="text-xl font-bold tabular-nums text-white">
-            {efficiency.value.toFixed(efficiency.unit === 'kg/100 km' ? 2 : 1)}
-          </span>
+          <span className="text-xl font-bold tabular-nums text-white">{efficiency.figure}</span>
           <span className="text-sm text-zinc-400"> {efficiency.unit}</span>
         </div>
       </div>
       <div className="meter-track">
         <div className="meter-fill" style={{ width: `${pct}%` }} />
       </div>
-    </div>
-  );
-}
-
-/** Plug-in hybrids run in two modes — show both rather than a confusing blended figure. */
-function PhevDualModeBlock({ modes }: { modes: PhevModes }) {
-  return (
-    <div className="py-1 space-y-3">
-      {hasNumericValue(modes.electricMpge) && (
-        <div>
-          <div className="flex items-baseline justify-between gap-4">
-            <span className="text-xs text-zinc-300">{t('Electric mode')}</span>
-            <span className="text-sm font-bold text-white">
-              {t('{mpge} MPGe', { mpge: modes.electricMpge! })}
-              {hasNumericValue(modes.electricRangeMi)
-                ? t(' · {mi} mi', { mi: modes.electricRangeMi! })
-                : ''}
-            </span>
-          </div>
-          <p className="text-xs text-zinc-400 leading-relaxed mt-1">
-            {hasNumericValue(modes.electricRangeMi)
-              ? t(
-                  'Drives on battery power for about {mi} miles after a full charge, like an EV, then switches to gas automatically.',
-                  { mi: modes.electricRangeMi! },
-                )
-              : t(
-                  'Drives on battery power after a full charge, like an EV, then switches to gas automatically.',
-                )}
-          </p>
-        </div>
-      )}
-      {hasNumericValue(modes.gasMpg) && (
-        <div>
-          <div className="flex items-baseline justify-between gap-4">
-            <span className="text-xs text-zinc-300">{t('Gas mode')}</span>
-            <span className="text-sm font-bold text-white">
-              {t('{mpg} MPG', { mpg: modes.gasMpg! })}
-            </span>
-          </div>
-          <p className="text-xs text-zinc-400 leading-relaxed mt-1">
-            {t(
-              'Once the battery is used up it runs like a regular hybrid on gasoline. No plugging in required.',
-            )}
-          </p>
-        </div>
-      )}
-      {hasNumericValue(modes.chargeL2Hours) && (
-        <p className="text-xs text-zinc-400 leading-relaxed">
-          {t('Recharges in about {hours} h on a 240V Level 2 charger.', {
-            hours: modes.chargeL2Hours!,
-          })}
-        </p>
-      )}
     </div>
   );
 }
@@ -350,13 +298,13 @@ export default function CarDetail() {
   const fuelCostNote = (() => {
     const regional = costAssumptions(region, ownKm);
     const { place, from, through } = regional.pumpPrices;
-    const city = place.split(',')[0];
+    const city = cityName(place);
     const distance = t('{km} km a year', { km: fmtNumber(regional.annualKm) });
-    const fromMonth = monthLabel(from);
-    const throughMonth = monthLabel(through);
+    const fromMonth = fmtMonth(from);
+    const throughMonth = fmtMonth(through);
     const pump = (price: number, kind: string) =>
       t('${price}/L {kind}, {city}’s average from {from} to {through} (Statistics Canada)', {
-        price: price.toFixed(2),
+        price: fmtDecimal(price, 2),
         kind,
         city,
         from: fromMonth,
@@ -365,7 +313,7 @@ export default function CarDetail() {
     const fuel = car.engine.fuelType;
     if (fuel === 'hydrogen' && hydrogenPrice != null) {
       return t('From EPA’s rating, at ${price}/kg of hydrogen and {distance}.', {
-        price: hydrogenPrice.toFixed(2),
+        price: fmtDecimal(hydrogenPrice, 2),
         distance,
       });
     }
@@ -376,7 +324,7 @@ export default function CarDetail() {
     }
     if (fuel === 'electric') {
       return t('From EPA’s rating, at ${rate}/kWh charged at home and {distance}.', {
-        rate: regional.electricityRateCadPerKwh.toFixed(3),
+        rate: fmtDecimal(regional.electricityRateCadPerKwh, 3),
         distance,
       });
     }
@@ -390,7 +338,7 @@ export default function CarDetail() {
     const plug =
       fuel === 'plug-in hybrid'
         ? t(', partly charged at ${rate}/kWh', {
-            rate: regional.electricityRateCadPerKwh.toFixed(3),
+            rate: fmtDecimal(regional.electricityRateCadPerKwh, 3),
           })
         : '';
     return t('From EPA’s rating, at {pump}{plug}, and {distance}.', {
@@ -409,17 +357,17 @@ export default function CarDetail() {
     const basis =
       fuel === 'electric'
         ? t('At ${rate}/kWh and {distance}', {
-            rate: regional.electricityRateCadPerKwh.toFixed(3),
+            rate: fmtDecimal(regional.electricityRateCadPerKwh, 3),
             distance,
           })
         : fuel === 'hydrogen' && hydrogenPrice != null
           ? t('At ${price}/kg and {distance}', {
-              price: hydrogenPrice.toFixed(2),
+              price: fmtDecimal(hydrogenPrice, 2),
               distance,
             })
           : fuel === 'diesel'
             ? t('At ${price}/L diesel and {distance}', {
-                price: regional.dieselPriceCadPerL.toFixed(2),
+                price: fmtDecimal(regional.dieselPriceCadPerL, 2),
                 distance,
               })
             : fuel === 'plug-in hybrid'
@@ -428,13 +376,14 @@ export default function CarDetail() {
                 ? t('EPA’s yearly cost, {distance}', { distance })
                 : premium
                   ? t('At ${price}/L premium and {distance}', {
-                      price: (
-                        regional.gasPriceCadPerL + regional.premiumOverRegularCadPerL
-                      ).toFixed(2),
+                      price: fmtDecimal(
+                        regional.gasPriceCadPerL + regional.premiumOverRegularCadPerL,
+                        2,
+                      ),
                       distance,
                     })
                   : t('At ${price}/L and {distance}', {
-                      price: regional.gasPriceCadPerL.toFixed(2),
+                      price: fmtDecimal(regional.gasPriceCadPerL, 2),
                       distance,
                     });
     // Pump prices are a year's average to a month: say which, beside the price.
@@ -444,7 +393,7 @@ export default function CarDetail() {
       fuel !== 'plug-in hybrid' &&
       fuel !== 'natural gas';
     const dated = pumpPriced
-      ? `${basis}${t(' (pump prices to {month})', { month: monthLabel(PUMP_PRICES.through) })}`
+      ? `${basis}${t(' (pump prices to {month})', { month: fmtMonth(PUMP_PRICES.through) })}`
       : basis;
     return { amount: annualCost.energy, basis: dated, electric: fuel === 'electric' };
   })();
@@ -598,7 +547,7 @@ export default function CarDetail() {
             {hydrogenPrice != null
               ? t(
                   'Fuel cost uses {region}’s posted pump price, about ${price}/kg; public stations are few, so check the one you would use.',
-                  { region: regionName(region), price: hydrogenPrice.toFixed(2) },
+                  { region: regionName(region), price: fmtDecimal(hydrogenPrice, 2) },
                 )
               : region === 'ontario'
                 ? t(
@@ -672,13 +621,16 @@ export default function CarDetail() {
               <p className="text-sm font-medium text-zinc-400">
                 {(() => {
                   // "Electric SUV" already says SUV and electric: no "SUV · Electric SUV · Electric".
-                  const cls = dashboard.competitiveClass?.toLowerCase() ?? '';
+                  const shopped = dashboard.competitiveClass
+                    ? classLabel(dashboard.competitiveClass)
+                    : null;
+                  const cls = shopped?.toLowerCase() ?? '';
                   const body = car.bodyStyle ? bodyStyleLabel(car.bodyStyle) : null;
                   const fuel = car.engine.fuelType ? formatCarFuelLabel(car) : null;
                   return [
                     configLabel,
                     body && !cls.includes(body.toLowerCase()) ? body : null,
-                    dashboard.competitiveClass,
+                    shopped,
                     fuel && !cls.includes(fuel.toLowerCase()) ? fuel : null,
                   ]
                     .filter(Boolean)
@@ -803,7 +755,7 @@ export default function CarDetail() {
                     </p>
                   )}
                   {isPhev && phev ? (
-                    <PhevDualModeBlock modes={phev} />
+                    <PhevModes modes={phev} />
                   ) : (
                     <>
                       <FuelBar label={t('City')} efficiency={efficiencyOf(car, 'city')} />
@@ -862,7 +814,7 @@ export default function CarDetail() {
                         ? t('Electricity a year')
                         : t('Fuel a year')
                     }
-                    value={formatMoney(annualCost.energy)}
+                    value={fmtMoney(annualCost.energy)}
                     valueTier={1}
                     pairLayout
                   />
@@ -891,7 +843,6 @@ export default function CarDetail() {
                       {currencySectionNote(regionName(region))}
                     </p>
                     <ValuationLinks
-                      compact
                       assumptions={assumptions}
                       derivedComparison={derivedComparison}
                       warnings={warnings}
@@ -912,13 +863,13 @@ export default function CarDetail() {
                         <>
                           <DataRow
                             label={t('Battery health')}
-                            value={marketValue.batteryHealth.label}
+                            value={t(marketValue.batteryHealth.label)}
                             valueTier={2}
                             pairLayout
                           />
                           <DataRow
                             label={t('Pack note')}
-                            value={marketValue.batteryHealth.chemistryNote}
+                            value={t(marketValue.batteryHealth.chemistryNote)}
                             valueTier={2}
                             pairLayout
                           />
@@ -927,7 +878,7 @@ export default function CarDetail() {
                       {marketValue.conditionBands?.map((band) => (
                         <DataRow
                           key={band.label}
-                          label={band.label}
+                          label={t(band.label)}
                           value={formatMoneyRange(band.low, band.high)}
                           valueTier={2}
                           pairLayout
@@ -940,7 +891,7 @@ export default function CarDetail() {
                           {annualCost.energy != null ? (
                             <DataRow
                               label={t('Fuel / energy')}
-                              value={formatMoney(annualCost.energy)}
+                              value={fmtMoney(annualCost.energy)}
                               valueTier={2}
                               pairLayout
                             />
@@ -956,19 +907,19 @@ export default function CarDetail() {
                           )}
                           <DataRow
                             label={t('Insurance')}
-                            value={formatMoney(annualCost.insurance)}
+                            value={fmtMoney(annualCost.insurance)}
                             valueTier={2}
                             pairLayout
                           />
                           <DataRow
                             label={t('Maintenance')}
-                            value={formatMoney(annualCost.maintenance)}
+                            value={fmtMoney(annualCost.maintenance)}
                             valueTier={2}
                             pairLayout
                           />
                           <DataRow
                             label={t('Tires')}
-                            value={formatMoney(annualCost.tires)}
+                            value={fmtMoney(annualCost.tires)}
                             valueTier={2}
                             pairLayout
                           />
@@ -977,7 +928,7 @@ export default function CarDetail() {
                             value={
                               annualCost.registration === 0
                                 ? t('No renewal fee')
-                                : formatMoney(annualCost.registration)
+                                : fmtMoney(annualCost.registration)
                             }
                             valueTier={2}
                             pairLayout
@@ -987,7 +938,7 @@ export default function CarDetail() {
                             value={
                               annualCost.totalLow != null && annualCost.totalHigh != null
                                 ? formatMoneyRange(annualCost.totalLow, annualCost.totalHigh)
-                                : formatMoney(annualCost.total!)
+                                : fmtMoney(annualCost.total!)
                             }
                             valueTier={1}
                             pairLayout
@@ -1010,7 +961,7 @@ export default function CarDetail() {
                       <div className="min-w-0">
                         <Subheading>{t('After five years')}</Subheading>
                         <p className="text-xs text-zinc-500 leading-relaxed py-1 mb-1">
-                          {resaleImpact.note}
+                          {t(resaleImpact.note)}
                         </p>
                         <DataRow
                           label={t('Projected resale')}
@@ -1062,7 +1013,9 @@ export default function CarDetail() {
           <section className="border-b border-zinc-900">
             <div className="page-wrap-wide section-y-tight">
               <h2 className="block-title mb-1">{t('Value and costs')}</h2>
-              <p className="text-sm text-zinc-400 leading-relaxed max-w-2xl">{unvalued.note}</p>
+              <p className="text-sm text-zinc-400 leading-relaxed max-w-2xl">
+                {t(unvalued.note, { why: unvalued.why ? t(unvalued.why) : '' })}
+              </p>
             </div>
           </section>
         )}

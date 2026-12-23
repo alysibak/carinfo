@@ -19,6 +19,8 @@ import { estimateAnnualEnergyCost } from '@carinfo/shared/energy-cost';
 import type { RegionId } from '@carinfo/config/regional-assumptions';
 import { costAssumptions } from '../utils/costAssumptions';
 import { regionName, useRegionStore } from '../stores/regionStore';
+import { t, tp } from '../i18n';
+import { fmtMoney } from '../i18n/format';
 
 export type CarCardLayout = 'grid' | 'list';
 
@@ -79,27 +81,27 @@ function figuresFor(car: CarSpecs): Figure[] {
   const figures: Figure[] = [];
   const isEv = car.engine.fuelType === 'electric';
   if (isEv && car.epa?.rangeMiles) {
-    const label = car.provenance?.['epa.rangeMiles'] === 'nrcan' ? 'Range' : 'EPA range';
+    const label = car.provenance?.['epa.rangeMiles'] === 'nrcan' ? t('Range') : t('EPA range');
     figures.push({ label, value: String(rangeKm(car.epa.rangeMiles)), unit: 'km' });
   } else {
     const efficiency = efficiencyOf(car);
     const [number, ...unit] = efficiency?.text.split(' ') ?? [];
     figures.push({
-      label: efficiency?.label === 'Gas-mode fuel use' ? 'Gas mode' : 'Fuel use',
+      label: efficiency?.label === 'Gas-mode fuel use' ? t('Gas mode') : t('Fuel use'),
       value: number ?? '—',
       unit: unit.join(' ') || undefined,
     });
   }
   figures.push({
-    label: 'Power',
+    label: t('Power'),
     value: car.engine.horsepower ? String(car.engine.horsepower) : '—',
-    unit: car.engine.horsepower ? 'hp' : undefined,
+    unit: car.engine.horsepower ? t('hp') : undefined,
   });
   const stars = car.safetyRating?.overall;
   figures.push({
     label: 'NHTSA',
     value: stars && stars > 0 ? String(stars) : '—',
-    unit: stars && stars > 0 ? '/5 stars' : 'none on file',
+    unit: stars && stars > 0 ? t('/5 stars') : t('none on file'),
     stars: stars && stars > 0 ? stars : undefined,
   });
   return figures;
@@ -112,20 +114,20 @@ function figuresFor(car: CarSpecs): Figure[] {
 function energyLine(car: CarSpecs, region: RegionId, ownKm: number | null): string | null {
   const energy = estimateAnnualEnergyCost(car, {}, costAssumptions(region, ownKm));
   if (!energy || !(energy.annualCad > 0)) return null;
-  const amount = new Intl.NumberFormat('en-CA', {
-    style: 'currency',
-    currency: 'CAD',
-    maximumFractionDigits: 0,
-  }).format(Math.round(energy.annualCad / 10) * 10);
-  const what = car.engine.fuelType === 'electric' ? 'charging' : 'fuel';
-  return `~${amount}/yr ${what} in ${regionName(region)} (est.)`;
+  const vars = {
+    amount: fmtMoney(Math.round(energy.annualCad / 10) * 10),
+    region: regionName(region),
+  };
+  return car.engine.fuelType === 'electric'
+    ? t('~{amount}/yr charging in {region} (est.)', vars)
+    : t('~{amount}/yr fuel in {region} (est.)', vars);
 }
 
 /** "Est. value ~$35k", or nothing for a car the site does not value. */
 function estimatedValue(car: CarSpecs): string | null {
   const price = formatPriceShort(car.price?.msrp, false);
   if (price === 'Not on file') return null;
-  return `Est. value ~${price}`;
+  return t('Est. value ~{price}', { price });
 }
 
 function CompareToggle({
@@ -145,7 +147,7 @@ function CompareToggle({
     e.stopPropagation();
     if (isInComparison) {
       removeCarFromComparison(car.id);
-      onToast('Removed from compare');
+      onToast(t('Removed from compare'));
       return;
     }
     const res = addOrReplaceOldestInComparison(car);
@@ -155,8 +157,12 @@ function CompareToggle({
     }
     onToast(
       res.swappedOut
-        ? `Replaced ${res.swappedOut.year} ${res.swappedOut.make} ${displayModelLabel(res.swappedOut)}`
-        : 'Added to compare',
+        ? t('Replaced {year} {make} {model}', {
+            year: res.swappedOut.year,
+            make: res.swappedOut.make,
+            model: displayModelLabel(res.swappedOut),
+          })
+        : t('Added to compare'),
     );
   };
 
@@ -165,7 +171,7 @@ function CompareToggle({
       type="button"
       onClick={toggle}
       aria-pressed={isInComparison}
-      aria-label={`Compare the ${displayVehicleTitle(car)}`}
+      aria-label={t('Compare the {title}', { title: displayVehicleTitle(car) })}
       className={`relative z-10 inline-flex shrink-0 border transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/60 ${
         compact
           ? 'flex-col items-center justify-center gap-1 min-h-[52px] min-w-[64px] px-1.5 text-xs'
@@ -193,7 +199,7 @@ function CompareToggle({
           </svg>
         )}
       </span>
-      <span>{compact && isInComparison ? 'Added' : 'Compare'}</span>
+      <span>{compact && isInComparison ? t('Added') : t('Compare')}</span>
     </button>
   );
 }
@@ -216,8 +222,8 @@ export default function CarCard({
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 2200);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setToast(null), 2200);
+    return () => clearTimeout(timer);
   }, [toast]);
 
   const title = displayVehicleTitle(car);
@@ -271,7 +277,7 @@ export default function CarCard({
       to={modelPath ? `${modelPath}/${car.year}` : `/car/${car.id}#versions`}
       className="relative z-10 inline-flex items-center min-h-[40px] text-[13px] text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-500"
     >
-      {versions} versions in {car.year}
+      {tp(versions, '{count} version in {year}', '{count} versions in {year}', { year: car.year })}
     </Link>
   );
 
@@ -287,7 +293,7 @@ export default function CarCard({
         <path d="M3 8.5l3 3 7-7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <span>
-        <span className="sr-only">Matches: </span>
+        <span className="sr-only">{t('Matches: ')}</span>
         {reasons.join(' · ')}
       </span>
     </p>
@@ -295,7 +301,7 @@ export default function CarCard({
 
   if (layout === 'list') {
     const listStats = [
-      figures[1].value !== '—' ? `${figures[1].value} hp` : null,
+      figures[1].value !== '—' ? t('{n} hp', { n: figures[1].value }) : null,
       // Only a rating on file is stated: "No NHTSA rating" on most cards
       // read as NHTSA never testing cars it may well have.
       // "stars" wrapped to a line of its own on a phone.
@@ -422,7 +428,7 @@ export default function CarCard({
           <div className="mt-auto pt-1 flex items-center justify-between gap-2">
             {versionsLink || (
               <span className="text-[13px] text-zinc-400 group-hover:text-white transition-colors">
-                Details →
+                {t('Details →')}
               </span>
             )}
             <div className="flex items-center gap-1">
@@ -430,10 +436,10 @@ export default function CarCard({
                 <button
                   type="button"
                   onClick={onRemove}
-                  aria-label={`Remove the ${title}`}
+                  aria-label={t('Remove the {title}', { title })}
                   className="relative z-10 min-h-[40px] px-2.5 text-[13px] text-zinc-400 hover:text-red-400 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-accent/60"
                 >
-                  Remove
+                  {t('Remove')}
                 </button>
               )}
               {showCompare && <CompareToggle car={car} onToast={setToast} />}

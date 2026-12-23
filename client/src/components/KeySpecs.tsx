@@ -3,20 +3,22 @@ import { formatEngineForDetail, formatCurrency, hasNumericValue } from '../utils
 import { displayProvenanceSource } from '../utils/dataTrust';
 import { engineLayoutLabel, engineLitres, formatCarFuelLabel } from '../utils/fuelDisplay';
 import { bodyStyleLabel } from '../utils/bodyStyleLabel';
+import { classLabel } from '../utils/classNames';
+import { generationLabel } from '../utils/generationLabel';
 import { displayTrimLabel, formatTransmissionLabel } from '../utils/trimLabel';
-import { efficiencyUnit } from '../utils/fuelLabels';
 import { formatCo2 } from '../utils/efficiency';
 import { formatVolume, luggageLabel } from '../utils/space';
 import { formatFeet, formatMetres } from '../utils/size';
 import { countryName } from '../utils/countries';
 import { fiveYearFuelSavings, fuelSavingsShort, phevModes } from '../utils/epaContent';
-import { formatAnnualEnergyCost } from '../utils/fuelLabels';
+import { efficiencyUnit, formatAnnualEnergyCost } from '../utils/fuelLabels';
 import type { SpecGlossaryKey } from '../utils/specGlossary';
 import { TIER1_SPEC_EMPHASIS, TIER2_VALUE, TIER3_LABEL } from '../utils/visualTiers';
 import { SpecLabel } from './SpecExplain';
 import DataValue from './DataValue';
 import { Chevron, foldSummaryClass } from './ui';
 import { t, tp } from '../i18n';
+import { fmtNumber } from '../i18n/format';
 
 interface SpecRow {
   key: string;
@@ -194,7 +196,7 @@ function buildSpecGroups(dashboard: CarDashboard): SpecGroup[] {
       key: 'class',
       // Beside "EPA class", which measures interior volume.
       label: t('Competes as'),
-      value: dashboard.competitiveClass,
+      value: classLabel(dashboard.competitiveClass),
       glossary: 'competitiveClass',
     });
   }
@@ -202,7 +204,7 @@ function buildSpecGroups(dashboard: CarDashboard): SpecGroup[] {
     pushIf(vehicle, {
       key: 'generation',
       label: t('Generation'),
-      value: dashboard.generation,
+      value: generationLabel(dashboard.generation),
       glossary: 'generation',
     });
   }
@@ -225,7 +227,7 @@ function buildSpecGroups(dashboard: CarDashboard): SpecGroup[] {
     pushIf(space, {
       key: 'towing',
       label: t('Max towing'),
-      value: t('{lb} lb', { lb: car.towingCapacityLb!.toLocaleString() }),
+      value: t('{lb} lb', { lb: fmtNumber(car.towingCapacityLb!) }),
       glossary: 'towing',
       provenanceSource: displayProvenanceSource(
         'towingCapacityLb',
@@ -272,7 +274,7 @@ function buildSpecGroups(dashboard: CarDashboard): SpecGroup[] {
     pushIf(market, {
       key: 'valueConfidence',
       label: t('Value confidence'),
-      value: car.price.confidenceLabel,
+      value: t(car.price.confidenceLabel),
     });
   }
 

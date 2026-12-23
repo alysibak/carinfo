@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware';
 
 import type { RegionId } from '@carinfo/config/regional-assumptions';
 import { plausibleAnnualKm, REGION_NAMES } from '@carinfo/config/regions';
-import { msg } from '../i18n';
+import { msg, t } from '../i18n';
 import { shareBetweenTabs } from './shareBetweenTabs';
 
 /** Same union the API accepts; defined once in server/src/config. */
@@ -34,7 +34,7 @@ export const REGION_OPTIONS: { id: ClientRegionId; label: string }[] = [
 
 /** The chosen region's full name ("British Columbia"), for prose. */
 export function regionName(region: ClientRegionId): string {
-  return REGION_NAMES[region] ?? REGION_NAMES.ontario;
+  return t(REGION_NAMES[region] ?? REGION_NAMES.ontario);
 }
 
 export const useRegionStore = create<RegionStore>()(

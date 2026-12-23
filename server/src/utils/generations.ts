@@ -2,7 +2,11 @@
  * Model generations, by chassis code, nickname and number, in North American
  * model years. EPA files years, not generations, so "e46 m3", "c8 corvette",
  * "mk7 gti" and "fk8 type r" found nothing, and "c7 corvette" a 2026 C8.
+ * The labels are in English; the app says them in French too
+ * (client/src/utils/generationLabel.ts).
  */
+import { ordinal } from '../shared/theft.js';
+import { ENGLISH } from '../shared/wording.js';
 
 interface Generation {
   /** The generation's number as the maker counts it ("2nd gen Tacoma"). */
@@ -171,7 +175,7 @@ const LINES: Line[] = [
     ],
   },
   {
-    name: 'Porsche Boxster and Cayman',
+    name: 'Porsche Boxster/Cayman',
     makes: ['Porsche'],
     words: /\b(?:boxster|cayman|718)\b/,
     insert: 'porsche boxster',
@@ -532,7 +536,7 @@ const LINES: Line[] = [
     generations: [g(3, 1993, 1995, 'fd')],
   },
   {
-    name: 'Subaru WRX and Impreza',
+    name: 'Subaru Impreza/WRX',
     makes: ['Subaru'],
     // A plain Impreza of these years is not on the WRX's chassis.
     carWords: /\b(?:wrx|sti)\b/,
@@ -708,9 +712,13 @@ const NEVER_ALONE = new Set(['e85']);
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+/** "1999–2006"; the current generation runs on: "2020 on", not to the last year on file. */
+function yearsOf({ years: [from, to] }: Generation): string {
+  return to >= 2027 ? `${from} on` : `${from}–${to}`;
+}
+
 function describe(line: Line, generation: Generation, said: string): string {
-  const [from, to] = generation.years;
-  return `${said} ${generation.name ?? line.name}, ${from}–${to}`;
+  return `${said} ${generation.name ?? line.name}, ${yearsOf(generation)}`;
 }
 
 /**
@@ -724,20 +732,19 @@ export function readGeneration(
 ): GenerationRead | null {
   const text = ` ${raw.toLowerCase().replace(/\s+/g, ' ').trim()} `;
 
-  const ordinal = ORDINAL_PHRASE.exec(text);
-  if (ordinal) {
-    const n = Number(ordinal[1] ?? ordinal[2]) || ORDINALS[ordinal[3]];
-    const rest = text.replace(ordinal[0], ' ');
+  const numbered = ORDINAL_PHRASE.exec(text);
+  if (numbered) {
+    const n = Number(numbered[1] ?? numbered[2]) || ORDINALS[numbered[3]];
+    const rest = text.replace(numbered[0], ' ');
     for (const line of LINES) {
       if (!line.words.test(rest)) continue;
       const generation = line.generations.find((gen) => gen.gen === n);
       if (!generation) continue;
-      const suffix = n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th';
       return {
         text: rest.replace(/\s+/g, ' ').trim(),
-        words: ordinal[0].split(/[\s-]+/),
+        words: numbered[0].split(/[\s-]+/),
         year: { min: generation.years[0], max: generation.years[1] },
-        label: describe(line, generation, `${n}${suffix}-generation`),
+        label: describe(line, generation, `${ordinal(n, ENGLISH)}-generation`),
       };
     }
   }
@@ -785,8 +792,6 @@ export function readGeneration(
   return null;
 }
 
-const ordinal = (n: number) =>
-  `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
 const codeLabel = (code: string) =>
   /^mk/.test(code) ? `Mk${code.slice(2).toUpperCase()}` : code.toUpperCase();
 
@@ -809,10 +814,8 @@ export function generationOf(car: {
   );
   if (hits.length !== 1) return undefined;
   const [gen] = hits;
-  // The current generation runs on: "(2020 on)", not to the last year on file.
-  const years = gen.years[1] >= 2027 ? `(${gen.years[0]} on)` : `(${gen.years[0]}–${gen.years[1]})`;
   const code = gen.codes?.[0];
-  const number = gen.gen != null ? `${ordinal(gen.gen)} generation` : undefined;
+  const number = gen.gen != null ? `${ordinal(gen.gen, ENGLISH)} generation` : undefined;
   const parts = [code && codeLabel(code), number].filter(Boolean).join(' · ');
-  return parts ? `${parts} ${years}` : undefined;
+  return parts ? `${parts} (${yearsOf(gen)})` : undefined;
 }

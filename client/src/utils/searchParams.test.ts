@@ -103,6 +103,10 @@ describe('removeActiveFilterChip', () => {
       'Three rows',
       '400+ km range',
     ]);
+    const prices = [{ max: 15000 }, { min: 15000, max: 25000 }, { min: 60000 }, { max: 12500 }];
+    expect(
+      prices.map((price) => describeActiveFilters({ price }).map((chip) => chip.label)),
+    ).toEqual([['Under $15k'], ['$15k–$25k'], ['$60k+'], ['Under $12,500']]);
     expect(removeActiveFilterChip({ safety: { min: 5 }, threeRow: true }, 'nhtsa')).toEqual({
       threeRow: true,
     });

@@ -6,7 +6,7 @@ import Gauge, { type GaugeTone } from './Gauge';
 import RatingStars from './RatingStars';
 import BodyTypeIllustration from './BodyTypeIllustration';
 import { t } from '../i18n';
-import { fmtNumber } from '../i18n/format';
+import { fmtDecimal, fmtNumber } from '../i18n/format';
 
 type BestSeller = BestSellerList['models'][number];
 
@@ -106,7 +106,7 @@ export default function FeaturedCluster({
             <span className="block text-xs text-zinc-400">{t('Fuel use')}</span>
             <span className="mt-1 flex items-baseline gap-1.5">
               <span className="text-[2rem] font-semibold leading-none tabular-nums tracking-[-0.03em] text-white">
-                {fuel.toFixed(1)}
+                {fmtDecimal(fuel, 1)}
               </span>
               <span className="text-sm text-zinc-400">L/100 km</span>
             </span>
@@ -125,8 +125,8 @@ export default function FeaturedCluster({
             typical={typical}
             tone={tone}
             label={t('Against the ten best sellers: {car}, their middle {typical}', {
-              car: `${fuel.toFixed(1)} L/100 km`,
-              typical: `${typical.toFixed(1)} L/100 km`,
+              car: `${fmtDecimal(fuel, 1)} L/100 km`,
+              typical: `${fmtDecimal(typical, 1)} L/100 km`,
             })}
             className="w-24 shrink-0"
           />

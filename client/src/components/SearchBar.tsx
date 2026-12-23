@@ -61,8 +61,10 @@ export default function SearchBar({
   value,
   onChange,
   onSubmit,
-  placeholder = `Search make, model, or year, e.g. ${LATEST_FULL_MODEL_YEAR} Camry`,
-  ariaLabel = 'Search cars',
+  placeholder = t('Search make, model, or year, e.g. {year} Camry', {
+    year: LATEST_FULL_MODEL_YEAR,
+  }),
+  ariaLabel = t('Search cars'),
   autoFocus = false,
   size = 'default',
   showButton = true,
@@ -264,7 +266,7 @@ export default function SearchBar({
       disabled={loading}
       className={`${buttonClass} ${size === 'hero' ? '' : 'w-full sm:w-auto shrink-0'}`}
     >
-      {loading ? '…' : 'Search'}
+      {loading ? '…' : t('Search')}
     </button>
   );
 

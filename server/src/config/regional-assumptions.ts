@@ -788,41 +788,6 @@ export function usdAnchorToCadValue(
   return usdAmount * region.vehiclePriceCadPerUsd;
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-/** "Oct 2025", from Statistics Canada's "2025-10". */
-export function monthLabel(month: string): string {
-  const [year, m] = month.split('-').map(Number);
-  return MONTHS[m - 1] ? `${MONTHS[m - 1]} ${year}` : month;
-}
-
-/**
- * "$1.56/L regular, $1.84/L diesel: Toronto's self-serve average, Oct 2025–Sep 2026
- * (Statistics Canada; Sep 2026 alone, $1.84/L regular). Premium adds $0.31/L
- * for cars EPA rates on it. ~$0.155/kWh home electricity, ~15,000 km/yr."
- */
-/** Energy-price note for the chosen region (name kept for call-site clarity). */
-export function formatEnergyAssumptionNote(
-  region: RegionalAssumptions = getRegionalAssumptions(),
-): string {
-  const { place, from, through, latest } = region.pumpPrices;
-  const city = place.split(',')[0];
-  const now =
-    latest.regular != null
-      ? `; ${monthLabel(through)} alone, $${latest.regular.toFixed(2)}/L regular`
-      : '';
-  return (
-    `$${region.gasPriceCadPerL.toFixed(2)}/L regular, $${region.dieselPriceCadPerL.toFixed(2)}/L diesel: ` +
-    `${city}'s self-serve average, ${monthLabel(from)}–${monthLabel(through)} (Statistics Canada${now}). ` +
-    `Premium adds $${region.premiumOverRegularCadPerL.toFixed(2)}/L for cars EPA rates on it. ` +
-    `~$${region.electricityRateCadPerKwh.toFixed(3)}/kWh home electricity, ~${region.annualKm.toLocaleString()} km/yr`
-  );
-}
-
-export function formatRegionNote(region: RegionalAssumptions = getRegionalAssumptions()): string {
-  return `${region.label}-baseline estimates in ${region.displayCurrency}. Condition, mileage, and local demand still cause real variation`;
-}
-
 export function parseRegionId(raw: unknown): RegionId {
   if (raw === 'british-columbia' || raw === 'bc') return 'british-columbia';
   if (raw === 'alberta' || raw === 'ab') return 'alberta';

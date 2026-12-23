@@ -7,6 +7,7 @@ import {
 import type { SpecGlossaryKey } from '../utils/specGlossary';
 import { TIER1_EXPANDABLE, TIER2_VALUE, TIER3_LABEL } from '../utils/visualTiers';
 import { SpecLabel } from './SpecExplain';
+import { t } from '../i18n';
 
 interface DataValueProps extends FormatOptions {
   value: number | string | null | undefined;
@@ -24,7 +25,7 @@ export default function DataValue({
 }: DataValueProps) {
   const text = formatOrFallback(value, { suffix, allowZero });
   if (isUnavailableFormatted(text)) {
-    return <span className={missingClassName}>{text}</span>;
+    return <span className={missingClassName}>{t(UNAVAILABLE_LABEL)}</span>;
   }
   return <span className={className}>{text}</span>;
 }

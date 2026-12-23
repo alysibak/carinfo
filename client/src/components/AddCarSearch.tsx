@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react';
 import * as api from '../services/api';
 import type { CarSpecs } from '../types/car.types';
 import { recentEntry } from '../stores/recentStore';
+import { t, tp } from '../i18n';
 
 /** Long enough to mean something: "cr" finds too much, "cr-" enough. */
 const MIN_CHARS = 2;
@@ -15,7 +16,7 @@ const SHOWN = 6;
 export default function AddCarSearch({
   onAdd,
   addedIds = [],
-  label = 'Add a car',
+  label = t('Add a car'),
   autoFocus = false,
 }: {
   onAdd: (car: CarSpecs) => void;
@@ -76,18 +77,20 @@ export default function AddCarSearch({
         autoComplete="off"
         // Opened on request, so the cursor goes where the person is about to type.
         autoFocus={autoFocus}
-        placeholder="e.g. 2024 Honda CR-V"
+        placeholder={t('e.g. 2024 Honda CR-V')}
         value={text}
         onChange={(e) => setText(e.target.value)}
         className="mt-1.5 block w-full h-12 bg-black border border-zinc-700 focus:border-zinc-300 px-3 text-base text-white placeholder:text-zinc-500 focus:outline-hidden rounded-none transition-colors"
       />
       <p className="sr-only" role="status">
-        {results ? `${results.length} ${results.length === 1 ? 'car' : 'cars'} found` : ''}
+        {results ? tp(results.length, '{count} car found', '{count} cars found') : ''}
       </p>
-      {failed && <p className="text-sm text-red-300 mt-2">Could not search just now. Try again.</p>}
+      {failed && (
+        <p className="text-sm text-red-300 mt-2">{t('Could not search just now. Try again.')}</p>
+      )}
       {results && results.length === 0 && (
         <p className="text-sm text-zinc-400 mt-2">
-          Nothing on file by that name. Try the make and model, like “Toyota RAV4”.
+          {t('Nothing on file by that name. Try the make and model, like “Toyota RAV4”.')}
         </p>
       )}
       {results && results.length > 0 && (
@@ -110,7 +113,7 @@ export default function AddCarSearch({
                     )}
                   </span>
                   <span className={`shrink-0 text-sm ${added ? 'text-zinc-500' : 'text-accent'}`}>
-                    {added ? 'Added' : '+ Add'}
+                    {added ? t('Added') : t('+ Add')}
                   </span>
                 </button>
               </li>

@@ -1,7 +1,7 @@
 import type { CarSpecs } from '../types/car.types';
 import { bodyStyleLabel } from './bodyStyleLabel';
 import { engineLayoutLabel, engineLitres, formatFuelTypeLabel } from './fuelDisplay';
-import { displayModelLabel, displayTransmissionLabel } from './trimLabel';
+import { displayModelLabel, formatTransmissionLabel } from './trimLabel';
 
 /**
  * What tells apart the versions a VIN fits, a line for each: only what
@@ -21,7 +21,7 @@ export function vinChoiceNotes(cars: CarSpecs[]): Record<string, string> {
       ]
         .filter(Boolean)
         .join(' ') || null,
-    (car) => displayTransmissionLabel(car.transmission),
+    (car) => (car.transmission ? formatTransmissionLabel(car.transmission) : null),
     (car) => car.driveType,
     (car) => bodyStyleLabel(car.bodyStyle),
   ];

@@ -16,6 +16,8 @@ import myCar from './myCar';
 import checkAd from './checkAd';
 import seatCheck from './seatCheck';
 import complaintKm from './complaintKm';
+import classes from './classes';
+import values from './values';
 
 /** Every French entry, one file per part of the site so each can be worked on alone. */
 const fr: Record<string, string> = {
@@ -37,6 +39,8 @@ const fr: Record<string, string> = {
   ...checkAd,
   ...seatCheck,
   ...complaintKm,
+  ...classes,
+  ...values,
 };
 
 export default fr;

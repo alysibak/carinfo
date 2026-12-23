@@ -1,7 +1,7 @@
 import { problemAreaIn } from '../shared/problem-areas.js';
 import { LATEST_FULL_MODEL_YEAR } from '../config/model-years.js';
 import type { ShoppingSegment } from '../types/car.types.js';
-import type { CompetitiveSet } from './competitive-sets.js';
+import type { CompetitiveSet } from '../shared/class-names.js';
 import type { EngineFamilyId } from './engine-families.js';
 import type { EnginePosition } from './engine-position.js';
 

@@ -4,6 +4,7 @@ import type { CarSpecs, SearchQuery, SearchResults } from '../types/car.types';
 import * as api from '../services/apiCore';
 import { MAX_COMPARE } from '../utils/compareIds';
 import { shareBetweenTabs } from './shareBetweenTabs';
+import { msg, t } from '../i18n';
 
 export type CompareAddResult =
   | { ok: true; swappedOut?: CarSpecs }
@@ -92,7 +93,7 @@ export const useCarStore = create<CarStore>()(
           // Superseded: the newer search owns the loading and error state.
           if (latestSearch !== request) return;
           console.error('Search failed:', error);
-          set({ isSearching: false, searchError: 'Search failed. Please try again.' });
+          set({ isSearching: false, searchError: msg('Search failed. Please try again.') });
         } finally {
           if (latestSearch === request) latestSearch = null;
         }
@@ -101,13 +102,15 @@ export const useCarStore = create<CarStore>()(
       addCarToComparison: (car) => {
         const { comparedCars, maxCompared } = get();
         if (comparedCars.some((c) => c.id === car.id)) {
-          return { ok: false, reason: 'duplicate', message: 'Already in compare' };
+          return { ok: false, reason: 'duplicate', message: t('Already in compare') };
         }
         if (comparedCars.length >= maxCompared) {
           return {
             ok: false,
             reason: 'limit',
-            message: `You can compare up to ${maxCompared} vehicles at once. Remove one first.`,
+            message: t('You can compare up to {max} vehicles at once. Remove one first.', {
+              max: maxCompared,
+            }),
           };
         }
         set({ comparedCars: [...comparedCars, car] });
@@ -117,7 +120,7 @@ export const useCarStore = create<CarStore>()(
       addOrReplaceOldestInComparison: (car) => {
         const { comparedCars, maxCompared } = get();
         if (comparedCars.some((c) => c.id === car.id)) {
-          return { ok: false, reason: 'duplicate', message: 'Already in compare' };
+          return { ok: false, reason: 'duplicate', message: t('Already in compare') };
         }
         if (comparedCars.length < maxCompared) {
           set({ comparedCars: [...comparedCars, car] });

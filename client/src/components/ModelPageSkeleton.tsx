@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 /**
  * The model page's outline while it loads: the name, the photo beside what
  * to check, and the years, where each will land. A spinner said only that
@@ -7,7 +9,7 @@ export default function ModelPageSkeleton() {
   const block = 'bg-zinc-900';
   return (
     <div className="bg-black" role="status" aria-live="polite">
-      <span className="sr-only">Loading every year</span>
+      <span className="sr-only">{t('Loading every year')}</span>
       <div aria-hidden className="animate-pulse motion-reduce:animate-none">
         <div className="border-b border-zinc-900">
           <div className="page-wrap py-4 sm:py-6">

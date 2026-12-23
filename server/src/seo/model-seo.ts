@@ -8,7 +8,8 @@ import { COMMONS_FILE } from '../utils/car-photos.js';
 import type { PageSeo } from './vehicle-seo.js';
 import { theftSentence } from '../shared/theft.js';
 import { yearRunsText } from '../shared/year-runs.js';
-import { ENGLISH, yearChangeFacts } from '../shared/year-change-text.js';
+import { yearChangeFacts } from '../shared/year-change-text.js';
+import { ENGLISH } from '../shared/wording.js';
 import { plainPartName } from '../shared/part-names.js';
 import { displayModelLabel } from '../shared/vehicle-labels.js';
 
@@ -258,7 +259,7 @@ function modelSummaryHtml(
   // As ModelPage says it: Équité's ranking, with its page for the counts.
   const place = overview.theft;
   const theft = place
-    ? `<h2>Theft in Canada</h2><p>${escapeHtml(theftSentence(place))} <a href="${escapeHtml(place.url)}">Équité's top ${place.of}</a></p>`
+    ? `<h2>Theft in Canada</h2><p>${escapeHtml(theftSentence(place, ENGLISH))} <a href="${escapeHtml(place.url)}">Équité's top ${place.of}</a></p>`
     : '';
   return (
     `<main class="seo-prerender">` +

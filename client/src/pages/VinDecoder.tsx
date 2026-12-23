@@ -17,6 +17,7 @@ import { keepVinPageOffline } from '../utils/keepOffline';
 import { recentVinEntry, useRecentVinStore } from '../stores/recentVinStore';
 import { formatCompareIds, MAX_COMPARE } from '../utils/compareIds';
 import { msg, t } from '../i18n';
+import { engineLayoutLabel, engineLitres } from '../utils/fuelDisplay';
 
 const VinScanner = lazy(() => import('../components/VinScanner'));
 // The other way in, for an ad with no VIN: its reader is the ad check's own.
@@ -323,10 +324,9 @@ export default function VinDecoder() {
     eng?.electrification && /bev|phev|hev/i.test(eng.electrification)
       ? `${eng.fuelPrimary ?? ''} · ${eng.electrification}`.replace(/^ · /, '')
       : eng?.fuelPrimary;
-  const displ = eng?.displacementL ? `${eng.displacementL.toFixed(1)}L` : undefined;
   const engineSummary = [
-    displ,
-    eng?.cylinders ? `${eng.cylinders}-cyl` : undefined,
+    eng?.displacementL ? engineLitres(Number(eng.displacementL.toFixed(1))) : undefined,
+    eng?.cylinders ? engineLayoutLabel(undefined, eng.cylinders) : undefined,
     eng?.configuration,
   ]
     .filter(Boolean)

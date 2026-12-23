@@ -1,8 +1,10 @@
+import { t } from '../i18n';
+
 /**
  * Waiting on a page: its shape, a title, lines and cards, quiet and grey, so
  * nothing jumps when it arrives. Said once to a screen reader.
  */
-export function LoadingScreen({ label = 'Loading' }: { label?: string }) {
+export function LoadingScreen({ label = t('Loading') }: { label?: string }) {
   // The page's shape while it loads, so nothing jumps when it arrives.
   return (
     <div className="min-h-[40vh] bg-black page-wrap section-y" role="status" aria-live="polite">

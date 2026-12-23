@@ -4,7 +4,7 @@ import { displayModelLabel } from '../utils/trimLabel';
 import Gauge, { type GaugeTone } from './Gauge';
 import RatingStars from './RatingStars';
 import { t } from '../i18n';
-import { fmtNumber } from '../i18n/format';
+import { fmtDecimal, fmtNumber } from '../i18n/format';
 
 interface Reading {
   value: number;
@@ -51,7 +51,7 @@ export default function CompareDials({ cars }: { cars: CarSpecs[] }) {
       // Litres and kilowatt-hours are not one scale: dials only where all read alike.
       readings:
         units.size === 1
-          ? efficiencies.map((e) => (e ? { value: e.value, text: e.value.toFixed(1) } : null))
+          ? efficiencies.map((e) => (e ? { value: e.value, text: e.figure } : null))
           : [],
     },
     {
@@ -143,7 +143,10 @@ export default function CompareDials({ cars }: { cars: CarSpecs[] }) {
                               tone={toneOf(reading.value, middle, metric.lowerIsBetter)}
                               label={t('{car} against the cars’ middle, {middle}', {
                                 car: [reading.text, metric.unit].filter(Boolean).join(' '),
-                                middle: [middle.toFixed(metric.key === 'fuel' ? 1 : 0), metric.unit]
+                                middle: [
+                                  fmtDecimal(middle, metric.key === 'fuel' ? 1 : 0),
+                                  metric.unit,
+                                ]
                                   .filter(Boolean)
                                   .join(' '),
                               })}

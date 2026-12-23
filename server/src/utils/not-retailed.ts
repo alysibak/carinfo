@@ -1,4 +1,5 @@
 import type { CarSpecs } from '../types/car.types.js';
+import { msg } from '../shared/wording.js';
 
 /**
  * Cars EPA rated that were never sold to the public: leased and taken back,
@@ -26,19 +27,19 @@ const electric = (car: CarSpecs) => car.engine.fuelType === 'electric';
 const RULES: NotRetailedRule[] = [
   {
     test: (c) => /^ev1$/i.test(c.model),
-    why: 'GM leased it only, then recalled and crushed almost every one',
+    why: msg('GM leased it only, then recalled and crushed almost every one'),
   },
   {
     test: (c) => make(c, 'honda') && /^ev plus\b/i.test(c.model),
-    why: 'Honda leased it only, and took every one back',
+    why: msg('Honda leased it only, and took every one back'),
   },
   {
     test: (c) => make(c, 'chevrolet') && /^s-?10 electric\b/i.test(c.model),
-    why: 'Chevrolet built it for utility and government fleets',
+    why: msg('Chevrolet built it for utility and government fleets'),
   },
   {
     test: (c) => make(c, 'ford') && electric(c) && /^ranger\b/i.test(c.model),
-    why: 'Ford leased it, mostly to fleets',
+    why: msg('Ford leased it, mostly to fleets'),
   },
   {
     // Chrysler's EPIC, filed under the Caravan and Voyager names.
@@ -46,72 +47,72 @@ const RULES: NotRetailedRule[] = [
       /^(dodge|plymouth|chrysler)$/i.test(c.make) &&
       electric(c) &&
       /\b(caravan|voyager)\b/i.test(c.model),
-    why: 'Chrysler leased its EPIC electric minivans to government and utility fleets',
+    why: msg('Chrysler leased its EPIC electric minivans to government and utility fleets'),
   },
   {
     test: (c) => make(c, 'nissan') && /^altra\b/i.test(c.model),
-    why: 'Nissan leased it to fleets only',
+    why: msg('Nissan leased it to fleets only'),
   },
   {
     test: (c) => make(c, 'nissan') && /^hyper-?mini\b/i.test(c.model),
-    why: 'Nissan built it for city and campus fleets',
+    why: msg('Nissan built it for city and campus fleets'),
   },
   {
     test: (c) => make(c, 'ford') && /^th!?nk\b/i.test(c.model),
-    why: 'Ford leased it in station-car trials in California and New York',
+    why: msg('Ford leased it in station-car trials in California and New York'),
   },
   {
     test: (c) => make(c, 'ford') && /\busps\b|^postal vehicle\b/i.test(c.model),
-    why: 'Ford built it for the US Postal Service',
+    why: msg('Ford built it for the US Postal Service'),
   },
   {
     test: (c) => make(c, 'mini') && /^mini ?e$/i.test(c.model),
-    why: 'BMW leased it for a year-long field trial and took every one back',
+    why: msg('BMW leased it for a year-long field trial and took every one back'),
   },
   {
     test: (c) => make(c, 'bmw') && /^active ?e\b/i.test(c.model),
-    why: 'BMW leased it for a two-year field trial',
+    why: msg('BMW leased it for a two-year field trial'),
   },
   {
     // The 2013 and later cars were sold; the first 250 were a leased trial.
     test: (c) => make(c, 'smart') && /electric drive/i.test(c.model) && c.year <= 2012,
-    why: 'smart leased 250 in a US field trial, most to company fleets',
+    why: msg('smart leased 250 in a US field trial, most to company fleets'),
   },
   {
     test: (c) => make(c, 'honda') && /^fcx\b/i.test(c.model),
-    why: 'Honda leased it only, in southern California',
+    why: msg('Honda leased it only, in southern California'),
   },
   {
     test: (c) => make(c, 'honda') && /^clarity (fcv|fuel cell)\b/i.test(c.model),
-    why: 'Honda leased it only, in California',
+    why: msg('Honda leased it only, in California'),
   },
   {
     test: (c) => make(c, 'honda') && /^clarity (ev|electric)\b/i.test(c.model),
-    why: 'Honda leased it only, in California and Oregon',
+    why: msg('Honda leased it only, in California and Oregon'),
   },
   {
     test: (c) => make(c, 'honda') && /^fit ev\b/i.test(c.model),
-    why: 'Honda leased it only, with no option to buy',
+    why: msg('Honda leased it only, with no option to buy'),
   },
   {
     test: (c) => make(c, 'hyundai') && /^tucson fuel cell\b/i.test(c.model),
-    why: 'Hyundai leased it only, in California',
+    why: msg('Hyundai leased it only, in California'),
   },
   {
     test: (c) => make(c, 'scion') && /^iq ev\b/i.test(c.model),
-    why: 'Toyota built about 90 for car-sharing and campus fleets',
+    why: msg('Toyota built about 90 for car-sharing and campus fleets'),
   },
   {
     test: (c) => make(c, 'byd') && /^e6\b/i.test(c.model),
-    why: 'BYD sold it in North America to taxi and ride-hailing fleets only',
+    why: msg('BYD sold it in North America to taxi and ride-hailing fleets only'),
   },
   {
     test: (c) => make(c, 'lordstown') && /^endurance\b/i.test(c.model),
-    why: 'Lordstown built 31 and delivered six before it went bankrupt in 2023',
+    why: msg('Lordstown built 31 and delivered six before it went bankrupt in 2023'),
   },
   {
     test: (c) => make(c, 'hyundai') && /\brobo ?taxi\b/i.test(c.model),
-    why: "Hyundai builds it for Motional's driverless ride-hailing fleet",
+    why: msg('Hyundai builds it for Motional’s driverless ride-hailing fleet'),
   },
 ];
 

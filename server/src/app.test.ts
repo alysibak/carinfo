@@ -262,7 +262,6 @@ describe('cars API', () => {
         .ownership;
     const average = await at('');
     const double = await at(`&km=${2 * 15000}`);
-    expect(double.assumptions.annualKm).toBe('~30,000 km / year');
     expect(double.annualCost.energy).toBeCloseTo(2 * average.annualCost.energy, -1);
     // Insurance and upkeep are by the year, not the kilometre.
     expect(double.annualCost.insurance).toBe(average.annualCost.insurance);

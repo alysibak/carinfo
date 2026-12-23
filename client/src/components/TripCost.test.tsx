@@ -4,7 +4,7 @@ import { tripCostPerKm } from '@carinfo/shared/energy-cost';
 import TripCost from './TripCost';
 import { trustDashboard } from '../test/fixtures';
 import { costAssumptions } from '../utils/costAssumptions';
-import { formatMoney } from '../utils/money';
+import { fmtMoney } from '../i18n/format';
 
 const car = trustDashboard.car;
 const ontario = costAssumptions('ontario', null);
@@ -17,20 +17,16 @@ describe('TripCost', () => {
       'aria-pressed',
       'true',
     );
-    expect(
-      screen.getByText(`About ${formatMoney(perKm() * 450)} in gas for 450 km.`),
-    ).toBeVisible();
+    expect(screen.getByText(`About ${fmtMoney(perKm() * 450)} in gas for 450 km.`)).toBeVisible();
 
     fireEvent.click(screen.getByRole('button', { name: 'Toronto → Montreal' }));
-    expect(
-      screen.getByText(`About ${formatMoney(perKm() * 540)} in gas for 540 km.`),
-    ).toBeVisible();
+    expect(screen.getByText(`About ${fmtMoney(perKm() * 540)} in gas for 540 km.`)).toBeVisible();
 
     fireEvent.change(screen.getByRole('textbox', { name: 'Your own distance, km' }), {
       target: { value: '1200' },
     });
     expect(
-      screen.getByText(`About ${formatMoney(perKm() * 1200)} in gas for 1,200 km.`),
+      screen.getByText(`About ${fmtMoney(perKm() * 1200)} in gas for 1,200 km.`),
     ).toBeVisible();
   });
 

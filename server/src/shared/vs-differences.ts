@@ -1,5 +1,6 @@
 import type { ModelYearSummary, TheftRank } from '../types/car.types.js';
 import { ordinal, theftPlace } from './theft.js';
+import { ENGLISH } from './wording.js';
 
 const KM_PER_MILE = 1.609344;
 
@@ -81,12 +82,14 @@ export function vsDifferences([a, b]: [VsSide, VsSide]): string[] {
   const [ta, tb] = [a.theft, b.theft];
   if (ta && tb && ta.year === tb.year) {
     out.push(
-      `On Équité Association’s ${ta.year} count of Canada’s most stolen vehicles, the ${a.label} was ${ordinal(ta.rank)} and the ${b.label} ${ordinal(tb.rank)}.`,
+      `On Équité Association’s ${ta.year} count of Canada’s most stolen vehicles, the ${a.label} was ${ordinal(ta.rank, ENGLISH)} and the ${b.label} ${ordinal(tb.rank, ENGLISH)}.`,
     );
   } else {
     for (const side of [a, b]) {
       if (side.theft) {
-        out.push(`The ${side.label} was ${theftPlace(side.theft)}, by Équité Association’s count.`);
+        out.push(
+          `The ${side.label} was ${theftPlace(side.theft, ENGLISH)}, by Équité Association’s count.`,
+        );
       }
     }
   }

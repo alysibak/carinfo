@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ModelYearSummary } from '../types/car.types';
 import {
-  generationParts,
   generationSummary,
   modelYearCells,
   modelYearFacts,
@@ -85,19 +84,6 @@ describe('yearSpan', () => {
 });
 
 describe('generations', () => {
-  it('splits a label into its name, years and code', () => {
-    expect(generationParts('FE · 11th generation (2022 on)')).toEqual({
-      name: '11th generation',
-      years: '2022 on',
-      code: 'FE',
-    });
-    expect(generationParts('9th generation (2018–2024)')).toEqual({
-      name: '9th generation',
-      years: '2018–2024',
-    });
-    expect(generationParts('XV70')).toEqual({ name: 'XV70', years: undefined });
-  });
-
   it('sums a folded generation up in a line', () => {
     const base: Omit<ModelYearSummary, 'year'> = {
       carId: 'x',

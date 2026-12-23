@@ -6,6 +6,7 @@ import { investigationPart, investigationText } from './investigations';
 import { ordinal, theftPlace } from '@carinfo/shared/theft';
 import { t, tp } from '../i18n';
 import { fmtNumber } from '../i18n/format';
+import { wording } from '../i18n/wording';
 import { lastItem } from '@carinfo/shared/last';
 
 /**
@@ -70,7 +71,9 @@ export function beforeYouBuy(dashboard: CarDashboard): BeforeYouBuyItem[] {
       fuelType: car.engine.fuelType,
       mildHybrid: car.engine.mildHybrid,
     });
-    const powertrains = [...new Set(other.map((o) => powertrainNames(o.powertrains)))].join(' or ');
+    const powertrains = [
+      ...new Set(other.map((o) => powertrainNames(o.powertrains, wording))),
+    ].join(t(' or '));
     const others = other.length
       ? tp(
           other.length,
@@ -248,12 +251,12 @@ export function beforeYouBuy(dashboard: CarDashboard): BeforeYouBuyItem[] {
       href: '#theft',
       text: t(
         'The {model} was {place}: ask your insurer what it would cost to insure and whether it requires an anti-theft device.',
-        { model: theft.model, place: theftPlace(theft) },
+        { model: theft.model, place: theftPlace(theft, wording) },
       ),
       headline:
         theft.rank === 1
-          ? t('Most stolen in Canada')
-          : t('{ordinal} most stolen in Canada', { ordinal: ordinal(theft.rank) }),
+          ? t('The most stolen in Canada')
+          : t('{ordinal} most stolen in Canada', { ordinal: ordinal(theft.rank, wording) }),
       detail: t('In {year}. Ask your insurer about premiums and anti-theft devices.', {
         year: theft.year,
       }),

@@ -23,14 +23,14 @@ export default function TrustLabel({
       <span
         className={`text-xs text-zinc-400 border border-dashed border-zinc-700 px-1.5 py-0.5 rounded-none ${className}`}
       >
-        Est.
+        {t('Est.')}
       </span>
     );
   }
   return <ProvenanceChip source={source} className={className} />;
 }
 
-export function BackLink({ to, label = 'Back' }: { to: string; label?: string }) {
+export function BackLink({ to, label = t('Back') }: { to: string; label?: string }) {
   return (
     <Link
       to={to}

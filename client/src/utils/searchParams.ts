@@ -2,7 +2,9 @@ import type { CarFilter, SearchQuery } from '../types/car.types';
 import { bodyStyleLabel } from './bodyStyleLabel';
 import { formatFuelTypeLabel } from './fuelDisplay';
 import { filterFieldHasValue, isElectricOnlyBrowse } from './filterState';
-import { rangeKm } from './efficiency';
+import { countryName } from './countries';
+import { litresPer100Km, rangeKm } from './efficiency';
+import { formatPriceLimit } from './money';
 import { BODY_TYPES, FUEL_TYPES } from '../config/browseTaxonomy';
 import { t } from '../i18n';
 import { fmtNumber } from '../i18n/format';
@@ -254,8 +256,8 @@ export function describeActiveFilters(filters: CarFilter = {}): { key: string; l
   filters.model?.forEach((m) => chips.push({ key: `model-${m}`, label: m }));
   filters.modelLine?.forEach((m) => chips.push({ key: `line-${m}`, label: m }));
   filters.bodyStyle?.forEach((b) => {
-    const labeled = BODY_TYPES.find((type) => type.id === b)?.label ?? bodyStyleLabel(b);
-    chips.push({ key: `body-${b}`, label: t(labeled) });
+    const listed = BODY_TYPES.find((type) => type.id === b);
+    chips.push({ key: `body-${b}`, label: listed ? t(listed.label) : bodyStyleLabel(b) });
   });
   // Every fuel but hydrogen (the First car situation's) is one chip, not five.
   const fuels = filters.fuelType ?? [];
@@ -263,18 +265,20 @@ export function describeActiveFilters(filters: CarFilter = {}): { key: string; l
     chips.push({ key: 'fuel-all', label: t('Any fuel but hydrogen') });
   } else {
     fuels.forEach((f) => {
-      const labeled = FUEL_TYPES.find((type) => type.id === f)?.label ?? formatFuelTypeLabel(f);
-      chips.push({ key: `fuel-${f}`, label: t(labeled) });
+      const listed = FUEL_TYPES.find((type) => type.id === f);
+      chips.push({ key: `fuel-${f}`, label: listed ? t(listed.label) : formatFuelTypeLabel(f) });
     });
   }
   filters.driveType?.forEach((d) => chips.push({ key: `drive-${d}`, label: d }));
   filters.transmission?.forEach((gear) =>
     chips.push({
       key: `trans-${gear}`,
-      label: gear === 'cvt' ? 'CVT' : t(bodyStyleLabel(gear)),
+      label: gear === 'cvt' ? t('CVT') : gear === 'manual' ? t('Manual') : t('Automatic'),
     }),
   );
-  filters.countryOfOrigin?.forEach((c) => chips.push({ key: `country-${c}`, label: c }));
+  filters.countryOfOrigin?.forEach((c) =>
+    chips.push({ key: `country-${c}`, label: countryName(c) }),
+  );
 
   if (filters.year?.min != null || filters.year?.max != null) {
     const { min, max } = filters.year;
@@ -294,14 +298,11 @@ export function describeActiveFilters(filters: CarFilter = {}): { key: string; l
     const { min, max } = filters.price;
     let label: string;
     if (min != null && max != null) {
-      label = t('$${min}k-$${max}k', {
-        min: (min / 1000).toFixed(0),
-        max: (max / 1000).toFixed(0),
-      });
+      label = `${formatPriceLimit(min)}–${formatPriceLimit(max)}`;
     } else if (max != null) {
-      label = t('Under $${amount}k', { amount: (max / 1000).toFixed(0) });
+      label = t('Under {price}', { price: formatPriceLimit(max) });
     } else {
-      label = t('$${amount}k+', { amount: (min! / 1000).toFixed(0) });
+      label = t('{price}+', { price: formatPriceLimit(min!) });
     }
     chips.push({ key: 'price', label });
   }
@@ -312,7 +313,7 @@ export function describeActiveFilters(filters: CarFilter = {}): { key: string; l
       label:
         min >= 100
           ? t('{mpg}+ MPGe', { mpg: min })
-          : t('{litres} L/100 km or less', { litres: (235.215 / min).toFixed(1) }),
+          : t('{litres} L/100 km or less', { litres: litresPer100Km(min) }),
     });
   }
   if (filters.displacement?.min != null || filters.displacement?.max != null) {

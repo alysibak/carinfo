@@ -1,5 +1,6 @@
 import type { CarSpecs } from '../types/car.types';
 import { t } from '../i18n';
+import { fmtNumber } from '../i18n/format';
 
 /**
  * Helpers that turn raw EPA enrichment fields into dual-framed content:
@@ -31,7 +32,7 @@ export function fiveYearFuelSavings(car: CarSpecs): FuelSavings | null {
 
 /** Compact glance value, e.g. "US$5,500 less". */
 export function fuelSavingsShort(s: FuelSavings): string {
-  const amount = s.usd.toLocaleString('en-US');
+  const amount = fmtNumber(s.usd);
   return s.saves ? t('US${amount} less', { amount }) : t('US${amount} more', { amount });
 }
 

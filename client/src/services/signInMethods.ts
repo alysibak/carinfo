@@ -1,4 +1,5 @@
 import { authClient } from './authClient';
+import { t } from '../i18n';
 
 /** The accounts the server can sign in with, once their keys are set. */
 export type SignInProvider = 'google' | 'apple' | 'microsoft';
@@ -37,9 +38,11 @@ export function signInWith(provider: SignInProvider, next: string, returnTo: str
 /** A provider's sign-in came back with ?error=: what to tell the person. */
 export function providerError(code: string | null, via: string | null): string | null {
   if (!code) return null;
-  const name = PROVIDER_NAMES[via as SignInProvider] ?? 'That';
   if (code === 'account_not_linked') {
-    return 'That email already has a CarInfo account. Sign in to it below with its password or a code by email.';
+    return t(
+      'That email already has a CarInfo account. Sign in to it below with its password or a code by email.',
+    );
   }
-  return `${name} sign-in did not finish. Try again, or use your email.`;
+  const name = PROVIDER_NAMES[via as SignInProvider] ?? t('That');
+  return t('{name} sign-in did not finish. Try again, or use your email.', { name });
 }

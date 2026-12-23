@@ -1,5 +1,6 @@
 import type { FuelType } from '../types/car.types.js';
 import { lastItem } from './last.js';
+import type { Wording } from './wording.js';
 
 /**
  * Which powertrains a recall is for, from the scope Transport Canada's notice
@@ -78,21 +79,29 @@ export function recallCanApply(
   }
 }
 
-const NAMES: Record<RecallPowertrain, string> = {
-  gasoline: 'gasoline engines',
-  diesel: 'diesel engines',
-  hybrid: 'the hybrid',
-  'plug-in hybrid': 'the plug-in hybrid',
-  electric: 'the electric version',
-  'natural gas': 'natural-gas versions',
-};
+function powertrainName(powertrain: RecallPowertrain, { t }: Wording): string {
+  switch (powertrain) {
+    case 'gasoline':
+      return t('gasoline engines');
+    case 'diesel':
+      return t('diesel engines');
+    case 'hybrid':
+      return t('the hybrid');
+    case 'plug-in hybrid':
+      return t('the plug-in hybrid');
+    case 'electric':
+      return t('the electric version');
+    case 'natural gas':
+      return t('natural-gas versions');
+  }
+}
 
 /** "the plug-in hybrid", "the hybrid and the plug-in hybrid": who a recall for other versions is for. */
-export function powertrainNames(powertrains: RecallPowertrain[]): string {
-  const names = powertrains.map((p) => NAMES[p]);
+export function powertrainNames(powertrains: RecallPowertrain[], w: Wording): string {
+  const names = powertrains.map((p) => powertrainName(p, w));
   return names.length <= 1
     ? (names[0] ?? '')
-    : `${names.slice(0, -1).join(', ')} and ${lastItem(names)}`;
+    : w.t('{head} and {tail}', { head: names.slice(0, -1).join(', '), tail: lastItem(names)! });
 }
 
 /**
