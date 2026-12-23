@@ -269,7 +269,12 @@ export default function DreamGarage() {
         backTo="/"
         backLabel={t('Home')}
         title={t('Your garage')}
-        subtitle={tp(garage.length, '{count} car saved', '{count} cars saved')}
+        // No "0 cars saved" over "Nothing saved yet".
+        subtitle={
+          garage.length > 0
+            ? tp(garage.length, '{count} car saved', '{count} cars saved')
+            : undefined
+        }
         action={
           garage.length > 0 ? (
             <button
