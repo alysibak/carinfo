@@ -8,7 +8,7 @@ import { ENGLISH } from '../shared/wording.js';
 import { escapeHtml } from './html.js';
 import { absoluteUrl } from './site.js';
 import { COMMONS_FILE } from '../utils/car-photos.js';
-import { getModelOverview, modelLineKey, modelPageOf } from '../services/car.service.js';
+import { getModelYears, modelLineKey, modelPageOf } from '../services/car.service.js';
 import { yearStanding } from '../shared/year-verdict.js';
 import { canadianRecallsFor, complaintsFor } from '../services/safety-records.service.js';
 import { splitRecalls } from '../shared/recall-scope.js';
@@ -180,7 +180,7 @@ function recordsSentence(records: ReturnType<typeof carRecords>): string {
 function standingOf(car: Car): { text: string; path: string } | null {
   const page = modelPageOf(car);
   const [, , make, model] = page?.path.split('/') ?? [];
-  const overview = make && model ? getModelOverview(make, model) : null;
+  const overview = make && model ? getModelYears(make, model) : null;
   if (!page || !overview) return null;
   const standing = yearStanding(overview.years, car.year, {
     generationStarts: overview.generations.map((generation) => generation.from),

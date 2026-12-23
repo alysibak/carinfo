@@ -6,9 +6,14 @@
  */
 import { yearVerdict, type VerdictYearInput, type YearVerdict } from '../shared/year-verdict.js';
 import { avoidPageOf } from '../shared/avoid-path.js';
-import { getModelOverview, modelFamilyYears, type ModelFamilyYear } from './car.service.js';
+import {
+  getModelYears,
+  modelFamilyYears,
+  type ModelFamilyYear,
+  type ModelYears,
+} from './car.service.js';
 import { canadianRecallsFor, complaintsFor, recordDates } from './safety-records.service.js';
-import type { ModelOverview, ModelYearSummary } from '../types/car.types.js';
+import type { ModelYearSummary } from '../types/car.types.js';
 import type {
   AvoidIndexModel,
   ModelYearsToAvoid,
@@ -131,7 +136,7 @@ export function yearsToAvoidIndex(): YearsToAvoidIndex {
 }
 
 /** A year's own page where it has several versions, else its one car's: as the model page links it. */
-const yearPath = (overview: ModelOverview, row: ModelYearSummary) =>
+const yearPath = (overview: ModelYears, row: ModelYearSummary) =>
   row.configurations >= 2 ? `${overview.path}/${row.year}` : `/car/${row.carId}`;
 
 /**
@@ -142,7 +147,7 @@ const yearPath = (overview: ModelOverview, row: ModelYearSummary) =>
  * none to avoid, and says so.
  */
 export function modelYearsToAvoid(makeSlug: string, modelSlug: string): ModelYearsToAvoid | null {
-  const overview = getModelOverview(makeSlug, modelSlug);
+  const overview = getModelYears(makeSlug, modelSlug);
   if (!overview) return null;
   const verdict = yearVerdict(overview.years, {
     generationStarts: overview.generations.map((generation) => generation.from),

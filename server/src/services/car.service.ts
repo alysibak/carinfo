@@ -1757,14 +1757,11 @@ export function getBestSellers(): BestSellers {
   ensureDatabase();
   if (bestSellerCache?.source === cachedCars) return bestSellerCache.value;
   const models = CANADA_BEST_SELLERS.models.flatMap((entry): BestSeller[] => {
-    const [, , make, model] = entry.path.split('/');
-    const overview = getModelOverview(make, model);
-    if (!overview) return [];
+    const line = modelYearsAt(entry.path);
+    if (!line) return [];
     const { rank, sales, sold, label, path } = entry;
-    const photo = overview.lead?.photo;
-    return [
-      { rank, sales, sold, label, path, newest: overview.years[0], ...(photo ? { photo } : {}) },
-    ];
+    const photo = line.lead.photo;
+    return [{ rank, sales, sold, label, path, newest: line.years[0], ...(photo ? { photo } : {}) }];
   });
   const value: BestSellers = {
     year: CANADA_BEST_SELLERS.year,
@@ -1785,20 +1782,17 @@ export function getMatchups(): Matchup[] {
   ensureDatabase();
   if (matchupCache?.source === cachedCars) return matchupCache.value;
   const value = MATCHUPS.flatMap(({ label, paths }): Matchup[] => {
-    const overviews = paths.map((path) => {
-      const [, , make, model] = path.split('/');
-      return getModelOverview(make, model);
-    });
-    if (overviews.some((overview) => !overview)) return [];
-    const year = newestSharedYear(overviews as ModelOverview[]);
+    const lines = paths.map(modelYearsAt).filter((line): line is ModelYears => !!line);
+    if (lines.length < paths.length) return [];
+    const year = newestSharedYear(lines);
     if (!year) return [];
     return [
       {
         label,
         year,
-        cars: overviews.map((overview) => ({
-          label: `${overview!.make} ${overview!.name}`,
-          carId: overview!.years.find((row) => row.year === year)!.carId,
+        cars: lines.map((line) => ({
+          label: `${line.make} ${line.name}`,
+          carId: line.years.find((row) => row.year === year)!.carId,
         })),
       },
     ];
@@ -1809,8 +1803,8 @@ export function getMatchups(): Matchup[] {
 let matchupCache: { source: readonly Car[]; value: Matchup[] } | null = null;
 
 /** The newest full model year every one of the models has, if they share one. */
-function newestSharedYear(overviews: ModelOverview[]): number | undefined {
-  const years = overviews.map((overview) => new Set(overview.years.map((row) => row.year)));
+function newestSharedYear(lines: ModelYears[]): number | undefined {
+  const years = lines.map((line) => new Set(line.years.map((row) => row.year)));
   return [...years[0]]
     .filter((y) => y <= LATEST_FULL_MODEL_YEAR && years.every((set) => set.has(y)))
     .sort((a, b) => b - a)[0];
@@ -1846,9 +1840,10 @@ function modelPathBySlug(): Map<string, string> {
 }
 let vsSlugCache: { source: ModelPages; value: Map<string, string> } | null = null;
 
-function overviewAt(modelPath: string): ModelOverview | null {
+/** By a page's path: "/models/toyota/camry". */
+function modelYearsAt(modelPath: string): ModelYears | null {
   const [, , make, model] = modelPath.split('/');
-  return getModelOverview(make, model);
+  return getModelYears(make, model);
 }
 
 /**
@@ -1880,31 +1875,31 @@ function buildVsPage(pair: string): VsPage | null {
   const pairs = curatedPairs();
   const curated = pairs.find(({ paths }) => paths.includes(asked[0]) && paths.includes(asked[1]));
   const paths = curated?.paths ?? asked;
-  const overviews = paths.map(overviewAt);
-  if (!overviews[0] || !overviews[1]) return null;
-  const both = overviews as [ModelOverview, ModelOverview];
+  const [first, second] = paths.map(modelYearsAt);
+  if (!first || !second) return null;
+  const both = [first, second];
 
   const year = newestSharedYear(both) ?? null;
-  const rowOf = (overview: ModelOverview): ModelYearSummary =>
-    (year != null && overview.years.find((row) => row.year === year)) ||
-    overview.years.find((row) => row.year <= LATEST_FULL_MODEL_YEAR) ||
-    overview.years[overview.years.length - 1];
-  const labelOf = (overview: ModelOverview) => `${overview.make} ${overview.name}`;
+  const rowOf = (line: ModelYears): ModelYearSummary =>
+    (year != null && line.years.find((row) => row.year === year)) ||
+    line.years.find((row) => row.year <= LATEST_FULL_MODEL_YEAR) ||
+    line.years[line.years.length - 1];
+  const labelOf = (line: ModelYears) => `${line.make} ${line.name}`;
 
   return {
     path: vsPath(paths[0], paths[1]),
     label: `${labelOf(both[0])} vs ${labelOf(both[1])}`,
     curated: !!curated,
     year,
-    cars: both.map((overview) => {
-      const row = rowOf(overview);
+    cars: both.map((line) => {
+      const row = rowOf(line);
       return {
-        label: labelOf(overview),
+        label: labelOf(line),
         carId: row.carId,
         year: row.year,
-        modelPath: overview.path,
+        modelPath: line.path,
         summary: row,
-        ...(overview.theft ? { theft: overview.theft } : {}),
+        ...(line.theft ? { theft: line.theft } : {}),
       };
     }),
     related: relatedPairs(pairs, curated, paths),
@@ -1945,11 +1940,6 @@ export function getVsPages(): Array<{ label: string; path: string; modelPaths: [
 }
 
 /**
- * A model across every year on file, for its page: "/models/toyota/camry".
- * Search showed a model a configuration at a time; this is the whole line,
- * year by year, with what changed and what it is shopped against.
- */
-/**
  * One model year of a family that has several configurations that year.
  * Single-configuration years stay on the car dossier (no near-duplicate page).
  */
@@ -1960,7 +1950,7 @@ export function getModelYearOverview(
 ): ModelYearOverview | null {
   ensureDatabase();
   if (!Number.isFinite(year) || year < 1980 || year > 2100) return null;
-  const overview = getModelOverview(makeSlug, modelSlug);
+  const overview = getModelYears(makeSlug, modelSlug);
   if (!overview) return null;
   const summary = overview.years.find((row) => row.year === year);
   if (!summary || summary.configurations < 2) return null;
@@ -2012,30 +2002,58 @@ export function getModelYearPages(): Array<{ path: string; year: number; last: n
 }
 
 /**
- * Overviews already built, by model page: a car page asks for its model's
- * (to say where its year stands), and building one compares the model with
- * every car for its rivals. The records only change with the data, so the
- * cache goes with it. Pages not on file are never kept.
+ * A model across every year on file, "/models/toyota/camry": year by year,
+ * with what changed. Its page adds the models it is shopped against
+ * (getModelOverview); everything else asks for this.
  */
-let overviewCache: { source: readonly Car[]; byPath: Map<string, ModelOverview> } | null = null;
-const OVERVIEW_CACHE_MAX = 600;
+export type ModelYears = Omit<ModelOverview, 'rivals'>;
 
-export function getModelOverview(makeSlug: string, modelSlug: string): ModelOverview | null {
-  ensureDatabase();
-  const path = `/models/${urlSlug(makeSlug)}/${urlSlug(modelSlug)}`;
-  if (overviewCache?.source !== cachedCars)
-    overviewCache = { source: cachedCars, byPath: new Map() };
-  const kept = overviewCache.byPath.get(path);
+/**
+ * Models already built, by page. The records only change with the data, so
+ * the cache goes with it. Pages not on file are never kept.
+ */
+let modelCache: {
+  source: readonly Car[];
+  years: Map<string, ModelYears>;
+  rivals: Map<string, ModelOverview['rivals']>;
+} | null = null;
+const MODEL_CACHE_MAX = 600;
+
+/** One answer a model, kept while the data is the same. */
+function keptByModel<T>(kind: 'years' | 'rivals', path: string, build: () => T | null): T | null {
+  if (modelCache?.source !== cachedCars)
+    modelCache = { source: cachedCars, years: new Map(), rivals: new Map() };
+  const cache = modelCache[kind] as Map<string, unknown>;
+  const kept = cache.get(path) as T | undefined;
   if (kept) return kept;
-  const overview = buildModelOverview(path);
-  if (overview) {
-    if (overviewCache.byPath.size >= OVERVIEW_CACHE_MAX) overviewCache.byPath.clear();
-    overviewCache.byPath.set(path, overview);
+  const value = build();
+  if (value) {
+    if (cache.size >= MODEL_CACHE_MAX) cache.clear();
+    cache.set(path, value);
   }
-  return overview;
+  return value;
 }
 
-function buildModelOverview(path: string): ModelOverview | null {
+export function getModelYears(makeSlug: string, modelSlug: string): ModelYears | null {
+  ensureDatabase();
+  const path = `/models/${urlSlug(makeSlug)}/${urlSlug(modelSlug)}`;
+  return keptByModel('years', path, () => buildModelYears(path));
+}
+
+/**
+ * A model's page: its years, and its rivals, which take a comparison with
+ * every car on file. Only the page shows them: the home page's match-ups and
+ * best sellers waited on some forty of those searches after every deploy, and
+ * each car's page on one, for rivals nothing read.
+ */
+export function getModelOverview(makeSlug: string, modelSlug: string): ModelOverview | null {
+  const model = getModelYears(makeSlug, modelSlug);
+  if (!model) return null;
+  const rivals = keptByModel('rivals', model.path, () => rivalModels(model));
+  return { ...model, rivals: rivals ?? [] };
+}
+
+function buildModelYears(path: string): ModelYears | null {
   const pages = modelPages();
   const family = pages.byPath.get(path);
   const cars = family && pages.carsByKey.get(family.key);
@@ -2087,17 +2105,6 @@ function buildModelOverview(path: string): ModelOverview | null {
     family.key,
     years.map((row) => row.year),
   );
-  const rivals: ModelOverview['rivals'] = [];
-  const seen = new Set([family.key]);
-  for (const rival of findSimilarCars(base, cachedCars, 24)) {
-    const key = modelLineKey(rival);
-    const rivalPath = pages.pathByKey.get(key);
-    const rivalFamily = rivalPath ? pages.byPath.get(rivalPath) : undefined;
-    if (!rivalPath || !rivalFamily || seen.has(key)) continue;
-    seen.add(key);
-    rivals.push({ make: rivalFamily.make, name: rivalFamily.name, path: rivalPath });
-    if (rivals.length === 6) break;
-  }
 
   return {
     make: family.make,
@@ -2109,11 +2116,29 @@ function buildModelOverview(path: string): ModelOverview | null {
     lead,
     years,
     generations,
-    rivals,
     ...(theft ? { theft } : {}),
     ...(investigations.length ? { investigations } : {}),
     ...(problems.length ? { problems } : {}),
   };
+}
+
+/** The models shoppers compare its newest year with, each with a page of its own. */
+function rivalModels(model: ModelYears): ModelOverview['rivals'] {
+  const base = getCarById(model.years[0].carId);
+  if (!base) return [];
+  const pages = modelPages();
+  const rivals: ModelOverview['rivals'] = [];
+  const seen = new Set([modelLineKey(base)]);
+  for (const rival of findSimilarCars(base, cachedCars, 24)) {
+    const key = modelLineKey(rival);
+    const path = pages.pathByKey.get(key);
+    const family = path ? pages.byPath.get(path) : undefined;
+    if (!path || !family || seen.has(key)) continue;
+    seen.add(key);
+    rivals.push({ make: family.make, name: family.name, path });
+    if (rivals.length === 6) break;
+  }
+  return rivals;
 }
 
 /** How many problem areas a model page lists. */

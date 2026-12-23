@@ -96,7 +96,7 @@ export function getCarDashboard(
   const investigations = investigationsFor(line, car.year);
   // Where this year stands in the model page's verdict, so the two pages agree.
   const [, , makeSlug, modelSlug] = modelPage?.path.split('/') ?? [];
-  const overview = makeSlug && modelSlug ? carService.getModelOverview(makeSlug, modelSlug) : null;
+  const overview = makeSlug && modelSlug ? carService.getModelYears(makeSlug, modelSlug) : null;
   const standing = overview
     ? yearStanding(overview.years, car.year, {
         generationStarts: overview.generations.map((generation) => generation.from),
