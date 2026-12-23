@@ -82,99 +82,104 @@ function YearTable({
   const th = 'py-2 pr-2 min-[360px]:pr-3 md:pr-4 font-normal';
   const wide = 'hidden md:table-cell';
   return (
-    <table className="w-full text-sm tabular-nums border-t border-zinc-800">
-      <thead>
-        <tr className="text-left text-xs text-zinc-500 align-bottom">
-          <th scope="col" className={th}>
-            {t('Year')}
-          </th>
-          {/* A phone shows the short name and reads out the whole; an
+    // Wider than the narrowest phones (or larger text), it scrolls in its own
+    // box: the page clips what runs past it, and cut the complaints off. The
+    // box is the headers' hidden labels' frame, or they widen the page.
+    <div className="relative overflow-x-auto overscroll-x-contain">
+      <table className="w-full text-sm tabular-nums border-t border-zinc-800">
+        <thead>
+          <tr className="text-left text-xs text-zinc-500 align-bottom">
+            <th scope="col" className={th}>
+              {t('Year')}
+            </th>
+            {/* A phone shows the short name and reads out the whole; an
               aria-label over hidden text left the column with no text at all
               for a screen reader's table commands. */}
-          <th scope="col" className={th}>
-            <span aria-hidden className="md:hidden">
-              {t('Fuel use')}
-            </span>
-            <span className="sr-only md:not-sr-only">{t('Best fuel use')}</span>
-          </th>
-          <th scope="col" className={`${th} ${wide}`}>
-            {t('Power')}
-          </th>
-          <th scope="col" className={th}>
-            NHTSA
-          </th>
-          <th scope="col" className={`${th} text-right`}>
-            <span aria-hidden className="md:hidden">
-              {t('Recalls')}
-            </span>
-            <span className="sr-only md:not-sr-only">{t('Recalls in Canada')}</span>
-          </th>
-          <th scope="col" className="py-2 md:pr-4 font-normal text-right">
-            <span aria-hidden className="md:hidden">
-              {t('Complaints')}
-            </span>
-            <span className="sr-only md:not-sr-only">{t('NHTSA complaints')}</span>
-          </th>
-          <th scope="col" className={`${th} ${wide}`}>
-            {t('Offered as')}
-          </th>
-          <th scope="col" className={`py-2 font-normal text-right ${wide}`}>
-            {t('Versions')}
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => {
-          const cells = modelYearCells(row);
-          const td = 'py-3 pr-2 min-[360px]:pr-3 md:pr-4';
-          // Several configurations that year → the model-year page; one alone
-          // stays on the car dossier so we do not duplicate it.
-          const href = row.configurations >= 2 ? `${modelPath}/${row.year}` : `/car/${row.carId}`;
-          const changes = yearChangeLines(row);
-          return (
-            <Fragment key={row.year}>
-              <tr
-                id={`year-${row.year}`}
-                data-row-link
-                // The whole row opens the year, as its hover says; the year is
-                // its link for a keyboard or a screen reader.
-                onClick={(e) => {
-                  if (!(e.target as Element).closest('a')) navigate(href);
-                }}
-                className={`scroll-mt-24 cursor-pointer text-zinc-300 hover:bg-zinc-950 ${changes.length ? '' : 'border-b border-zinc-900'}`}
-              >
-                <th scope="row" className={`${td} text-left font-semibold`}>
-                  <Link
-                    to={href}
-                    aria-label={`${row.year} ${name}`}
-                    className="inline-block py-3 -my-3 pr-3 text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-400"
-                  >
-                    {row.year}
-                  </Link>
-                </th>
-                <td className={`${td} whitespace-nowrap`}>{cells.efficiency}</td>
-                <td className={`${td} ${wide}`}>{cells.power}</td>
-                <td className={td}>{cells.safety}</td>
-                <td className={`${td} text-right`}>{cells.recalls}</td>
-                <td className="py-3 md:pr-4 text-right">{cells.complaints}</td>
-                <td className={`${td} ${wide} text-zinc-400`}>{cells.offered}</td>
-                <td className={`py-3 text-right ${wide}`}>{cells.versions}</td>
-              </tr>
-              {changes.length > 0 && (
-                // What changed from the year before: EPA's listings, NHTSA's
-                // equipment, the generation table (services/year-changes.ts).
-                <tr className="border-b border-zinc-900">
-                  <td />
-                  <td colSpan={7} className="pb-3 text-xs text-zinc-400 leading-relaxed">
-                    <Facts facts={changes} />
-                  </td>
+            <th scope="col" className={th}>
+              <span aria-hidden className="md:hidden">
+                {t('Fuel use')}
+              </span>
+              <span className="sr-only md:not-sr-only">{t('Best fuel use')}</span>
+            </th>
+            <th scope="col" className={`${th} ${wide}`}>
+              {t('Power')}
+            </th>
+            <th scope="col" className={th}>
+              NHTSA
+            </th>
+            <th scope="col" className={`${th} text-right`}>
+              <span aria-hidden className="md:hidden">
+                {t('Recalls')}
+              </span>
+              <span className="sr-only md:not-sr-only">{t('Recalls in Canada')}</span>
+            </th>
+            <th scope="col" className="py-2 md:pr-4 font-normal text-right">
+              <span aria-hidden className="md:hidden">
+                {t('Complaints')}
+              </span>
+              <span className="sr-only md:not-sr-only">{t('NHTSA complaints')}</span>
+            </th>
+            <th scope="col" className={`${th} ${wide}`}>
+              {t('Offered as')}
+            </th>
+            <th scope="col" className={`py-2 font-normal text-right ${wide}`}>
+              {t('Versions')}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => {
+            const cells = modelYearCells(row);
+            const td = 'py-3 pr-2 min-[360px]:pr-3 md:pr-4';
+            // Several configurations that year → the model-year page; one alone
+            // stays on the car dossier so we do not duplicate it.
+            const href = row.configurations >= 2 ? `${modelPath}/${row.year}` : `/car/${row.carId}`;
+            const changes = yearChangeLines(row);
+            return (
+              <Fragment key={row.year}>
+                <tr
+                  id={`year-${row.year}`}
+                  data-row-link
+                  // The whole row opens the year, as its hover says; the year is
+                  // its link for a keyboard or a screen reader.
+                  onClick={(e) => {
+                    if (!(e.target as Element).closest('a')) navigate(href);
+                  }}
+                  className={`scroll-mt-24 cursor-pointer text-zinc-300 hover:bg-zinc-950 ${changes.length ? '' : 'border-b border-zinc-900'}`}
+                >
+                  <th scope="row" className={`${td} text-left font-semibold`}>
+                    <Link
+                      to={href}
+                      aria-label={`${row.year} ${name}`}
+                      className="inline-block py-3 -my-3 pr-3 text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-400"
+                    >
+                      {row.year}
+                    </Link>
+                  </th>
+                  <td className={`${td} whitespace-nowrap`}>{cells.efficiency}</td>
+                  <td className={`${td} ${wide}`}>{cells.power}</td>
+                  <td className={td}>{cells.safety}</td>
+                  <td className={`${td} text-right`}>{cells.recalls}</td>
+                  <td className="py-3 md:pr-4 text-right">{cells.complaints}</td>
+                  <td className={`${td} ${wide} text-zinc-400`}>{cells.offered}</td>
+                  <td className={`py-3 text-right ${wide}`}>{cells.versions}</td>
                 </tr>
-              )}
-            </Fragment>
-          );
-        })}
-      </tbody>
-    </table>
+                {changes.length > 0 && (
+                  // What changed from the year before: EPA's listings, NHTSA's
+                  // equipment, the generation table (services/year-changes.ts).
+                  <tr className="border-b border-zinc-900">
+                    <td />
+                    <td colSpan={7} className="pb-3 text-xs text-zinc-400 leading-relaxed">
+                      <Facts facts={changes} />
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
