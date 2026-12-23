@@ -134,7 +134,11 @@ export default function Landing() {
 
       <SiteHeader transparentUntilScroll />
 
-      <main id="main-content" tabIndex={-1} className="focus:outline-hidden">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="focus:outline-hidden scroll-mt-(--header-height)"
+      >
         <section className="aurora bg-black border-b border-zinc-900">
           {/* A fine grid under the light, fading out toward the edges. */}
           <div

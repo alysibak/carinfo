@@ -44,8 +44,10 @@ export default function Layout() {
           down when content arrived: most of the dossier's layout shift. */}
       <main
         id="main-content"
-        // No fade: a page shows the moment it arrives.
-        className="flex-1 min-h-[calc(100svh-var(--header-height))]"
+        // No fade: a page shows the moment it arrives. Focused by the skip
+        // link and on arriving at a page: no ring round the whole page, and
+        // its top clear of the header.
+        className="flex-1 min-h-[calc(100svh-var(--header-height))] focus:outline-hidden scroll-mt-(--header-height)"
         tabIndex={-1}
       >
         {/* The header and footer stay while a page's code loads: a visit

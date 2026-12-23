@@ -39,7 +39,15 @@ export default function ScrollToTop() {
 
   useEffect(() => {
     const newPage = lastPath.current !== pathname;
+    const followed = newPage && lastPath.current !== null;
     lastPath.current = pathname;
+    // The link followed went with its page, and focus with it: the next Tab
+    // started wherever that link had been, and a screen reader said nothing.
+    // Now both start at the new page's content. Not where focus stayed, as on
+    // a field the page put it in or a version picked from a list.
+    if (followed && (!document.activeElement || document.activeElement === document.body)) {
+      document.getElementById('main-content')?.focus({ preventScroll: true });
+    }
     // Back or Forward: where the reader left this entry, once the page has
     // drawn enough again to scroll that far (results load after the route).
     const saved = navigation === 'POP' ? positions.get(key) : undefined;
