@@ -153,7 +153,7 @@ export function specDoors(model: string): number | undefined {
  * doors where known). The two-door Wrangler took the four-door's length.
  */
 export function withSizes(
-  cars: Car[],
+  cars: readonly Car[],
   rows: MeasuredVehicle[],
   lineOf: (car: Car) => string,
   match: (make: string, model: string, year: number) => string | null,

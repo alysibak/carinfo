@@ -413,7 +413,7 @@ export function techSummary(tests: NhtsaRating[]): Car['safetyTech'] {
  * car already carries are replaced: none may come from another model year.
  */
 export function withNhtsaRatings(
-  cars: Car[],
+  cars: readonly Car[],
   tests: NhtsaTest[],
   lineOf: (car: Car) => string,
   match: (make: string, model: string, year: number) => string | null,
