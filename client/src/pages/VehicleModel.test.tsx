@@ -244,10 +244,11 @@ describe('watching for recalls', () => {
   it('watches the year in view, noting its recalls on file as seen', async () => {
     renderAt('/heavy-duty/ford/f-250/2014');
     fireEvent.click(await screen.findByRole('button', { name: 'Watch for new recalls' }));
-    expect(screen.getByRole('button', { name: '✓ Watching for new recalls' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    // Waited for: on a busy machine the click can come before the page, just
+    // shown, follows its store.
+    expect(
+      await screen.findByRole('button', { name: '✓ Watching for new recalls' }),
+    ).toHaveAttribute('aria-pressed', 'true');
     expect(useWatchedVehiclesStore.getState().items).toEqual([
       expect.objectContaining({
         path: '/heavy-duty/ford/f-250',

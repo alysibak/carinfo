@@ -110,8 +110,8 @@ describe('the recall report', () => {
   it('leads with the year’s counts against the year before', async () => {
     vi.mocked(api.getRecallReport).mockResolvedValue(REPORT);
     open('/recall-report/2025');
-    await screen.findByRole('heading', { level: 1, name: 'Recall report 2025' });
-    const recalls = screen.getByText('recalls in Canada').parentElement!;
+    // The heading shows the address's year before the report has come.
+    const recalls = (await screen.findByText('recalls in Canada')).parentElement!;
     expect(recalls).toHaveTextContent('328');
     expect(recalls).toHaveTextContent('316 in 2024');
     // Millions shortened, read out in full.
