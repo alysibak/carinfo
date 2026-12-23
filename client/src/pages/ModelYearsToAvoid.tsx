@@ -241,13 +241,23 @@ export default function ModelYearsToAvoid() {
     : !model.weighed
       ? t('Too few years of {name} records on file to call a year to avoid.', { name: full })
       : avoidYears.length
-        ? t('Owners complained most about the {years} {name}, against its other years.', {
-            years: yearsWords(avoidYears),
-            name: model.name,
-          })
-        : t('No {name} year stands out: owners’ complaints are spread evenly over its years.', {
-            name: full,
-          });
+        ? model.since
+          ? t(
+              'Owners complained most about the {years} {name}, against its other years since {from}.',
+              { years: yearsWords(avoidYears), name: model.name, from: model.since },
+            )
+          : t('Owners complained most about the {years} {name}, against its other years.', {
+              years: yearsWords(avoidYears),
+              name: model.name,
+            })
+        : model.since
+          ? t(
+              'No {name} year since {from} stands out: owners’ complaints are spread evenly over those years.',
+              { name: full, from: model.since },
+            )
+          : t('No {name} year stands out: owners’ complaints are spread evenly over its years.', {
+              name: full,
+            });
 
   usePageMeta(
     model ? t('{name} years to avoid', { name: full }) : t('Years to avoid'),
@@ -361,10 +371,17 @@ export default function ModelYearsToAvoid() {
 
       <p className="mt-10 max-w-3xl text-xs text-zinc-500 leading-relaxed">
         {model.weighed > 0 &&
-          `${t(
-            'Owner complaints (NHTSA) and recalls in Canada, against the model’s {count} other years. Not adjusted for sales.',
-            { count: model.weighed - 1 },
-          )} `}
+          `${
+            model.since
+              ? t(
+                  'Owner complaints (NHTSA) and recalls in Canada, against the model’s {count} other years since {from}. Not adjusted for sales.',
+                  { count: model.weighed - 1, from: model.since },
+                )
+              : t(
+                  'Owner complaints (NHTSA) and recalls in Canada, against the model’s {count} other years. Not adjusted for sales.',
+                  { count: model.weighed - 1 },
+                )
+          } `}
         {model.asOf ? `${t('Records as of {date}.', { date: fmtDate(model.asOf) })} ` : ''}
         <Link to={model.modelPath} className={linkClass}>
           {t('Every {name} year, compared', { name: full })}

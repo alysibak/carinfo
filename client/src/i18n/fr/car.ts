@@ -1112,6 +1112,8 @@ const fr: Record<string, string> = {
   'Which year to buy': 'Quelle année acheter',
   'No year stands out: owners’ complaints are spread evenly over its years.':
     'Aucune année ne se démarque : les plaintes des propriétaires sont réparties également sur ses années.',
+  'No year since {from} stands out: owners’ complaints are spread evenly over those years.':
+    'Aucune année depuis {from} ne se démarque : les plaintes des propriétaires sont réparties également sur ces années.',
   'Best bets': 'Meilleurs choix',
   'None stands out': 'Aucune ne se démarque',
   'Watch out for': 'À surveiller',
@@ -1122,6 +1124,8 @@ const fr: Record<string, string> = {
   None: 'Aucune',
   'Owner complaints (NHTSA) and recalls in Canada, against the model’s {count} other years. Not adjusted for sales.':
     'Plaintes des propriétaires (NHTSA) et rappels au Canada, comparés aux {count} autres années du modèle. Non ajustés selon les ventes.',
+  'Owner complaints (NHTSA) and recalls in Canada, against the model’s {count} other years since {from}. Not adjusted for sales.':
+    'Plaintes des propriétaires (NHTSA) et rappels au Canada, comparés aux {count} autres années du modèle depuis {from}. Non ajustés selon les ventes.',
   'and {count} more model': 'et {count} autre modèle',
   'and {count} more models': 'et {count} autres modèles',
   'Latest recalls': 'Derniers rappels',

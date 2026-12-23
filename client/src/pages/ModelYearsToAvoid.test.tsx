@@ -117,6 +117,28 @@ describe('A model’s years to avoid', () => {
     );
   });
 
+  it('says from which year it weighs, where the model has older years', async () => {
+    vi.mocked(api.getModelYearsToAvoid).mockResolvedValue({ ...RAV4, since: 2002 });
+    const { unmount } = open();
+    expect(
+      await screen.findByText(
+        'Owners complained most about the 2007 and 2019 RAV4, against its other years since 2002.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/against the model’s 21 other years since 2002\. Not adjusted for sales\./),
+    ).toBeInTheDocument();
+    unmount();
+
+    vi.mocked(api.getModelYearsToAvoid).mockResolvedValue({ ...RAV4, since: 2002, avoid: [] });
+    open();
+    expect(
+      await screen.findByText(
+        'No Toyota RAV4 year since 2002 stands out: owners’ complaints are spread evenly over those years.',
+      ),
+    ).toBeInTheDocument();
+  });
+
   it('says so when no year stands out, or when too few years are on record', async () => {
     vi.mocked(api.getModelYearsToAvoid).mockResolvedValue({ ...RAV4, avoid: [] });
     const { unmount } = open();

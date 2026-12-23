@@ -148,7 +148,7 @@ function verdictHtml(overview: ModelOverview, name: string): string {
   ].join('');
   return (
     `<h2>Which ${escapeHtml(name)} year to buy</h2><ul>${items}</ul>` +
-    `<p>Each year's owner complaints to NHTSA and recalls in Canada against the model's other years, not adjusted for sales.</p>`
+    `<p>Each year's owner complaints to NHTSA and recalls in Canada against the model's other years${verdict.since ? ` since ${verdict.since}` : ''}, not adjusted for sales.</p>`
   );
 }
 

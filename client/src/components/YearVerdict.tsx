@@ -104,7 +104,7 @@ export default function YearVerdict({
     generationStarts: overview.generations.map((generation) => generation.from),
   });
   if (!verdict) return null;
-  const { best, avoid, tooNew, weighed } = verdict;
+  const { best, avoid, tooNew, weighed, since } = verdict;
 
   return (
     <section
@@ -116,7 +116,14 @@ export default function YearVerdict({
       </h2>
       {!best.length && !avoid.length ? (
         <p className="px-4 pt-2 pb-3 text-sm text-zinc-300">
-          {t('No year stands out: owners’ complaints are spread evenly over its years.')}
+          {since
+            ? t(
+                'No year since {from} stands out: owners’ complaints are spread evenly over those years.',
+                {
+                  from: since,
+                },
+              )
+            : t('No year stands out: owners’ complaints are spread evenly over its years.')}
         </p>
       ) : (
         <div className="mt-3 grid grid-cols-1 sm:grid-cols-3 border-t border-white/10 divide-y sm:divide-y-0 sm:divide-x divide-white/10">
@@ -173,10 +180,15 @@ export default function YearVerdict({
         </div>
       )}
       <p className="px-4 py-3 border-t border-white/10 text-xs text-zinc-500 leading-relaxed">
-        {t(
-          'Owner complaints (NHTSA) and recalls in Canada, against the model’s {count} other years. Not adjusted for sales.',
-          { count: weighed - 1 },
-        )}{' '}
+        {since
+          ? t(
+              'Owner complaints (NHTSA) and recalls in Canada, against the model’s {count} other years since {from}. Not adjusted for sales.',
+              { count: weighed - 1, from: since },
+            )
+          : t(
+              'Owner complaints (NHTSA) and recalls in Canada, against the model’s {count} other years. Not adjusted for sales.',
+              { count: weighed - 1 },
+            )}{' '}
         {avoid.length > 0 && (
           <>
             <Link

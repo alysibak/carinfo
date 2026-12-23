@@ -23,6 +23,10 @@ const fr: Record<string, string> = {
     'Les propriétaires se sont le plus plaints du {name} {years}, par rapport à ses autres années.',
   'No {name} year stands out: owners’ complaints are spread evenly over its years.':
     'Aucune année du {name} ne se démarque : les plaintes des propriétaires sont réparties également sur ses années.',
+  'Owners complained most about the {years} {name}, against its other years since {from}.':
+    'Les propriétaires se sont le plus plaints du {name} {years}, par rapport à ses autres années depuis {from}.',
+  'No {name} year since {from} stands out: owners’ complaints are spread evenly over those years.':
+    'Aucune année du {name} depuis {from} ne se démarque : les plaintes des propriétaires sont réparties également sur ces années.',
   'No such model on CarInfo.': 'Aucun modèle de ce nom sur CarInfo.',
   'Every model’s years to avoid': 'Les années à éviter de chaque modèle',
   'Could not load the records.': 'Impossible de charger les dossiers.',

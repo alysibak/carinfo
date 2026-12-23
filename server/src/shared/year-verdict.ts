@@ -5,6 +5,8 @@
  * other models, as sales differ between models far more than between a
  * model's years.
  *
+ * - Weighed: the settled years of the last twenty-five. A page says from
+ *   which year, where the model has older ones.
  * - Too new to judge: the last three model years, whose complaints are still
  *   coming in (most arrive in a car's first few years).
  * - Watch out for: a year with at least twice the model's middle count of
@@ -35,6 +37,11 @@ export interface YearVerdict<T extends VerdictYearInput = VerdictYearInput> {
   weighed: number;
   /** A typical year's owner complaints: the middle of the years weighed. */
   typical: number;
+  /**
+   * The first year weighed, where the model has older years on record: the
+   * verdict says nothing of those, and a page says so.
+   */
+  since?: number;
 }
 
 /** Complaints keep coming in for about three years after a model year goes on sale. */
@@ -56,8 +63,10 @@ export function yearVerdict<T extends VerdictYearInput>(
   const known = years.filter((row) => row.complaints != null);
   const settled = now - SETTLE_YEARS + 1;
   const tooNew = known.filter((row) => row.year >= settled).sort((a, b) => b.year - a.year);
-  const weighed = known.filter((row) => row.year < settled && row.year > now - WEIGH_WITHIN_YEARS);
+  const oldest = now - WEIGH_WITHIN_YEARS + 1;
+  const weighed = known.filter((row) => row.year < settled && row.year >= oldest);
   if (weighed.length < 3) return null;
+  const since = known.some((row) => row.year < oldest) ? oldest : undefined;
 
   const mid = middle(weighed.map((row) => row.complaints!));
   const midRecalls = middle(weighed.map((row) => row.recalls ?? 0));
@@ -81,7 +90,14 @@ export function yearVerdict<T extends VerdictYearInput>(
     .sort((a, b) => b.year - a.year)
     .slice(0, 3);
 
-  return { best, avoid, tooNew: tooNew.slice(0, 3), weighed: weighed.length, typical: mid };
+  return {
+    best,
+    avoid,
+    tooNew: tooNew.slice(0, 3),
+    weighed: weighed.length,
+    typical: mid,
+    ...(since ? { since } : {}),
+  };
 }
 
 /** Where one year stands in its model's verdict. */

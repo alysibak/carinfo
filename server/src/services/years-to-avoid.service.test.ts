@@ -4,6 +4,18 @@ import { avoidPageOf } from '../shared/avoid-path.js';
 import { getModelOverview } from './car.service.js';
 import { yearVerdict } from '../shared/year-verdict.js';
 
+describe('a model with years older than the verdict weighs', () => {
+  // The Neon's 1995 had 976 complaints, seven typical years', and the page
+  // said its complaints were spread evenly over its years.
+  it('charts the years weighed, and says from which', () => {
+    const neon = modelYearsToAvoid('dodge', 'neon')!;
+    const since = new Date().getFullYear() - 24;
+    expect(neon.since).toBe(since);
+    expect(neon.years.length).toBeGreaterThan(0);
+    expect(neon.years.every((row) => row.year >= since)).toBe(true);
+  });
+});
+
 describe('years to avoid', () => {
   it('lists every model with a verdict, A to Z, each with its years to avoid and best years', () => {
     const { models } = yearsToAvoidIndex();

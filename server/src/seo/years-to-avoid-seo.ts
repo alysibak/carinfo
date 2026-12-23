@@ -79,11 +79,13 @@ export function modelYearsToAvoidSeo(model: ModelYearsToAvoid): PageSeo {
   const description = !model.weighed
     ? `Too few years of ${full} records on file to call a year to avoid. Its records by year on CarInfo.`
     : avoidYears.length
-      ? `Owners complained most about the ${yearsList(avoidYears)} ${full}: up to ${against(
+      ? `${model.since ? `Of its years since ${model.since}, owners` : 'Owners'} complained most about the ${yearsList(avoidYears)} ${full}: up to ${against(
           top.times,
           model.name,
         )}${topPart ? `, mostly the ${plainPartName(topPart).toLowerCase()}` : ''}.${bestWords}`
-      : `No ${full} year stands out: owners’ complaints are spread evenly over its years.${bestWords}`;
+      : model.since
+        ? `No ${full} year since ${model.since} stands out: owners’ complaints are spread evenly over those years.${bestWords}`
+        : `No ${full} year stands out: owners’ complaints are spread evenly over its years.${bestWords}`;
 
   const avoidHtml = model.avoid
     .map((row) => {

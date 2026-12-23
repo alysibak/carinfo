@@ -64,7 +64,9 @@ export interface ModelYearsToAvoid {
   avoid: AvoidYear[];
   best: VerdictYear[];
   tooNew: VerdictYear[];
-  /** Every year with records, newest first: for the chart. */
+  /** The first year weighed, where the model has older years the verdict leaves out. */
+  since?: number;
+  /** Every year with records the verdict weighed or holds too new, newest first: for the chart. */
   years: Array<VerdictYear & { standing?: 'avoid' | 'best' | 'too-new' }>;
   asOf?: string;
 }

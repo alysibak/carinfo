@@ -183,8 +183,11 @@ export function modelYearsToAvoid(makeSlug: string, modelSlug: string): ModelYea
     avoid,
     best: (verdict?.best ?? []).map(brief),
     tooNew: (verdict?.tooNew ?? []).map(brief),
+    ...(verdict?.since ? { since: verdict.since } : {}),
+    // The years weighed: a 1996 Caravan's 2,560 complaints stood among them
+    // unjudged, taller than the 2008 the page called the worst.
     years: overview.years
-      .filter((row) => row.complaints != null)
+      .filter((row) => row.complaints != null && row.year >= (verdict?.since ?? 0))
       .map((row) => {
         const mark = standing.get(row.year);
         return { ...brief(row), ...(mark ? { standing: mark } : {}) };

@@ -58,6 +58,16 @@ describe('yearVerdict', () => {
     expect(yearVerdict(quiet, { now: 2026 })!.avoid).toEqual([]);
   });
 
+  // A 1996 Caravan's 2,560 complaints went unweighed, and its page said the
+  // 2008's 1,595 were the most.
+  it('says from which year it weighs, where a model has older years', () => {
+    expect(yearVerdict(years, { now: 2026 })!.since).toBeUndefined();
+    const older = [...years, row(2001, 5000), row(1999, 3000)];
+    const verdict = yearVerdict(older, { now: 2026 })!;
+    expect(verdict.since).toBe(2002);
+    expect(verdict.avoid.map(({ row }) => row.year)).not.toContain(2001);
+  });
+
   it('says where one year stands, as the model page lists it', () => {
     const options = { now: 2026, generationStarts: [2017] };
     expect(yearStanding(years, 2017, options)).toBe('avoid');
