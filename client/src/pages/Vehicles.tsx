@@ -128,7 +128,7 @@ export default function Vehicles() {
             rel="noreferrer"
             className="text-zinc-200 underline underline-offset-4 decoration-zinc-700 hover:text-white"
           >
-            {t('Search recalls in Canada')} ↗
+            {t('Search recalls in Canada')}
           </a>
         </p>
         {index && <VehicleSources newest={index.newest} className="mt-8" />}

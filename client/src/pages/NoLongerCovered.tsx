@@ -28,7 +28,7 @@ export default function NoLongerCovered() {
               rel="noreferrer"
               className={link}
             >
-              {t('Search recalls in Canada')} ↗
+              {t('Search recalls in Canada')}
             </a>
           </li>
           <li>
