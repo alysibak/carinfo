@@ -395,10 +395,15 @@ export default function SearchPage() {
   };
 
   // Whether the rows are models or model years: the server decides for typed
-  // words ("auto"), and says which.
-  const onePerModel = searchResults?.onePerModel ?? searchQuery.collapseByModel === true;
+  // words ("auto"), and says which. Unknown until it has, and neither is marked
+  // then: "By year" was, and turned to "By model" as the first results came.
+  const onePerModel =
+    searchResults?.onePerModel ??
+    (typeof searchQuery.collapseByModel === 'boolean' ? searchQuery.collapseByModel : undefined);
   // "telsa" searched as "tesla": said, with the way back to the words as typed.
   const corrected = searchError ? undefined : searchResults?.interpretation?.corrected;
+  // Nothing to sort or lay out when nothing came back.
+  const sortable = !(searchResults?.total === 0 && !isSearching);
 
   // What the sheet's button offers to show: "309 models".
   const resultLabel =
@@ -406,10 +411,11 @@ export default function SearchPage() {
       ? `${fmtNumber(searchResults.total)} ${resultNoun(searchResults.total, searchResults.onePerModel)}`
       : null;
 
-  const toggleOnePerModel = () => {
+  const showOnePerModel = (one: boolean) => {
+    if (one === onePerModel) return;
     pushSearch({
       ...searchQuery,
-      collapseByModel: !onePerModel,
+      collapseByModel: one,
       offset: 0,
     });
   };
@@ -567,17 +573,17 @@ export default function SearchPage() {
               <div role="group" aria-label={t('Show results')} className="flex shrink-0">
                 <button
                   type="button"
-                  onClick={onePerModel ? undefined : toggleOnePerModel}
-                  aria-pressed={onePerModel}
-                  className={`chip whitespace-nowrap ${onePerModel ? 'chip-on' : ''}`}
+                  onClick={() => showOnePerModel(true)}
+                  aria-pressed={onePerModel === true}
+                  className={`chip whitespace-nowrap ${onePerModel === true ? 'chip-on' : ''}`}
                 >
                   {t('By model')}
                 </button>
                 <button
                   type="button"
-                  onClick={onePerModel ? toggleOnePerModel : undefined}
-                  aria-pressed={!onePerModel}
-                  className={`chip -ml-px whitespace-nowrap ${!onePerModel ? 'chip-on' : ''}`}
+                  onClick={() => showOnePerModel(false)}
+                  aria-pressed={onePerModel === false}
+                  className={`chip -ml-px whitespace-nowrap ${onePerModel === false ? 'chip-on' : ''}`}
                 >
                   {t('By year')}
                 </button>
@@ -700,12 +706,15 @@ export default function SearchPage() {
                 </h1>
                 {/* An error says so below, with nothing above it to sort or count. */}
                 {!searchError && (
-                  <div className="flex items-center justify-between flex-wrap gap-3 mb-5 pb-3 border-b border-zinc-900">
+                  // The count, the sort, then what the words were read as. The
+                  // sort stays where it is when those lines come: it sat under
+                  // them, and moved down as they arrived.
+                  <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 sm:gap-y-0 mb-5 pb-3 border-b border-zinc-900">
                     {/* The last search's count and links, faded when the next
                         is slow to come: they said "33 model years of the Civic"
                         over a search for a RAV4. */}
                     <div className={`min-w-0 ${isSearching ? 'updating' : ''}`}>
-                      {searchResults && !searchError && (
+                      {searchResults ? (
                         // A heading between the page's and the cards' (h3), so the
                         // outline does not skip a level.
                         <h2 className="text-sm font-normal text-zinc-400">
@@ -720,7 +729,98 @@ export default function SearchPage() {
                             </span>
                           )}
                         </h2>
+                      ) : (
+                        // The count's place, held while the first results come.
+                        <div
+                          aria-hidden
+                          className="h-5 w-36 bg-zinc-900 animate-pulse motion-reduce:animate-none"
+                        />
                       )}
+                    </div>
+
+                    {sortable && (
+                      <div className="flex items-center gap-2 sm:gap-3 min-w-0 w-full sm:w-auto">
+                        <span className="text-xs text-zinc-500 shrink-0">{t('Sort')}</span>
+                        <SelectMenu
+                          aria-label={t('Sort results')}
+                          className="w-full min-w-0 sm:w-40"
+                          value={sortField}
+                          onChange={handleSortChange}
+                          options={[
+                            // Words typed: the best match to them; filters alone:
+                            // the best-known models first.
+                            {
+                              value: 'relevance',
+                              label: searchText.trim() ? t('Best match') : t('Best known first'),
+                            },
+                            // What EPA and NHTSA recorded first; the estimates last, and named so.
+                            {
+                              value: 'fuelEconomy',
+                              label: isEvBrowse ? t('Energy use (EPA)') : t('Fuel use (EPA)'),
+                            },
+                            ...(isEvBrowse || sortField === 'range'
+                              ? [{ value: 'range', label: t('EPA range') }]
+                              : []),
+                            { value: 'safety', label: t('NHTSA rating') },
+                            { value: 'luggage', label: t('Trunk space (EPA)') },
+                            { value: 'weight', label: t('Weight') },
+                            { value: 'horsepower', label: t('Horsepower') },
+                            { value: 'year', label: t('Year') },
+                            { value: 'make', label: t('Make') },
+                            { value: 'model', label: t('Model') },
+                            { value: 'price', label: t('Est. value (CAD)') },
+                            { value: 'runningCost', label: t('Est. running cost') },
+                          ]}
+                        />
+                        {/* Best match has no direction to turn. */}
+                        {sortField !== 'relevance' && (
+                          <button
+                            type="button"
+                            onClick={() => handleSortChange(sortField)}
+                            className="min-h-[42px] min-w-[42px] px-2 text-sm whitespace-nowrap text-zinc-400 hover:text-white transition-colors shrink-0"
+                            title={t('Sort {direction}', {
+                              direction: sortOrder === 'asc' ? t('descending') : t('ascending'),
+                            })}
+                          >
+                            {/* On a phone the arrow alone, so the menu beside it
+                                has room to say what it sorts by. */}
+                            <span className="sr-only sm:not-sr-only">
+                              {sortOrderWords(
+                                sortField,
+                                sortOrder === 'asc' ? 'asc' : 'desc',
+                                isEvBrowse,
+                              )}{' '}
+                            </span>
+                            <span aria-hidden>{sortOrder === 'asc' ? '↑' : '↓'}</span>
+                          </button>
+                        )}
+                        <div
+                          className="flex shrink-0"
+                          role="group"
+                          aria-label={t('Show results as')}
+                        >
+                          {(['list', 'grid'] as const).map((option) => (
+                            <button
+                              key={option}
+                              type="button"
+                              onClick={() => setView(option)}
+                              aria-pressed={view === option}
+                              className={`chip min-h-[42px]! ${option === 'grid' ? '-ml-px' : ''} ${
+                                view === option ? 'chip-on relative' : ''
+                              }`}
+                            >
+                              {option === 'list' ? t('List') : t('Grid')}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    <div
+                      className={`empty:hidden min-w-0 sm:col-span-2 ${
+                        sortable ? 'sm:-mt-2' : ''
+                      } ${isSearching ? 'updating' : ''}`}
+                    >
                       {corrected && (
                         <p className="text-xs text-zinc-400 mt-1">
                           {t('Showing results for')}{' '}
@@ -839,85 +939,6 @@ export default function SearchPage() {
                         </p>
                       )}
                     </div>
-
-                    {/* Nothing to sort or lay out when nothing came back. */}
-                    {!(searchResults?.total === 0 && !isSearching) && (
-                      <div className="flex items-center gap-2 sm:gap-3 min-w-0 w-full sm:w-auto">
-                        <span className="text-xs text-zinc-500 shrink-0">{t('Sort')}</span>
-                        <SelectMenu
-                          aria-label={t('Sort results')}
-                          className="w-full min-w-0 sm:w-40"
-                          value={sortField}
-                          onChange={handleSortChange}
-                          options={[
-                            // Words typed: the best match to them; filters alone:
-                            // the best-known models first.
-                            {
-                              value: 'relevance',
-                              label: searchText.trim() ? t('Best match') : t('Best known first'),
-                            },
-                            // What EPA and NHTSA recorded first; the estimates last, and named so.
-                            {
-                              value: 'fuelEconomy',
-                              label: isEvBrowse ? t('Energy use (EPA)') : t('Fuel use (EPA)'),
-                            },
-                            ...(isEvBrowse || sortField === 'range'
-                              ? [{ value: 'range', label: t('EPA range') }]
-                              : []),
-                            { value: 'safety', label: t('NHTSA rating') },
-                            { value: 'luggage', label: t('Trunk space (EPA)') },
-                            { value: 'weight', label: t('Weight') },
-                            { value: 'horsepower', label: t('Horsepower') },
-                            { value: 'year', label: t('Year') },
-                            { value: 'make', label: t('Make') },
-                            { value: 'model', label: t('Model') },
-                            { value: 'price', label: t('Est. value (CAD)') },
-                            { value: 'runningCost', label: t('Est. running cost') },
-                          ]}
-                        />
-                        {/* Best match has no direction to turn. */}
-                        {sortField !== 'relevance' && (
-                          <button
-                            type="button"
-                            onClick={() => handleSortChange(sortField)}
-                            className="min-h-[42px] min-w-[42px] px-2 text-sm whitespace-nowrap text-zinc-400 hover:text-white transition-colors shrink-0"
-                            title={t('Sort {direction}', {
-                              direction: sortOrder === 'asc' ? t('descending') : t('ascending'),
-                            })}
-                          >
-                            {/* On a phone the arrow alone, so the menu beside it
-                                has room to say what it sorts by. */}
-                            <span className="sr-only sm:not-sr-only">
-                              {sortOrderWords(
-                                sortField,
-                                sortOrder === 'asc' ? 'asc' : 'desc',
-                                isEvBrowse,
-                              )}{' '}
-                            </span>
-                            <span aria-hidden>{sortOrder === 'asc' ? '↑' : '↓'}</span>
-                          </button>
-                        )}
-                        <div
-                          className="flex shrink-0"
-                          role="group"
-                          aria-label={t('Show results as')}
-                        >
-                          {(['list', 'grid'] as const).map((option) => (
-                            <button
-                              key={option}
-                              type="button"
-                              onClick={() => setView(option)}
-                              aria-pressed={view === option}
-                              className={`chip min-h-[42px]! ${option === 'grid' ? '-ml-px' : ''} ${
-                                view === option ? 'chip-on relative' : ''
-                              }`}
-                            >
-                              {option === 'list' ? t('List') : t('Grid')}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
                   </div>
                 )}
 
@@ -925,6 +946,7 @@ export default function SearchPage() {
                   // The shape of the results on their way, softly pulsing: six
                   // empty lines read as a blank page on a slow connection.
                   <div
+                    key="shapes"
                     aria-hidden
                     className="pointer-events-none animate-pulse motion-reduce:animate-none"
                   >
@@ -986,7 +1008,7 @@ export default function SearchPage() {
                 ) : searchResults && searchResults.results.length > 0 ? (
                   // On screen until the next search's replace them: swapped for
                   // grey shapes, the page jumped at every pause in typing.
-                  <div className={isSearching ? 'updating' : undefined}>
+                  <div key="results" className={isSearching ? 'updating' : undefined}>
                     {/* A motorcycle, RV or the like the search names outright, before the cars. */}
                     {searchText.trim() && <NotACar query={searchText} empty={false} />}
                     {modelYears && (
