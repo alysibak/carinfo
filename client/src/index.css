@@ -693,12 +693,13 @@ select:not([multiple], [size]) {
 
 /*
  * A main button that cannot be used yet is grey, not a dimmer green that
- * read as a different button (the VIN page's Decode, before a VIN).
+ * read as a different button (the VIN page's Decode, before a VIN). The
+ * theme's own greys: the dark theme's charcoal was a black bar on the light.
  */
 button:disabled:is(.btn-primary, .bg-accent),
 a[aria-disabled='true']:is(.btn-primary, .bg-accent) {
-  background-color: #27272a;
-  color: #a1a1aa;
+  background-color: var(--color-zinc-800);
+  color: var(--color-zinc-400);
   opacity: 1;
   scale: 1;
 }
