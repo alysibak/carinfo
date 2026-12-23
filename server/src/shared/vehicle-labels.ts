@@ -171,7 +171,10 @@ function clientCanonicalizeModel(car: ModelCar): string {
     return car.model.match(/WRX|STI/i)?.[0] ?? car.model;
   }
 
-  return car.model.trim();
+  // EPA named some 1995-98 Ferraris after the make: "Ferrari 456 GT".
+  const model = car.model.trim();
+  const maker = `${car.make.toLowerCase()} `;
+  return model.toLowerCase().startsWith(maker) ? model.slice(maker.length) : model;
 }
 
 /**

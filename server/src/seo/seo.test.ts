@@ -237,6 +237,13 @@ describe('SEO routes', () => {
     expect((await request(app).get('/models/honda/civic')).status).toBe(200);
   });
 
+  it('leads a model page that went to what took its place', async () => {
+    const res = await request(app).get('/models/ferrari/ferrari');
+    expect(res.status).toBe(301);
+    expect(res.headers.location).toBe('/makes/ferrari');
+    expect((await request(app).get('/models/ferrari/f355')).status).toBe(200);
+  });
+
   it('revalidates to 304', async () => {
     const first = await request(app).get(`/car/${sample.id}`);
     const second = await request(app)

@@ -1220,13 +1220,23 @@ const SUBMODEL_KEYS: Record<string, Array<[RegExp, string]>> = {
   // "Flying", a "Town", an "FJ".
   bentley: [[/^flying spur\b/, 'flying spur']],
   'rolls-royce': [[/^flying spur\b/, 'flying spur']],
-  chrysler: [[/^(town and country|pt cruiser)\b/, '$1']],
+  chrysler: [
+    // EPA's 2005 "Voyager/Town and Country", and the 1998 Sebring convertible
+    // it filed as "JX/JXI/Limited".
+    [/^(?:voyager )?(town and country|pt cruiser)\b/, '$1'],
+    [/^new yorker\b/, 'new yorker'],
+    [/^jx\b/, 'sebring'],
+  ],
   lincoln: [[/^town car\b/, 'town car']],
   jaguar: [[/^vanden plas\b/, 'vanden plas']],
   ram: [[/^promaster city\b/, 'promaster city']],
   morgan: [[/^plus (four|six|eight)\b/, 'plus $1']],
   'aston martin': [[/^(v8|v12) vantage\b/, '$1 vantage']],
   ferrari: [[/^(612 scaglietti|849 testarossa|daytona sp3|f60 america)\b/, '$1']],
+  // EPA's chassis codes before the name: "L-147/148 Murcielago", "DB132/Diablo".
+  lamborghini: [[/^(?:db|l-)\d+\b.*?\b(diablo|murcielago|gallardo)\b/, '$1']],
+  // One car under four of EPA's names: "RUF TURBO 12/CTR3", "T12/CTR3/CTR Anniversary".
+  'ruf automobile': [[/\bctr3\b/, 'ruf']],
   mazda: [[/^speed ?(\d)\b/, 'speed $1']],
   // One model across a rename: the John Cooper Works became the JCW, the XV
   // Crosstrek the Crosstrek, the B9 Tribeca the Tribeca.
@@ -1281,8 +1291,12 @@ export function modelLineKey(car: Pick<Car, 'make' | 'model'>): string {
 
 /** Stable one-per-model key from messy EPA model strings. */
 function collapseModelKey(make: string, model: string): string {
-  // EPA marks a new generation "New" (New Range Rover, New Wrangler Unlimited).
-  const family = modelFamilyName(model).replace(/^new (?=\S)/, '');
+  // EPA marks a new generation "New" (New Range Rover, New Wrangler Unlimited);
+  // the New Yorker is a name. It named some 1995-98 Ferraris after the make
+  // ("Ferrari 456 GT"), which made them one model, "Ferrari".
+  let family = modelFamilyName(model).replace(/^new (?=\S)(?!yorker\b)/, '');
+  const maker = `${make.toLowerCase()} `;
+  if (family.startsWith(maker)) family = family.slice(maker.length);
   // An SUV sharing a sedan's name: the EQS and EQE SUVs.
   const suv = /\(suv\)/i.test(model) ? ' suv' : '';
   // From the whole name: the family of "S580 4matic Maybach" stops at "s580".
@@ -1332,6 +1346,8 @@ const MERCEDES_CLASS =
 /** Families EPA spells otherwise than the badge: "F150 Pickup 2WD" is the F-150. */
 const FAMILY_NAMES: Record<string, string> = {
   'ford|f150': 'F-150',
+  'fiat|500l': '500L',
+  'ram|c': 'C/V',
   // The 2027 Bolt is "BOLT" to EPA, and the newest names the family.
   'chevrolet|bolt': 'Bolt',
   'ram|promaster city': 'ProMaster City',
@@ -1342,11 +1358,25 @@ const FAMILY_NAMES: Record<string, string> = {
   'subaru|tribeca': 'Tribeca',
 };
 
+/** The words of a family key as the first of these names to hold them spells them. */
+function spelledAs(line: string, models: string[]): string {
+  const wanted = line.split(/\s+/).length;
+  for (const model of models) {
+    const words = model.split(/[\s/]+/).filter(Boolean);
+    for (let i = 0; i + wanted <= words.length; i++) {
+      const run = words.slice(i, i + wanted).join(' ');
+      if (run.toLowerCase() === line) return run;
+    }
+  }
+  return '';
+}
+
 /** Every model family, keyed as collapsed results are: "toyota|camry". */
 function modelFamilies(): Map<string, ModelFamily> {
   if (familyCache?.source === cachedCars) return familyCache.families;
   const families = new Map<string, ModelFamily>();
   const newest = new Map<string, Car>();
+  const spellings = new Map<string, Map<string, number>>();
   for (const car of cachedCars) {
     const key = modelLineKey(car);
     const family = families.get(key) ?? {
@@ -1365,6 +1395,9 @@ function modelFamilies(): Map<string, ModelFamily> {
     families.set(key, family);
     const seen = newest.get(key);
     if (!seen || car.year > seen.year) newest.set(key, car);
+    const names = spellings.get(key) ?? new Map<string, number>();
+    names.set(car.model, Math.max(names.get(car.model) ?? 0, car.year));
+    spellings.set(key, names);
   }
   for (const [key, family] of families) {
     const line = key.split('|')[1];
@@ -1381,9 +1414,12 @@ function modelFamilies(): Map<string, ModelFamily> {
       family.name = '';
     } else {
       // The family's words as the newest car spells them: "camry" → "Camry".
-      const wanted = line.split(/\s+/).length;
-      const words = (newest.get(key)?.model ?? '').split(/\s+/).slice(0, wanted).join(' ');
-      family.name = words.toLowerCase() === line ? words : '';
+      // Or as another of its cars does, newest first: EPA put a slash in the
+      // newest Caravan ("Caravan/Grand Caravan"), a word before the e-tron GT
+      // ("RS e-tron GT"), and the family went without a name, or a page.
+      const models = [...(spellings.get(key) ?? [])].sort((a, b) => b[1] - a[1]);
+      const first = newest.get(key)?.model ?? '';
+      family.name = spelledAs(line, [first, ...models.map(([model]) => model)]);
     }
   }
   familyCache = { source: cachedCars, families };

@@ -207,6 +207,10 @@ describe('displayVehicleTitle / model family', () => {
       '2023 Volkswagen Jetta Sport',
     );
     expect(displayVehicleTitle(car(1997, 'Volvo', 'S80/S80 Executive'))).toBe('1997 Volvo S80');
+    // Not "Ferrari Ferrari 456 GT/GTA".
+    expect(displayVehicleTitle(car(1998, 'Ferrari', 'Ferrari 456 GT/GTA'))).toBe(
+      '1998 Ferrari 456 GT/GTA',
+    );
     const cayenne = car(2026, 'Porsche', 'Cayenne Turbo Electric w/21in All-Season Tires');
     expect(displayVehicleTitle(cayenne)).toBe('2026 Porsche Cayenne Turbo Electric');
     expect(displayConfigNotes(cayenne)).toEqual(['21-inch wheels, all-season tires']);

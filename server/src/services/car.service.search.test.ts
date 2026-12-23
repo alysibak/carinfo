@@ -1380,6 +1380,27 @@ describe('car.service model pages', () => {
     expect(bolt.first).toBe(2017);
   });
 
+  // EPA's names around a model's: a slash in the newest Caravan, a word
+  // before the e-tron GT, the make or a chassis code first.
+  it('gives a model its page and all its years whatever EPA wrote around its name', () => {
+    const span = (make: string, model: string) => {
+      const overview = getModelOverview(make, model);
+      return overview && [overview.name, overview.first, overview.last];
+    };
+    expect(span('dodge', 'caravan')).toEqual(['Caravan', 1995, 2009]);
+    expect(span('dodge', 'neon')).toEqual(['Neon', 1995, 2005]);
+    expect(span('audi', 'e-tron-gt')?.slice(0, 2)).toEqual(['e-tron GT', 2022]);
+    expect(span('audi', 'q4-e-tron')?.slice(0, 2)).toEqual(['Q4 e-tron', 2022]);
+    expect(span('ferrari', '456')?.[1]).toBe(1995);
+    expect(span('ferrari', 'f355')).toEqual(['F355', 1995, 1999]);
+    expect(span('ferrari', 'ferrari')).toBeNull();
+    expect(span('lamborghini', 'murcielago')?.[1]).toBe(2002);
+    expect(span('lamborghini', 'diablo')).toEqual(['Diablo', 1995, 2001]);
+    expect(span('chrysler', 'new-yorker')?.[0]).toBe('New Yorker');
+    // The 2005 "Voyager/Town and Country" is a Town and Country.
+    expect(span('chrysler', 'voyager')?.[1]).toBe(2020);
+  });
+
   it('gives every year of a model, newest first, by generation, with its rivals', () => {
     const camry = getModelOverview('toyota', 'camry')!;
     expect(camry.name).toBe('Camry');

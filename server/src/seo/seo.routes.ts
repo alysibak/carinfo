@@ -141,8 +141,20 @@ router.get('/models/:make/:model/:year', (req, res) => {
   send(req, res, modelYearSeo(overview));
 });
 
+/** Model pages that went when EPA's names were read better, and what took their place. */
+const MOVED_MODEL_PAGES: Record<string, string> = {
+  // The 1995-98 Ferraris EPA named after the make ("Ferrari 456 GT") were one
+  // model, "Ferrari". Each is its own now.
+  '/models/ferrari/ferrari': '/makes/ferrari',
+};
+
 router.get('/models/:make/:model', (req, res) => {
   const overview = carService.getModelOverview(req.params.make, req.params.model);
+  const moved = MOVED_MODEL_PAGES[req.path.toLowerCase().replace(/\/$/, '')];
+  if (!overview && moved) {
+    res.redirect(301, moved);
+    return;
+  }
   if (!overview) {
     send(
       req,
