@@ -8,7 +8,7 @@ const fr: Record<string, string> = {
     'Toutes les marques dont des modèles sont au dossier depuis 1995 : ouvrez-en une pour voir ses modèles, année par année.',
   'Open a make to see its models, the ones on sale first.':
     'Ouvrez une marque pour voir ses modèles, ceux en vente d’abord.',
-  'Could not load the makes. Try again.': 'Impossible de charger les marques. Réessayez.',
+  'Could not load the makes.': 'Impossible de charger les marques.',
   'Selling models now': 'Avec des modèles en vente',
   'Earlier models only': 'Anciens modèles seulement',
   '{models} · {onSale} on sale': '{models} · {onSale} en vente',

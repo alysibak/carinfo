@@ -90,6 +90,6 @@ describe('OpenInvestigations', () => {
         <OpenInvestigations />
       </MemoryRouter>,
     );
-    expect(await screen.findByText('Could not load the investigations. Try again.')).toBeVisible();
+    expect(await screen.findByText('Could not load the investigations.')).toBeVisible();
   });
 });

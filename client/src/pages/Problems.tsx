@@ -5,6 +5,7 @@ import type { ProblemAreaSummary, ProblemRanking } from '@carinfo/types/problems
 import { PROBLEM_AREAS, problemArea } from '@carinfo/shared/problem-areas';
 import { BODY_TYPES } from '../config/browseTaxonomy';
 import { PageHeader } from '../components/PageHeader';
+import { LoadFailed } from '../components/ui';
 import { usePageMeta } from '../utils/pageMeta';
 import { SWIPE_ROW, useChosenInView } from '../utils/swipeRow';
 import { msg, t } from '../i18n';
@@ -67,6 +68,7 @@ export default function Problems() {
   const [areasFailed, setAreasFailed] = useState(false);
   const [ranking, setRanking] = useState<ProblemRanking | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [attempt, setAttempt] = useState(0);
   const areaRow = useRef<HTMLUListElement>(null);
   const bodyRow = useRef<HTMLDivElement>(null);
   // Again once the counts are in: they widen the chips before it.
@@ -119,7 +121,7 @@ export default function Problems() {
         if ((error as { name?: string })?.name !== 'AbortError') setStatus('error');
       });
     return () => controller.abort();
-  }, [area, body, from, model]);
+  }, [area, body, from, model, attempt]);
 
   const setFilter = (key: 'body' | 'from' | 'model', value: string) => {
     const next = new URLSearchParams(params);
@@ -280,9 +282,10 @@ export default function Problems() {
             </p>
 
             {status === 'error' ? (
-              <p className="text-sm text-amber-300">
-                {t('Could not load the ranking. Try again.')}
-              </p>
+              <LoadFailed
+                message={t('Could not load the ranking.')}
+                onRetry={() => setAttempt((n) => n + 1)}
+              />
             ) : status === 'loading' && !ranking ? (
               <ol aria-hidden className="border-t border-zinc-800">
                 {Array.from({ length: 8 }, (_, i) => (

@@ -5,7 +5,7 @@ import type { InvestigationFeed, InvestigationFeedItem } from '@carinfo/types/re
 import { PageHeader } from '../components/PageHeader';
 import CoveredModels from '../components/CoveredModels';
 import { CountHeading } from '../components/RecordRow';
-import { Chevron, foldSummaryClass } from '../components/ui';
+import { Chevron, foldSummaryClass, LoadFailed } from '../components/ui';
 import { usePageMeta } from '../utils/pageMeta';
 import RecallViews from '../components/RecallViews';
 import { investigationKind, investigationPart, investigationText } from '../utils/investigations';
@@ -72,6 +72,7 @@ function InvestigationEntry({ record }: { record: InvestigationFeedItem }) {
 export default function OpenInvestigations() {
   const [feed, setFeed] = useState<InvestigationFeed | null>(null);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [make, setMake] = useState('');
 
   usePageMeta(
@@ -90,7 +91,7 @@ export default function OpenInvestigations() {
         if ((error as { name?: string })?.name !== 'AbortError') setFailed(true);
       });
     return () => controller.abort();
-  }, []);
+  }, [attempt]);
 
   const makes = useMemo(
     () =>
@@ -119,9 +120,13 @@ export default function OpenInvestigations() {
       <RecallViews open="investigations" />
 
       {failed ? (
-        <p className="text-sm text-amber-300">
-          {t('Could not load the investigations. Try again.')}
-        </p>
+        <LoadFailed
+          message={t('Could not load the investigations.')}
+          onRetry={() => {
+            setFailed(false);
+            setAttempt((n) => n + 1);
+          }}
+        />
       ) : !feed ? (
         <ol aria-hidden className="border-b border-zinc-800">
           {Array.from({ length: 6 }, (_, i) => (

@@ -4,6 +4,7 @@ import * as api from '../services/recordsApi';
 import { HttpError } from '../services/http';
 import type { BestUsedIndex, BestUsedList, BestUsedModel } from '@carinfo/types/best-used.types';
 import { PageHeader } from '../components/PageHeader';
+import { LoadFailed } from '../components/ui';
 import BodyTypeIllustration from '../components/BodyTypeIllustration';
 import { usePageMeta } from '../utils/pageMeta';
 import { SWIPE_ROW, useChosenInView } from '../utils/swipeRow';
@@ -161,6 +162,7 @@ export default function BestUsed() {
   const [index, setIndex] = useState<BestUsedIndex | null>(null);
   const [list, setList] = useState<BestUsedList | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
+  const [attempt, setAttempt] = useState(0);
   const bodyRow = useRef<HTMLUListElement>(null);
   const budgetRow = useRef<HTMLUListElement>(null);
 
@@ -190,7 +192,7 @@ export default function BestUsed() {
         .catch(failed);
     }
     return () => controller.abort();
-  }, [slug]);
+  }, [slug, attempt]);
 
   const body = BODIES.find((entry) => entry.slug === chosen?.body);
   const title =
@@ -252,7 +254,10 @@ export default function BestUsed() {
           </Link>
         </p>
       ) : status === 'error' ? (
-        <p className="text-sm text-amber-300">{t('Could not load the records. Try again.')}</p>
+        <LoadFailed
+          message={t('Could not load the records.')}
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
       ) : status === 'loading' ? (
         <div aria-hidden className="space-y-2">
           {Array.from({ length: 6 }, (_, i) => (

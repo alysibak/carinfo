@@ -127,6 +127,7 @@ export default function MakePage() {
   const { make = '' } = useParams<{ make: string }>();
   const [overview, setOverview] = useState<MakeOverview | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
+  const [attempt, setAttempt] = useState(0);
   const [group, setGroup] = useState<string | null>(null);
 
   useEffect(() => {
@@ -146,7 +147,7 @@ export default function MakePage() {
     return () => {
       active = false;
     };
-  }, [make]);
+  }, [make, attempt]);
 
   const name = overview?.make ?? '';
   const onSaleCount = overview?.models.filter((model) => model.onSale).length ?? 0;
@@ -176,6 +177,7 @@ export default function MakePage() {
       <ErrorState
         title={t('Make unavailable')}
         message={t('Could not load this make. Check your connection and try again.')}
+        onRetry={() => setAttempt((n) => n + 1)}
         backTo="/makes"
         backLabel={t('Every make')}
       />

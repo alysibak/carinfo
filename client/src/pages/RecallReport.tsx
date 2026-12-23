@@ -4,6 +4,7 @@ import * as api from '../services/recordsApi';
 import { HttpError } from '../services/http';
 import type { RecallReport as Report, ReportCount } from '@carinfo/types/records.types';
 import { PageHeader } from '../components/PageHeader';
+import { LoadFailed } from '../components/ui';
 import CoveredModels from '../components/CoveredModels';
 import { usePageMeta } from '../utils/pageMeta';
 import RecallViews from '../components/RecallViews';
@@ -335,6 +336,7 @@ export default function RecallReport() {
   const navigate = useNavigate();
   const [report, setReport] = useState<Report | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
+  const [attempt, setAttempt] = useState(0);
   const yearRow = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
@@ -351,7 +353,7 @@ export default function RecallReport() {
         setStatus(error instanceof HttpError && error.status === 404 ? 'missing' : 'error');
       });
     return () => controller.abort();
-  }, [chosen]);
+  }, [chosen, attempt]);
 
   const shown = status === 'ready' ? report : null;
   const year = shown?.year ?? (chosen ? Number(chosen) : undefined);
@@ -435,7 +437,10 @@ export default function RecallReport() {
           </Link>
         </p>
       ) : status === 'error' ? (
-        <p className="text-sm text-amber-300">{t('Could not load the records. Try again.')}</p>
+        <LoadFailed
+          message={t('Could not load the records.')}
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
       ) : !shown ? (
         // Its own element, not one the report takes over: React gave the third
         // box to the rankings, which land lower, and counted that as a jump.

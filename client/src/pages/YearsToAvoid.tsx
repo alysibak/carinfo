@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import * as api from '../services/recordsApi';
 import type { AvoidIndexModel, YearsToAvoidIndex } from '@carinfo/types/years-to-avoid.types';
 import { PageHeader } from '../components/PageHeader';
+import { LoadFailed } from '../components/ui';
 import { usePageMeta } from '../utils/pageMeta';
 import { t, tp } from '../i18n';
 import { fmtDate, fmtNumber } from '../i18n/format';
@@ -57,6 +58,7 @@ function ModelRow({ model }: { model: AvoidIndexModel }) {
 export default function YearsToAvoid() {
   const [index, setIndex] = useState<YearsToAvoidIndex | null>(null);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState('');
 
   usePageMeta(
@@ -75,7 +77,7 @@ export default function YearsToAvoid() {
         if ((error as { name?: string })?.name !== 'AbortError') setFailed(true);
       });
     return () => controller.abort();
-  }, []);
+  }, [attempt]);
 
   const makes = useMemo(() => {
     const wanted = plain(query);
@@ -98,7 +100,13 @@ export default function YearsToAvoid() {
       />
 
       {failed ? (
-        <p className="text-sm text-amber-300">{t('Could not load the records. Try again.')}</p>
+        <LoadFailed
+          message={t('Could not load the records.')}
+          onRetry={() => {
+            setFailed(false);
+            setAttempt((n) => n + 1);
+          }}
+        />
       ) : !index ? (
         <div aria-hidden className="space-y-2">
           {Array.from({ length: 8 }, (_, i) => (

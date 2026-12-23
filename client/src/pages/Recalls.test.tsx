@@ -167,7 +167,18 @@ describe('Recalls', () => {
   it('holds no room where the feed cannot be loaded', async () => {
     vi.mocked(api.getRecallFeed).mockRejectedValue(new Error('down'));
     const { container } = renderAt('/recalls');
-    expect(await screen.findByText('Could not load the recalls. Try again.')).toBeVisible();
+    expect(await screen.findByText('Could not load the recalls.')).toBeVisible();
     expect(container.querySelector('[aria-hidden] ul')).toBeNull();
+  });
+
+  // The app put on a phone's home screen has no reload button: this is the way.
+  it('asks for the feed again on Try again', async () => {
+    vi.mocked(api.getRecallFeed).mockClear();
+    vi.mocked(api.getRecallFeed).mockRejectedValueOnce(new Error('down')).mockResolvedValue(latest);
+    renderAt('/recalls');
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('navigation', { name: 'Months' })).toBeInTheDocument();
+    expect(screen.queryByText('Could not load the recalls.')).toBeNull();
+    expect(api.getRecallFeed).toHaveBeenCalledTimes(2);
   });
 });

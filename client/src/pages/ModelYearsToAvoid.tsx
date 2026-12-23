@@ -5,6 +5,7 @@ import { HttpError } from '../services/http';
 import type { AvoidYear, ModelYearsToAvoid as Model } from '@carinfo/types/years-to-avoid.types';
 import { areaOfPart } from '@carinfo/shared/problem-areas';
 import { PageHeader } from '../components/PageHeader';
+import { LoadFailed } from '../components/ui';
 import { usePageMeta } from '../utils/pageMeta';
 import { complaintPart } from '../utils/recalls';
 import { t, tp } from '../i18n';
@@ -215,6 +216,7 @@ export default function ModelYearsToAvoid() {
   const { make = '', model: modelSlug = '' } = useParams<{ make: string; model: string }>();
   const [model, setModel] = useState<Model | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -230,7 +232,7 @@ export default function ModelYearsToAvoid() {
         setStatus(error instanceof HttpError && error.status === 404 ? 'missing' : 'error');
       });
     return () => controller.abort();
-  }, [make, modelSlug]);
+  }, [make, modelSlug, attempt]);
 
   const full = model ? `${model.make} ${model.name}` : '';
   const avoidYears = model?.avoid.map((row) => row.year) ?? [];
@@ -269,7 +271,10 @@ export default function ModelYearsToAvoid() {
     return (
       <div className="page-wrap pt-8 sm:pt-10 pb-16">
         <PageHeader title={t('Years to avoid')} />
-        <p className="text-sm text-amber-300">{t('Could not load the records. Try again.')}</p>
+        <LoadFailed
+          message={t('Could not load the records.')}
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
       </div>
     );
   }

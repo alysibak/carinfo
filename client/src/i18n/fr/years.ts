@@ -25,7 +25,7 @@ const fr: Record<string, string> = {
     'Aucune année du {name} ne se démarque : les plaintes des propriétaires sont réparties également sur ses années.',
   'No such model on CarInfo.': 'Aucun modèle de ce nom sur CarInfo.',
   'Every model’s years to avoid': 'Les années à éviter de chaque modèle',
-  'Could not load the records. Try again.': 'Impossible de charger les dossiers. Réessayez.',
+  'Could not load the records.': 'Impossible de charger les dossiers.',
   'Best years': 'Meilleures années',
   'Every {name} year, compared': 'Chaque année du {name}, comparée',
   Avoid: 'À éviter',

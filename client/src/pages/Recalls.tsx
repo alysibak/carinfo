@@ -5,7 +5,7 @@ import { HttpError } from '../services/http';
 import type { RecallFeed, RecallFeedItem } from '@carinfo/types/records.types';
 import { PageHeader } from '../components/PageHeader';
 import CoveredModels from '../components/CoveredModels';
-import { Chevron, foldSummaryClass } from '../components/ui';
+import { Chevron, foldSummaryClass, LoadFailed } from '../components/ui';
 import { usePageMeta } from '../utils/pageMeta';
 import RecallViews from '../components/RecallViews';
 import { SWIPE_ROW, useChosenInView } from '../utils/swipeRow';
@@ -128,6 +128,7 @@ export default function Recalls() {
   const navigate = useNavigate();
   const [feed, setFeed] = useState<RecallFeed | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'missing' | 'error'>('loading');
+  const [attempt, setAttempt] = useState(0);
   const { hash } = useLocation();
   const monthRow = useRef<HTMLUListElement>(null);
 
@@ -155,7 +156,7 @@ export default function Recalls() {
         setStatus(error instanceof HttpError && error.status === 404 ? 'missing' : 'error');
       });
     return () => controller.abort();
-  }, [month]);
+  }, [month, attempt]);
 
   // A recall linked from the feed ("#recall-2026531"): to it, once the list is in.
   useEffect(() => {
@@ -272,7 +273,10 @@ export default function Recalls() {
             </Link>
           </p>
         ) : status === 'error' ? (
-          <p className="text-sm text-amber-300">{t('Could not load the recalls. Try again.')}</p>
+          <LoadFailed
+            message={t('Could not load the recalls.')}
+            onRetry={() => setAttempt((n) => n + 1)}
+          />
         ) : status === 'loading' && !feed ? (
           <ol aria-hidden className="border-b border-zinc-800">
             {Array.from({ length: 6 }, (_, i) => (

@@ -1100,7 +1100,7 @@ const fr: Record<string, string> = {
   'Most complaints about the {area}': 'Le plus de plaintes au sujet de : {area}',
   '{count} model years with complaints about it on file.':
     '{count} années-modèles avec des plaintes à ce sujet au dossier.',
-  'Could not load the ranking. Try again.': 'Impossible de charger le classement. Réessayez.',
+  'Could not load the ranking.': 'Impossible de charger le classement.',
   'None on file for these choices.': 'Aucune au dossier pour ces choix.',
   '{share}% of the year’s {total} complaints': '{share} % des {total} plaintes de l’année',
   'From owners’ complaints to NHTSA in the United States, where the same models are sold. Counts are not adjusted for how many of each were sold: a best seller gathers more. A model page compares a model’s years with each other.':
@@ -1145,7 +1145,7 @@ const fr: Record<string, string> = {
     'Les défauts possibles sur lesquels la NHTSA enquête, les plus récents d’abord, avec les modèles visés, et ceux clos dans la dernière année avec les rappels qui ont suivi.',
   'The possible defects NHTSA, the U.S. safety regulator, is looking into. Most cars sold here are sold there too, and many investigations end in a recall in Canada as well. An investigation is not a finding.':
     'Les défauts possibles sur lesquels enquête la NHTSA, l’organisme de sécurité américain. La plupart des voitures vendues ici le sont aussi là-bas, et bien des enquêtes mènent aussi à un rappel au Canada. Une enquête n’est pas une conclusion.',
-  'Could not load the investigations. Try again.': 'Impossible de charger les enquêtes. Réessayez.',
+  'Could not load the investigations.': 'Impossible de charger les enquêtes.',
   'What the steps mean': 'Ce que veulent dire les étapes',
   Open: 'En cours',
   'None open for this make.': 'Aucune en cours pour cette marque.',
@@ -1163,7 +1163,7 @@ const fr: Record<string, string> = {
   'Choose a month': 'Choisir un mois',
   'No recalls on file for that month.': 'Aucun rappel au dossier pour ce mois.',
   'See the latest': 'Voir les plus récents',
-  'Could not load the recalls. Try again.': 'Impossible de charger les rappels. Réessayez.',
+  'Could not load the recalls.': 'Impossible de charger les rappels.',
   '{count} shown': '{count} affichés',
   'Other months': 'Autres mois',
   'From Transport Canada’s recall records, under the Open Government Licence – Canada. A recall covers only some vehicles of the years named: check a VIN with the maker or on a car’s page.':

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useCarStore } from '../stores/carStore';
 import FilterSidebar from '../components/FilterSidebar';
+import { LoadFailed } from '../components/ui';
 import FilterSheet from '../components/FilterSheet';
 import CarCard, { CARD_GRID } from '../components/CarCard';
 import SearchModelYears from '../components/SearchModelYears';
@@ -1021,17 +1022,7 @@ export default function SearchPage() {
                     )}
                   </div>
                 ) : searchError ? (
-                  <div className="empty-panel" role="alert">
-                    <p className="text-base text-zinc-300 mb-2">
-                      {t('Could not search just now.')}
-                    </p>
-                    <p className="text-sm text-zinc-400 mb-5">
-                      {t('Check your connection, then try again.')}
-                    </p>
-                    <button type="button" onClick={performSearch} className="btn-primary">
-                      Try again
-                    </button>
-                  </div>
+                  <LoadFailed message={t('Could not search just now.')} onRetry={performSearch} />
                 ) : searchResults && searchResults.results.length > 0 ? (
                   // On screen until the next search's replace them: swapped for
                   // grey shapes, the page jumped at every pause in typing.

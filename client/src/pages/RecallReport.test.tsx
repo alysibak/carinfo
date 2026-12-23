@@ -231,7 +231,7 @@ describe('the recall report', () => {
   it('holds no room for the years where the report cannot be loaded', async () => {
     vi.mocked(api.getRecallReport).mockRejectedValue(new Error('offline'));
     const { container } = open('/recall-report/2025');
-    expect(await screen.findByText('Could not load the records. Try again.')).toBeVisible();
+    expect(await screen.findByText('Could not load the records.')).toBeVisible();
     expect(container.querySelector('[aria-hidden] ul')).toBeNull();
   });
 
@@ -246,6 +246,6 @@ describe('the recall report', () => {
 
     vi.mocked(api.getRecallReport).mockRejectedValue(new Error('offline'));
     open('/recall-report/2024');
-    expect(await screen.findByText('Could not load the records. Try again.')).toBeInTheDocument();
+    expect(await screen.findByText('Could not load the records.')).toBeInTheDocument();
   });
 });

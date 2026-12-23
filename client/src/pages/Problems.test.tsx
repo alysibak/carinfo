@@ -144,7 +144,7 @@ describe('Problems', () => {
   it('says so when the ranking cannot be loaded', async () => {
     vi.mocked(api.getProblemRanking).mockRejectedValue(new Error('down'));
     renderAt('/problems/engine');
-    expect(await screen.findByText('Could not load the ranking. Try again.')).toBeVisible();
+    expect(await screen.findByText('Could not load the ranking.')).toBeVisible();
   });
 
   // The counts arrive after the chips: they widened them, the row wrapped a

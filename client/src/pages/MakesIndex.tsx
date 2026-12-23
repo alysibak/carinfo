@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '../components/PageHeader';
+import { LoadFailed } from '../components/ui';
 import * as api from '../services/api';
 import type { MakeIndexEntry } from '../types/car.types';
 import { usePageMeta } from '../utils/pageMeta';
@@ -34,13 +35,14 @@ export default function MakesIndex() {
   );
   const [makes, setMakes] = useState<MakeIndexEntry[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     api
       .getMakeIndex()
       .then(setMakes)
       .catch(() => setFailed(true));
-  }, []);
+  }, [attempt]);
 
   const current = makes?.filter((make) => make.onSale > 0) ?? [];
   const past = makes?.filter((make) => make.onSale === 0) ?? [];
@@ -53,9 +55,15 @@ export default function MakesIndex() {
           subtitle={t('Open a make to see its models, the ones on sale first.')}
         />
         {failed && (
-          <p role="alert" className="mt-6 text-sm text-red-300">
-            {t('Could not load the makes. Try again.')}
-          </p>
+          <div className="mt-8">
+            <LoadFailed
+              message={t('Could not load the makes.')}
+              onRetry={() => {
+                setFailed(false);
+                setAttempt((n) => n + 1);
+              }}
+            />
+          </div>
         )}
         {!makes && !failed && (
           <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-2" aria-hidden>
