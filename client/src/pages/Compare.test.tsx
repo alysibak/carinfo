@@ -276,3 +276,38 @@ describe('Compare with one car', () => {
     expect(addCarToComparison).toHaveBeenCalledWith(rival);
   });
 });
+
+describe('Compare link whose cars do not come', () => {
+  const rav4 = { ...trustDashboard.car, id: 'rav4-2026' };
+  const crv = { ...trustDashboard.car, id: 'crv-2026' };
+  const ownEarlier = { ...trustDashboard.car, id: 'civic-2020' };
+
+  function Where() {
+    const location = useLocation();
+    return <p data-testid="where">{location.pathname + location.search}</p>;
+  }
+
+  // Written over with the list on hand (here an earlier comparison of the
+  // visitor's own), a reload or a retry had nothing left of the link.
+  it('keeps the link’s address and loads its cars on Try again', async () => {
+    const store = mockCompareStore([ownEarlier]);
+    vi.mocked(api.getCarDashboard).mockResolvedValue(trustDashboard);
+    vi.mocked(api.compareCars)
+      .mockRejectedValueOnce(new Error('down'))
+      .mockResolvedValueOnce([rav4, crv]);
+    render(
+      <MemoryRouter initialEntries={['/compare?cars=rav4-2026,crv-2026']}>
+        <Routes>
+          <Route path="/compare" element={<Compare />} />
+        </Routes>
+        <Where />
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText('Could not load the cars in this compare link.')).toBeVisible();
+    expect(screen.getByTestId('where')).toHaveTextContent('/compare?cars=rav4-2026,crv-2026');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(store.replaceComparison).toHaveBeenCalledWith([rav4, crv]));
+    expect(screen.getByTestId('where')).toHaveTextContent('/compare?cars=rav4-2026,crv-2026');
+  });
+});

@@ -19,7 +19,7 @@ import { savingSentence } from '../utils/paybackText';
 import { fieldProvenanceSource } from '../utils/dataTrust';
 import CarImage from '../components/CarImage';
 import CarPhotoButton from '../components/CarPhotoButton';
-import { StatusToast, LoadingScreen } from '../components/ui';
+import { LoadFailed, LoadingScreen, StatusToast } from '../components/ui';
 import { usePageMeta } from '../utils/pageMeta';
 import { formatCompareIds, MAX_COMPARE, parseCompareIds } from '../utils/compareIds';
 import { differentiateCars } from '../utils/differentiateCars';
@@ -513,7 +513,17 @@ export default function Compare() {
   } = useCarStore();
   const [dashboards, setDashboards] = useState<CarDashboard[]>([]);
   const [loading, setLoading] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  // What went wrong, and what Try again asks for again: the cars an address
+  // names, or the records of the cars here.
+  const [loadError, setLoadError] = useState<{
+    message: string;
+    retry?: 'link' | 'records';
+  } | null>(null);
+  const [linkAttempt, setLinkAttempt] = useState(0);
+  const [recordsAttempt, setRecordsAttempt] = useState(0);
+  // The list on hand when a link's cars did not come. Till it changes, the
+  // link's address stays: written over, a reload or a retry had nothing left.
+  const linkFailedWith = useRef<string | null>(null);
   const [urlHydrated, setUrlHydrated] = useState(false);
   const [picking, setPicking] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -544,7 +554,8 @@ export default function Compare() {
           if (page.path !== `/compare/${pair}`) navigate(page.path, { replace: true });
         })
         .catch(() => {
-          if (!cancelled) setLoadError(t('Could not load these two models.'));
+          if (!cancelled)
+            setLoadError({ message: t('Could not load these two models.'), retry: 'link' });
         })
         .finally(() => {
           if (!cancelled) setUrlHydrated(true);
@@ -567,7 +578,12 @@ export default function Compare() {
         if (!cancelled) replaceComparison(cars);
       })
       .catch(() => {
-        if (!cancelled) setLoadError(t('Could not load the cars in this compare link.'));
+        if (cancelled) return;
+        linkFailedWith.current = formatCompareIds(comparedCars.map((c) => c.id));
+        setLoadError({
+          message: t('Could not load the cars in this compare link.'),
+          retry: 'link',
+        });
       })
       .finally(() => {
         if (!cancelled) setUrlHydrated(true);
@@ -578,11 +594,15 @@ export default function Compare() {
     // Hydrate from the URL once per mount, or per match-up. Store changes
     // write back below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pair]);
+  }, [pair, linkAttempt]);
 
   useEffect(() => {
     if (!urlHydrated) return;
     const next = formatCompareIds(comparedCars.map((c) => c.id));
+    if (linkFailedWith.current !== null) {
+      if (next === linkFailedWith.current) return;
+      linkFailedWith.current = null;
+    }
     if (pair) {
       // A car added to or taken from a match-up makes it a list of one's own.
       if (!vs || next === formatCompareIds(vs.cars.map((car) => car.carId))) return;
@@ -613,7 +633,9 @@ export default function Compare() {
         if (!cancelled) setDashboards(rows);
       })
       .catch(() => {
-        if (!cancelled) setLoadError(t('Could not load full comparison data.'));
+        if (!cancelled) {
+          setLoadError({ message: t('Could not load full comparison data.'), retry: 'records' });
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -621,7 +643,7 @@ export default function Compare() {
     return () => {
       cancelled = true;
     };
-  }, [comparedIds, comparedCars, region, ownKm]);
+  }, [comparedIds, comparedCars, region, ownKm, recordsAttempt]);
 
   const dashboardById = useMemo(() => {
     const map = new Map<string, CarDashboard>();
@@ -645,10 +667,20 @@ export default function Compare() {
     try {
       replaceComparison(await api.compareCars(matchup.cars.map((car) => car.carId)));
     } catch {
-      setLoadError(t('Could not load those cars. Try again.'));
+      setLoadError({ message: t('Could not load those cars. Try again.') });
     } finally {
       setPicking(null);
     }
+  };
+
+  const retryLoad = () => {
+    if (loadError?.retry === 'link') {
+      setUrlHydrated(false);
+      setLinkAttempt((n) => n + 1);
+    } else {
+      setRecordsAttempt((n) => n + 1);
+    }
+    setLoadError(null);
   };
 
   // Must run before any early return — Rules of Hooks.
@@ -668,13 +700,18 @@ export default function Compare() {
               'Put up to five cars side by side: what each costs to buy and to run, what it burns, and how NHTSA rated it. Add cars from any search result or car page.',
             )}
           </p>
+          {loadError?.retry && (
+            <div className="mb-8 max-w-xl">
+              <LoadFailed message={loadError.message} onRetry={retryLoad} />
+            </div>
+          )}
           <div className="mb-8 max-w-xl">
             <AddCarSearch label={t('Start with a name')} onAdd={addFound} />
           </div>
           <h2 className="eyebrow mb-3">{t('Or a popular match-up')}</h2>
-          {loadError && (
+          {loadError && !loadError.retry && (
             <p role="alert" className="text-sm text-red-300 mb-3">
-              {loadError}
+              {loadError.message}
             </p>
           )}
           <div className="mb-8">
@@ -805,7 +842,13 @@ export default function Compare() {
               </button>
             </div>
           </div>
-          {loadError && <p className="text-sm text-amber-300/90 mt-3">{loadError}</p>}
+          {loadError?.retry ? (
+            <div className="mt-4">
+              <LoadFailed message={loadError.message} onRetry={retryLoad} />
+            </div>
+          ) : (
+            loadError && <p className="text-sm text-amber-300/90 mt-3">{loadError.message}</p>
+          )}
           {adding && comparedCars.length < MAX_COMPARE && (
             <div className="mt-4 max-w-xl">
               <AddCarSearch
