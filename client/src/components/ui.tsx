@@ -33,7 +33,8 @@ export function BackLink({ to, label = 'Back' }: { to: string; label?: string })
   return (
     <Link
       to={to}
-      className="inline-flex items-center gap-2 sm:gap-3 text-xs text-zinc-400 hover:text-white transition-colors group min-h-[44px] min-w-[44px] shrink-0"
+      // On paper (the checklist, printed) a way back is noise, as the header is.
+      className="inline-flex items-center gap-2 sm:gap-3 text-xs text-zinc-400 hover:text-white transition-colors group min-h-[44px] min-w-[44px] shrink-0 print:hidden"
     >
       <svg
         className="w-5 h-5 group-hover:-translate-x-1 transition-transform shrink-0"
