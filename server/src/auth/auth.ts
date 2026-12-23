@@ -2,6 +2,7 @@ import type { BetterAuthOptions, BetterAuthPlugin } from 'better-auth' with {
   'resolution-mode': 'import',
 };
 import type { Pool } from 'pg';
+import { hasOpenSubscription } from '../controllers/billing.controller.js';
 import { getPool, isDatabaseConfigured } from '../db/pool.js';
 import { claimLegacyAccount, deleteAccountData, getUser } from '../db/user-store.js';
 import {
@@ -127,14 +128,26 @@ export function authOptions(pool: Pool, plugins: BetterAuthPlugin[] = []) {
       fields: columns('emailVerified', 'createdAt', 'updatedAt'),
       deleteUser: {
         enabled: true,
-        // A Pro subscription would keep billing an account that no longer exists.
+        // A subscription would keep billing an account that no longer exists,
+        // one whose card failed (off Pro by then) as soon as a retry worked.
         beforeDelete: async (user) => {
           const account = await getUser(user.id);
-          if (account?.plan === 'pro') {
+          const pro = account?.plan === 'pro';
+          if (pro || (await hasOpenSubscription(account?.stripeCustomerId ?? null))) {
             const { APIError } = await import('better-auth/api');
-            throw new APIError('BAD_REQUEST', {
-              message: 'Cancel Pro under Manage billing before deleting your account.',
-            });
+            throw new APIError(
+              'BAD_REQUEST',
+              pro
+                ? {
+                    code: 'CANCEL_PRO_FIRST',
+                    message: 'Cancel Pro under Manage billing before deleting your account.',
+                  }
+                : {
+                    code: 'PRO_PAYMENT_OPEN',
+                    message:
+                      'A payment for Pro is still open. Choose Upgrade to Pro to cancel it, then delete your account.',
+                  },
+            );
           }
         },
         afterDelete: async (user) => {

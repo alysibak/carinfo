@@ -15,6 +15,7 @@ import {
   findUserByStripeCustomerId,
   getGarageIds,
   getUser,
+  listGarageItems,
   removeGarageId,
   setGarageIds,
   setStripeCustomerId,
@@ -76,9 +77,44 @@ describe.skipIf(!hasTestDatabase)('user-store (Postgres)', () => {
     });
 
     it('stores, dedupes and preserves insertion order', async () => {
-      const ids = await setGarageIds('user_1', ['b', 'a', 'b', '', 'c'], 'free');
-      expect(ids).toHaveLength(3);
-      expect(new Set(ids)).toEqual(new Set(['a', 'b', 'c']));
+      expect(await setGarageIds('user_1', ['b', 'a', 'b', '', 'c'], 'free')).toEqual([
+        'b',
+        'a',
+        'c',
+      ]);
+      expect(await addGarageId('user_1', '0', 'free')).toEqual(['b', 'a', 'c', '0']);
+      expect(await getGarageIds('user_1')).toEqual(['b', 'a', 'c', '0']);
+    });
+
+    it('keeps the date each car was saved when another is added or the list is sent again', async () => {
+      // Every change used to write the whole garage anew, dated that moment.
+      const dates = async () =>
+        Object.fromEntries(
+          (await listGarageItems('user_1')).map((item) => [item.carId, item.savedAt]),
+        );
+      await setGarageIds('user_1', ['a', 'b'], 'free');
+      await getPool().query(
+        `UPDATE garage_items SET created_at = '2026-01-02T03:04:05Z' WHERE car_id = 'a'`,
+      );
+      const { a } = await dates();
+      await addGarageId('user_1', 'c', 'free');
+      expect((await dates()).a).toBe(a);
+      await setGarageIds('user_1', ['d', 'c', 'a'], 'free');
+      expect((await dates()).a).toBe(a);
+      expect(await getGarageIds('user_1')).toEqual(['a', 'c', 'd']);
+    });
+
+    it('keeps every car of several saved at the same moment', async () => {
+      const ids = Array.from({ length: FREE_GARAGE_LIMIT }, (_, i) => `car-${i}`);
+      await Promise.all(ids.map((id) => addGarageId('user_1', id, 'free')));
+      expect(new Set(await getGarageIds('user_1'))).toEqual(new Set(ids));
+    });
+
+    it('holds the free cap against cars saved at the same moment', async () => {
+      const ids = Array.from({ length: FREE_GARAGE_LIMIT + 4 }, (_, i) => `car-${i}`);
+      const saves = await Promise.allSettled(ids.map((id) => addGarageId('user_1', id, 'free')));
+      expect(saves.filter((save) => save.status === 'rejected')).toHaveLength(4);
+      expect(await getGarageIds('user_1')).toHaveLength(FREE_GARAGE_LIMIT);
     });
 
     it('replaces the whole garage on set', async () => {

@@ -1,3 +1,4 @@
+import type { PoolClient } from 'pg';
 import {
   FREE_GARAGE_LIMIT,
   PRO_GARAGE_LIMIT,
@@ -230,14 +231,17 @@ export async function withRecallAlertLock<T>(fn: () => Promise<T>): Promise<T | 
   await ensureSchema();
   const client = await getPool().connect();
   try {
-    const { rows } = await client.query(
-      `SELECT pg_try_advisory_lock(hashtext('carinfo-recall-alerts')) AS locked`,
-    );
-    if (!rows[0]?.locked) return null;
+    // The transaction holds the lock, not the connection. A pooler in front of
+    // the database (Neon's, Supabase's) hands each statement outside one to
+    // any connection: the lock could be taken on one and let go on another.
+    await client.query('BEGIN');
     try {
-      return await fn();
+      const { rows } = await client.query(
+        `SELECT pg_try_advisory_xact_lock(hashtext('carinfo-recall-alerts')) AS locked`,
+      );
+      return rows[0]?.locked ? await fn() : null;
     } finally {
-      await client.query(`SELECT pg_advisory_unlock(hashtext('carinfo-recall-alerts'))`);
+      await client.query('ROLLBACK');
     }
   } finally {
     client.release();
@@ -279,66 +283,88 @@ export async function findUserByStripeCustomerId(
   return getUser(rows[0].id);
 }
 
-export async function getGarageIds(userId: string): Promise<string[]> {
-  await ensureSchema();
-  const { rows } = await getPool().query(
-    `SELECT car_id FROM garage_items WHERE user_id = $1 ORDER BY created_at ASC`,
+/**
+ * A garage in the order its cars were saved. Cars from before each kept its
+ * own date share one; ctid, where a row was written, keeps those in order.
+ */
+async function readGarage(db: Pick<PoolClient, 'query'>, userId: string): Promise<string[]> {
+  const { rows } = await db.query(
+    `SELECT car_id FROM garage_items WHERE user_id = $1 ORDER BY created_at, ctid`,
     [userId],
   );
   return rows.map((r) => r.car_id as string);
 }
 
+export async function getGarageIds(userId: string): Promise<string[]> {
+  await ensureSchema();
+  return readGarage(getPool(), userId);
+}
+
 /**
- * Replace garage contents. Enforces free-plan cap unless plan is pro.
- * Returns the saved ID list.
+ * Changes one user's garage, one change at a time, and returns it. Two cars
+ * saved at once each used to read the list before the other was on it, and
+ * the second write left the first car out.
  */
-export async function setGarageIds(
+async function changeGarage(
   userId: string,
-  carIds: string[],
-  plan: UserPlan,
+  change: (client: PoolClient) => Promise<void>,
 ): Promise<string[]> {
   await ensureSchema();
-  const unique = Array.from(new Set(carIds.filter(Boolean)));
-
-  if (plan !== 'pro' && unique.length > FREE_GARAGE_LIMIT) {
-    throw new GarageLimitError(FREE_GARAGE_LIMIT);
-  }
-  // "Unlimited" is a plan promise, not an invitation to hold a pool connection
-  // open while we insert a hundred thousand rows. Pro still gets a hard ceiling.
-  if (unique.length > PRO_GARAGE_LIMIT) {
-    throw new GarageLimitError(PRO_GARAGE_LIMIT, 'pro');
-  }
-
   const client = await getPool().connect();
   try {
     await client.query('BEGIN');
-    await client.query(`DELETE FROM garage_items WHERE user_id = $1`, [userId]);
-    // A car no longer saved is no longer watched for recalls.
-    for (const table of ['recall_watches', 'recall_notices']) {
-      await client.query(
-        `DELETE FROM ${table} WHERE user_id = $1 AND NOT (car_id = ANY($2::text[]))`,
-        [userId, unique],
-      );
-    }
-    if (unique.length > 0) {
-      // One statement instead of one round trip per car. A 200-car pro garage
-      // went from 201 queries to 2.
-      await client.query(
-        `INSERT INTO garage_items (user_id, car_id)
-         SELECT $1, car_id FROM unnest($2::text[]) AS car_id
-         ON CONFLICT DO NOTHING`,
-        [userId, unique],
-      );
-    }
+    await client.query(`SELECT 1 FROM users WHERE id = $1 FOR UPDATE`, [userId]);
+    await change(client);
+    const ids = await readGarage(client, userId);
     await client.query('COMMIT');
+    return ids;
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;
   } finally {
     client.release();
   }
+}
 
-  return getGarageIds(userId);
+function assertFits(count: number, plan: UserPlan): void {
+  if (plan !== 'pro' && count > FREE_GARAGE_LIMIT) throw new GarageLimitError(FREE_GARAGE_LIMIT);
+  // "Unlimited" is a plan promise, not an invitation to hold a pool connection
+  // open while we insert a hundred thousand rows. Pro still gets a hard ceiling.
+  if (count > PRO_GARAGE_LIMIT) throw new GarageLimitError(PRO_GARAGE_LIMIT, 'pro');
+}
+
+/**
+ * Replace garage contents. Enforces free-plan cap unless plan is pro. A car
+ * already there keeps its place and the date it was saved, which the account's
+ * data download gives. Returns the saved ID list.
+ */
+export async function setGarageIds(
+  userId: string,
+  carIds: string[],
+  plan: UserPlan,
+): Promise<string[]> {
+  const unique = Array.from(new Set(carIds.filter(Boolean)));
+  assertFits(unique.length, plan);
+
+  return changeGarage(userId, async (client) => {
+    // A car no longer saved is no longer watched for recalls.
+    for (const table of ['garage_items', 'recall_watches', 'recall_notices']) {
+      await client.query(
+        `DELETE FROM ${table} WHERE user_id = $1 AND NOT (car_id = ANY($2::text[]))`,
+        [userId, unique],
+      );
+    }
+    // One statement instead of one round trip per car. A 200-car pro garage
+    // went from 201 queries to 2. A microsecond apart, the cars keep the
+    // order they came in.
+    await client.query(
+      `INSERT INTO garage_items (user_id, car_id, created_at)
+       SELECT $1, c.car_id, NOW() + c.place * INTERVAL '1 microsecond'
+       FROM unnest($2::text[]) WITH ORDINALITY AS c(car_id, place)
+       ON CONFLICT DO NOTHING`,
+      [userId, unique],
+    );
+  });
 }
 
 export async function addGarageId(
@@ -346,24 +372,26 @@ export async function addGarageId(
   carId: string,
   plan: UserPlan,
 ): Promise<string[]> {
-  const existing = await getGarageIds(userId);
-  if (existing.includes(carId)) return existing;
-  return setGarageIds(userId, [...existing, carId], plan);
-}
-
-export async function removeGarageId(userId: string, carId: string): Promise<string[]> {
-  await ensureSchema();
-  await getPool().query(`DELETE FROM garage_items WHERE user_id = $1 AND car_id = $2`, [
-    userId,
-    carId,
-  ]);
-  for (const table of ['recall_watches', 'recall_notices']) {
-    await getPool().query(`DELETE FROM ${table} WHERE user_id = $1 AND car_id = $2`, [
+  return changeGarage(userId, async (client) => {
+    const existing = await readGarage(client, userId);
+    if (existing.includes(carId)) return;
+    assertFits(existing.length + 1, plan);
+    await client.query(`INSERT INTO garage_items (user_id, car_id) VALUES ($1, $2)`, [
       userId,
       carId,
     ]);
-  }
-  return getGarageIds(userId);
+  });
+}
+
+export async function removeGarageId(userId: string, carId: string): Promise<string[]> {
+  return changeGarage(userId, async (client) => {
+    for (const table of ['garage_items', 'recall_watches', 'recall_notices']) {
+      await client.query(`DELETE FROM ${table} WHERE user_id = $1 AND car_id = $2`, [
+        userId,
+        carId,
+      ]);
+    }
+  });
 }
 
 /** Saved cars with when each was saved, for the account's data download. */
@@ -373,7 +401,7 @@ export async function listGarageItems(
   await ensureSchema();
   const { rows } = await getPool().query(
     `SELECT car_id AS "carId", created_at AS "savedAt" FROM garage_items
-     WHERE user_id = $1 ORDER BY created_at, car_id`,
+     WHERE user_id = $1 ORDER BY created_at, ctid`,
     [userId],
   );
   return rows.map((row) => ({ carId: row.carId, savedAt: new Date(row.savedAt).toISOString() }));

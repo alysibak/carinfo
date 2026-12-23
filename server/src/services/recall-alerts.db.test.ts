@@ -210,4 +210,23 @@ describe.skipIf(!hasTestDatabase)('recall alerts (Postgres)', () => {
     expect((await request(app).get('/api/cron/recall-alerts')).status).toBe(503);
     process.env.CRON_SECRET = ENV.CRON_SECRET;
   });
+
+  it('lets go of the lock when a run fails', async () => {
+    const failing = withRecallAlertLock(async () => {
+      throw new Error('stopped half way');
+    });
+    await expect(failing).rejects.toThrow('stopped half way');
+    expect(await withRecallAlertLock(async () => 'ran')).toBe('ran');
+  });
+
+  it('holds the lock in a transaction, which a connection pooler keeps on one connection', async () => {
+    const holders = await withRecallAlertLock(async () => {
+      const { rows } = await getPool().query(
+        `SELECT a.state FROM pg_locks l JOIN pg_stat_activity a USING (pid)
+         WHERE l.locktype = 'advisory' AND l.granted AND a.datname = current_database()`,
+      );
+      return rows;
+    });
+    expect(holders).toEqual([{ state: 'idle in transaction' }]);
+  });
 });

@@ -19,6 +19,12 @@ import {
  */
 const ENTITLED_STATUSES: ReadonlySet<Stripe.Subscription.Status> = new Set(['active', 'trialing']);
 
+/** Subscriptions Stripe is done with. Any other may still be charged, Pro or not. */
+const ENDED_STATUSES: ReadonlySet<Stripe.Subscription.Status> = new Set([
+  'canceled',
+  'incomplete_expired',
+]);
+
 type StripeFactory = (secretKey: string) => Stripe;
 
 let stripeFactory: StripeFactory = (secretKey) => new Stripe(secretKey);
@@ -98,6 +104,31 @@ export async function syncPlanFromStripe(
   return { userId: user.id, plan };
 }
 
+/**
+ * Whether Stripe may still charge the customer. The plan does not say: a card
+ * that failed takes Pro away at once (`past_due`), while Stripe goes on
+ * retrying it for weeks.
+ */
+export async function hasOpenSubscription(customerId: string | null): Promise<boolean> {
+  const stripe = getStripe();
+  if (!stripe || !customerId) return false;
+  const subscriptions = await stripe.subscriptions.list({
+    customer: customerId,
+    status: 'all',
+    limit: 100,
+  });
+  return subscriptions.data.some((s) => !ENDED_STATUSES.has(s.status));
+}
+
+/** Stripe's page for a customer's card, invoices and cancelling. */
+async function portalUrl(stripe: Stripe, customerId: string, origin: string): Promise<string> {
+  const session = await stripe.billingPortal.sessions.create({
+    customer: customerId,
+    return_url: `${origin}/account`,
+  });
+  return session.url;
+}
+
 export async function createCheckoutSession(req: Request, res: Response) {
   try {
     if (!isBillingConfigured()) {
@@ -125,6 +156,13 @@ export async function createCheckoutSession(req: Request, res: Response) {
     }
 
     let customerId = user.stripeCustomerId;
+    // A subscription whose payment failed is off Pro, so the page offers the
+    // upgrade: a second one would bill beside the first once its card worked.
+    // They need the page where the card is put right.
+    if (customerId && (await hasOpenSubscription(customerId))) {
+      res.json({ success: true, data: { url: await portalUrl(stripe, customerId, origin) } });
+      return;
+    }
     if (!customerId) {
       // The idempotency key makes a double-clicked "Upgrade" create one Stripe
       // customer, not two — the second would orphan the first's subscription.
@@ -181,12 +219,8 @@ export async function createPortalSession(req: Request, res: Response) {
       return;
     }
 
-    const session = await stripe.billingPortal.sessions.create({
-      customer: user.stripeCustomerId,
-      return_url: `${origin}/account`,
-    });
-
-    res.json({ success: true, data: { url: session.url } });
+    const url = await portalUrl(stripe, user.stripeCustomerId, origin);
+    res.json({ success: true, data: { url } });
   } catch (error) {
     console.error('[billing] portal failed:', error);
     res.status(500).json({ success: false, error: 'Failed to open billing portal' });
