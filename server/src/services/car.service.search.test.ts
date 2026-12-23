@@ -1373,6 +1373,13 @@ describe('car.service model pages', () => {
     expect(new Set(paths).size).toBe(paths.length);
   });
 
+  // The newest year names the family, and EPA spells the 2027 Bolt "BOLT".
+  it('names a model as its badge does where EPA spells it in capitals', () => {
+    const bolt = getModelOverview('chevrolet', 'bolt')!;
+    expect(bolt.name).toBe('Bolt');
+    expect(bolt.first).toBe(2017);
+  });
+
   it('gives every year of a model, newest first, by generation, with its rivals', () => {
     const camry = getModelOverview('toyota', 'camry')!;
     expect(camry.name).toBe('Camry');

@@ -153,6 +153,10 @@ function clientCanonicalizeModel(car: ModelCar): string {
       .replace(/^f150(?:\s+pickup)?/i, 'F-150')
       .replace(/\bRAPTOR\b/, 'Raptor');
   }
+  // EPA's 2027 "BOLT" is the Bolt on the badge, as the Bolt EV before it.
+  if (car.make === 'Chevrolet' && /^BOLT\b/.test(car.model.trim())) {
+    return car.model.trim().replace(/^BOLT\b/, 'Bolt');
+  }
   if (car.make === 'Mini' && /\bcooper s\b/.test(h)) return 'Cooper S';
   if (car.make === 'Subaru' && /\bwrx\b|\bsti\b/.test(h)) {
     return car.model.match(/WRX|STI/i)?.[0] ?? car.model;

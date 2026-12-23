@@ -134,6 +134,9 @@ describe('displayVehicleTitle / model family', () => {
     const ford = (model: string) => ({ ...car(model), make: 'Ford', year: 2018 });
     expect(displayVehicleTitle(ford('F150 Pickup 2WD'))).toBe('2018 Ford F-150');
     expect(displayModelLabel(ford('F150 RAPTOR 4WD'))).toBe('F-150 Raptor');
+    const chevrolet = (model: string) => ({ ...car(model), make: 'Chevrolet', year: 2027 });
+    expect(displayVehicleTitle(chevrolet('BOLT'))).toBe('2027 Chevrolet Bolt');
+    expect(displayVehicleTitle(chevrolet('Bolt EUV'))).toBe('2027 Chevrolet Bolt EUV');
     const setup = ford('F150 2WD FFV BASE PAYLOAD LT');
     expect(displayModelLabel(setup)).toBe('F-150');
     expect(displayConfigNotes(setup)).toEqual(['LT tires', 'Flex fuel (E85)']);

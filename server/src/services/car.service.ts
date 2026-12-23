@@ -1332,6 +1332,8 @@ const MERCEDES_CLASS =
 /** Families EPA spells otherwise than the badge: "F150 Pickup 2WD" is the F-150. */
 const FAMILY_NAMES: Record<string, string> = {
   'ford|f150': 'F-150',
+  // The 2027 Bolt is "BOLT" to EPA, and the newest names the family.
+  'chevrolet|bolt': 'Bolt',
   'ram|promaster city': 'ProMaster City',
   'mazda|speed 3': 'Mazdaspeed3',
   'mazda|speed 6': 'Mazdaspeed6',
