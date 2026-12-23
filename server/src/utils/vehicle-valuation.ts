@@ -1485,7 +1485,7 @@ export function estimateBatteryHealth(car: CarSpecs): BatteryHealthEstimate | un
   const range = car.epa?.rangeMiles ?? 0;
   const key = modelKey(car);
 
-  let factor = 1.0;
+  let factor: number;
   let chemistryNote = 'Modern lithium-ion pack (estimated)';
 
   if (key.includes('leaf') && car.year <= 2016) {

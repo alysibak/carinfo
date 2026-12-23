@@ -1085,7 +1085,7 @@ No `.env` required for local development of the public catalog.
   Better Auth. Data scripts use `csv-parse` and `exceljs`, and `fetch` for
   downloads.
 - **Tooling:** TypeScript 5.9, Vite 6, Vitest 4 (+ coverage), Playwright,
-  axe-core, ESLint 9, Prettier.
+  axe-core, ESLint 10, Prettier.
 
 ## Testing
 

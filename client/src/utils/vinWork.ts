@@ -33,7 +33,7 @@ function failLane(lane: Lane, worker: Worker): void {
 
 function laneWorker(lane: Lane): Worker | null {
   if (lanes.has(lane)) return lanes.get(lane) ?? null;
-  let worker: Worker | null = null;
+  let worker: Worker | null;
   try {
     worker = new Worker(new URL('./vinWork.worker.ts', import.meta.url), { type: 'module' });
     const started = worker;

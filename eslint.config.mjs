@@ -1,3 +1,4 @@
+import { defineConfig } from 'eslint/config';
 import js from '@eslint/js';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
@@ -14,7 +15,7 @@ import prettier from 'eslint-config-prettier';
  * strictest setting: this is an existing codebase, and a config that reports
  * hundreds of findings on day one gets switched off.
  */
-export default tseslint.config(
+export default defineConfig(
   {
     ignores: [
       '**/dist/**',
@@ -75,7 +76,12 @@ export default tseslint.config(
       'react-refresh': reactRefresh,
     },
     rules: {
-      ...reactHooks.configs.recommended.rules,
+      // The two classic hooks rules, not the plugin's whole recommended set:
+      // since version 6 that adds the React Compiler's rules (setState in
+      // effects, refs read in render, impure calls), written for code the
+      // compiler builds. This app does not use the compiler; on it they
+      // report 45 findings, none of them a bug.
+      'react-hooks/rules-of-hooks': 'error',
       // The two existing exhaustive-deps suppressions are deliberate
       // mount-once effects; keep the rule loud but non-blocking so it does not
       // gate CI on judgement calls.
