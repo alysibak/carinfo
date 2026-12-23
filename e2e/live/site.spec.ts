@@ -15,11 +15,13 @@ const ERROR_SCREEN =
 /** The terminal colours in an error's message. */
 const COLOUR = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g');
 /**
- * Noise no visitor sees, as the site's own crash reports leave it out: and
- * Safari's word for a request cut off by leaving the page, which the test does
- * at once, its requests often still out.
+ * Noise no visitor sees, as the site's own crash reports leave it out
+ * (utils/errorReporting.ts): and Safari's words for a request cut off by
+ * leaving the page, which the test does at once, its requests often still out.
+ * Its older builds said "… due to access control checks", newer ones "Load
+ * failed", which Playwright reads with the error's name in front.
  */
-const NOISE = /ResizeObserver loop|due to access control checks/;
+const NOISE = /ResizeObserver loop|due to access control checks|^(?:\w+: )?Load failed$/;
 
 const PAGES: Array<[path: string, heading: string | RegExp]> = [
   ['/', 'Compare cars with facts you can check'],
