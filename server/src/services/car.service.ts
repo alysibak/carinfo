@@ -21,7 +21,11 @@ import type {
 } from '../types/car.types.js';
 import { readFileSync } from 'fs';
 import { computeEvScore } from '../utils/ev-scoring.js';
-import { normalizeCarRecord } from '../utils/car-normalize.js';
+import {
+  normalizeCarRecord,
+  unifyMakeSpelling,
+  unifyModelSpelling,
+} from '../utils/car-normalize.js';
 import { cleanCorpusHorsepower } from '../utils/horsepower-plausibility.js';
 import { readFrench } from '../utils/french-query.js';
 import { avoidPageOf } from '../shared/avoid-path.js';
@@ -217,17 +221,7 @@ function initDatabase(): void {
       );
     } else {
       // Dev / missing ready file: enrich + normalize at load (slow on large DBs).
-      cachedCars = withRunningCosts(
-        ensureUniqueIds(
-          withSizesFor(
-            withNhtsaRatingsFor(
-              cleanCorpusHorsepower(
-                withCarPhotos(db.cars, loadCarPhotos()).map(enrichCar).map(normalizeCarRecord),
-              ).cars,
-            ).cars,
-          ).cars,
-        ).cars,
-      );
+      cachedCars = joinCars(db.cars).cars;
       rawIdIndex = new Map(db.cars.map((car) => [car.id, car]));
       console.log(
         `[car.service] Loaded + enriched DB: ${cachedCars.length.toLocaleString()} cars in ${((Date.now() - started) / 1000).toFixed(1)}s`,
@@ -244,6 +238,39 @@ function initDatabase(): void {
     );
     loadFallbackDataset();
   }
+}
+
+/**
+ * Every car as the site shows it, from cars.json's records and the files
+ * beside it: one spelling for each make and model, photos, EPA's extra
+ * figures, horsepower, crash tests, measurements, an ID of its own and running
+ * costs. The build writes the result to cars-ready.json
+ * (scripts/build-runtime-database.ts); a server without that file works it out
+ * as it starts. It had its own copy of these steps, which left out the
+ * spellings: a fresh checkout named a 2026 MINI "Mini", a make of its own in
+ * the counts, and a 2009 370Z "370z".
+ */
+export function joinCars(records: Car[]) {
+  const { cars: powered, report: horsepower } = cleanCorpusHorsepower(
+    // Photos by EPA's own model names, before the display names replace them.
+    withCarPhotos(unifyModelSpelling(unifyMakeSpelling(records)), loadCarPhotos()).map((car) =>
+      normalizeCarRecord(enrichCar(car)),
+    ),
+  );
+  const nhtsa = withNhtsaRatingsFor(powered);
+  const sizes = withSizesFor(nhtsa.cars);
+  // Slug collisions made some vehicles unreachable by ID (utils/unique-ids.ts).
+  const { cars, report: ids } = ensureUniqueIds(sizes.cars);
+  return {
+    cars: withRunningCosts(cars),
+    report: {
+      horsepower,
+      described: nhtsa.described,
+      rated: nhtsa.rated,
+      sized: sizes.sized,
+      ids,
+    },
+  };
 }
 
 /** Built-in two-car dataset, normalized so it satisfies the same invariant. */
@@ -1254,7 +1281,7 @@ const lineKeys = new Map<string, string>();
  * by body and drivetrain (utils/nhtsa-ratings.ts). Run on normalized records,
  * whose names the lines are keyed by.
  */
-export function withNhtsaRatingsFor(cars: Car[]): ReturnType<typeof withNhtsaRatings> {
+function withNhtsaRatingsFor(cars: Car[]): ReturnType<typeof withNhtsaRatings> {
   return withNhtsaRatings(
     cars,
     loadNhtsaTests(),
@@ -1267,7 +1294,7 @@ export function withNhtsaRatingsFor(cars: Car[]): ReturnType<typeof withNhtsaRat
  * Transport Canada's measurements for every car, from the vehicles of its
  * model line that year by body and drivetrain (utils/canadian-specs.ts).
  */
-export function withSizesFor(cars: Car[]): ReturnType<typeof withSizes> {
+function withSizesFor(cars: Car[]): ReturnType<typeof withSizes> {
   return withSizes(
     cars,
     loadMeasuredVehicles(),

@@ -4,22 +4,11 @@
  *
  * Usage: npm run build-runtime-db --workspace=server
  */
-import { writeFileSync } from 'fs';
+import { readFileSync, writeFileSync } from 'fs';
 import { resolve } from 'path';
-import { readFileSync } from 'fs';
-import { enrichCar } from '../src/services/content-enrichment.js';
-import {
-  normalizeCarRecord,
-  unifyMakeSpelling,
-  unifyModelSpelling,
-} from '../src/utils/car-normalize.js';
-import { cleanCorpusHorsepower } from '../src/utils/horsepower-plausibility.js';
 import { resolveDataFile } from '../src/utils/data-paths.js';
-import { ensureUniqueIds } from '../src/utils/unique-ids.js';
-import { withRunningCosts } from '../src/utils/running-cost.js';
-import { loadCarPhotos, withCarPhotos } from '../src/utils/car-photos.js';
 import { packRuntimeDatabase } from '../src/services/runtime-db.js';
-import { withNhtsaRatingsFor, withSizesFor } from '../src/services/car.service.js';
+import { joinCars } from '../src/services/car.service.js';
 import type { Car } from '../src/types/car.types.js';
 
 interface CarDatabase {
@@ -41,12 +30,8 @@ console.log(
   `[build-runtime-db] Enriching + normalizing ${db.cars.length.toLocaleString()} cars...`,
 );
 
-const { cars: normalized, report: hp } = cleanCorpusHorsepower(
-  // Photos by EPA's own model names, before the display names replace them.
-  withCarPhotos(unifyModelSpelling(unifyMakeSpelling(db.cars)), loadCarPhotos()).map((car) =>
-    normalizeCarRecord(enrichCar(car)),
-  ),
-);
+const { cars, report } = joinCars(db.cars);
+const { horsepower: hp, ids } = report;
 for (const [count, what] of [
   [hp.induction, 'borrowed from a non-turbo sibling'],
   [hp.shared, 'shared by two engines of one model'],
@@ -66,28 +51,20 @@ if (hp.filled) {
   );
 }
 
-// NHTSA's ratings by model line, body and drivetrain, from data/nhtsa-ratings.json.
-const nhtsa = withNhtsaRatingsFor(normalized);
 console.log(
-  `[build-runtime-db] NHTSA: ${nhtsa.described.toLocaleString()} cars described by a test, ${nhtsa.rated.toLocaleString()} with an overall rating.`,
+  `[build-runtime-db] NHTSA: ${report.described.toLocaleString()} cars described by a test, ${report.rated.toLocaleString()} with an overall rating.`,
 );
-// Transport Canada's measurements, from data/canadian-specs.json.
-const sizes = withSizesFor(nhtsa.cars);
-console.log(`[build-runtime-db] Transport Canada: ${sizes.sized.toLocaleString()} cars sized.`);
-// Slug collisions made some vehicles unreachable by ID — see utils/unique-ids.ts.
-const { cars: unique, report } = ensureUniqueIds(sizes.cars);
-// Yearly running costs, for "cheapest to own" searches (see utils/running-cost.ts).
-const cars = withRunningCosts(unique);
+console.log(`[build-runtime-db] Transport Canada: ${report.sized.toLocaleString()} cars sized.`);
 const photographed = cars.filter((car) => car.photo).length;
 console.log(
   `[build-runtime-db] Photos (Wikimedia Commons) for ${photographed.toLocaleString()} of ${cars.length.toLocaleString()} cars.`,
 );
-if (report.mergedDuplicates.length || report.renamed.length) {
+if (ids.mergedDuplicates.length || ids.renamed.length) {
   console.log(
-    `[build-runtime-db] ID collisions: merged ${report.mergedDuplicates.length} duplicate listing(s), ` +
-      `disambiguated ${report.renamed.length} distinct vehicle(s).`,
+    `[build-runtime-db] ID collisions: merged ${ids.mergedDuplicates.length} duplicate listing(s), ` +
+      `disambiguated ${ids.renamed.length} distinct vehicle(s).`,
   );
-  for (const { from, to } of report.renamed) console.log(`  ${from} -> ${to}`);
+  for (const { from, to } of ids.renamed) console.log(`  ${from} -> ${to}`);
 }
 const out = packRuntimeDatabase(cars, {
   lastUpdated: db.lastUpdated,
