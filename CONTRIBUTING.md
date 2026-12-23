@@ -20,6 +20,12 @@ cannot come back.
 `server/src/shared/energy-cost.ts` and is shared with the client; the client
 never carries its own copy of a server calculation.
 
+**Both languages.** Every sentence a visitor reads goes through `t()` and has
+its French in `client/src/i18n/fr/`; `coverage.test.ts` fails otherwise. Words
+the server sends are marked with `msg()` where they are written, since no test
+can see one that is not
+([how it works](README.md#english-and-french)).
+
 **Tests pin regressions.** A bug fix comes with a test that fails without it.
 
 **Dependencies.** npm 10.9's resolver can crash with "Cannot read properties

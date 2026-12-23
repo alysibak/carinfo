@@ -2,10 +2,11 @@
 
 A full-stack car discovery and comparison platform. **Specs-first** — EPA fuel economy, engine, emissions, and safety (when available) — with clearly labeled **estimated** market value, running cost, and TCO analytics.
 
-- **~36,800 vehicles** (1995–2027) across **92 makes**: EPA's catalogue, and 445 cars sold in Canada that EPA never rated, from Natural Resources Canada
+- **About 37,200 vehicles** (1995–2027) across **91 makes**: EPA's catalogue, and some 600 cars sold in Canada that EPA never rated, from Natural Resources Canada
 - Primary data: [EPA FuelEconomy.gov](https://fueleconomy.gov)
-- Secondary: NHTSA safety (when enriched), EPA Test Car List horsepower, heuristic valuation
-- Default regional model: **Ontario, CAD**
+- Secondary: NHTSA crash tests, complaints and investigations; Transport Canada recalls and measurements; EPA Test Car List horsepower; heuristic valuation
+- Costs in Canadian dollars for any province, **Ontario** by default
+- In English and French (see [English and French](#english-and-french))
 
 ---
 
@@ -18,7 +19,7 @@ A full-stack car discovery and comparison platform. **Specs-first** — EPA fuel
 5. [Build the database](#build-the-database)
 6. [Enrichment system](#enrichment-system)
 7. [Taxonomy & fuel-type correction](#taxonomy--fuel-type-correction)
-8. [NHTSA safety resolution](#nhtsa-safety-resolution)
+8. [NHTSA crash ratings](#nhtsa-crash-ratings)
 9. [API reference](#api-reference)
 10. [Routes & pages](#routes--pages)
 11. [Navigation & user flows](#navigation--user-flows)
@@ -38,16 +39,17 @@ A full-stack car discovery and comparison platform. **Specs-first** — EPA fuel
 25. [Missing-data policy & labels](#missing-data-policy--labels)
 26. [Search engines and link previews](#search-engines-and-link-previews)
 27. [Shared code between client and server](#shared-code-between-client-and-server)
-28. [Where things are](#where-things-are)
-29. [Deployment](#deployment)
-30. [Scripts reference](#scripts-reference)
-31. [Dependencies](#dependencies)
-32. [Testing](#testing)
-33. [Client bundle](#client-bundle)
-34. [Known limitations](#known-limitations)
-35. [Outstanding work](#outstanding-work)
-36. [Git & deployment notes](#git--deployment-notes)
-37. [License](#license)
+28. [English and French](#english-and-french)
+29. [Where things are](#where-things-are)
+30. [Deployment](#deployment)
+31. [Scripts reference](#scripts-reference)
+32. [Dependencies](#dependencies)
+33. [Testing](#testing)
+34. [Client bundle](#client-bundle)
+35. [Known limitations](#known-limitations)
+36. [Outstanding work](#outstanding-work)
+37. [Git & deployment notes](#git--deployment-notes)
+38. [License](#license)
 
 ---
 
@@ -89,11 +91,15 @@ points at a scratch database and skip otherwise.
 | GHG score, barrels/yr, 5-yr fuel savings, PHEV dual-mode               | EPA `vehicles.csv`  | Verified         | `epa-enrichment.json`        |
 | Rated horsepower                                                       | EPA Test Car List   | Verified         | `horsepower-enrichment.json` |
 | EV horsepower (no test-car match)                                      | Manufacturer, by trim | **Est.**       | `ev-power-estimates.ts`      |
-| Safety star ratings                                                    | NHTSA               | Verified         | When enriched                |
-| Market value, running cost, TCO, resale                                | Depreciation model  | **Est.**         | Ontario/CAD                  |
+| Crash-test stars and safety technology                                 | NHTSA               | Verified         | `nhtsa-ratings.json`, where a test describes the car |
+| Recalls                                                                | Transport Canada    | Verified         | `recalls-canada.json`        |
+| Complaints, investigations, makers' bulletins                          | NHTSA               | Verified (U.S.)  | `complaints.json`, `investigations.json`, `bulletins.json` |
+| Length, width, height, wheelbase, curb weight                          | Transport Canada    | Verified         | `canadian-specs.json`, 80% of cars |
+| Torque, seats, towing                                                  | Makers' spec sheets | Curated          | `curated-maker-specs.json`, 129 models by hand |
+| Market value, running cost, TCO, resale                                | Depreciation model  | **Est.**         | CAD, by province             |
 | Predicted 0–60                                                         | HP/weight heuristic | **Est.**         | `predictZeroToSixty()`       |
 | Shopping segment, ownership profile                                    | Taxonomy rules      | **Est.**         | `vehicle-taxonomy.ts`        |
-| Dimensions, real 0–60, top speed, torque                               | Not in EPA bulk     | Omitted          | Compare hides empty rows     |
+| Real 0–60, top speed                                                   | No open source      | Omitted          | Compare hides empty rows     |
 | Listing photos                                                         | Wikimedia Commons   | When matched     | ~63% after year-borrow; else body-type illustrations |
 
 ---
@@ -102,31 +108,36 @@ points at a scratch database and skip otherwise.
 
 ### Database totals
 
-| Metric                        | Count                           |
-| ----------------------------- | ------------------------------- |
-| Total vehicles                | 36,938 (36,936 after ID merges) |
-| From EPA / from NRCan         | 36,314 / 624                    |
-| Year range                    | 1995–2027 (2027 partial)        |
-| Makes                         | 92                              |
-| EPA enrichment records        | 36,314                          |
-| Horsepower enrichment keys    | 20,043 (~55%)                   |
-| NHTSA SafetyRatings tests     | 12,749 (2011–2027)              |
-| NHTSA overall stars (runtime) | ~9,850 (~27% of cars)           |
-| Turbocharged / supercharged   | 11,600                          |
+Counted in December 2026. The weekly refreshes move them; `GET /api/cars/stats/overview` gives today's.
+
+| Metric                                  | Count                             |
+| --------------------------------------- | --------------------------------- |
+| Total vehicles                          | 37,243                            |
+| From EPA / from NRCan                   | 36,643 / 602 (two share an ID and merge) |
+| Year range                              | 1995–2027 (2027 partial: 843)     |
+| Makes                                   | 91                                |
+| With rated horsepower                   | 32,097 (86%)                      |
+| NHTSA vehicles tested                   | 12,982 (2011–2027)                |
+| With NHTSA overall stars                | 10,409 (28%; 49% of 2011 and newer) |
+| With Transport Canada's measurements    | 29,753 (80%)                      |
+| With a photo                            | 23,648 (63%)                      |
+| Turbocharged / supercharged             | 11,786                            |
 
 ### Body style breakdown
 
+As the site shows them, after the taxonomy below corrects EPA's classes:
+
 | Body style  | Count  |
 | ----------- | ------ |
-| suv         | 11,015 |
-| sedan       | 11,007 |
-| truck       | 4,195  |
-| coupe       | 3,819  |
-| convertible | 2,466  |
-| hatchback   | 1,553  |
-| wagon       | 1,355  |
+| suv         | 11,154 |
+| sedan       | 11,050 |
+| truck       | 4,259  |
+| coupe       | 3,851  |
+| convertible | 2,480  |
+| hatchback   | 1,566  |
+| wagon       | 1,356  |
 | van         | 925    |
-| minivan     | 601    |
+| minivan     | 602    |
 
 ### Fuel types
 
@@ -135,7 +146,7 @@ re-derives them from EPA's `vehicles.csv`): gasoline, diesel, hybrid, plug-in
 hybrid, electric, hydrogen, and natural gas (dedicated CNG, e.g. the Civic GX).
 Bi-fuel and flex-fuel vehicles are gasoline, since their EPA figures are
 gasoline figures. Mild hybrids (EPA's atvType "Hybrid" with "Mild Hybrid" in
-the engine notes: 12-48 V motors that assist but never drive the car, 774
+the engine notes: 12-48 V motors that assist but never drive the car, 861
 records from Audi S8s to Ram eTorques) are listed by their fuel with
 `engine.mildHybrid`, so "hybrid" means a full hybrid; EPA also calls the Lexus
 UX 250h "Mild Hybrid", and its Ni-MH pack keeps it a hybrid. The runtime rules in `fuel-type-inference.ts` remain as a
@@ -145,21 +156,17 @@ second line of defense and agree with EPA on every record (a test pins that).
 
 | Field                | Records |
 | -------------------- | ------- |
-| trim                 | 36,938  |
+| trim                 | 37,245  |
 | engine.configuration | 31,428  |
-| engine.aspiration    | 11,618  |
-| transmission.speeds  | 23,304  |
-| countryOfOrigin      | 36,938  |
-| epa.co2              | 18,921  |
-| epa.charge240Hours   | 2,130   |
+| engine.aspiration    | 11,794  |
+| transmission.speeds  | 23,524  |
+| countryOfOrigin      | 37,245  |
+| epa.co2              | 19,240  |
+| epa.charge240Hours   | 2,216   |
 | epa.charge120Hours   | 1       |
-| dimensions           | 0       |
-| performance          | 0       |
-| safetyRating         | 0       |
-| engine.horsepower    | 0       |
-| epa.ghgScore         | 0       |
 
-Enrichment adds HP, GHG, safety, corrected PHEV/EV economy at load time.
+Horsepower, EPA's extras, crash ratings, measurements, photos and values are not
+in it: the build joins them on (see [Enrichment system](#enrichment-system)).
 
 ### Vehicle ID format
 
@@ -167,25 +174,30 @@ Slug derived from EPA record, e.g. `acura-nsx-1995-nsx-2mode-clkup-automatic-4-s
 
 ### Data files
 
-| File                                          | Keyed by            | Contents                                       | Git                          |
-| --------------------------------------------- | ------------------- | ---------------------------------------------- | ---------------------------- |
-| `server/data/cars.json`                       | `id`                | Master vehicle DB                              | Committed                    |
-| `server/data/epa-enrichment.json`             | `epaId`             | GHG, barrels, PHEV, EV kWh/range, charge times | Committed                    |
-| `server/data/horsepower-enrichment.json`      | `epaId`             | EPA test-car rated HP                          | Committed                    |
-| `server/data/nhtsa-safety.json`               | `make\|model\|year` | NHTSA star ratings                             | Committed                    |
-| `server/data/nhtsa-by-car-id.json`            | `id`                | Pre-resolved NHTSA per vehicle                 | New/untracked                |
-| `server/data/car-photos.json`                 | car id              | Commons photos of each car's own model year    | Committed                    |
-| `server/data/raw/vehicles.csv`                | —                   | EPA source CSV                                 | Gitignored                   |
-| `server/data/raw/nhtsa-enrichment-cache.json` | —                   | NHTSA API cache                                | Gitignored                   |
-| `server/data/raw/nrcan/*.csv`                 | —                   | NRCan fuel consumption ratings                 | Gitignored                   |
-| `server/data/raw/test-car-data/*.csv`         | —                   | EPA test car list per year                     | Gitignored                   |
-| `server/data/manual-prices.json`              | —                   | Optional MSRP overrides keyed by car id        | Not present (build skips it) |
+All in `server/data`. "Refreshed by" names the workflow in `.github/workflows` that keeps a file current.
+
+| File                                                                      | Keyed by             | Contents                                                          | Refreshed by               |
+| ------------------------------------------------------------------------- | -------------------- | ----------------------------------------------------------------- | -------------------------- |
+| `cars.json`                                                               | `id`                 | Every car, from EPA and NRCan                                     | `epa-refresh`, weekly      |
+| `epa-enrichment.json`                                                     | `epaId`              | GHG, barrels, PHEV modes, EV kWh, range, charge times, interior room | `epa-refresh`, weekly   |
+| `horsepower-enrichment.json`                                              | `epaId`              | EPA test-car rated HP                                             | By hand (`build-horsepower`) |
+| `curated-maker-specs.json`                                                | model                | Torque, seats, towing, engine ratings, each with its page         | By hand                    |
+| `nhtsa-ratings.json`                                                      | tested vehicle       | Stars, rollover risk, safety technology                           | `public-data`, weekly      |
+| `canadian-specs.json`                                                     | measured vehicle     | Transport Canada's sizes and curb weights                         | `public-data`, weekly      |
+| `recalls-canada.json`, `complaints.json`, `investigations.json`, `bulletins.json` | model line and year | Transport Canada's recalls; NHTSA's complaints, investigations and makers' bulletins | `public-data`, weekly |
+| `vehicles.json`                                                           | kind, make, model    | Recalls for heavy-duty pickups and vans, car seats and tires      | `public-data`, weekly      |
+| `vehicle-info.json`                                                       | page address         | What Wikipedia says of the heavy-duty models and their makers     | `vehicle-info`, monthly    |
+| `car-photos.json`                                                         | car                  | Commons photos of each car's own model year                       | `car-photos`, monthly      |
+| `cars-ready.json`                                                         | `id`                 | All of a car's figures joined: what the server loads              | Built (`build-runtime-db`), gitignored |
+| `raw/`, `public/`                                                         | —                    | What the scripts download                                         | Gitignored                 |
+
+Statistics Canada's pump prices are a module, `src/config/pump-prices.ts`, since the browser's calculator uses them too.
 
 ---
 
 ## Data model
 
-Types live in `client/src/types/car.types.ts` and `server/src/types/car.types.ts` (mirrored).
+Types live in `server/src/types/car.types.ts`; the client's `car.types.ts` re-exports them.
 
 ### `CarSpecs` — core vehicle record
 
@@ -194,7 +206,7 @@ Types live in `client/src/types/car.types.ts` and `server/src/types/car.types.ts
 | `id`                    | string                 | Unique slug                                                                                                                                                                                                                                                                   |
 | `make`, `model`, `year` | string/number          |                                                                                                                                                                                                                                                                               |
 | `trim`                  | string?                | EPA trim slug (cleaned for display)                                                                                                                                                                                                                                           |
-| `countryOfOrigin`       | string?                | From NHTSA cache when available                                                                                                                                                                                                                                               |
+| `countryOfOrigin` | string? | The brand's home country |
 | `epaId`                 | number?                | EPA `vehicles.csv` id                                                                                                                                                                                                                                                         |
 | `provenance`            | `Provenance`           | Per-field source map                                                                                                                                                                                                                                                          |
 | `vehicleCategory`       | `car\|suv\|truck\|van` | Computed                                                                                                                                                                                                                                                                      |
@@ -202,16 +214,19 @@ Types live in `client/src/types/car.types.ts` and `server/src/types/car.types.ts
 | `ownershipProfile`      | object?                | Label, tags, bestFor                                                                                                                                                                                                                                                          |
 | `runningCostCad`        | number?                | Yearly running cost (energy, insurance, maintenance, tires, registration), CAD, Ontario baseline, for sorting; absent for hydrogen cars and cars the site does not value |
 | `engine`                | object                 | displacement, hp, torque, fuelType, cylinders, configuration (the layout, "V6", "Flat-4", "W12", "Rotary", from the engine family by `utils/engine-layout.ts`: EPA records only a count, and the count alone made every six an "I6"), aspiration, `horsepowerBasis` (`manufacturer` for our manufacturer and EV motor ratings, `sibling` for a copy from the same engine in the same model), `mildHybrid` (a 12-48 V mild hybrid, listed by its fuel) |
-| `performance`           | object?                | zeroToSixty, topSpeed, quarterMile (always empty in prod DB)                                                                                                                                                                                                                  |
-| `dimensions`            | object?                | length, width, height, wheelbase, curbWeight (always empty in prod DB)                                                                                                                                                                                                        |
+| `performance` | object? | zeroToSixty, topSpeed, quarterMile: always empty, as no open source has them (0–60 is predicted) |
+| `dimensions` | object? | Always empty: `size` holds what Transport Canada measured |
 | `fuelEconomy`           | object                 | city, highway, combined                                                                                                                                                                                                                                                       |
 | `epa`                   | object?                | co2, annualFuelCost, rangeMiles, kWhPer100Mi, charge times, vClass, ghgScore, fuelSavings5yrUsd, barrelsPerYear, phev                                                                                                                                                         |
 | `transmission`          | object                 | type, speeds, description. EPA's `AV` and `AV-S7` codes are CVTs (the number is the simulated steps a select shift offers), read as `cvt` at load; `speeds` keeps the step count                                                                                              |
 | `driveType`             | FWD/RWD/AWD/4WD        |                                                                                                                                                                                                                                                                               |
 | `bodyStyle`             | BodyStyle              | May be corrected from EPA VClass                                                                                                                                                                                                                                              |
-| `safetyRating`          | object?                | overall, frontal, side, rollover                                                                                                                                                                                                                                              |
+| `safetyRating` | object? | NHTSA's overall, frontal, side and rollover stars, its rollover risk, and the ids of the tests |
 | `price`                 | object?                | msrp, min, max, isEstimated, confidence                                                                                                                                                                                                                                       |
-| `images`                | string[]?              | Unused in prod                                                                                                                                                                                                                                                                |
+| `size` | object? | Transport Canada's length, width, height, wheelbase (cm) and curb weight (kg), each as lowest and highest |
+| `safetyTech` | object? | Stability control, collision warning, lane departure warning: standard or optional, as NHTSA lists them |
+| `seats`, `towingCapacityLb` | number? | From the maker, where transcribed |
+| `photo` | object? | A Commons photo, its page, author and licence; `otherYear` where it shows another year of the generation |
 | `productionYears`       | object?                | start, end                                                                                                                                                                                                                                                                    |
 
 ### `CarDashboard` — dossier API response
@@ -219,7 +234,7 @@ Types live in `client/src/types/car.types.ts` and `server/src/types/car.types.ts
 | Field               | Description                                                                                                                                                                                                                                       |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `car`               | Enriched, normalized `CarSpecs` with display price                                                                                                                                                                                                |
-| `segmentCount`      | Size of comparison segment                                                                                                                                                                                                                        |
+| `segmentCount`      | Cars in its shopping segment                                                                                                                                                                                                                        |
 | `ownership`         | Full `OwnershipEconomics`                                                                                                                                                                                                                         |
 | `dealRating`        | Always `null` (disabled)                                                                                                                                                                                                                          |
 | `annualRunningCost` | low/high/mid or null                                                                                                                                                                                                                              |
@@ -230,6 +245,9 @@ Types live in `client/src/types/car.types.ts` and `server/src/types/car.types.ts
 | `competitiveClass`  | The class it is shopped in (`"Compact SUV"`), from `utils/competitive-sets.ts`, with a second that qualifies it where it has one (`"Full-size luxury SUV · Off-roader"`, `"Midsize SUV · Three-row SUV"`); absent for the ~1% of listings in none |
 | `generation`        | The model's generation, from `utils/generations.ts` (`"E46 · 4th generation (1999–2006)"`, `"2nd generation (2005–2015)"`), for about 30% of listings; absent in a year two generations share (a 2006 3 Series is an E46 or an E90)               |
 | `enginePosition`    | `"mid"` or `"rear"` from `utils/engine-position.ts`; absent for front-engined and electric cars                                                                                                                                                   |
+| `recalls`, `complaints`, `investigations`, `bulletins` | The model year's records, with `recordDates` for the day each set was fetched; absent where the model is not matched to them |
+| `yearStanding`, `complaintRank`, `newThisYear` | How this year compares with the model's others |
+| `theft`, `saferAlternatives`, `nhtsaTests`, `modelPage` | Its place on Équité's most-stolen list; rivals NHTSA rated higher; the tests behind its stars; its model's page |
 | `classComparison`   | The car against its class (`utils/class-comparison.ts`): rivals in its first competitive set within a model year either side, one median per model line (the search's one-per-model key), for fuel use (L/100 km; kWh/100 km against EVs only), running cost, value and power; absent with fewer than three rival lines |
 
 ### Enums
@@ -248,27 +266,30 @@ Types live in `client/src/types/car.types.ts` and `server/src/types/car.types.ts
 
 ### Typical full rebuild
 
+GitHub keeps the data current by itself (below); this is for starting over.
+
 ```bash
 npm install
 
-# 1. EPA only (~30s) → server/data/cars.json
-npm run build-verified-db:fast --workspace=server
+# 1. EPA's cars (~30s) → server/data/cars.json
+npm run build-verified-db --workspace=server
 
-# 2. Horsepower from EPA Test Car List
-npm run build-horsepower --workspace=server
+# 2. The Canadian cars EPA never rated: step 1's file holds EPA's alone
+npm run import-nrcan --workspace=server
 
-# 3. Backfill NHTSA gaps (slow, ~300ms/request)
-npm run build-nhtsa-backfill --workspace=server -- --from=2011 --limit=500
-
-# 4. Build enrichment indexes
+# 3. EPA's extra figures → epa-enrichment.json
 npm run build-enrichment --workspace=server
+
+# 4. Everything joined → cars-ready.json, which the server loads
+npm run build-runtime-db --workspace=server
+npm run validate:data
 ```
 
-**Restart the dev server** after rebuilding enrichment files.
+**Restart the dev server** after rebuilding.
 
 ### Refresh on GitHub (`.github/workflows/epa-refresh.yml`)
 
-Every Monday, and on demand from the Actions tab, GitHub's runners add the cars EPA has listed since the last refresh (`backfill-epa-variants`), refresh the Canadian cars from NRCan (`import-nrcan`), check fuel types against EPA, fetch NHTSA ratings for the last two model years, rebuild enrichment and run the tests. It also writes the model-year constants from the data (`update-model-years`: the first and newest model years, and the newest with a full lineup of 1,000 listings or more). When the data changed, the result is force-pushed to the `epa-refresh` branch with `epa-refresh-report.txt` (what was added and left out, by model) and the EPA file it read (`server/data/raw/vehicles.csv.gz`), for a look; and the site's files (`cars.json`, `epa-enrichment.json`, `model-years.ts`) go on `main` once they pass the data checks (`check-site-data`: a file that will not read, is older, or lost more than 2% of its records stays main's), `validate:data` and the server tests (`.github/actions/land-on-main`). When nothing changed, no branch is made and the report is in the run's summary.
+Every Monday, and on demand from the Actions tab, GitHub's runners add the cars EPA has listed since the last refresh (`backfill-epa-variants`), refresh the Canadian cars from NRCan (`import-nrcan`), check fuel types against EPA, rebuild enrichment and run the tests. It also writes the model-year constants from the data (`update-model-years`: the first and newest model years, and the newest with a full lineup of 1,000 listings or more). When the data changed, the result is force-pushed to the `epa-refresh` branch with `epa-refresh-report.txt` (what was added and left out, by model) and the EPA file it read (`server/data/raw/vehicles.csv.gz`), for a look; and the site's files (`cars.json`, `epa-enrichment.json`, `model-years.ts`) go on `main` once they pass the data checks (`check-site-data`: a file that will not read, is older, or lost more than 2% of its records stays main's), `validate:data` and the server tests (`.github/actions/land-on-main`). When nothing changed, no branch is made and the report is in the run's summary.
 
 ### Car photos (`.github/workflows/car-photos.yml`)
 
@@ -288,14 +309,13 @@ Monthly, and whenever its scripts change, GitHub's runners run `build-car-photos
 - Includes next model year's early certifications (years up to the calendar year + 1)
 - Infers fuel type from EPA `fuelType`, `atvType`, `fuelType1`
 - Estimates MSRP via `estimatePriceMsrp()` when not in EPA
-- Optionally fetches NHTSA country + safety into cache
+- Holds EPA's cars alone: run `import-nrcan` after it
 
 ```bash
-npm run build-verified-db:fast --workspace=server   # --skip-nhtsa
 npm run build-verified-db --workspace=server
 ```
 
-Flags: `--skip-nhtsa`, `--nhtsa-from=2011`, `--limit=N`, `--offline`
+Flags: `--limit=N`, `--offline`
 
 ### `build-horsepower-enrichment.ts`
 
@@ -316,8 +336,10 @@ Reads `vehicles.csv` columns:
 - `ghgScore`, `youSaveSpend`, `barrels08` → GHG, 5-yr savings, barrels/yr
 - PHEV: `comb08`, `combA08`, `city08`, `cityA08`, `highway08`, `highwayA08`, `rangeA`, `charge240`, `phevComb`
 - EV: `comb08`, `city08`, `highway08`, `combE`, `range`, `charge120`, `charge240`
+- `pv2`/`pv4`/`hpv`, `lv2`/`lv4`/`hlv` → passenger and luggage room, by body
+- `fuelType` → whether it takes premium, so its fuel is costed at premium's price
 
-Writes `epa-enrichment.json`, `nhtsa-safety.json`, `nhtsa-by-car-id.json`. Ratings in the raw NHTSA cache add to and update the committed `nhtsa-safety.json`, so a cache that holds only recent years keeps every other year's ratings.
+Writes `epa-enrichment.json`.
 
 ### `import-nrcan.ts` (Canadian cars EPA never rated)
 
@@ -329,45 +351,26 @@ Its figures are stored in EPA's units (L/100 km as mpg to a tenth, so the litres
 npm run import-nrcan --workspace=server -- [path/to/folder] [--dry-run]   # downloads from open.canada.ca unless given a folder
 ```
 
-### `build-nhtsa-backfill.ts`
+### Public records (`.github/workflows/public-data.yml`)
 
-Calls NHTSA Safety Ratings API:
+Every Tuesday, `fetch-public-data.ts` downloads NHTSA's crash tests, complaints, investigations and makers' bulletins, Transport Canada's recalls and measurements, Statistics Canada's pump prices and NRCan's ratings; what it fetched goes to the `public-data-files` branch. Five scripts then build the site's files from it: `build-nhtsa-ratings`, `build-canadian-specs`, `build-safety-records` (recalls, complaints, investigations, bulletins), `build-vehicles` and `build-pump-prices`. Each part runs on its own, so one source being down leaves the others, and a file older or more than 2% smaller than `main`'s is held back (`check-site-data`).
 
-1. `GET /SafetyRatings/modelyear/{year}/make/{make}/model/{model}`
-2. `GET /SafetyRatings/VehicleId/{vehicleId}`
+### The live site (`.github/workflows/live-watch.yml`)
 
-Uses canonical display model names. 300ms delay between requests.
-
-```bash
-npm run build-nhtsa-backfill --workspace=server -- --from=2011 --limit=500
-```
-
-Flags: `--from=2008`, `--limit=N`, `--refresh`
+After each production deploy, and every four hours, the live site is opened in Safari's engine on an iPhone and in Chrome on a phone and a computer (`e2e/live`). A failure opens an issue, or adds to the one open; the next good run closes it.
 
 ---
 
 ## Enrichment system
 
-**File:** `server/src/services/content-enrichment.ts`  
-**Trigger:** `car.service.ts` → `enrichCar()` on every load
+**Where:** `joinCars()` in `server/src/services/car.service.ts`. The build runs it and writes the result to `cars-ready.json` (`build-runtime-db`), which the server loads as it is; without that file (a fresh checkout), the server runs it on `cars.json` as it starts, which takes several seconds.
 
-Load order at startup:
-
-1. `epa-enrichment.json`
-2. `nhtsa-safety.json`
-3. `nhtsa-by-car-id.json`
-4. `horsepower-enrichment.json`
-
-Per vehicle:
-
-1. Merge EPA extras; fix EV/PHEV economy (kWh/100mi was wrongly in `combined`)
-2. Resolve NHTSA: `nhtsaByCarId[id]` → `resolveNhtsaSafety()`
-3. Add HP from test car list (`provenance: 'curated'`)
-4. Estimate EV and fuel-cell HP if still missing (`provenance: 'estimated'`)
-
-Before that, the build gives each make and model one spelling (`unifyMakeSpelling`, `unifyModelSpelling`): EPA filed a 2026 MINI as "Mini", which listed it as a make of its own, and a 2009 Nissan as "370z" beside the 2010–20 "370Z". Model spellings years apart are left alone, since they name different cars (the 2002–09 TrailBlazer, the 2021 Trailblazer).
-
-Then `normalizeCarRecord()` applies fuel-type inference, MPGe labels, hydrogen notes.
+1. One spelling for each make and model (`unifyMakeSpelling`, `unifyModelSpelling`): EPA filed a 2026 MINI as "Mini", and a 2009 Nissan as "370z" beside the 2010–20 "370Z". Model spellings years apart are left alone, since they name different cars (the 2002–09 TrailBlazer, the 2021 Trailblazer).
+2. Photos (`withCarPhotos`), then per car `enrichCar()` (`services/content-enrichment.ts`): EPA's extra figures; EV and plug-in economy put right (`cars.json` holds kWh/100 mi in `combined`); test-car horsepower (`provenance: 'curated'`), or the maker's motor rating for an EV or fuel-cell car (`'estimated'`); torque, seats and towing from makers' sheets.
+3. `normalizeCarRecord()`: fuel type, body, drive, the trim EPA leaves out, hydrogen's cost.
+4. Horsepower checked across the whole catalogue (`cleanCorpusHorsepower`): impossible and shared ratings dropped, gaps filled from the same engine.
+5. NHTSA's crash tests and Transport Canada's measurements, matched by model line, year, body and drivetrain.
+6. An ID of its own for each car (`ensureUniqueIds`), and running costs, so a search can sort by them.
 
 ---
 
@@ -416,17 +419,13 @@ Reclassifies mislabeled EPA records:
 
 ---
 
-## NHTSA safety resolution
+## NHTSA crash ratings
 
-**`resolveNhtsaSafety(car, safetyIndex, displayModel)`:**
+**File:** `server/src/utils/nhtsa-ratings.ts`
 
-1. Try exact keys from `nhtsaLookupKeys()` — raw model, canonical model, first token, ±2 years
-2. Make-specific aliases (VW Golf/GTI, Honda Civic, Mini Cooper)
-3. Fuzzy scan: same make, year ±2, `nhtsaModelsMatch()` on model names
+NHTSA rates configurations, not models: "2020 Toyota Camry 4 DR FWD" and "… AWD" are separate tests. Each car takes the tests that describe its own model line, model year, body, drivetrain and powertrain, and where several do (a pickup's cabs) the lowest of each score. A car no test describes gets no stars: a rating borrowed from another body or year would be NHTSA's word on a car it never tested.
 
-**`buildNhtsaCarIndex()`** precomputes results per `car.id` → `nhtsa-by-car-id.json`.
-
-Reality: NHTSA tests ~1,025 make/model/year combos vs 36k EPA configs. Fuzzy matching gets ~13% per-car coverage.
+`npm run audit:nhtsa --workspace=server` lists what is matched, what is not, and why. NHTSA has tested since model year 2011 under its present method, so older cars have none.
 
 ---
 
@@ -449,7 +448,7 @@ Cars (`/api/cars`):
 | GET | `/:id/similar` | `?limit=6` | Similar cars |
 | GET | `/:id/siblings` | — | The model year's other configurations |
 | GET | `/:id/records` | — | The model year's recalls and complaints in brief |
-| GET | `/:id/raw` | — | Debug: `{ raw, enriched, normalized }` pipeline |
+| GET | `/:id/raw` | development only | `{ raw, enriched, normalized }`, a car at each step |
 | GET | `/makes` · `/makes/:make/models` · `/makes/:make/lines` | — | Makes, and a make's models and model lines |
 | GET | `/makes/:make/overview` · `/make-index` | — | A make's page; every make, A to Z |
 | GET | `/models/:make/:model` · `/models/:make/:model/:year` | — | A model's page; one model year |
@@ -475,9 +474,9 @@ Accounts and the site: `/api/me` (status, profile, garage, alerts, export; see [
 
 ### Search
 
-**Sort fields:** `make`, `model`, `year`, `horsepower`, `price`, `fuelEconomy`, `range`, `evScore`, `relevance`
+**Sort fields:** `make`, `model`, `year`, `horsepower`, `price`, `fuelEconomy`, `range`, `safety`, `evScore`, `runningCost`, `luggage`, `weight`, `relevance`
 
-**Filters:** make, model, year, countryOfOrigin, bodyStyle, fuelType, transmission, driveType, price, horsepower, displacement, fuelEconomy, safety (NHTSA overall stars: `{ min: 5 }`; a car NHTSA has not rated never matches), threeRow, rangeMiles. The GET form reads `safetyMin`/`safetyMax`; the search page's URL keeps `nhtsaMin`, `rows` (3 or 2) and `rangeMin` (miles).
+**Filters:** make, model, year, countryOfOrigin, bodyStyle, fuelType, transmission, driveType, price, horsepower, displacement, fuelEconomy, safety (NHTSA overall stars: `{ min: 5 }`; a car NHTSA has not rated never matches), safetyTech, threeRow, rangeMiles, curbWeightKg, noRecalls, theftListed, modelLine. The GET form has names of its own (`safetyMin`, `priceMax`, `weightMin`, `recalls=none`, `line`: `parseSearchQueryString` in `utils/search-validation.ts`); the search page's URL keeps `nhtsaMin`, `rows` (3 or 2) and `rangeMin` (miles).
 
 **Natural language:** `"2024 camry"`, `"toyota rav4"` → parsed into filters (user filters win over parsed)
 
@@ -600,20 +599,20 @@ Search · Compare (badge) · Check a car · Recalls · Garage (badge). The menu 
 
 ## Shortlists
 
-Defined in `server/src/shared/collections.ts` (re-exported by `client/src/config/collections.ts`), with each list's ranking. They no longer have pages of their own: an old `/collection/:id` address opens the list's search, one car per model (`CollectionMoved.tsx`), and an empty garage suggests each list's leading pick (`GET /api/cars/collections/previews`, the first three picks, worked out once per data version). Each list ranks one car per model on the records, by what it promises: EPA fuel economy, NHTSA stars, rated power, EPA range, newer model years among equals. An estimated price only bounds a list (its search); it never ranks one. The first score multiplied MPG by safety and divided by price, so EVs' MPGe led "Gas savers" and a 1995 Mitsubishi pickup led "Work horses"; the next ranked on price plus running costs. Beside each pick the garage shows the record the list ranks on (`utils/rankedFigure.ts`), where the estimated price was.
+Defined in `server/src/shared/collections.ts` (re-exported by `client/src/config/collections.ts`), with each list's ranking. They no longer have pages of their own: an old `/collection/:id` address opens the list's search, one car per model (`CollectionMoved.tsx`), and an empty garage suggests each list's leading pick (`GET /api/cars/collections/previews`, the first three picks, worked out once per data version). Each list ranks one car per model on the records, by what it promises: EPA fuel economy, NHTSA stars, curb weight, EPA range, newer model years among equals. Our estimated prices neither rank nor bound one. Beside each pick the garage shows the record the list ranks on (`utils/rankedFigure.ts`), where the estimated price was.
 
-| ID                 | Title              | Search                                                            | Ranked by                                   |
-| ------------------ | ------------------ | ----------------------------------------------------------------- | ------------------------------------------- |
-| `goldilocks`       | The Goldilocks zone | Gas/hybrid cars and SUVs, 2021+, $20–35k                         | NHTSA stars, then EPA combined MPG          |
-| `gas-savers`       | Gas savers         | Gas/hybrid, 2019+, 40+ MPG, under $40k                            | EPA combined MPG                            |
-| `luxury-less`      | Luxury for less    | Ten luxury makes, gas/hybrid/diesel, 2018–2023, under $50k        | Newest, then NHTSA stars                    |
-| `clean-record`     | Clean recall record | No recall in Canada for the powertrain, 2019–2023                | NHTSA stars, then EPA combined MPG          |
-| `family-fortress`  | Family fortress    | Three rows (`filters.threeRow`), 2020+                            | NHTSA stars, then EPA combined MPG          |
-| `weekend-warriors` | Weekend warriors   | "sports car", carmakers (not tuners), gasoline, 2018+, under $70k | Rated power                                 |
-| `work-horses`      | Work horses        | "full size pickup", six truck makes, 4WD/AWD, 2019+, under $70k   | Rated power                                 |
-| `future-proof`     | Future-proof       | EVs, 2022+, 250+ mi range (`filters.rangeMiles`), under $60k      | EPA range                                   |
+| ID                 | Title                   | Search                                                        | Ranked by                          |
+| ------------------ | ----------------------- | ------------------------------------------------------------- | ---------------------------------- |
+| `goldilocks`       | Safe and thrifty        | Gas and hybrid cars and SUVs, 2021 on, five NHTSA stars       | EPA fuel economy                   |
+| `family-fortress`  | Family fortress         | Three rows, 2020 on                                           | NHTSA stars, then EPA fuel economy |
+| `clean-record`     | Clean recall record     | No recall in Canada for the powertrain, 2019–2023             | NHTSA stars, then EPA fuel economy |
+| `gas-savers`       | Gas savers              | Gas and hybrid, 2019 on, 5.9 L/100 km or less                 | EPA fuel economy                   |
+| `future-proof`     | Future-proof            | EVs, 2022 on, 400+ km of range, carmakers still in business   | EPA range                          |
+| `work-horses`      | Work horses             | Full-size four-wheel-drive pickups, 2019 on                   | EPA fuel economy                   |
+| `weekend-warriors` | Weekend warriors        | Sports cars from carmakers (not tuners), gasoline, 2018 on    | Curb weight, lightest first        |
+| `luxury-less`      | Luxury, a few years old | Ten luxury makes, 2018–2023                                   | NHTSA stars, then the newest       |
 
-Prices here are estimated CAD values. A star outweighs any MPG gap in the NHTSA-first lists, so a 4-star hybrid never leads 5-star cars in "the best crash ratings".
+A star outweighs any difference in fuel use, so a 4-star hybrid never leads the 5-star cars in "the best crash ratings".
 
 The search API reads `filters.threeRow` and `filters.rangeMiles` from a request body as well as from words; it dropped them before, so "Family fortress" listed every car of 2020 on.
 
@@ -754,7 +753,7 @@ Click `?` via `SpecExplain.tsx` (what + why from `getSpecEntry`)
 
 ### Keys
 
-`engine` · `displacement` · `configuration` · `cylinders` · `horsepower` · `torque` · `drivetrain` · `transmission` · `fuel` · `body` · `category` · `epaClass` · `mpgCity` · `mpgHighway` · `mpgCombined` · `mpge` · `epaRange` · `co2` · `ghgScore` · `annualFuelCost` · `barrelsPerYear` · `fuelSavings5yr` · `kwhPer100mi` · `charge240` · `charge120` · `phevElectricRange` · `phevGasMpg` · `phevElectricMpge` · `phevBlendedMpge` · `zeroToSixty` · `safetyOverall` · `safetyFrontal` · `safetySide` · `safetyRollover` · `countryOfOrigin` · `trim` · `shoppingSegment` · `msrp` · `power` · `efficiency` · `range`
+`engine` · `displacement` · `configuration` · `cylinders` · `horsepower` · `torque` · `drivetrain` · `transmission` · `fuel` · `body` · `category` · `epaClass` · `mpgCity` · `mpgHighway` · `mpgCombined` · `mpge` · `epaRange` · `co2` · `ghgScore` · `annualFuelCost` · `barrelsPerYear` · `fuelSavings5yr` · `kwhPer100mi` · `charge240` · `charge120` · `phevElectricRange` · `phevGasMpg` · `phevElectricMpge` · `phevBlendedMpge` · `zeroToSixty` · `safetyOverall` · `safetyFrontal` · `safetySide` · `safetyRollover` · `countryOfOrigin` · `trim` · `shoppingSegment` · `msrp` · `power` · `efficiency` · `range` · `luggageVolume` · `passengerVolume` · `seats` · `towing` · `rolloverRisk` · `stabilityControl` · `collisionWarning` · `laneDepartureWarning` · `wheelbase` · `curbWeight` · `variant` · `competitiveClass` · `generation` · `enginePosition`
 
 ---
 
@@ -762,17 +761,16 @@ Click `?` via `SpecExplain.tsx` (what + why from `getSpecEntry`)
 
 **File:** `client/src/components/KeySpecs.tsx` · only rows with data
 
-| Group            | Fields (when present)                                                                                                                                                  |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Powertrain**   | Engine, displacement, layout, cylinders, HP, torque, drivetrain, transmission, fuel                                                                                    |
-| **Vehicle**      | Trim, body, category, EPA class, origin, shopping segment                                                                                                              |
-| **Market**       | Est. MSRP, value confidence                                                                                                                                            |
-| **Fuel economy** | City/hwy/combined MPG or MPGe, PHEV electric MPGe, electric range, gas-mode MPG, blended MPGe, L2 charge, EPA range, kWh/100mi, 120V/240V charge, EPA annual fuel cost |
-| **Crash safety** | NHTSA overall, frontal, side, rollover                                                                                                                                 |
-| **Performance**  | Predicted 0–60                                                                                                                                                         |
-| **Emissions**    | CO₂, emissions score, oil use, 5-yr fuel vs average                                                                                                                    |
-
-Group order: Powertrain → Vehicle → Market → Fuel → Safety → Performance → **Emissions last**
+| Group              | Fields (when present)                                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **Powertrain**     | Engine, displacement, layout, engine position, cylinders, horsepower, torque, drivetrain, transmission, fuel                         |
+| **Vehicle**        | Trim, body, EPA size class, brand origin, the class it competes in, generation                                                       |
+| **Size and space** | Seats, towing, wheelbase, cargo and passenger room                                                                                   |
+| **Market**         | Estimated value and its confidence                                                                                                   |
+| **Fuel economy**   | A plug-in's two modes, blended figure and charge time; an EV's consumption and charge times; EPA's annual fuel cost                   |
+| **Crash safety**   | NHTSA overall, frontal, side, rollover                                                                                               |
+| **Performance**    | 0–60 mph, predicted                                                                                                                  |
+| **Emissions**      | CO₂, EPA's greenhouse rating, oil use, five-year fuel against the average                                                             |
 
 ---
 
@@ -780,7 +778,7 @@ Group order: Powertrain → Vehicle → Market → Fuel → Safety → Performan
 
 **Files:** `ownership-economics.ts`, `vehicle-valuation.ts`, `regional-assumptions.ts`
 
-### Outputs (all CAD; Ontario by default, B.C. selectable)
+### Outputs (all CAD; any province, Ontario by default)
 
 - **Market value** — low/high/mid, confidence, condition bands, battery health (EV), retention tier
 - **Annual cost** — energy, insurance, maintenance, tires, registration, total range
@@ -792,11 +790,7 @@ Group order: Powertrain → Vehicle → Market → Fuel → Safety → Performan
 
 Insurance by body style (coupes and convertibles share the two-door rate; luxury-brand two-doors take the luxury-performance tier for insurance, maintenance and tires) + luxury multipliers + a value factor (above 30,000 CAD the premium rises 0.4% per 1,000 of value, to at most half again: collision and comprehensive cover grow with value, liability does not; it used to step up a fifth at 110,000 only) + Tesla, Lucid, Rivian and Polestar at 1.27× for repair costs (Bankrate: a Model 3 costs 27% more to insure than the average car) · maintenance by fuel type + age · tire costs · registration · energy prices (gas, diesel, electricity, hydrogen note) · depreciation curves by segment, with one listing-fitted EV curve · CAD FX from USD EPA fuel costs
 
-Calibration sources are cited next to each figure in `regional-assumptions.ts`: Statistics Canada pump prices, FSRA (Ontario) and ICBC (B.C.) average premiums, and the AAA/CAA driving-cost studies for maintenance and tires. Ontario registration is $0 (plate renewal fees ended March 2022); B.C.'s licence-fee figure has not been re-checked against the weight-based fee regulation.
-
-### Disabled
-
-`getDealRating()` → `null` on both client and server
+Calibration sources are cited next to each figure in `regional-assumptions.ts`: Statistics Canada pump prices, each province's average premiums (FSRA in Ontario, ICBC in B.C., and so on), and the AAA/CAA driving-cost studies for maintenance and tires. Ontario registration is $0 (plate renewal fees ended March 2022); B.C.'s licence-fee figure has not been re-checked against the weight-based fee regulation.
 
 ### 0–60 prediction
 
@@ -852,18 +846,10 @@ The front page's search box sends a 17-character VIN to `/vin`.
 
 ## Missing-data policy & labels
 
-**File:** `client/src/utils/dataValue.ts`
+**File:** `client/src/utils/dataValue.ts`. A figure the site does not have reads "Not on file" (`UNAVAILABLE_LABEL`), never a zero, a dash that could be a value, or a plausible default.
 
-| Constant                  | Text                              |
-| ------------------------- | --------------------------------- |
-| `UNAVAILABLE_LABEL`       | "Not on file"                     |
-| `NHTSA_CHIP_UNAVAILABLE`  | "No NHTSA rating"                 |
-| `NHTSA_UNAVAILABLE_VALUE` | "No rating found"                 |
-| `SAFETY_UNAVAILABLE_NOTE` | Long explanation for absent NHTSA |
-| `PERFORMANCE_GAP_NOTE`    | Torque/0–60 not in EPA            |
-
-**Dossier:** omit slots silently  
-**Compare:** show "Not on file", drop all-empty rows
+**Car page:** a slot with nothing in it is left out, except where its absence is worth knowing: a car NHTSA never tested says "Not rated"\
+**Compare:** "Not on file" where one car has the figure and another does not; a row no car has is dropped
 
 ---
 
@@ -878,20 +864,24 @@ previewed as "CarInfo".
 indexed. The SPA is unchanged — it boots from the same `index.html` and replaces
 the server-rendered content on mount.
 
-| Route               | What the server adds                                                                                                                                                                           |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/car/:id`          | Title, description, canonical, Open Graph, schema.org `Car` JSON-LD, and a readable spec summary inside `#root` (also what no-JS visitors see). Unknown ids get a real **404** with `noindex`. |
-| `/compare?cars=a,b` | "Compare: X vs Y" title and description for link previews, a normalized canonical, `noindex` (combinations of indexed pages). Fewer than two known cars serves the plain SPA shell.            |
+| Route | What the server adds |
+| ----- | -------------------- |
+| `/car/:id` | Title, description, canonical, Open Graph, schema.org `Car` JSON-LD, and a readable spec summary inside `#root` (also what visitors without JavaScript see). Unknown ids get a real **404** with `noindex` |
+| `/models/…`, `/makes`, `/makes/:make`, `/compare/:pair` | The same for a model, a model year, a make and two models side by side |
+| `/recalls`, `/recall-report`, `/investigations`, `/problems`, `/years-to-avoid`, `/best-used` and the pages under them | The records themselves, readable without JavaScript |
+| `/vehicles`, `/heavy-duty`, `/car-seats`, `/tires` | Recalls by make, model and year; the kinds no longer covered answer **410 Gone** |
+| `/compare?cars=a,b` | "Compare: X vs Y" for link previews, a normalized canonical, `noindex` (combinations of indexed pages). Fewer than two known cars serves the plain shell |
+
+Addresses in capitals or with a trailing slash redirect to the page's own. Recalls also come as a feed, `/recalls.xml`.
 
 Structured data deliberately has **no `offers`**: our prices are estimates, and
 schema.org `Offer` asserts a real sale price.
 
-The build writes `robots.txt` and a chunked `sitemap.xml` (every vehicle, newest
-model years first) into `client/dist`. Both need an absolute origin — set
+The build writes `robots.txt` and a chunked `sitemap.xml` into `client/dist`. Both need an absolute origin — set
 `SITE_URL` (or `APP_ORIGIN`; Vercel's production domain is used otherwise).
 
-On Vercel, `vercel.json` rewrites `/car/*` and `/compare` to the API function,
-and the rendered HTML is CDN-cached (`s-maxage`), so the function runs once per
+On Vercel, `vercel.json` rewrites these addresses to the API function (a new
+page needs its line there), and the rendered HTML is CDN-cached (`s-maxage`), so the function runs once per
 page per cache period rather than per visit.
 
 ---
@@ -904,8 +894,8 @@ points at a directory whose modules must stay **pure** (no Node APIs, no I/O):
 | Alias             | Directory           | Holds                                                                       |
 | ----------------- | ------------------- | --------------------------------------------------------------------------- |
 | `@carinfo/types`  | `server/src/types`  | The API contract. `client/src/types/car.types.ts` only re-exports it.       |
-| `@carinfo/config` | `server/src/config` | Regional assumptions (prices, km, insurance tiers), model-year slugs.       |
-| `@carinfo/shared` | `server/src/shared` | Logic both sides run: `energy-cost.ts`, the single fuel/energy cost engine. |
+| `@carinfo/config` | `server/src/config` | Regional assumptions (prices, km, insurance tiers), model years, popular models. |
+| `@carinfo/shared` | `server/src/shared` | Logic both sides run: `energy-cost.ts`, the single fuel/energy cost engine; `vehicle-labels.ts`, how a car is named; `collections.ts`, the shortlists; `wording.ts`, for words both sides say. |
 
 Two ESLint rules keep the boundary honest: the client may not import server code
 by relative path, and `server/src/shared` may not import Node built-ins or
@@ -914,6 +904,21 @@ server-only modules (it is bundled into the browser).
 This replaced hand-maintained copies that had drifted: the client's types were
 an 18-line-diff copy of the server's, and its cost function priced hydrogen as
 gasoline, so the dossier and its own TCO calculator showed different totals.
+
+---
+
+## English and French
+
+The language switch sits in the header and the footer. The English text is its own key: `t('Compare')` returns the French entry for "Compare" when French is on, and the English otherwise. The French lives in `client/src/i18n/fr/`, a file per part of the site, and only French readers download it.
+
+- **In a component:** `t('Save to garage')`; with a figure, `t('{count} km of range', { count })`; by number, `tp(count, '{count} recall', '{count} recalls')`.
+- **In a list or constant:** mark it where it is written, `label: msg('Family hauler')`, and translate it where it is shown, `t(item.label)`. `t` at module scope runs before the French has loaded.
+- **Words the server sends:** mark them with `msg()` from `server/src/shared/wording.ts` and pass them through `t()` in the client. What fills their blanks goes beside them (`vars`), not into the text.
+- **Numbers, dates and money:** `client/src/i18n/format.ts`, which writes 7,6 and 1 234 $ in French.
+
+`client/src/i18n/coverage.test.ts` fails on marked text without French, page text that skips `t()`, a placeholder lost in translation, and French nothing uses any more. It cannot see an unmarked word in a server response.
+
+Pages for search engines, emails and the API are in English.
 
 ---
 
@@ -949,8 +954,6 @@ npm run dev      # concurrently: client :3000, server :5000
 
 Vite proxy: `/api` → `http://localhost:5000`
 
-Vite alias: `@carinfo/config` → `server/src/config` (shared regional assumptions)
-
 ### Production local
 
 ```bash
@@ -963,12 +966,16 @@ npm run start    # Express on :5000 serves API + client/dist
 `vercel.json` uses `rewrites` (not the legacy `routes`, which Vercel does not
 allow alongside `headers`):
 
-- `/api/*`, `/car/:id` and `/compare` go to the Express function (`api/index.ts`),
-  which server-renders the vehicle and compare pages for crawlers and link
-  previews; everything else is the SPA shell. Missing `/assets/*` files are real
-  404s, never the HTML shell.
-- The function bundles only `cars-ready.json` and `client/dist/index.html`
-  (about 31 MB); raw inputs such as `cars.json` are excluded.
+- `/api/*` and the pages the server renders (see [Search engines and link
+  previews](#search-engines-and-link-previews)) go to the Express function
+  (`api/index.ts`); everything else is the SPA shell. Missing `/assets/*` files
+  are real 404s, never the HTML shell.
+- The function bundles `client/dist/index.html` and the eight data files the
+  server reads (`functions` in `vercel.json`; about 63 MB, 46 of them
+  `cars-ready.json`); inputs such as `cars.json` stay out. A new data file needs
+  its name there.
+- A deploy keeps the build before it: `keep-previous-build` carries its code
+  files over, so a tab opened before the deploy still finds its own.
 - Hashed assets are cached for a year; security headers (HSTS, nosniff, frame
   denial, a baseline CSP) apply to every response.
 - Node is pinned by `engines` (`>=22 <25`, so Vercel runs 24 and never jumps a
@@ -1007,6 +1014,9 @@ allow alongside `headers`):
 | `DATABASE_SSL`                                                    | unset: TLS **without** certificate verification (warns in production) | Set `verify` in production (plus `DATABASE_CA_CERT` for a private CA); `false` for local Postgres                              |
 | `DATABASE_POOL_MAX` / `DATABASE_CONNECT_TIMEOUT_MS`               | `5` / `5000`                                                          | Per-instance pool size and connect timeout                                                                                     |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` / `STRIPE_PRICE_ID` | —                                                                     | CarInfo Pro billing                                                                                                            |
+| `CRON_SECRET`                                                     | —                                                                     | What Vercel Cron signs its calls with; without it recall alerts and the crash digest stay off                                  |
+| `CRASH_REPORTS_TO`                                                | —                                                                     | Address for a daily email of browsers' crash reports                                                                           |
+| `VITE_CONTACT_EMAIL`                                              | —                                                                     | Where privacy requests go, shown on `/privacy` and `/terms`                                                                    |
 | `VITE_API_BASE_URL` / `VITE_API_TIMEOUT_MS`                       | `/api` / `60000`                                                      | Client API origin and request timeout                                                                                          |
 | `SLOW_REQUEST_MS`                                                 | `1000`                                                                | Log requests slower than this                                                                                                  |
 | `DISABLE_RATE_LIMIT`                                              | `false`                                                               | Tests and load tests only                                                                                                      |
@@ -1067,14 +1077,20 @@ No `.env` required for local development of the public catalog.
 
 | Script                                    | What it does                                                                                                                                                                                                                                                       |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `build-verified-db` (`:fast` skips NHTSA) | Rebuild `cars.json` from EPA (+ NHTSA). Needs network access to EPA and NHTSA.                                                                                                                                                                                     |
+| `build-verified-db`                       | Rebuild `cars.json` from EPA's current file, EPA's cars alone. Needs network access to fueleconomy.gov; `-- --offline` reads the last copy saved |
 | `build-horsepower`                        | Horsepower from EPA's Test Car List, with placeholder ratings filtered out                                                                                                                                                                                         |
-| `build-enrichment`                        | EPA extras (GHG, PHEV modes) and NHTSA indexes                                                                                                                                                                                                                     |
-| `build-nhtsa-backfill`                    | NHTSA safety backfill                                                                                                                                                                                                                                              |
+| `build-enrichment`                        | EPA extras (GHG, PHEV modes, interior room, premium fuel)                                                                                                                                                                                                                     |
 | `reconcile-fuel-types`                    | Re-derive fuel types from EPA's `vehicles.csv` and fix `cars.json` in place (`-- --write`)                                                                                                                                                                         |
 | `backfill-epa-variants`                   | Add EPA listings `cars.json` is missing (other engines, Special Purpose SUVs/minivans, next model year) without touching existing IDs, and record aspiration. Downloads EPA's current file unless given one: `-- [path/to/vehicles.csv] [--dry-run]`. Reports, by model, what it adds, what it leaves out and why (before 1995, specialty conversions, no fuel economy), and cars whose EPA row is gone, so `--dry-run` checks the site is missing nothing; then run `build-enrichment -- --csv=…` and `build-runtime-db` |
 | `import-nrcan`                            | Add the Canadian cars EPA never rated from NRCan's fuel consumption ratings (`scripts/lib/nrcan.ts` lists them); downloads NRCan's current files unless given a folder: `-- [path/to/folder] [--dry-run]`. Run after `backfill-epa-variants` |
 | `build-runtime-db`                        | Enrich + normalize into `cars-ready.json` (format 2: provenance maps interned)                                                                                                                                                                                     |
+| `build-car-photos`                        | Commons photos of each car's own model year (see [Car photos](#car-photos-githubworkflowscar-photosyml)) |
+| `build-vehicle-info`                      | What Wikipedia says of the heavy-duty models and their makers |
+| `audit:nhtsa`                             | Which of NHTSA's tests match a car on the site, and which do not |
+| `recall-alerts`                           | The daily recall emails, by hand (`-- --dry-run` lists who would get what) |
+| `keep-previous-build`                     | In Vercel's build: carries the live build's code files into the new one |
+
+The scripts the workflows call by file name (`fetch-public-data.ts`, `build-safety-records.ts` and the rest) say how to run them at the top of each.
 
 ## Dependencies
 
@@ -1105,8 +1121,9 @@ Highlights:
 | `seo.test.ts`                                                            | Server-rendered shells, JSON-LD, escaping, real 404s                                                                    |
 | `billing.webhook.test.ts`, `user-store.test.ts`, `me.controller.test.ts` | Real Postgres, per-file schema                                                                                          |
 | `auth/auth.test.ts`                                                      | Sign-in, cross-site refusal, password reset, account deletion, the Clerk-era account move, the tables Better Auth needs |
+| `i18n/coverage.test.ts`                                                  | Every text marked for translation has its French, and no page text skips it                                             |
 | `carStore.test.ts`, `SearchBar.test.tsx`, `garageStore.test.ts`          | Latest-wins search, suggestion cancellation, garage sync rollback                                                       |
-| `e2e/accessibility.spec.ts`                                              | Zero WCAG 2.2 A/AA axe violations on 14 pages, desktop and phone, signed in                                             |
+| `e2e/accessibility.spec.ts`                                              | Zero WCAG 2.2 A/AA axe violations on every kind of page, desktop and phone, dark and light                              |
 | `e2e/trust-flow.spec.ts`                                                 | Search → dossier → compare, provenance labels throughout                                                                |
 | `e2e/accounts.spec.ts`                                                   | Visitors see the gate on each tool; sign-up returns to the tool; sign-in and sign-out; axe on the sign-in pages         |
 
@@ -1114,7 +1131,7 @@ Highlights:
 
 Route pages are code-split; the sign-in client and the VIN scanner load only where
 used. `scripts/check-bundle-size.mjs` fails CI if the critical path (entry chunk
-plus modulepreloads) exceeds **102 KB gzip**; it is ~99.5 KB today, most of it
+plus modulepreloads) exceeds **102 KB gzip**; it is ~101.3 KB today, most of it
 React 19 and React Router, and each page adds about 0.1 KB. After a deploy,
 a tab still running the previous build reloads once instead of failing on a
 renamed chunk (`utils/staleBuildRecovery.ts`).
@@ -1123,14 +1140,15 @@ renamed chunk (`utils/staleBuildRecovery.ts`).
 
 | Gap                                      | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| NHTSA safety                             | Committed `nhtsa-ratings.json` holds 12,749 tests (2011–2027, fetched 2026-10-20). Stars attach only when a test describes that car’s body and drivetrain (`withNhtsaRatings`); many EPA configs still have none because NHTSA never tested them.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| NHTSA safety                             | `nhtsa-ratings.json` holds 12,982 tests (2011–2027, December 2026). Stars attach only when a test describes that car’s body and drivetrain (`withNhtsaRatings`); many EPA configs still have none because NHTSA never tested them.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | Horsepower                               | 86% coverage: 48% EPA test-car ratings, 22% makers' figures (`utils/horsepower-corrections.ts`, `utils/maker-ratings.ts`), 3% EV and fuel-cell motor ratings, and 12% the rating of the same engine in the same model from a sibling or a year either side (`fillHorsepowerFromSiblings`, when those agree within 10%). Cylinder counts EPA mistyped are put back first (`correctCylinderCount` in `utils/car-normalize.ts`: the 2025 M340i, M440i and X3 M50 listed their 3.0-litre straight six as a four, which also kept other years' ratings from filling them; the 2025 Panamera E-Hybrids, a 2019 S560e, a 2007 Sebring and a 2000 LX 470 likewise). Most of the 5,038 listings still without one are older trucks, vans and SUVs, and cars from the 7,547 listings restored from EPA, until `build-horsepower` is re-run against EPA's test-car files, which are keyed by EPA ID. The matcher now compares aspiration (carline text + the car’s own flag) and picks the upper/lower cluster when NA and turbo still share a carline (`scripts/lib/horsepower-match.ts`); re-run `build-horsepower` when EPA test-car files are reachable to refresh the enrichment file. `dropInductionMismatchedHorsepower` remains as a safety net for older enrichment files. 31 placeholder ratings (999, 1, 11 hp…) were dropped.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| Dimensions / weight / torque / real 0–60 | Not in EPA bulk data; 0–60 is predicted                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Torque, seats, towing, real 0–60 | No open source has them all: torque is on file for 7% of cars, seats for 8%, towing for 4%, from makers' sheets by hand; 0–60 is predicted. Sizes and curb weights cover 80% (Transport Canada) |
+| Tire grades | The page for a tire line can show NHTSA's grades (UTQGS), but the listings on data.transportation.gov that `build-vehicle-info` reads answer 403 and 410, so none have been on file |
 | Market value                             | Calibrated against Canadian MSRPs and listing averages (`valuation-calibration.test.ts`, 74 references across compact cars and SUVs, minivans, luxury, performance, supercars, pickups, plug-in hybrids and EVs, all within 25%). Size class is a coarse price signal; trims are distinguished only where the engine gives them away (Mustang GT, Camaro ZL1, Challenger Hellcat, Civic Type R). Exotics, flagships (S-Class, 7 Series, A8, G90), Land Rovers, Cadillac V and Alfa Quadrifoglio models are priced by model line (a 570S apart from a 765LT, a Maybach S 680 apart from an S 450); flagships, big luxury SUVs and Range Rovers then lose value on an age-ramped penalty fitted to US listing averages at the ~1.2 Canada/US listing ratio the reference cars show (a 2018 S 560 ~US$37,200, a 2023 S 580 ~US$79,000, a 2019 Q7 ~US$20,400); full-size SUVs without a V8 have model anchors, since the size class priced a 2024 Expedition at $40,000 against a $66,849 CarGurus.ca average and a 2024 Sequoia at $52,000 against ~$90,500 (both now within 5%, and in `valuation-calibration.test.ts`), as do Maserati's Grecale by trim and Karma, a thin market kept at low confidence, and the Avalanche and Explorer Sport Trac, pickups that anchored on SUV classes (a 2012 Avalanche read $12,000 against ~$15,000); older Tacomas, JK and TJ Wranglers, the FJ Cruiser and the 370Z hold level late in life (a 2010 FJ Cruiser read $12,000 against ~US$20,600, a 2008 Tacoma $11,250 against ~US$13,300), and a Civic EPA filed as a subcompact no longer falls on the economy curve (a 2008 read $4,900 against ~US$6,500); C5 and C6 Corvettes hold value like the later cars and anchor at today's prices (a 2008 read $17,000 against a ~US$33,000 average, a C6 Z06 was priced as a base car), in `valuation-calibration.test.ts` at the ~1.2 Canada/US listing ratio; supercars, BMW M2/M3/M4 and the GT-R follow a flatter curve than the exotic one (a 2017 Huracán keeps ~80% of today's sticker, a Bentayga ~30%), checked against a handful of US listing averages, and are never labelled better than medium confidence. Collector cars (`utils/collector-cars.ts`: first-gen NSX, MkIV Supra, air-cooled 911, limited-run 911s, SLS, Elise, Lancer Evolution, STI S209, Viper (Dodge's and SRT's), Chevrolet SS, Ford GT, 20-year-old Ferraris and Lamborghinis, hypercars…, and the first RAV4 EV, whose 328 retail cars trade among enthusiasts) are deliberately not valued, and neither are cars never sold to the public (`utils/not-retailed.ts`: the leased EV1, EV Plus, Fit EV, Clarity EV and fuel-cell cars, the MINI E and ActiveE trials, fleet cars such as the Ranger EV, EPIC minivans, BYD e6, Lordstown Endurance and Motional's Ioniq 5 robotaxi, and the Postal Service's Explorers): with no used market, the depreciation figure (a 1999 EV1 read $8,750) is a price nobody can pay. Both carry `ownership.unvalued` (`utils/unvalued.ts`) with the reason, which the car page shows in place of its value and costs. |
 | Hydrogen and natural gas fuel cost       | EPA's own annual figure, converted to CAD; the calculator's price inputs do not apply                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | Rate limits                              | In-memory per instance; on serverless each instance counts separately                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | CSP                                      | Locked down: `script-src 'self' 'wasm-unsafe-eval'` (VIN OCR), Wikimedia for images, mirrored in `vercel.json`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| Photos                                   | 16,400 own-year Commons files in `car-photos.json`; after nearest-year borrow within a generation, ~23,400 cars (~63%) show a photo. The rest use body-type illustrations. No dealer/listing photos. Monthly `car-photos` workflow can raise the own-year rate.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Photos                                   | 16,598 own-year Commons files in `car-photos.json`; after nearest-year borrow within a generation, 23,648 cars (63%) show a photo. The rest use body-type illustrations. No dealer/listing photos. Monthly `car-photos` workflow can raise the own-year rate.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `server/data/raw/`                       | Gitignored; the data pipeline needs network access to EPA and NHTSA                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 ## Outstanding work
@@ -1140,10 +1158,10 @@ renamed chunk (`utils/staleBuildRecovery.ts`).
 - [x] Aspiration-aware horsepower matcher (`scripts/lib/horsepower-match.ts`); re-run
       `npm run build-horsepower --workspace=server` when EPA test-car files are reachable
       (this environment got HTTP 403 from epa.gov) to refresh `horsepower-enrichment.json`
-- [x] NHTSA coverage documented against live `nhtsa-ratings.json` (12,749 tests); further
+- [x] NHTSA coverage documented against live `nhtsa-ratings.json` (12,982 tests); further
       gains need another `fetch-public-data.ts nhtsa-ratings` pass on GitHub Actions, then
       `build-nhtsa-ratings` + `build-runtime-db` (not `build-enrichment`, which is EPA-only)
-- [ ] A source for dimensions, weight and torque beyond Transport Canada’s current attach rate
+- [ ] A source for torque, seats and towing beyond the makers' sheets, and for sizes beyond Transport Canada’s 80%
 - [ ] Raise Commons photo attach rate via the monthly `car-photos` workflow
 
 ### Product and platform
@@ -1151,9 +1169,9 @@ renamed chunk (`utils/staleBuildRecovery.ts`).
 - [x] Model-year landing pages under `/models/:make/:model/:year`, using existing model-family
       keys (not raw EPA carlines). Only years with ≥2 configurations get a page or sitemap entry.
 - [x] `script-src 'self'` CSP (plus `'wasm-unsafe-eval'` for self-hosted VIN OCR), mirrored in
-      `vercel.json`. Vercel Analytics draft PR #4 left unmerged — third-party scripts would need
-      a CSP exception.
-- [x] Alberta and Quebec regional cost assumptions (StatCan pump prices + province-specific
+      `vercel.json`. Vercel's analytics load from the site's own `/_vercel/` paths, so they
+      need no exception.
+- [x] Regional cost assumptions for every province (StatCan pump prices + province-specific
       insurance, electricity, registration)
 - [x] Garage shortlist diffs, recall alert banner (Dream Garage and Shared Garage)
 - [x] Model-year SEO/SSR shells so Vercel share/unfurl hits do not soft-404
