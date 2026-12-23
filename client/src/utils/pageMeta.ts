@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 const DEFAULT_TITLE = 'CarInfo | Compare cars with facts you can check';
 const DEFAULT_DESCRIPTION =
@@ -33,22 +33,51 @@ export function useNoIndex(): void {
   }, []);
 }
 
+/** Each page's name, and its stand-ins', by the order they first rendered in. */
+const names = new Map<number, { title?: string; description?: string }>();
+let rendered = 0;
+
+/** The tab and the description, from the innermost name on screen. */
+function showInnermostName(): void {
+  const { title, description } = names.get(Math.max(...names.keys())) ?? {};
+  const fullTitle = title ? `${title} | CarInfo` : DEFAULT_TITLE;
+  const desc = description ?? DEFAULT_DESCRIPTION;
+  document.title = fullTitle;
+  const setMeta = (selector: string, attr: string, value: string) => {
+    const el = document.querySelector(selector);
+    if (el) el.setAttribute(attr, value);
+  };
+  setMeta('meta[name="description"]', 'content', desc);
+  setMeta('meta[property="og:title"]', 'content', fullTitle);
+  setMeta('meta[property="og:description"]', 'content', desc);
+  setMeta('meta[name="twitter:title"]', 'content', fullTitle);
+  setMeta('meta[name="twitter:description"]', 'content', desc);
+}
+
+/**
+ * Names the tab and describes the page while this is on screen. A page and
+ * what stands in for it ("Model not found" in place of a model) both name
+ * it: the innermost wins, and once it goes, the page's own name as it is
+ * then comes back. Written by whichever ran last, Back from a model that was
+ * not found to one that was kept "Model not found" in the tab: the page had
+ * kept its model, so its own name had not changed, and was not written again.
+ */
 export function usePageMeta(title?: string, description?: string) {
+  // Numbered as it first renders, where a page comes before what it shows.
+  const [order] = useState(() => rendered++);
   useEffect(() => {
     dropServerTagsAfterNavigation();
-    const fullTitle = title ? `${title} | CarInfo` : DEFAULT_TITLE;
-    const desc = description ?? DEFAULT_DESCRIPTION;
-    document.title = fullTitle;
-    const setMeta = (selector: string, attr: string, value: string) => {
-      const el = document.querySelector(selector);
-      if (el) el.setAttribute(attr, value);
-    };
-    setMeta('meta[name="description"]', 'content', desc);
-    setMeta('meta[property="og:title"]', 'content', fullTitle);
-    setMeta('meta[property="og:description"]', 'content', desc);
-    setMeta('meta[name="twitter:title"]', 'content', fullTitle);
-    setMeta('meta[name="twitter:description"]', 'content', desc);
-  }, [title, description]);
+    names.set(order, { title, description });
+    showInnermostName();
+  }, [order, title, description]);
+  useEffect(
+    () => () => {
+      names.delete(order);
+      // The last page gone: the next one names the tab as it opens.
+      if (names.size > 0) showInnermostName();
+    },
+    [order],
+  );
 }
 
 export { DEFAULT_TITLE, DEFAULT_DESCRIPTION };

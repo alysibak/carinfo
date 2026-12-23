@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import type { ProvenanceSource } from '../types/car.types';
 import { useModalFocus } from '../hooks/useModalFocus';
+import { usePageMeta } from '../utils/pageMeta';
 import { t } from '../i18n';
 import ProvenanceChip from './ProvenanceChip';
 
@@ -93,6 +94,8 @@ export function ErrorState({
   backTo?: string;
   backLabel?: string;
 }) {
+  // The tab and the history say what is shown: "Model not found", not "Model".
+  usePageMeta(title, message);
   return (
     <div className="min-h-[40vh] bg-black flex items-center justify-center text-white py-16">
       <div className="text-center px-6 max-w-md">
