@@ -241,7 +241,7 @@ export function scoreCrossShopCandidate(
   return score;
 }
 
-export function findSimilarCars(anchor: Car, all: Car[], limit = 6): Car[] {
+export function findSimilarCars(anchor: Car, all: readonly Car[], limit = 6): Car[] {
   const anchorPrice = priceMid(anchor);
   const anchorExotic = isExoticPeer(anchor);
   // A Senna is not an alternative to a Huracán: collector cars trade on

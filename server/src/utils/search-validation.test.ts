@@ -1,7 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeSearchQuery, parseSearchQueryString } from '../utils/search-validation.js';
+import { MAX_SEARCH_TEXT } from '../shared/search-text.js';
+import {
+  normalizeSearchQuery,
+  parseSearchQueryString,
+  searchText,
+} from '../utils/search-validation.js';
 
 describe('search-validation', () => {
+  it('reads no more of a search than anyone types', () => {
+    // 800 words held the server for four seconds.
+    const pasted = 'toyota camry hybrid '.repeat(500);
+    expect(normalizeSearchQuery({ query: pasted }).query).toHaveLength(MAX_SEARCH_TEXT);
+    expect(parseSearchQueryString({ q: pasted }).query!.length).toBeLessThanOrEqual(
+      MAX_SEARCH_TEXT,
+    );
+    expect(searchText(pasted)).toHaveLength(MAX_SEARCH_TEXT);
+    expect(searchText('2024 camry')).toBe('2024 camry');
+    expect(searchText(['camry'])).toBeUndefined();
+  });
+
   it('reads one row per model, per year, or the server’s choice', () => {
     expect(normalizeSearchQuery({ collapseByModel: true }).collapseByModel).toBe(true);
     expect(normalizeSearchQuery({ collapseByModel: false }).collapseByModel).toBe(false);

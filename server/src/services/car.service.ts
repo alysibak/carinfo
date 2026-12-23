@@ -95,7 +95,9 @@ interface CarDatabase {
 // The database is loaded once at startup and kept in memory.  All lookups use
 // pre-built indexes so searches are O(matching-cars) instead of O(all-cars).
 
-let cachedCars: Car[] = [];
+// Read-only, so nothing sorts it in place: a search with no filters used to
+// reorder it, and with it every later visitor's results of equal standing.
+let cachedCars: readonly Car[] = [];
 let rawIdIndex: Map<string, Car> = new Map();
 let lastUpdated = '';
 let dbSources: string[] = ['epa'];
@@ -543,7 +545,7 @@ function searchAsTyped(query: SearchQuery): SearchResults {
   return searchOne(query);
 }
 
-let spellerCache: { source: Car[]; speller: Speller } | null = null;
+let spellerCache: { source: readonly Car[]; speller: Speller } | null = null;
 
 /** The words of every make, model name and trim on file, with how many cars carry each. */
 function speller(): Speller {
@@ -944,14 +946,14 @@ function relaxTrailingWords(query: SearchQuery): SearchResults | null {
 function runSearch(query: SearchQuery): SearchResults {
   const originalText = query.query?.trim() ?? '';
   const enriched = enrichSearchQuery(query);
-  let candidates = getCandidateSet(enriched);
+  const pool = getCandidateSet(enriched);
 
   // Single-pass filtering for criteria not already handled by index selection.
   // Typo tolerance only when the exact words find nothing: "gt500" matched the
   // Mercedes G500 (one edit away) alongside every Shelby GT500.
-  const filtered = singlePassFilter(candidates, enriched, false);
-  candidates =
-    filtered.length || !enriched.query ? filtered : singlePassFilter(candidates, enriched, true);
+  const filtered = singlePassFilter(pool, enriched, false);
+  let candidates =
+    filtered.length || !enriched.query ? filtered : singlePassFilter(pool, enriched, true);
 
   const sortField = enriched.sort?.field;
   const sortOrder = enriched.sort?.order ?? 'desc';
@@ -1319,7 +1321,7 @@ interface ModelFamily {
   configurations: number;
 }
 
-let familyCache: { source: Car[]; families: Map<string, ModelFamily> } | null = null;
+let familyCache: { source: readonly Car[]; families: Map<string, ModelFamily> } | null = null;
 
 /** Mercedes models gathered by class: "c" is the C-Class (C300, C43…). */
 const MERCEDES_CLASS =
@@ -1465,7 +1467,7 @@ export function urlSlug(text: string): string {
 }
 
 interface ModelPages {
-  source: Car[];
+  source: readonly Car[];
   byPath: Map<string, ModelFamily>;
   pathByKey: Map<string, string>;
   carsByKey: Map<string, Car[]>;
@@ -1510,7 +1512,7 @@ export interface ModelFamilyYear {
   cars: Car[];
 }
 
-let familyYearsCache: { source: Car[]; years: ModelFamilyYear[] } | null = null;
+let familyYearsCache: { source: readonly Car[]; years: ModelFamilyYear[] } | null = null;
 
 /**
  * Every model page's years, each with its cars: for rankings across models
@@ -1732,7 +1734,7 @@ export function getBestSellers(): BestSellers {
   bestSellerCache = { source: cachedCars, value };
   return value;
 }
-let bestSellerCache: { source: Car[]; value: BestSellers } | null = null;
+let bestSellerCache: { source: readonly Car[]; value: BestSellers } | null = null;
 
 /**
  * The match-ups in config/popular-models.ts, each the newest model year all
@@ -1764,7 +1766,7 @@ export function getMatchups(): Matchup[] {
   matchupCache = { source: cachedCars, value };
   return value;
 }
-let matchupCache: { source: Car[]; value: Matchup[] } | null = null;
+let matchupCache: { source: readonly Car[]; value: Matchup[] } | null = null;
 
 /** The newest full model year every one of the models has, if they share one. */
 function newestSharedYear(overviews: ModelOverview[]): number | undefined {
@@ -1827,7 +1829,7 @@ export function getVsPage(pair: string): VsPage | null {
   vsCache.value.set(key, page);
   return page;
 }
-let vsCache: { source: Car[]; value: Map<string, VsPage | null> } | null = null;
+let vsCache: { source: readonly Car[]; value: Map<string, VsPage | null> } | null = null;
 
 function buildVsPage(pair: string): VsPage | null {
   const bySlug = modelPathBySlug();
@@ -1975,7 +1977,7 @@ export function getModelYearPages(): Array<{ path: string; year: number; last: n
  * every car for its rivals. The records only change with the data, so the
  * cache goes with it. Pages not on file are never kept.
  */
-let overviewCache: { source: Car[]; byPath: Map<string, ModelOverview> } | null = null;
+let overviewCache: { source: readonly Car[]; byPath: Map<string, ModelOverview> } | null = null;
 const OVERVIEW_CACHE_MAX = 600;
 
 export function getModelOverview(makeSlug: string, modelSlug: string): ModelOverview | null {
@@ -2178,11 +2180,11 @@ const POPULAR_SUGGESTIONS: SearchSuggestion[] = [
   { id: 'pop-accord', label: 'Honda Accord', sublabel: 'Sedan · reliable', query: 'honda accord' },
 ];
 
-/** Autocomplete suggestions for the search bar — includes typo-tolerant matches. */
 /** "cars like a civ": the phrase before the name being typed, and the name. */
 const RIVALS_PREFIX =
   /^((?:(?:cars?|vehicles?|suvs?|trucks?|sedans?|something|anything)\s+)?(?:(?:similar|comparable)\s+to|like|alternatives?\s+(?:to|for)|competitors?\s+(?:to|of|for)|rivals?\s+(?:to|of|for))\s+(?:(?:a|an|the)\s+)?)(.*)$/i;
 
+/** Autocomplete suggestions for the search bar — includes typo-tolerant matches. */
 export function getSearchSuggestions(rawQuery: string, limit = 8): SearchSuggestion[] {
   ensureDatabase();
   const qRaw = readFrench(
@@ -2463,7 +2465,7 @@ const KEYWORD_SUGGESTIONS: Array<{ label: string; query: string }> = [
 ];
 
 type TrimSuggestion = { make: string; label: string; query: string };
-let trimSuggestionCache: { source: Car[]; list: TrimSuggestion[] } | null = null;
+let trimSuggestionCache: { source: readonly Car[]; list: TrimSuggestion[] } | null = null;
 
 /** One suggestion per make, model family and derived trim, e.g. "Honda Civic Type R". */
 function trimSuggestions(): TrimSuggestion[] {
@@ -3244,29 +3246,25 @@ function resolveMakeFromTokens(
   return null;
 }
 
-const modelWordCache = new Map<string, boolean>();
-
-/** Whether a word is a whole model name ("beetle", "camry"), not a prefix of one ("land"). */
 /** Words that name a make or a model: "mercedes", "amg", "civic". */
 function namesAVehicle(words: string): boolean {
   const tokens = normalizeSearchQuery(words).split(/\s+/).filter(Boolean);
   return !!resolveMakeFromTokens(tokens) || tokens.some(namesAModel);
 }
 
+let modelWordsCache: { source: readonly Car[]; words: Set<string> } | null = null;
+
+/** Whether a word is a whole model name ("beetle", "camry"), not a prefix of one ("land"). */
 function namesAModel(token: string): boolean {
-  const word = token.toLowerCase();
-  let hit = modelWordCache.get(word);
-  if (hit === undefined) {
-    hit = false;
+  if (modelWordsCache?.source !== cachedCars) {
+    const words = new Set<string>();
     for (const [key, cars] of modelIndex) {
-      if (key === word || (cars.length && modelFamilyName(cars[0].model) === word)) {
-        hit = true;
-        break;
-      }
+      words.add(key);
+      if (cars.length) words.add(modelFamilyName(cars[0].model));
     }
-    modelWordCache.set(word, hit);
+    modelWordsCache = { source: cachedCars, words };
   }
-  return hit;
+  return modelWordsCache.words.has(token.toLowerCase());
 }
 
 function findExactMake(label: string): string | null {
@@ -3390,9 +3388,11 @@ function sortByRelevanceInPlace(
   // Of matches alike, the best-known model first: "toyota" led with whichever
   // model had a 2027 on file, the Prius before the Camry. Worth a few years,
   // never a better match of the words (12 points and more apart).
-  const score = (car: Car) => scoreRelevance(car, tokens) + (known.get(car) ?? 0) * 0.04;
+  const scores = new Map(
+    cars.map((car) => [car, scoreRelevance(car, tokens) + (known.get(car) ?? 0) * 0.04]),
+  );
   cars.sort((a, b) => {
-    const scoreDiff = score(b) - score(a);
+    const scoreDiff = scores.get(b)! - scores.get(a)!;
     if (scoreDiff !== 0) return scoreDiff;
     if (a.year !== b.year) return b.year - a.year;
     // Of equals, the plainer name: "2004 camry" showed the Camry Solara
@@ -3461,7 +3461,7 @@ function scoreRelevance(car: Car, tokens: string[]): number {
  * Choose the narrowest starting set by leveraging indexes.
  * This avoids scanning the entire database when a selective filter is provided.
  */
-function getCandidateSet(query: SearchQuery): Car[] {
+function getCandidateSet(query: SearchQuery): readonly Car[] {
   const filters = query.filters;
 
   // If no filters and no text query, start with the full set
@@ -3560,11 +3560,6 @@ function getCandidateSet(query: SearchQuery): Car[] {
   return Array.from(resultSet);
 }
 
-/**
- * Single-pass filter: evaluate ALL remaining conditions per car in one loop.
- * Indexed fields (make, bodyStyle, fuelType, transmission, driveType, country)
- * are skipped here since getCandidateSet already handled them.
- */
 /** EPA's "AM" and "AM-S7" codes: a PDK, a DSG, or an older single-clutch box. */
 const isAutomatedManual = (car: Car) =>
   /\(AM(?:-S)?\d*\)/i.test(car.transmission?.description ?? '');
@@ -3595,7 +3590,13 @@ function recallFree(car: Car): boolean {
   return free;
 }
 
-function singlePassFilter(cars: Car[], query: SearchQuery, allowFuzzy = true): Car[] {
+/**
+ * Single-pass filter: evaluate ALL remaining conditions per car in one loop.
+ * Indexed fields (make, bodyStyle, fuelType, transmission, driveType, country)
+ * are skipped here since getCandidateSet already handled them. Always a new
+ * list, which the caller may sort.
+ */
+function singlePassFilter(cars: readonly Car[], query: SearchQuery, allowFuzzy = true): Car[] {
   const filters = query.filters;
   const searchTerm = query.query ? normalizeSearchQuery(query.query) : '';
   // Tokenize so multi-word queries like "2024 camry" match across fields
@@ -3603,7 +3604,6 @@ function singlePassFilter(cars: Car[], query: SearchQuery, allowFuzzy = true): C
     ? searchTerm.split(/\s+/).filter(Boolean).map(normalizeSearchToken)
     : [];
 
-  // If nothing to filter, return as-is
   const hasTextSearch = searchTokens.length > 0;
   const hasModel = !!filters?.model?.length;
   const hasYearMin = filters?.year?.min != null;
@@ -3686,7 +3686,7 @@ function singlePassFilter(cars: Car[], query: SearchQuery, allowFuzzy = true): C
     hasPriceMax;
 
   if (!needsFiltering) {
-    return cars;
+    return cars.slice();
   }
 
   // Pre-compute lowercase model set for fast lookup
@@ -3919,7 +3919,7 @@ function getSortValue(car: Car, field: string): number | string | null {
   }
 }
 
-export function getAllCars(): Car[] {
+export function getAllCars(): readonly Car[] {
   ensureDatabase();
   return cachedCars;
 }

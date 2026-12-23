@@ -1,4 +1,10 @@
+import { MAX_SEARCH_TEXT } from '../shared/search-text.js';
 import type { CarFilter, SearchQuery } from '../types/car.types.js';
+
+/** The text searched for, cut at MAX_SEARCH_TEXT; undefined for anything but text. */
+export function searchText(value: unknown): string | undefined {
+  return typeof value === 'string' ? value.slice(0, MAX_SEARCH_TEXT) : undefined;
+}
 
 function asStringArray(value: unknown): string[] | undefined {
   if (value == null) return undefined;
@@ -62,7 +68,7 @@ export function normalizeSearchQuery(body: unknown): SearchQuery {
       : undefined;
 
   const query: SearchQuery = {
-    query: typeof raw.query === 'string' ? raw.query : undefined,
+    query: searchText(raw.query),
     limit: asNumber(raw.limit),
     offset: asNumber(raw.offset),
     collapseByModel:
@@ -148,7 +154,7 @@ function range(min: unknown, max: unknown): { min?: number; max?: number } | und
 /** Coerce Express's `req.query` into the same SearchQuery shape as the POST body. */
 export function parseSearchQueryString(q: Record<string, unknown>): SearchQuery {
   const query: SearchQuery = {
-    query: typeof q.q === 'string' && q.q.trim() ? q.q.trim() : undefined,
+    query: searchText(q.q)?.trim() || undefined,
     limit: num(q.limit),
     offset: num(q.offset),
   };

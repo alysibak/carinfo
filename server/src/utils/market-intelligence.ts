@@ -10,7 +10,7 @@ import type { CarSpecs } from '../types/car.types.js';
  * engine both server and client use.
  */
 
-export function getSegment<T extends CarSpecs>(car: CarSpecs, allCars: T[]): T[] {
+export function getSegment<T extends CarSpecs>(car: CarSpecs, allCars: readonly T[]): T[] {
   const price = car.price?.msrp || 0;
   const segment = car.shoppingSegment;
   return allCars.filter((c) => {

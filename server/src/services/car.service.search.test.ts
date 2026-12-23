@@ -63,6 +63,32 @@ describe('car.service search smoke', () => {
   });
 });
 
+describe('car.service search: one visitor’s search and the next', () => {
+  // A search with no filters sorted the shared list of cars itself, so results
+  // of equal standing came back in another order for everyone after it, and a
+  // car could show on two pages of results.
+  it('leaves the list of cars in its order, whatever is asked', () => {
+    const before = getAllCars().map((car) => car.id);
+    searchCars({ limit: 1 });
+    searchCars({ limit: 1, collapseByModel: true });
+    searchCars({ limit: 1, sort: { field: 'price', order: 'asc' } });
+    const moved = getAllCars().findIndex((car, i) => car.id !== before[i]);
+    expect(moved).toBe(-1);
+  });
+
+  it('gives the same results before and after another’s', () => {
+    const strongest = () =>
+      searchCars({
+        filters: { year: { min: 2015, max: 2020 } },
+        sort: { field: 'horsepower', order: 'desc' },
+        limit: 200,
+      }).results.map((car) => car.id);
+    const before = strongest();
+    searchCars({ limit: 1, sort: { field: 'make', order: 'desc' } });
+    expect(strongest()).toEqual(before);
+  });
+});
+
 describe('car.service natural language search', () => {
   it('collapses mazda 3 to one model when collapseByModel is true', () => {
     const { results, total } = searchCars({

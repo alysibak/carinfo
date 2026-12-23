@@ -6,7 +6,11 @@ import * as dashboardService from '../services/dashboard.service.js';
 import * as collectionsService from '../services/collections.service.js';
 import { parseRegionId } from '../config/regional-assumptions.js';
 import { plausibleAnnualKm } from '../config/regions.js';
-import { normalizeSearchQuery, parseSearchQueryString } from '../utils/search-validation.js';
+import {
+  normalizeSearchQuery,
+  parseSearchQueryString,
+  searchText,
+} from '../utils/search-validation.js';
 
 /** Compare is bounded because each id costs a full dashboard computation. */
 const MAX_COMPARE_IDS = 5;
@@ -68,7 +72,7 @@ export function searchCarsViaQuery(req: Request, res: Response, next: NextFuncti
  */
 export function getSearchSuggestions(req: Request, res: Response, next: NextFunction) {
   try {
-    const q = typeof req.query.q === 'string' ? req.query.q : '';
+    const q = searchText(req.query.q) ?? '';
     const limitRaw = req.query.limit != null ? Number(req.query.limit) : 8;
     const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 20) : 8;
     const suggestions = carService.getSearchSuggestions(q, limit);

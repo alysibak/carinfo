@@ -198,7 +198,7 @@ function baseFirst(a: Car, b: Car): number {
  */
 export function catalogCarsForVin(
   decoded: VinDecodeResult,
-  cars: Car[] = getAllCars(),
+  cars: readonly Car[] = getAllCars(),
 ): VinCatalogMatch | null {
   if (!decoded.year || !decoded.make || !decoded.model) return null;
   const make = decoded.make.toLowerCase();
