@@ -4,7 +4,7 @@ import { tmpdir } from 'os';
 import path from 'path';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { serveSpa } from './spa.js';
+import { builtSite, serveSpa } from './spa.js';
 
 let dist: string;
 const app = express();
@@ -19,6 +19,22 @@ beforeAll(() => {
 });
 
 afterAll(() => rmSync(dist, { recursive: true, force: true }));
+
+describe('builtSite', () => {
+  it('finds the site beside a built server, and leaves it to Vite in development', () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'repo-'));
+    try {
+      const built = path.join(root, 'server/dist/index.js');
+      expect(builtSite(built), 'nothing built yet').toBeNull();
+      mkdirSync(path.join(root, 'client/dist'), { recursive: true });
+      writeFileSync(path.join(root, 'client/dist/index.html'), '<div id="root"></div>');
+      expect(builtSite(built)).toBe(path.join(root, 'client/dist'));
+      expect(builtSite(path.join(root, 'server/src/index.ts'))).toBeNull();
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
 
 describe('serveSpa', () => {
   it('answers client routes with the app shell', async () => {

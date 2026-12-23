@@ -135,6 +135,12 @@ describe('caching', () => {
     expect(res.headers.etag).toMatch(/^W\/"/);
   });
 
+  it('says a cached answer varies by origin as well as by encoding', async () => {
+    const res = await request(app).get('/api/cars/makes').set('origin', 'http://localhost:3000');
+    expect(res.headers.vary).toMatch(/\bOrigin\b/);
+    expect(res.headers.vary).toMatch(/\bAccept-Encoding\b/);
+  });
+
   it('has browsers revalidate data every time, so a deploy shows at once', async () => {
     const res = await request(app).get('/api/cars/makes');
     expect(res.headers['cache-control']).toBe('public, max-age=0, must-revalidate');

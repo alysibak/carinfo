@@ -90,6 +90,16 @@ describe('decodeVin', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it('takes an answer with no result for a failure, and does not cache it', async () => {
+    // Kept as a decode, it said for good that the car had no make or model.
+    for (const body of ['{"Count":0,"Results":[]}', '{"Message":"busy"}', 'null']) {
+      fetchMock.mockResolvedValueOnce(new Response(body, { status: 200 }));
+      await expect(decodeVin(VIN), body).rejects.toThrow(/without a result/);
+    }
+    fetchMock.mockResolvedValueOnce(vpic(ACCORD));
+    await expect(decodeVin(VIN)).resolves.toMatchObject({ make: 'HONDA' });
+  });
+
   it('bounds the upstream wait', async () => {
     fetchMock.mockResolvedValueOnce(vpic(ACCORD));
     await decodeVin(VIN);
@@ -104,6 +114,27 @@ describe('GET /api/vin/:vin', () => {
     const res = await request(app).get(`/api/vin/${VIN}`);
     expect(res.status).toBe(502);
     expect(res.body.error).toMatch(/NHTSA VIN service is unavailable/);
+    // The log says which kind of car, not which car.
+    const logged = spy.mock.calls.flat().map(String).join(' ');
+    expect(logged).toContain('1HGCM82633A…');
+    expect(logged).not.toContain(VIN);
+    spy.mockRestore();
+  });
+
+  it('does not let a failed lookup be kept as the answer', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
+    const failed = await request(app).get(`/api/vin/${VIN}`);
+    expect(failed.headers['cache-control']).toBe('no-store');
+    expect(failed.headers['vercel-cdn-cache-control']).toBeUndefined();
+
+    // Asked again with the tag of the failure: the answer, not "nothing changed".
+    fetchMock.mockResolvedValueOnce(vpic(ACCORD));
+    const again = await request(app)
+      .get(`/api/vin/${VIN}`)
+      .set('if-none-match', failed.headers.etag ?? '"none"');
+    expect(again.status).toBe(200);
+    expect(again.body.data.make).toBe('HONDA');
     spy.mockRestore();
   });
 

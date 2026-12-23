@@ -1,4 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
+import { loggedPath } from '../utils/logged-path.js';
+import { uncache } from './cache.js';
 
 /**
  * An error with an intended HTTP status. Throw this from a controller instead
@@ -97,12 +99,13 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
       msg: 'unhandled error',
       requestId: req.requestId,
       method: req.method,
-      path: req.originalUrl,
+      path: loggedPath(req.originalUrl),
       error: err instanceof Error ? err.message : String(err),
       stack: err instanceof Error ? err.stack : undefined,
     }),
   );
 
+  uncache(res);
   res.status(500).json({
     success: false,
     error: 'Something went wrong on our end.',

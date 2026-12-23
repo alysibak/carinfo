@@ -2,6 +2,8 @@ import { type Request, type Response } from 'express';
 import { decodeVin } from '../services/nhtsa.service.js';
 import { catalogCarsForVin } from '../services/vin-match.service.js';
 import { vehicleForVin } from '../services/vehicles.service.js';
+import { uncache } from '../middleware/cache.js';
+import { withoutSerial } from '../utils/logged-path.js';
 
 // VIN charset excludes I, O, Q; allow '*' so NHTSA can decode partial VINs.
 const VIN_RE = /^[A-HJ-NPR-Z0-9*]{11,17}$/;
@@ -43,7 +45,8 @@ export async function decodeVinHandler(req: Request, res: Response) {
     const other = catalog ? null : vehicleForVin(result);
     res.json({ success: true, data: { ...result, catalog, ...(other ? { other } : {}) } });
   } catch (error) {
-    console.error(`VIN decode failed for ${raw}:`, error);
+    console.error(`VIN decode failed for ${withoutSerial(raw)}:`, error);
+    uncache(res);
     res.status(502).json({
       success: false,
       error: 'NHTSA VIN service is unavailable right now. Please try again.',

@@ -159,7 +159,11 @@ export async function decodeVin(vinRaw: string, modelYear?: number): Promise<Vin
 
   const request = fetchVinValues(url)
     .then((body) => {
-      const raw = (body?.Results || [])[0] || {};
+      // vPIC answers any VIN, a made-up one too, with a row saying what is
+      // wrong with it. No row is vPIC failing behind a 200: kept as a decode,
+      // it told everyone who asked after that the car had no make or model.
+      const raw = body?.Results?.[0];
+      if (!raw) throw new Error('vPIC answered without a result');
       const result = mapVinResponse(vin, raw as Record<string, unknown>);
       cacheSet(cacheKey, result);
       return result;

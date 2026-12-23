@@ -1,6 +1,6 @@
 import { createHash } from 'crypto';
 import type { NextFunction, Request, Response } from 'express';
-import { getDataVersion } from '../services/car.service.js';
+import { getDataVersion, usingFallbackData } from '../services/car.service.js';
 
 /**
  * The vehicle corpus is immutable between deploys — it only changes when
@@ -68,23 +68,22 @@ export function dataCache(policy: CachePolicy = CACHE_IMMUTABLE_DATA) {
   const cdnCacheControl = formatCdnCacheControl(policy);
 
   return function dataCacheMiddleware(req: Request, res: Response, next: NextFunction): void {
-    let version: string;
-    try {
-      version = getDataVersion();
-    } catch {
-      // Database not loadable — do not advertise cacheability for an error page.
+    // The car data did not load, and two built-in cars stand in for it: the
+    // CDN would keep answering with them for a day after it was put right.
+    if (usingFallbackData()) {
       next();
       return;
     }
 
     const etag = `W/"${createHash('sha1')
-      .update(`${version}|${deploymentId()}|${req.originalUrl}`)
+      .update(`${getDataVersion()}|${deploymentId()}|${req.originalUrl}`)
       .digest('base64url')}"`;
 
     res.setHeader('Cache-Control', BROWSER_CACHE_CONTROL);
     res.setHeader('Vercel-CDN-Cache-Control', cdnCacheControl);
     res.setHeader('ETag', etag);
-    res.setHeader('Vary', 'Accept-Encoding');
+    // Added to, not set: cors() has already said the answer varies by origin.
+    res.vary('Accept-Encoding');
 
     const ifNoneMatch = req.headers['if-none-match'];
     if (ifNoneMatch && ifNoneMatch.split(',').some((tag) => tag.trim() === etag)) {
@@ -94,6 +93,17 @@ export function dataCache(policy: CachePolicy = CACHE_IMMUTABLE_DATA) {
 
     next();
   };
+}
+
+/**
+ * Takes back what dataCache said before the answer was known. A failure is not
+ * the data: a browser holding one under the data's ETag asked again and was
+ * told, with a 304, that nothing had changed.
+ */
+export function uncache(res: Response): void {
+  res.removeHeader('ETag');
+  res.removeHeader('Vercel-CDN-Cache-Control');
+  res.setHeader('Cache-Control', 'no-store');
 }
 
 /** Explicitly mark a response as private and uncacheable (account, billing). */

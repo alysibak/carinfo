@@ -100,6 +100,7 @@ interface CarDatabase {
 let cachedCars: readonly Car[] = [];
 let rawIdIndex: Map<string, Car> = new Map();
 let lastUpdated = '';
+let onFallbackData = false;
 let dbSources: string[] = ['epa'];
 
 // Primary lookup
@@ -249,6 +250,7 @@ function loadFallbackDataset(): void {
   cachedCars = withRunningCosts(FALLBACK_CARS.map(normalizeCarRecord));
   rawIdIndex = new Map(FALLBACK_CARS.map((car) => [car.id, car]));
   lastUpdated = new Date().toISOString();
+  onFallbackData = true;
   buildIndexes();
 }
 
@@ -3947,6 +3949,12 @@ export function getStatistics() {
   if (cachedStats) return cachedStats;
   cachedStats = computeStatistics();
   return cachedStats;
+}
+
+/** Whether the car data failed to load, and the two built-in cars stand in for it. */
+export function usingFallbackData(): boolean {
+  ensureDatabase();
+  return onFallbackData;
 }
 
 /**

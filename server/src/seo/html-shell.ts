@@ -100,10 +100,12 @@ export function renderShell(template: string, seo: PageSeo): string {
   }
   // Tidy the blank lines the removals leave behind.
   html = html.replace(/\n(\s*\n)+/g, '\n');
-  html = html.replace(/<\/head>/i, `${head}\n  </head>`);
+  // Functions, not strings: in a string "$&" and "$'" are patterns, and either
+  // in a page's text would paste the shell's own markup into the middle of it.
+  html = html.replace(/<\/head>/i, () => `${head}\n  </head>`);
 
   if (seo.bodyHtml) {
-    html = html.replace(/<div id="root"><\/div>/, `<div id="root">${seo.bodyHtml}</div>`);
+    html = html.replace(/<div id="root"><\/div>/, () => `<div id="root">${seo.bodyHtml}</div>`);
   }
   return html;
 }

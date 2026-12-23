@@ -82,6 +82,18 @@ describe('renderShell', () => {
     expect(html).toContain('src="/assets/index-abc.js"');
   });
 
+  it('writes a “$” in a page’s text as it is', () => {
+    // "$&" and "$'" pasted the shell's own markup into the title.
+    const odd = "Camry $& $' $$ $1";
+    const html = renderShell(TEMPLATE, {
+      ...vehicleSeo(car({ model: odd })),
+      bodyHtml: `<p>${escapeHtml(odd)}</p>`,
+    });
+    expect(html).toContain(`<title>2024 Toyota ${escapeHtml(odd)} | CarInfo</title>`);
+    expect(html).toContain(`<div id="root"><p>${escapeHtml(odd)}</p></div>`);
+    expect(html.match(/<\/head>/g)).toHaveLength(1);
+  });
+
   it('adds an absolute canonical and og:url', () => {
     const html = renderShell(TEMPLATE, vehicleSeo(car()));
     expect(html).toContain(

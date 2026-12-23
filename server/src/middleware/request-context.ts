@@ -1,5 +1,6 @@
 import { randomUUID } from 'crypto';
 import type { NextFunction, Request, Response } from 'express';
+import { loggedPath } from '../utils/logged-path.js';
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
@@ -47,7 +48,7 @@ export function requestContext(req: Request, res: Response, next: NextFunction):
         msg: failed ? 'request failed' : 'slow request',
         requestId,
         method: req.method,
-        path: req.originalUrl,
+        path: loggedPath(req.originalUrl),
         status: res.statusCode,
         durationMs: Math.round(durationMs),
       }),

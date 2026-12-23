@@ -113,15 +113,18 @@ app.use('/api/client-errors', clientErrorRoutes);
 app.use('/api/alerts', alertsRouter);
 app.use('/api/cron', cronRouter);
 
-app.get('/api/health', (_req, res) => {
+app.get('/api/health', (req, res) => {
   try {
+    const loaded = !carService.usingFallbackData();
     const results = carService.searchCars({ limit: 1 });
     // Production ships only the prebuilt corpus; development reads cars.json.
     const dbPath = resolveDataFile('cars-ready.json') ?? resolveDataFile('cars.json');
     res.setHeader('Cache-Control', 'no-store');
-    res.json({
-      status: 'ok',
-      message: 'CarInfo API is running',
+    res.status(loaded ? 200 : 503).json({
+      status: loaded ? 'ok' : 'error',
+      message: loaded
+        ? 'CarInfo API is running'
+        : 'The car data did not load; two built-in cars stand in for it',
       carsTotal: results.total,
       dbFound: !!dbPath,
       dataVersion: carService.getDataVersion(),
@@ -133,7 +136,7 @@ app.get('/api/health', (_req, res) => {
     res.status(500).json({
       status: 'error',
       message: 'CarInfo API failed to initialize',
-      detail: message,
+      requestId: req.requestId,
     });
   }
 });
