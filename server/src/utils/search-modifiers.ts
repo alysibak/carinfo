@@ -934,16 +934,16 @@ function readFigures(padded: string): FiguresRead {
 }
 
 /**
- * The query without its figures, for ranking by name: "camry over 200 hp"
- * scored "over", "200" and "hp" against model names, and a 2008 Solara
- * convertible led the V6 Camrys.
- */
-/**
  * An engine size: "f150 5.0", "3.5 liter", "2.0t". A figure with a decimal
  * point, not part of a name ("x5 4.8is") or a rating ("4.5 stars").
  */
 const ENGINE_SIZE = /\b([0-8]\.\d)(?:\s*(?:l|lit(?:re|er)s?)\b|(t)\b|(?![\w.]))(?!\s*stars?\b)/;
 
+/**
+ * The query without its figures, for ranking by name: "camry over 200 hp"
+ * scored "over", "200" and "hp" against model names, and a 2008 Solara
+ * convertible led the V6 Camrys.
+ */
 export function withoutFigures(raw: string): string {
   // The engine size too: ranked as a word, "f150 5.0" put a model named
   // "F150 5.0L 2WD FFV GVWR>7599 LBS" before every F150 Pickup.

@@ -129,13 +129,13 @@ const TYPING_PAUSE_MS = 200;
 /** Words written to the address this recently are still being typed. */
 const STILL_TYPING_MS = 3000;
 
-/** What a result row is: a model, a model year, or one version of a year. */
 /** "rav4 transmission problems": the ranking of that part's complaints, the model's years alone where one was named. */
 function problemRankingHref(slug: string, modelPath?: string): string {
   const model = modelPath?.replace(/^\/models\//, '');
   return `/problems/${slug}${model ? `?model=${model}` : ''}`;
 }
 
+/** What a result row is: a model, a model year, or one version of a year. */
 function resultNoun(total: number, onePerModel?: boolean): string {
   if (onePerModel) return tp(total, 'model', 'models');
   if (onePerModel === false) return tp(total, 'model year', 'model years');

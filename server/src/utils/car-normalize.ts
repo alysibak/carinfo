@@ -56,12 +56,6 @@ function applyMarketValue(normalized: Car): Car {
 }
 
 /**
- * EPA stores `displ = 0` for some battery-electric rows (e.g. Mitsubishi
- * i-MiEV). Zero is not "unknown", it is a claim — a 0.0 L engine — and any
- * consumer that does not special-case EVs will print it. An engineless
- * vehicle's displacement is absent, not zero.
- */
-/**
  * EPA's "AV" and "AV-S7" codes are continuously variable transmissions, the
  * number being the stepped modes a select shift simulates. The import read
  * only "variable gear ratios" as a CVT, so 938 Civics, Legacys, Elantras and
@@ -75,6 +69,12 @@ function readCvtCode(car: Car): Car {
   return { ...car, transmission: { ...t, type: 'cvt' } };
 }
 
+/**
+ * EPA stores `displ = 0` for some battery-electric rows (e.g. Mitsubishi
+ * i-MiEV). Zero is not "unknown", it is a claim — a 0.0 L engine — and any
+ * consumer that does not special-case EVs will print it. An engineless
+ * vehicle's displacement is absent, not zero.
+ */
 function dropPhantomDisplacement(car: Car): Car {
   const { fuelType, displacement } = car.engine;
   if (displacement !== 0) return car;
@@ -104,13 +104,13 @@ function correctDriveType(car: Car): Car {
   };
 }
 
+/** Makes EPA capitalizes otherwise than the maker does: "Vinfast" is VinFast. */
+const MAKE_CASE: Record<string, string> = { vinfast: 'VinFast' };
+
 /**
  * One spelling per make, the one most listings use. EPA filed a 2026 MINI as
  * "Mini", which listed it as a make of its own.
  */
-/** Makes EPA capitalizes otherwise than the maker does: "Vinfast" is VinFast. */
-const MAKE_CASE: Record<string, string> = { vinfast: 'VinFast' };
-
 export function unifyMakeSpelling<T extends { make: string }>(cars: T[]): T[] {
   const spellings = new Map<string, Map<string, number>>();
   for (const car of cars) {

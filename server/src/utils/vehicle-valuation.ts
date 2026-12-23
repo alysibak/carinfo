@@ -370,12 +370,6 @@ const EXOTIC_MODEL_RULES: ModelMsrpRule[] = [
 const litresAtLeast = (c: CarSpecs, l: number) => (c.engine.displacement ?? 0) >= l;
 
 /**
- * Flagships, luxury SUVs and luxury performance sedans the size-class table
- * priced at half their sticker: an S 580 or a 750i at $52,700, a Range Rover
- * at $69,750, a CT5-V Blackwing at $46,440 and a Maybach S 680 at $64,000.
- * Current US list prices of each line, typical trim.
- */
-/**
  * Enthusiast cars and MINIs the size-class table priced as their base car: a
  * GR Corolla at $22,000 (about $38,000–$50,000 new), a Focus RS at $27,000
  * (about $41,000), an S60 Polestar at $24,000 (about $61,000), a Polestar 1 at
@@ -425,6 +419,12 @@ const ENTHUSIAST_RULES: ModelMsrpRule[] = [
   },
 ];
 
+/**
+ * Flagships, luxury SUVs and luxury performance sedans the size-class table
+ * priced at half their sticker: an S 580 or a 750i at $52,700, a Range Rover
+ * at $69,750, a CT5-V Blackwing at $46,440 and a Maybach S 680 at $64,000.
+ * Current US list prices of each line, typical trim.
+ */
 const FLAGSHIP_RULES: ModelMsrpRule[] = [
   // Mercedes-Benz S-Class (AMG models have their own rules) and Maybach.
   {
@@ -1807,10 +1807,10 @@ export { roundMoney };
 
 export type MsrpAnchorSource = 'model-rule' | 'curated-price' | 'segment-inferred';
 
-/** How the MSRP anchor was derived — drives valuation confidence (not the dollar value). */
 /** Makers with so few cars on sale that a model's sticker says little about its price. */
 const THIN_MARKET_MAKES = new Set(['Karma', 'Fisker']);
 
+/** How the MSRP anchor was derived — drives valuation confidence (not the dollar value). */
 export function assessMsrpAnchor(car: CarSpecs): {
   source: MsrpAnchorSource;
   confidence: Confidence;

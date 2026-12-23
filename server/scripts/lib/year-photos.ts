@@ -305,7 +305,6 @@ function bodyOf(words: string[], make: string): Body | undefined {
   return undefined;
 }
 
-/** The car's body, from its name where it says, else the site's class. */
 /** Doors a name gives ("2dr", "2-door", "5-Door"), two (or three) or four (or five). */
 function doors(text: string): 2 | 4 | undefined {
   const found = /(?:^|[^a-z0-9])([2-5]) ?-?(?:dr|doors?)\b/i.exec(text);
@@ -313,6 +312,7 @@ function doors(text: string): 2 | 4 | undefined {
   return Number(found[1]) <= 3 ? 2 : 4;
 }
 
+/** The car's body, from its name where it says, else the site's class. */
 function carBody(car: Pick<Car, 'model' | 'bodyStyle' | 'make'>): { body: Body; named: boolean } {
   const named = bodyOf(tokens(car.model), car.make);
   if (named) return { body: named, named: true };

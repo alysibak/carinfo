@@ -72,13 +72,6 @@ function CarRecall({ recall, forOther }: { recall: CanadianRecall; forOther?: st
 }
 
 /**
- * Transport Canada's recalls, NHTSA's owner complaints and its defect
- * investigations for the car's model year, each with the identifiers the
- * government knows it by. Shown only where
- * the government's records for the model are matched to the site's: "no
- * recalls listed" from a model whose name never matched would be false.
- */
-/**
  * A part's ranking from a car's page: the model's own years ranked by it,
  * which says whether this year's complaints about it stand out; cars of its
  * shape where the model has no page.
@@ -88,6 +81,13 @@ function problemHref(slug: string, bodyStyle: string, modelPath?: string): strin
   return `/problems/${slug}?${model ? `model=${model}` : `body=${bodyStyle}`}`;
 }
 
+/**
+ * Transport Canada's recalls, NHTSA's owner complaints and its defect
+ * investigations for the car's model year, each with the identifiers the
+ * government knows it by. Shown only where
+ * the government's records for the model are matched to the site's: "no
+ * recalls listed" from a model whose name never matched would be false.
+ */
 export default function SafetyRecords({
   dashboard,
   name,

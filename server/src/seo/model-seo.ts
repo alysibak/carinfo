@@ -96,11 +96,6 @@ export function modelSeo(
   };
 }
 
-/**
- * Every year as a link to its car, by generation, and the rivals' pages:
- * what a crawler follows to reach the 37,000 car pages from a thousand.
- * React replaces it when the app mounts.
- */
 /** The model's verdict, as the page gives it: which year to buy, which to watch out for. */
 function verdictOf(overview: ModelOverview) {
   return yearVerdict(overview.years, {
@@ -211,6 +206,11 @@ function problemsHtml(overview: ModelOverview, name: string): string {
   return `<h2>What ${escapeHtml(name)} owners complain of</h2><ul>${items}</ul>`;
 }
 
+/**
+ * Every year as a link to its car, by generation, and the rivals' pages:
+ * what a crawler follows to reach the 37,000 car pages from a thousand.
+ * React replaces it when the app mounts.
+ */
 function modelSummaryHtml(
   overview: ModelOverview,
   name: string,
@@ -279,10 +279,6 @@ function modelSummaryHtml(
 }
 
 /**
- * One model year with several configurations: mirrors ModelYearPage's title
- * and lists each version so crawlers reach the car pages.
- */
-/**
  * What the model page's verdict says of one year, in a sentence: "One of the
  * Jeep Cherokee years to watch out for: 2,652 owner complaints, mostly the
  * transmission and drivetrain." Nothing for a year it leaves alone.
@@ -305,6 +301,10 @@ export function standingSentence(
   return '';
 }
 
+/**
+ * One model year with several configurations: mirrors ModelYearPage's title
+ * and lists each version so crawlers reach the car pages.
+ */
 export function modelYearSeo(overview: ModelYearOverview): PageSeo {
   const name = `${overview.year} ${overview.make} ${overview.name}`;
   const title = name;

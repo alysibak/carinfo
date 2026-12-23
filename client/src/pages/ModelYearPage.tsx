@@ -23,10 +23,6 @@ import { CHOICE_IDS, matchVersions, type Picks } from '../utils/versionChoice';
 type Status = 'loading' | 'ready' | 'missing' | 'error';
 
 /**
- * One model year of a family with several configurations: "/models/honda/civic/2024".
- * Years with a single configuration stay on the car dossier.
- */
-/**
  * Where the year stands in its model's "Which year to buy", as the model page
  * lists it, with the way there: one of its best bets, one to watch out for
  * and why, or too new to judge.
@@ -94,6 +90,10 @@ function YearChangesLine({ overview }: { overview: ModelYearOverview }) {
   );
 }
 
+/**
+ * One model year of a family with several configurations: "/models/honda/civic/2024".
+ * Years with a single configuration stay on the car dossier.
+ */
 export default function ModelYearPage() {
   const {
     make = '',

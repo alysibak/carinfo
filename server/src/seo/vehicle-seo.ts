@@ -129,10 +129,6 @@ function engineSummary(car: Car): string | null {
   return [`${litres}L`, layout, induction].filter(Boolean).join(' ');
 }
 
-/**
- * Title and description mirror what CarDetail's usePageMeta sets once the SPA
- * loads, so a crawler and a user see the same page identity.
- */
 /** A part as a reader says it: the problem area's name, else NHTSA's in sentence case. */
 export function partWords(part: string): string {
   const area = areaOfPart(part);
@@ -193,6 +189,10 @@ function standingOf(car: Car): { text: string; path: string } | null {
   return null;
 }
 
+/**
+ * Title and description mirror what CarDetail's usePageMeta sets once the SPA
+ * loads, so a crawler and a user see the same page identity.
+ */
 export function vehicleSeo(car: Car): PageSeo {
   const name = vehicleName(car);
   const records = carRecords(car);
@@ -294,11 +294,6 @@ export function vehicleSeo(car: Car): PageSeo {
   };
 }
 
-/**
- * A plain, readable summary of the record. Crawlers index it, visitors without
- * JavaScript get something useful, and React replaces it the moment the app
- * mounts (createRoot discards existing children).
- */
 function recordsHtml(car: Car, records: ReturnType<typeof carRecords>): string {
   const { recalls, complaints } = records;
   if (!recalls && !complaints) return '';
@@ -355,6 +350,11 @@ function recordsHtml(car: Car, records: ReturnType<typeof carRecords>): string {
   return `<h2>Recalls and owner complaints</h2><ul>${items.join('')}</ul>`;
 }
 
+/**
+ * A plain, readable summary of the record. Crawlers index it, visitors without
+ * JavaScript get something useful, and React replaces it the moment the app
+ * mounts (createRoot discards existing children).
+ */
 function vehicleSummaryHtml(
   car: Car,
   efficiency: string | null,

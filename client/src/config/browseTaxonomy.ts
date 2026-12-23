@@ -101,10 +101,6 @@ export const LIFESTYLE_PRESETS: BrowsePreset[] = [
   },
 ];
 
-/**
- * The classes shoppers compare within, as search words the server reads
- * (competitive sets and segments): each opens that class, all years.
- */
 /** Searches kept to a record: each says whose record it is. */
 export const RECORD_PRESETS: BrowsePreset[] = [
   {

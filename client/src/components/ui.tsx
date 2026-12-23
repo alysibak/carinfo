@@ -62,10 +62,6 @@ export function BackLink({ to, label = t('Back') }: { to: string; label?: string
 export { LoadingScreen } from './LoadingScreen';
 
 /**
- * A page that could not be shown, with a way on that says where it goes: a
- * retry when the trouble may pass, and a named page to go to instead.
- */
-/**
  * Records that did not come, and a way to ask for them again: the app put on
  * a phone's home screen has no reload button to fall back on.
  */
@@ -81,6 +77,10 @@ export function LoadFailed({ message, onRetry }: { message: string; onRetry: () 
   );
 }
 
+/**
+ * A page that could not be shown, with a way on that says where it goes: a
+ * retry when the trouble may pass, and a named page to go to instead.
+ */
 export function ErrorState({
   title,
   message,

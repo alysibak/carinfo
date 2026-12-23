@@ -30,11 +30,6 @@ function unreachable(error: unknown): boolean {
   return !isHttpError(error) || error.status === 0 || error.status >= 500;
 }
 
-/**
- * The VINs looked up on this device, a tap away: someone walking a lot,
- * scanning one car after another, goes back to any of them. Nothing shows
- * until one has been looked up.
- */
 /** A VIN looked up before: a tap opens it again, a swipe left or the × forgets it. */
 function RecentVinRow({
   entry,
@@ -100,6 +95,11 @@ function RecentVinRow({
   );
 }
 
+/**
+ * The VINs looked up on this device, a tap away: someone walking a lot,
+ * scanning one car after another, goes back to any of them. Nothing shows
+ * until one has been looked up.
+ */
 function RecentVins({ exclude, onPick }: { exclude?: string; onPick: (vin: string) => void }) {
   const vins = useRecentVinStore((state) => state.vins);
   const clear = useRecentVinStore((state) => state.clear);

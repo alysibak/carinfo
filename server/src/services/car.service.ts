@@ -348,7 +348,6 @@ export function getCarsByBodyStyle(bodyStyle: string): Car[] {
   return bodyStyleIndex.get(bodyStyle) ?? bodyStyleIndex.get(bodyStyle.toLowerCase()) ?? [];
 }
 
-/** Same make + model + year, different EPA configurations (trims/transmissions). */
 /** The versions of a car's model year: every configuration of its model line that year. */
 function versionsOfYear(car: Car): Car[] {
   if (!lineYearIndex) {
@@ -682,17 +681,17 @@ const FUEL_RANK: Partial<Record<Car['engine']['fuelType'], number>> = {
 };
 
 /**
- * The base car of configurations: the cheapest by listed price, then two-wheel
- * drive, then the usual body, fuel and engine, then an automatic, then the
- * plainest name. Estimated prices are not compared: they put a 2018 Civic Si
- * sedan below the LX.
- */
-/**
  * Versions sold to fleets, not to a shopper: police cars, taxis, Hyundai's
  * Ioniq 5 Robotaxi, and cab-chassis trucks sold bare for a body to be built on.
  */
 const FLEET_ONLY = /\b(?:robo ?taxi|taxi|police|cab chassis)\b/i;
 
+/**
+ * The base car of configurations: the cheapest by listed price, then two-wheel
+ * drive, then the usual body, fuel and engine, then an automatic, then the
+ * plainest name. Estimated prices are not compared: they put a 2018 Civic Si
+ * sedan below the LX.
+ */
 function baseOf(cars: Car[]): Car {
   return cars.reduce((base, car) => {
     // A version anyone can buy, before one only a fleet can.
@@ -1250,7 +1249,6 @@ const SUBMODEL_KEYS: Record<string, Array<[RegExp, string]>> = {
 
 const lineKeys = new Map<string, string>();
 
-/** The model line a car belongs to, as "one per model" groups them: "honda|civic". */
 /**
  * NHTSA's ratings for every car from the tests of its model line that year,
  * by body and drivetrain (utils/nhtsa-ratings.ts). Run on normalized records,
@@ -1279,6 +1277,7 @@ export function withSizesFor(cars: Car[]): ReturnType<typeof withSizes> {
   );
 }
 
+/** The model line a car belongs to, as "one per model" groups them: "honda|civic". */
 export function modelLineKey(car: Pick<Car, 'make' | 'model'>): string {
   // 37,000 cars share 5,000 names.
   const name = `${car.make}|${car.model}`;
@@ -2621,11 +2620,6 @@ function trimSuggestions(): TrimSuggestion[] {
   return trimSuggestionCache.list;
 }
 
-/**
- * Parse natural queries like "2024 camry", "mazda 3", or "toyota camry 2022"
- * into structured filters. User-provided filters always win — we only fill gaps.
- * Year prefixes: "20" → 2000–2099, "202" → 2020–2029; full years stay exact.
- */
 /** Words that ask for the cheapest first, and the words price phrases use. */
 const CHEAPEST_WORDS = /^(cheap|cheaper|cheapest|affordable|budget|inexpensive)$/;
 const PRICE_WORD =
@@ -2709,6 +2703,11 @@ function extractPricePhrases(raw: string): {
   };
 }
 
+/**
+ * Parse natural queries like "2024 camry", "mazda 3", or "toyota camry 2022"
+ * into structured filters. User-provided filters always win — we only fill gaps.
+ * Year prefixes: "20" → 2000–2099, "202" → 2020–2029; full years stay exact.
+ */
 function enrichSearchQuery(query: SearchQuery): SearchQuery {
   const typed = query.query?.trim();
   if (!typed) return query;
