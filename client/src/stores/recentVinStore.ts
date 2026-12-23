@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { VinDecodeResult } from '../services/api';
+import { shareBetweenTabs } from './shareBetweenTabs';
 
 /** A VIN looked up on this device, with what it decoded as to know it by. */
 export interface RecentVin {
@@ -61,6 +62,7 @@ export const useRecentVinStore = create<RecentVinStore>()(
     { name: 'carinfo-recent-vins', version: 1 },
   ),
 );
+shareBetweenTabs(useRecentVinStore);
 
 /** A decoded VIN as the recent list keeps it. */
 export function recentVinEntry(result: VinDecodeResult): RecentVin {

@@ -39,6 +39,10 @@ const MESSAGES: Record<string, string> = {
   INVALID_OTP: 'That code is not right. Check the email, or ask for a new code.',
   OTP_EXPIRED: 'That code has expired. Ask for a new one.',
   TOO_MANY_ATTEMPTS: 'Too many tries with that code. Ask for a new one.',
+  // The server's own, on deleting an account Stripe may still charge (auth/auth.ts).
+  CANCEL_PRO_FIRST: 'Cancel Pro under Manage billing before deleting your account.',
+  PRO_PAYMENT_OPEN:
+    'A payment for Pro is still open. Choose Upgrade to Pro to cancel it, then delete your account.',
 };
 
 /** Better Auth's error, as a sentence for the person at the form. */

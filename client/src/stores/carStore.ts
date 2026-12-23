@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware';
 import type { CarSpecs, SearchQuery, SearchResults } from '../types/car.types';
 import * as api from '../services/apiCore';
 import { MAX_COMPARE } from '../utils/compareIds';
+import { shareBetweenTabs } from './shareBetweenTabs';
 
 export type CompareAddResult =
   | { ok: true; swappedOut?: CarSpecs }
@@ -175,3 +176,4 @@ export const useCarStore = create<CarStore>()(
     },
   ),
 );
+shareBetweenTabs(useCarStore);

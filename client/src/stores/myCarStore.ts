@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { RecentCar } from './recentStore';
+import { shareBetweenTabs } from './shareBetweenTabs';
 
 interface MyCarStore {
   /** The car someone drives now; none until they say. */
@@ -24,3 +25,4 @@ export const useMyCarStore = create<MyCarStore>()(
     { name: 'carinfo-my-car', version: 1 },
   ),
 );
+shareBetweenTabs(useMyCarStore);

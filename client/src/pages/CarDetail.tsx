@@ -557,7 +557,8 @@ export default function CarDetail() {
       setToast(res.message ?? t('Garage limit reached. Upgrade to Pro.'));
       return;
     }
-    setToast(t('Added to garage'));
+    // Saved, but not to the account: the store says why.
+    setToast(useGarageStore.getState().lastSyncError ?? t('Added to garage'));
   };
 
   // Compare, save, and the year's other versions: once on the page, under the

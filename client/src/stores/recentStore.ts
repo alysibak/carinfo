@@ -7,6 +7,7 @@ import {
   displayVehicleTitle,
   formatTransmissionLabel,
 } from '../utils/trimLabel';
+import { shareBetweenTabs } from './shareBetweenTabs';
 
 /** A car page someone opened: enough to name it and link back, nothing more. */
 export interface RecentCar {
@@ -46,6 +47,7 @@ export const useRecentStore = create<RecentStore>()(
     { name: 'carinfo-recent', version: 1 },
   ),
 );
+shareBetweenTabs(useRecentStore);
 
 /** A car as the recent list keeps it: its title, and what sets the version apart. */
 export function recentEntry(car: CarSpecs): RecentCar {

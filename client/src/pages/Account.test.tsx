@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { __resetAccountStatusForTests } from '../hooks/useAccountStatus';
 import * as accountApi from '../services/accountApi';
 import type * as AccountApi from '../services/accountApi';
+import { useGarageStore } from '../stores/garageStore';
 import { fakeAuth, fakeAuthClient } from '../test/fakeAuthClient';
 import Account from './Account';
 
@@ -51,6 +52,22 @@ describe('Account: delete', () => {
       expect(fakeAuthClient.deleteUser).toHaveBeenCalledWith({ password: 'hunter2hunter2' }),
     );
     expect(await screen.findByText('Home page')).toBeInTheDocument();
+  });
+
+  it('takes every saved car off this device with the account', async () => {
+    const saved = (id: string) => ({ id, make: 'Toyota', model: id, year: 2020 }) as never;
+    useGarageStore.setState({
+      cars: [saved('in-account'), saved('here-only')],
+      accountIds: ['in-account'],
+    });
+    renderAccount();
+    fireEvent.click(screen.getByRole('button', { name: 'Delete my account…' }));
+    fireEvent.change(await screen.findByLabelText('Your password, to confirm'), {
+      target: { value: 'hunter2hunter2' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Delete my account' }));
+    expect(await screen.findByText('Home page')).toBeInTheDocument();
+    expect(useGarageStore.getState().cars).toEqual([]);
   });
 
   it('without a password, sends someone whose sign-in is old to sign in again', async () => {

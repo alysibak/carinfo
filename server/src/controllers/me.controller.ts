@@ -136,6 +136,13 @@ export async function putMyGarage(req: Request, res: Response) {
       return;
     }
 
+    // With two built-in cars standing in for the data, every saved car is one
+    // that names no vehicle, and a sync would empty the garage.
+    if (carService.usingFallbackData()) {
+      res.status(503).json({ success: false, error: 'The garage cannot be changed right now.' });
+      return;
+    }
+
     // Reject oversized payloads before touching the database, and drop IDs that
     // do not name a real vehicle. POST /garage/items already validated its one
     // ID; this path used to accept anything, so a sync could plant junk rows

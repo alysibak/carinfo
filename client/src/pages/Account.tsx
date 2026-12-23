@@ -506,7 +506,9 @@ function DeleteSection({
       setError(authErrorMessage(failed));
       return;
     }
+    // Signing out keeps cars that never reached the account; this takes them too.
     useGarageStore.getState().forgetAccountGarage();
+    void useGarageStore.getState().clear();
     navigate('/');
   };
 

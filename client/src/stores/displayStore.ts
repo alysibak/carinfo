@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { shareBetweenTabs } from './shareBetweenTabs';
 
 /**
  * How the site looks on this device: dark (the default), light, or whichever
@@ -27,6 +28,7 @@ export const useDisplayStore = create<DisplayStore>()(
     { name: 'carinfo-display' },
   ),
 );
+shareBetweenTabs(useDisplayStore);
 
 const lightQuery =
   typeof window !== 'undefined' && typeof window.matchMedia === 'function'

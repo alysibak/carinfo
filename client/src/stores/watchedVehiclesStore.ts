@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { isVehicleKind, type VehicleKindSlug } from '@carinfo/shared/vehicle-kinds';
+import { shareBetweenTabs } from './shareBetweenTabs';
 
 /**
  * A heavy-duty pickup or van, a car seat or a tire someone watches for
@@ -69,6 +70,7 @@ export const useWatchedVehiclesStore = create<WatchedVehiclesStore>()(
     },
   ),
 );
+shareBetweenTabs(useWatchedVehiclesStore);
 
 /** The recalls of a model, or of one of its years, by their numbers. */
 export function recallNumbers(

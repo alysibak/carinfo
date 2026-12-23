@@ -4,6 +4,7 @@ import { persist } from 'zustand/middleware';
 import type { RegionId } from '@carinfo/config/regional-assumptions';
 import { plausibleAnnualKm, REGION_NAMES } from '@carinfo/config/regions';
 import { msg } from '../i18n';
+import { shareBetweenTabs } from './shareBetweenTabs';
 
 /** Same union the API accepts; defined once in server/src/config. */
 export type ClientRegionId = RegionId;
@@ -47,3 +48,4 @@ export const useRegionStore = create<RegionStore>()(
     { name: 'carinfo-region' },
   ),
 );
+shareBetweenTabs(useRegionStore);

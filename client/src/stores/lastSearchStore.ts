@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { shareBetweenTabs } from './shareBetweenTabs';
 
 /** The last search that found cars on this device, to offer back on the home page. */
 interface LastSearchStore {
@@ -22,3 +23,4 @@ export const useLastSearchStore = create<LastSearchStore>()(
     { name: 'carinfo-last-search' },
   ),
 );
+shareBetweenTabs(useLastSearchStore);
