@@ -137,6 +137,40 @@ describe('Compare trunks', () => {
   });
 });
 
+describe('Compare row groups', () => {
+  it('names each group once, seats with size and towing with the car', async () => {
+    const dashboards = [
+      { id: 'a', seats: 5, towingCapacityLb: 1500 },
+      { id: 'b', seats: 7, towingCapacityLb: 3500 },
+    ].map(({ id, ...specs }) => ({
+      ...trustDashboard,
+      car: { ...trustDashboard.car, id, ...specs },
+    }));
+    mockCompareStore(dashboards.map((d) => d.car));
+    vi.mocked(api.getCarDashboard).mockImplementation(async (id: string) =>
+      dashboards.find((d) => d.car.id === id)!,
+    );
+    const { container } = render(
+      <MemoryRouter>
+        <Compare />
+      </MemoryRouter>,
+    );
+    await screen.findByText('Max towing');
+    // Each row under the group heading above it, as the table reads.
+    const groupOf = new Map<string, string>();
+    const groups: string[] = [];
+    for (const row of container.querySelectorAll('tbody tr')) {
+      const group = row.querySelector('th[scope="colgroup"] .eyebrow');
+      const label = row.querySelector('th[scope="row"] span')?.textContent;
+      if (group) groups.push(group.textContent!);
+      else if (label) groupOf.set(label, groups[groups.length - 1]);
+    }
+    expect(groups).toEqual([...new Set(groups)]);
+    expect(groupOf.get('Seats')).toBe('Size and space');
+    expect(groupOf.get('Max towing')).toBe('The car');
+  });
+});
+
 describe('Compare match-ups', () => {
   it('puts a match-up’s cars side by side in one tap', async () => {
     const store = mockCompareStore([]);

@@ -88,6 +88,7 @@ const ROW_GROUP: Record<string, string> = {
   weight: msg('Size and space'),
   luggage: msg('Size and space'),
   passenger: msg('Size and space'),
+  seats: msg('Size and space'),
 };
 const groupOf = (key: string) =>
   ESTIMATE_ROWS.has(key) ? msg('Estimates') : (ROW_GROUP[key] ?? msg('The car'));
@@ -118,8 +119,10 @@ const ROW_ORDER = [
   'weight',
   'luggage',
   'passenger',
+  'seats',
   'horsepower',
   'torque',
+  'towing',
   'engine',
   'transmission',
   'driveType',
