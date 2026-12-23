@@ -24,6 +24,7 @@ export default function CarImage({
   eager = false,
   sizes = '(min-width: 768px) 360px, 100vw',
   markYear = true,
+  onFail,
 }: {
   car: ImageCar;
   compact?: boolean;
@@ -32,6 +33,8 @@ export default function CarImage({
   sizes?: string;
   /** Mark a photo of another year with it; off where the frame is too small to read. */
   markYear?: boolean;
+  /** The photo would not load, and the illustration stands in. */
+  onFail?: () => void;
 }) {
   const [failed, setFailed] = useState(false);
   const image = photoImageAttributes(car.photo, sizes);
@@ -50,7 +53,10 @@ export default function CarImage({
         referrerPolicy="no-referrer"
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
-        onError={() => setFailed(true)}
+        onError={() => {
+          setFailed(true);
+          onFail?.();
+        }}
         className="w-full h-full object-cover"
       />
       {year && (
