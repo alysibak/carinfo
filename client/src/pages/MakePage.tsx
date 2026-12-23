@@ -84,7 +84,7 @@ function ModelCard({ make, model }: { make: string; model: MakeModel }) {
                 src={outline}
                 alt=""
                 aria-hidden
-                className="absolute inset-x-[12%] top-[14%] h-[72%] w-[76%] object-contain opacity-50"
+                className="body-illustration absolute inset-x-[12%] top-[14%] h-[72%] w-[76%] object-contain opacity-50"
               />
             )
           )}

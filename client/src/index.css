@@ -1051,6 +1051,19 @@ html {
   --color-accent: var(--color-accent-strong);
 }
 
+/*
+ * The body-type drawings are white, for the dark theme: on the light one they
+ * vanished into the white of every card. They turn dark there, and stay white
+ * where the page stays dark (a photo's stage).
+ */
+:root[data-theme='light'] .body-illustration {
+  filter: invert(1);
+}
+
+:root[data-theme='light'] .theme-dark .body-illustration {
+  filter: none;
+}
+
 /* What stays dark in either theme: the camera's picture and a photo's stage. */
 .theme-dark {
   color-scheme: dark;

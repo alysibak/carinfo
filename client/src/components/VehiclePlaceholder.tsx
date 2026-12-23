@@ -34,7 +34,7 @@ export default function VehiclePlaceholder({
           src={bodyTypeImg}
           alt=""
           aria-hidden
-          className={`absolute inset-x-[2%] object-contain pointer-events-none opacity-60 ${
+          className={`body-illustration absolute inset-x-[2%] object-contain pointer-events-none opacity-60 ${
             compact ? 'top-[8%] h-[84%]' : 'top-[6%] h-[72%]'
           }`}
         />

@@ -14,6 +14,11 @@ export default function BodyTypeIllustration({
   if (!src) return null;
 
   return (
-    <img src={src} alt="" aria-hidden className={`object-contain object-center ${className}`} />
+    <img
+      src={src}
+      alt=""
+      aria-hidden
+      className={`body-illustration object-contain object-center ${className}`}
+    />
   );
 }
