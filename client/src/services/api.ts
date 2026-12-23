@@ -111,8 +111,11 @@ export async function getVsPage(pair: string): Promise<VsPage> {
 
 export interface SearchSuggestion {
   id: string;
+  /** A name, or words to translate: utils/suggestionText.ts says both lines. */
   label: string;
   sublabel?: string;
+  /** What fills their {…}. */
+  vars?: Record<string, string | number>;
   query: string;
   /** A make or model past the cars: picked, it opens this page. */
   path?: string;

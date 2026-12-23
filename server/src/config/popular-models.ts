@@ -101,43 +101,43 @@ export const EXAMPLE_MODEL_PAGES = [
  */
 export const MATCHUPS = [
   {
-    label: 'Compact cars',
+    label: msg('Compact cars'),
     paths: ['/models/honda/civic', '/models/toyota/corolla', '/models/hyundai/elantra'],
   },
   {
-    label: 'Compact SUVs',
+    label: msg('Compact SUVs'),
     paths: ['/models/toyota/rav4', '/models/honda/cr-v', '/models/mazda/cx-5'],
   },
   {
-    label: 'More compact SUVs',
+    label: msg('More compact SUVs'),
     paths: ['/models/hyundai/tucson', '/models/kia/sportage', '/models/nissan/rogue'],
   },
   {
-    label: 'Small SUVs',
+    label: msg('Small SUVs'),
     paths: ['/models/toyota/corolla-cross', '/models/honda/hr-v', '/models/subaru/crosstrek'],
   },
   {
-    label: 'Three-row SUVs',
+    label: msg('Three-row SUVs'),
     paths: ['/models/toyota/highlander', '/models/honda/pilot', '/models/kia/telluride'],
   },
   {
-    label: 'Minivans',
+    label: msg('Minivans'),
     paths: ['/models/toyota/sienna', '/models/honda/odyssey', '/models/chrysler/pacifica'],
   },
   {
-    label: 'Pickups',
+    label: msg('Pickups'),
     paths: ['/models/ford/f-150', '/models/chevrolet/silverado', '/models/ram/1500'],
   },
   {
-    label: 'Midsize pickups',
+    label: msg('Midsize pickups'),
     paths: ['/models/toyota/tacoma', '/models/ford/ranger', '/models/chevrolet/colorado'],
   },
   {
-    label: 'Midsize sedans',
+    label: msg('Midsize sedans'),
     paths: ['/models/toyota/camry', '/models/honda/accord', '/models/hyundai/sonata'],
   },
   {
-    label: 'Electric SUVs',
+    label: msg('Electric SUVs'),
     paths: ['/models/tesla/model-y', '/models/hyundai/ioniq-5', '/models/kia/ev6'],
   },
 ] as const;

@@ -5,8 +5,8 @@ import { LATEST_FULL_MODEL_YEAR } from '@carinfo/config/model-years';
 import * as api from '../services/api';
 import { SITE_SEARCH_ATTR } from '../hooks/useSlashToSearch';
 import type { SearchSuggestion } from '../services/api';
-import { KIND_COPY, modelName, yearSpan } from '../utils/vehicleKinds';
-import { t, tp } from '../i18n';
+import { suggestionLabel, suggestionSublabel } from '../utils/suggestionText';
+import { t } from '../i18n';
 
 interface SearchBarProps {
   value: string;
@@ -28,29 +28,6 @@ interface ListPosition {
   left: number;
   width: number;
   maxHeight: number;
-}
-
-/** A suggestion's name: a make past the cars reads "Britax car seats". */
-function suggestionLabel(s: SearchSuggestion): string {
-  if (!s.vehicle) return s.label;
-  return s.vehicle.type === 'make'
-    ? t(KIND_COPY[s.vehicle.kind].ofMake, { make: s.label })
-    : modelName(s.label);
-}
-
-/** Under it: the kind, the years and the recalls, for a make or model past the cars. */
-function suggestionSublabel(s: SearchSuggestion): string | undefined {
-  const v = s.vehicle;
-  if (!v) return s.sublabel;
-  return [
-    v.type === 'model' ? t(KIND_COPY[v.kind].title) : null,
-    v.first != null && v.last != null ? yearSpan(v.first, v.last) : null,
-    v.type === 'make'
-      ? tp(v.count, '{count} model', '{count} models')
-      : tp(v.count, '{count} recall', '{count} recalls'),
-  ]
-    .filter(Boolean)
-    .join(' · ');
 }
 
 const LIST_MAX_HEIGHT = 320;

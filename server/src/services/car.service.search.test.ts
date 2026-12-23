@@ -1058,13 +1058,14 @@ describe('car.service natural language search', () => {
   it('completes the name in a rivals phrase, one entry per model', () => {
     const suggestions = getSearchSuggestions('cars like a cam', 8);
     expect(suggestions[0]).toMatchObject({
-      label: 'Rivals of the Toyota Camry',
+      label: 'Rivals of the {name}',
+      vars: { name: 'Toyota Camry' },
       query: 'cars like a toyota camry',
     });
-    const labels = suggestions.map((s) => s.label);
-    expect(new Set(labels).size).toBe(labels.length);
+    const names = suggestions.map((s) => String(s.vars?.name));
+    expect(new Set(names).size).toBe(names.length);
     // Every Camry trim once, not a row per EPA configuration.
-    expect(labels.filter((l) => /Camry (HEV|AWD|LE|XSE)/.test(l))).toEqual([]);
+    expect(names.filter((name) => /Camry (HEV|AWD|LE|XSE)/.test(name))).toEqual([]);
     expect(getSearchSuggestions('like new civ', 8).every((s) => !/^Rivals/.test(s.label))).toBe(
       true,
     );
@@ -1343,6 +1344,49 @@ describe('car.service search: typos, questions and one row per model', () => {
       limit: 4,
     }).results.map((c) => c.model.split(' ')[0]);
     expect(toyota).toEqual(expect.arrayContaining(['Camry', 'RAV4']));
+  });
+
+  it('offers makes by how their name begins, not by letters inside it', () => {
+    const labels = (q: string) => getSearchSuggestions(q, 8).map((s) => s.label);
+    // "gle" offered Eagle over the Mercedes, "m" Alfa Romeo and Azure Dynamics over Mazda.
+    expect(labels('gle')).not.toContain('Eagle');
+    expect(labels('gle')[0]).toBe('Mercedes-Benz GLE-Class');
+    expect(
+      labels('m')
+        .slice(0, 7)
+        .every((label) => /^m/i.test(label)),
+    ).toBe(true);
+    // The makes with the most cars on sale first, not A to Z.
+    expect(labels('c').slice(0, 2)).toEqual(['Chevrolet', 'Cadillac']);
+    // A later word counts: "benz", "rover".
+    expect(labels('benz')[0]).toBe('Mercedes-Benz');
+    expect(labels('rover')[0]).toBe('Land Rover');
+    // Two letters off a three-letter word is another word: "gti" offered GMC and Geo.
+    expect(labels('gti')).toEqual(['Volkswagen Golf GTI', 'Search “{query}”']);
+  });
+
+  it('offers a model ahead of EPA’s names for its versions', () => {
+    // "gl" led with a GLS600 Maybach.
+    const labels = getSearchSuggestions('gl', 8).map((s) => s.label);
+    expect(labels.slice(0, 4).every((label) => label.endsWith('-Class'))).toBe(true);
+  });
+
+  it('completes a phrase in either word order, French’s too', () => {
+    const labels = (q: string) => getSearchSuggestions(q, 8).map((s) => s.label);
+    expect(labels('suv hyb')[0]).toBe('Hybrid SUVs');
+    expect(labels('vus hybride')[0]).toBe('Hybrid SUVs');
+    expect(labels('under')[0]).toBe('SUVs under $30k');
+  });
+
+  it('says what a row is, and claims nothing of it', () => {
+    // Before anything is typed: the Accord was "Sedan · reliable", with nothing on file to say so.
+    const popular = getSearchSuggestions('', 8);
+    expect(popular.map((s) => s.label)).toContain('Honda Accord');
+    for (const row of popular) expect(['Model · {years}', 'Model year']).toContain(row.sublabel);
+    expect(popular[1]).toMatchObject({
+      label: 'Honda Civic',
+      vars: { years: expect.stringMatching(/^1995–20\d\d$/) },
+    });
   });
 
   it('suggests whole models through typos and years', () => {

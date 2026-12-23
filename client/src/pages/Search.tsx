@@ -37,6 +37,7 @@ import { useResultsView } from '../hooks/useResultsView';
 import { msg, t, tp } from '../i18n';
 import { fmtNumber } from '../i18n/format';
 import { getSearchSuggestions, type SearchSuggestion } from '../services/api';
+import { suggestionLabel } from '../utils/suggestionText';
 import { useLastSearchStore } from '../stores/lastSearchStore';
 
 /** Where to look when the name is not known yet, before the lists below. */
@@ -112,7 +113,7 @@ function DidYouMean({ query }: { query: string }) {
         {shown.map((option) => (
           <li key={option.id}>
             <Link to={`/search?q=${encodeURIComponent(option.query)}`} className="chip">
-              {option.label}
+              {suggestionLabel(option)}
             </Link>
           </li>
         ))}

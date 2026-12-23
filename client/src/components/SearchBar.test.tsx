@@ -1,10 +1,12 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as api from '../services/api';
 import type { SearchSuggestion } from '../services/api';
 import SearchBar from './SearchBar';
+import { applyLocale } from '../i18n';
+import fr from '../i18n/fr';
 
 vi.mock('../services/api', () => ({ getSearchSuggestions: vi.fn() }));
 const getSuggestions = vi.mocked(api.getSearchSuggestions);
@@ -124,6 +126,49 @@ describe('SearchBar suggestions', () => {
     fireEvent.pointerDown(screen.getByText('Page'), { pointerType: 'touch' });
     await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
     expect(input).toHaveAttribute('aria-expanded', 'false');
+  });
+});
+
+describe('SearchBar suggestions in French', () => {
+  afterEach(() => applyLocale('en'));
+
+  it('says the server’s words in French, and leaves the names alone', async () => {
+    applyLocale('fr', fr);
+    render(<Harness />);
+    const input = screen.getByRole('combobox');
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: 'civ' } });
+    const request = await requestFor('civ');
+    act(() =>
+      request.resolve([
+        {
+          id: 'family-honda|civic',
+          label: 'Honda Civic',
+          sublabel: 'Model · {years}',
+          vars: { years: '1995–2027' },
+          query: 'honda civic',
+        },
+        {
+          id: 'kw-hybrid suv',
+          label: 'Hybrid SUVs',
+          sublabel: 'All makes and years',
+          query: 'hybrid suv',
+        },
+        {
+          id: 'raw-civ',
+          label: 'Search “{query}”',
+          sublabel: 'All makes, models & years',
+          vars: { query: 'civ' },
+          query: 'civ',
+        },
+      ]),
+    );
+    const rows = await screen.findAllByRole('option');
+    expect(rows.map((row) => row.textContent)).toEqual([
+      'Honda CivicModèle · 1995–2027',
+      'VUS hybridesToutes les marques et années',
+      'Chercher «\u00a0civ\u00a0»Toutes les marques, modèles et années',
+    ]);
   });
 });
 

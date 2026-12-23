@@ -53,6 +53,7 @@ import {
 } from '../config/popular-models.js';
 import { modelSlug, vsPath, vsSplits } from '../shared/vs-path.js';
 import { makePath } from '../shared/make-path.js';
+import { msg } from '../shared/wording.js';
 import { mpgToLPer100Km } from '../config/regional-assumptions.js';
 import { TRIM_QUERY_FORMS } from '../utils/performance-trims.js';
 import { extractQueryModifiers, withoutFigures } from '../utils/search-modifiers.js';
@@ -2224,26 +2225,114 @@ function familySuggestions(
   return found;
 }
 
+/**
+ * A row of the search box's list. Its words are marked for translation, with
+ * what fills their {…} beside them: the app says them in the reader's language.
+ */
 export interface SearchSuggestion {
   id: string;
+  /** A name ("Honda Civic"), or words of ours ("Hybrid SUVs", "Rivals of the {name}"). */
   label: string;
+  /** What it is. */
   sublabel?: string;
+  vars?: Record<string, string | number>;
   query: string;
 }
 
-const POPULAR_SUGGESTIONS: SearchSuggestion[] = [
-  {
-    id: 'pop-camry',
-    label: `${LATEST_FULL_MODEL_YEAR} Toyota Camry`,
-    sublabel: 'Sedan · EPA verified',
-    query: `${LATEST_FULL_MODEL_YEAR} camry`,
-  },
-  { id: 'pop-civic', label: 'Honda Civic', sublabel: 'Compact · all years', query: 'honda civic' },
-  { id: 'pop-f150', label: 'Ford F-150', sublabel: 'Truck · work & haul', query: 'ford f-150' },
-  { id: 'pop-rav4', label: 'Toyota RAV4', sublabel: 'SUV · daily driver', query: 'toyota rav4' },
-  { id: 'pop-model3', label: 'Tesla Model 3', sublabel: 'Electric', query: 'tesla model 3' },
-  { id: 'pop-accord', label: 'Honda Accord', sublabel: 'Sedan · reliable', query: 'honda accord' },
+/** A whole model: "Honda Civic", every year of it. */
+function modelSuggestion(key: string, family: ModelFamily): SearchSuggestion {
+  const label = `${family.make} ${family.name}`;
+  const { first, last } = family;
+  return {
+    id: `family-${key}`,
+    label,
+    sublabel: msg('Model · {years}'),
+    vars: { years: first === last ? first : `${first}–${last}` },
+    query: label.toLowerCase(),
+  };
+}
+
+/** One year of a model: "2018 Honda Civic". */
+function yearSuggestion(year: number, family: ModelFamily): SearchSuggestion {
+  const label = `${year} ${family.make} ${family.name}`;
+  return {
+    id: `year-${year}-${family.make}-${family.name}`,
+    label,
+    sublabel: msg('Model year'),
+    query: label.toLowerCase(),
+  };
+}
+
+/** The words as they were typed, last in the list. */
+function typedSuggestion(rawQuery: string): SearchSuggestion {
+  const query = rawQuery.trim();
+  return {
+    id: `raw-${query.toLowerCase()}`,
+    label: msg('Search “{query}”'),
+    sublabel: msg('All makes, models & years'),
+    vars: { query },
+    query,
+  };
+}
+
+/** Whether the letters begin one of the name's words: "gti" the Golf GTI's, "hev" none of Chevrolet's. */
+const beginsAWord = (name: string, typed: string) =>
+  name.startsWith(typed) || name.includes(` ${typed}`) || name.includes(`-${typed}`);
+
+/** Whether each word typed begins one of the phrase's, in any order: "vus hybride" is "hybrid suv". */
+function namesPhrase(phrase: string, typed: string): boolean {
+  const words = phrase.split(' ');
+  return typed.split(' ').every((part) => words.some((word) => word.startsWith(part)));
+}
+
+/** Offered before anything is typed, the first with its year, to show that one can be. */
+const POPULAR_MODELS = [
+  'toyota camry',
+  'honda civic',
+  'ford f-150',
+  'toyota rav4',
+  'tesla model 3',
+  'honda accord',
 ];
+let popularCache: { source: readonly Car[]; list: SearchSuggestion[] } | null = null;
+
+/**
+ * Said as any other model is: these had words of their own, which called the
+ * Accord "reliable" with nothing on file to say so.
+ */
+function popularSuggestions(): SearchSuggestion[] {
+  if (popularCache?.source === cachedCars) return popularCache.list;
+  const list = POPULAR_MODELS.flatMap((name, i) => {
+    const found = familySuggestions(name)[0];
+    if (!found?.exact) return [];
+    return i === 0 && found.family.years.has(LATEST_FULL_MODEL_YEAR)
+      ? [yearSuggestion(LATEST_FULL_MODEL_YEAR, found.family)]
+      : [modelSuggestion(found.key, found.family)];
+  });
+  popularCache = { source: cachedCars, list };
+  return list;
+}
+
+/**
+ * How well a make answers what is typed: named, then begun ("toy"), each ahead
+ * of the models it makes, then begun at a later word ("benz", "rover"), a
+ * misspelling, and the letters found inside it. Those came second: "gle"
+ * offered Eagle over the Mercedes GLE, and "m" Alfa Romeo and Azure Dynamics
+ * over Mazda. Among equals, the makes on sale with the most cars first.
+ */
+function makeScore(typed: string, make: string): { score: number; misspelt?: boolean } | null {
+  const lower = make.toLowerCase();
+  if (lower === typed) return { score: 100 };
+  const cars = makeIndex.get(lower) ?? [];
+  const onSale = cars.some((car) => car.year >= LATEST_FULL_MODEL_YEAR);
+  const known = (onSale ? 0.5 : 0) + Math.min(0.49, cars.length / 10_000);
+  if (lower.startsWith(typed)) return { score: 98 + known };
+  if (beginsAWord(lower, typed)) return { score: 94 + known };
+  if (typed.includes(lower)) return { score: 80 };
+  if (lower.includes(typed)) return { score: 50 + known };
+  const edits = bestFuzzyScore(typed, lower);
+  return edits <= maxEditsForToken(typed) ? { score: 80 - edits * 15, misspelt: true } : null;
+}
 
 /** "cars like a civ": the phrase before the name being typed, and the name. */
 const RIVALS_PREFIX =
@@ -2271,8 +2360,9 @@ export function getSearchSuggestions(rawQuery: string, limit = 8): SearchSuggest
     if (models.size) {
       return [...models.values()].slice(0, limit).map((label) => ({
         id: `rivals-${label.toLowerCase()}`,
-        label: `Rivals of the ${label}`,
-        sublabel: 'Cars shoppers compare it with',
+        label: msg('Rivals of the {name}'),
+        sublabel: msg('Cars shoppers compare it with'),
+        vars: { name: label },
         query: `${rivals[1].trim()} ${label.toLowerCase()}`,
       }));
     }
@@ -2280,7 +2370,7 @@ export function getSearchSuggestions(rawQuery: string, limit = 8): SearchSuggest
 
   // "mercedez", "outbak": suggest for the words as the site spells them.
   const q = normalizeSearchQuery(correctSpelling(qRaw) ?? qRaw);
-  if (!q) return POPULAR_SUGGESTIONS.slice(0, limit);
+  if (!q) return popularSuggestions().slice(0, limit);
 
   // "2018 civic", "civic 2018": the models that year, named with it.
   const withYear = /^(?:(19[89]\d|20[0-3]\d) (.+)|(.+) (19[89]\d|20[0-3]\d))$/.exec(q);
@@ -2290,23 +2380,8 @@ export function getSearchSuggestions(rawQuery: string, limit = 8): SearchSuggest
     const yearly = familySuggestions(rest)
       .filter(({ family }) => family.years.has(year))
       .slice(0, Math.max(0, limit - 1))
-      .map(({ family }) => ({
-        id: `year-${year}-${family.make}-${family.name}`,
-        label: `${year} ${family.make} ${family.name}`,
-        sublabel: 'Model year',
-        query: `${year} ${family.make} ${family.name}`.toLowerCase(),
-      }));
-    if (yearly.length) {
-      return [
-        ...yearly,
-        {
-          id: `raw-${qRaw}`,
-          label: `Search “${rawQuery.trim()}”`,
-          sublabel: 'All makes, models & years',
-          query: rawQuery.trim(),
-        },
-      ];
-    }
+      .map(({ family }) => yearSuggestion(year, family));
+    if (yearly.length) return [...yearly, typedSuggestion(rawQuery)];
   }
 
   type Ranked = SearchSuggestion & { score: number };
@@ -2331,7 +2406,8 @@ export function getSearchSuggestions(rawQuery: string, limit = 8): SearchSuggest
       {
         id: `lineup-${lastToken}`,
         label: `${lineup.make} ${lineup.label}`,
-        sublabel: `Lineup · ${lineup.models.length} EPA model names`,
+        sublabel: msg('Lineup · {count} EPA model names'),
+        vars: { count: lineup.models.length },
         query: `${lineup.make.toLowerCase()} ${lineup.label.toLowerCase()}`,
       },
       99,
@@ -2345,38 +2421,23 @@ export function getSearchSuggestions(rawQuery: string, limit = 8): SearchSuggest
   // Their versions' EPA names give way to them, offered or not.
   const suggestedFamilies = new Set(families.map(({ key }) => key));
   for (const { key, family, exact } of families.slice(0, 4)) {
-    add(
-      {
-        id: `family-${key}`,
-        label: `${family.make} ${family.name}`,
-        sublabel:
-          family.first === family.last
-            ? `Model · ${family.first}`
-            : `Model · ${family.first}–${family.last}`,
-        query: `${family.make} ${family.name}`.toLowerCase(),
-      },
-      (exact ? 99.5 : 96) + familyProminence(family) / 1000,
-    );
+    add(modelSuggestion(key, family), (exact ? 99.5 : 96) + familyProminence(family) / 1000);
   }
 
   for (const make of cachedMakes) {
-    const lower = make.toLowerCase();
-    const dist = bestFuzzyScore(q, lower);
-    if (dist <= 2 || lower.includes(q) || q.includes(lower)) {
-      // Exactly, then begun ("toy"): before the models it makes.
-      const score = dist === 0 ? 100 : dist <= 0.5 ? 98 : 80 - dist * 15;
-      if (score > 40) {
-        add(
-          {
-            id: `make-${make}`,
-            label: make,
-            sublabel: dist > 0.5 ? `Did you mean ${make}?` : 'Manufacturer',
-            query: make.toLowerCase(),
-          },
-          score,
-        );
-      }
-    }
+    const found = makeScore(q, make);
+    if (!found) continue;
+    add(
+      {
+        id: `make-${make}`,
+        label: make,
+        ...(found.misspelt
+          ? { sublabel: msg('Did you mean {name}?'), vars: { name: make } }
+          : { sublabel: msg('Make') }),
+        query: make.toLowerCase(),
+      },
+      found.score,
+    );
   }
 
   for (const [modelKey, cars] of modelIndex) {
@@ -2392,6 +2453,7 @@ export function getSearchSuggestions(rawQuery: string, limit = 8): SearchSuggest
     const makePrefix = `${car.make.toLowerCase()} `;
     const phrase = q.startsWith(makePrefix) ? q.slice(makePrefix.length) : q;
     let score = -1;
+    let misspelt = false;
     // Same hyphen/space-blind match the search uses: "f150" names both the
     // "F150 Pickup" and the "F-150 Lightning".
     if (modelLower === phrase) {
@@ -2399,13 +2461,14 @@ export function getSearchSuggestions(rawQuery: string, limit = 8): SearchSuggest
       score = 98;
     } else if (modelPhraseMatches(car.model, phrase)) {
       score = 95;
-    } else if (modelKey.startsWith(q) || modelKey.includes(q) || labelLower.includes(q)) {
-      score = modelKey.startsWith(q) ? 95 : 75;
+    } else if (modelKey.startsWith(q)) {
+      score = 95;
+    } else if (modelKey.includes(q) || labelLower.includes(q)) {
+      score = beginsAWord(modelKey, q) || beginsAWord(labelLower, q) ? 75 : 45;
     } else {
-      const dModel = bestFuzzyScore(q, modelLower);
-      const dLabel = bestFuzzyScore(q, labelLower);
-      const d = Math.min(dModel, dLabel);
-      if (d <= 2) score = 70 - d * 12;
+      const d = Math.min(bestFuzzyScore(q, modelLower), bestFuzzyScore(q, labelLower));
+      misspelt = d <= maxEditsForToken(q);
+      if (misspelt) score = 70 - d * 12;
     }
     if (score >= 40) {
       // Among equal matches, list models still on sale before long-gone ones.
@@ -2414,10 +2477,11 @@ export function getSearchSuggestions(rawQuery: string, limit = 8): SearchSuggest
         {
           id: `model-${car.make}-${car.model}`,
           label,
-          sublabel: score < 70 ? `Close match · ${car.bodyStyle ?? 'Model'}` : 'Model',
+          sublabel: misspelt ? msg('Close match') : msg('Model'),
           query: `${car.make.toLowerCase()} ${car.model.toLowerCase()}`,
         },
-        score + Math.max(0, latestYear - 1990) * 0.05,
+        // Under a point in all, or a GLS600 Maybach led the GLA for "gl".
+        score + Math.max(0, latestYear - 1990) * 0.02,
       );
     }
   }
@@ -2430,7 +2494,7 @@ export function getSearchSuggestions(rawQuery: string, limit = 8): SearchSuggest
       // Mustang GTD that merely starts the same.
       const score = trim.query === phrase ? 99 : 93;
       add(
-        { id: `trim-${trim.label}`, label: trim.label, sublabel: 'Trim', query: trim.query },
+        { id: `trim-${trim.label}`, label: trim.label, sublabel: msg('Trim'), query: trim.query },
         score,
       );
     }
@@ -2439,13 +2503,15 @@ export function getSearchSuggestions(rawQuery: string, limit = 8): SearchSuggest
   // "hybrid s" → Hybrid SUVs: body-style and fuel phrases the search reads.
   if (q.length >= 3) {
     for (const phrase of KEYWORD_SUGGESTIONS) {
-      if (phrase.query.startsWith(q) && phrase.query !== q) {
-        add({ id: `kw-${phrase.query}`, ...phrase, sublabel: 'All makes and years' }, 90);
-      }
+      if (phrase.query === q || !namesPhrase(phrase.query, q)) continue;
+      add(
+        { id: `kw-${phrase.query}`, ...phrase, sublabel: msg('All makes and years') },
+        phrase.query.startsWith(q) ? 90 : 85,
+      );
     }
   }
 
-  for (const p of POPULAR_SUGGESTIONS) {
+  for (const p of popularSuggestions()) {
     if (
       p.label.toLowerCase().includes(q) ||
       p.query.includes(q) ||
@@ -2464,69 +2530,64 @@ export function getSearchSuggestions(rawQuery: string, limit = 8): SearchSuggest
   const results: SearchSuggestion[] = kept
     .slice(0, Math.max(0, limit - 1))
     .map(({ score: _s, ...s }) => s);
-  results.push({
-    id: `raw-${qRaw}`,
-    label: `Search “${rawQuery.trim()}”`,
-    sublabel: 'All makes, models & years',
-    query: rawQuery.trim(),
-  });
+  results.push(typedSuggestion(rawQuery));
 
   return results.slice(0, limit);
 }
 
 const KEYWORD_SUGGESTIONS: Array<{ label: string; query: string }> = [
-  { label: 'Hybrid SUVs', query: 'hybrid suv' },
-  { label: 'Hybrid sedans', query: 'hybrid sedan' },
-  { label: 'Hybrid minivans', query: 'hybrid minivan' },
-  { label: 'Hybrid trucks', query: 'hybrid truck' },
-  { label: 'Plug-in hybrid SUVs', query: 'plug-in suv' },
-  { label: 'Electric SUVs', query: 'electric suv' },
-  { label: 'Electric trucks', query: 'electric truck' },
-  { label: 'Electric sedans', query: 'electric sedan' },
-  { label: 'Diesel trucks', query: 'diesel truck' },
-  { label: 'AWD sedans', query: 'awd sedan' },
-  { label: 'Minivans', query: 'minivan' },
-  { label: 'Convertibles', query: 'convertible' },
-  { label: 'Hatchbacks', query: 'hatchback' },
-  { label: 'Wagons', query: 'wagon' },
+  { label: msg('Hybrid SUVs'), query: 'hybrid suv' },
+  { label: msg('Hybrid sedans'), query: 'hybrid sedan' },
+  { label: msg('Hybrid minivans'), query: 'hybrid minivan' },
+  { label: msg('Hybrid trucks'), query: 'hybrid truck' },
+  { label: msg('Plug-in hybrid SUVs'), query: 'plug-in suv' },
+  { label: msg('Electric SUVs'), query: 'electric suv' },
+  { label: msg('Electric trucks'), query: 'electric truck' },
+  { label: msg('Electric sedans'), query: 'electric sedan' },
+  { label: msg('Diesel trucks'), query: 'diesel truck' },
+  { label: msg('AWD sedans'), query: 'awd sedan' },
+  { label: msg('Minivans'), query: 'minivan' },
+  { label: msg('Convertibles'), query: 'convertible' },
+  { label: msg('Hatchbacks'), query: 'hatchback' },
+  { label: msg('Wagons'), query: 'wagon' },
   // Phrases search-modifiers reads.
-  { label: 'Third-row SUVs', query: 'third row suv' },
-  { label: '3-row SUVs', query: '3 row suv' },
-  { label: '7-seaters', query: '7 seater' },
-  { label: 'Longest-range EVs', query: 'longest range ev' },
-  { label: 'Most fuel-efficient cars', query: 'most fuel efficient' },
-  { label: 'Most fuel-efficient SUVs', query: 'most fuel efficient suv' },
-  { label: 'Manual transmission', query: 'manual transmission' },
-  { label: 'Cheapest SUVs', query: 'cheapest suv' },
-  { label: 'Cheapest sedans', query: 'cheapest sedan' },
-  { label: 'Cheapest EVs', query: 'cheapest ev' },
-  { label: 'Fastest cars', query: 'fastest car' },
-  { label: 'V8 trucks', query: 'v8 truck' },
-  { label: 'Compact SUVs', query: 'compact suv' },
-  { label: 'Midsize SUVs', query: 'midsize suv' },
-  { label: 'Full-size SUVs', query: 'full size suv' },
-  { label: 'Compact cars', query: 'compact car' },
-  { label: 'Midsize sedans', query: 'midsize sedan' },
-  { label: 'Full-size trucks', query: 'full size truck' },
-  { label: 'Midsize trucks', query: 'midsize truck' },
-  { label: 'Sports cars', query: 'sports car' },
-  { label: 'Muscle cars', query: 'muscle car' },
-  { label: 'Supercars', query: 'supercar' },
-  { label: 'Hot hatches', query: 'hot hatch' },
-  { label: 'Luxury SUVs', query: 'luxury suv' },
-  { label: 'Luxury sedans', query: 'luxury sedan' },
-  { label: 'Off-road SUVs', query: 'off road suv' },
-  { label: 'Family SUVs', query: 'family suv' },
-  { label: 'Family cars', query: 'family car' },
-  { label: 'Safest SUVs', query: 'safest suv' },
-  { label: 'Safest minivans', query: 'safest minivan' },
-  { label: 'SUVs with good gas mileage', query: 'suv good gas mileage' },
-  { label: 'SUVs under $30k', query: 'suv under 30k' },
-  { label: 'SUVs under $40k', query: 'suv under 40k' },
-  { label: 'Sedans under $25k', query: 'sedan under 25k' },
-  { label: 'Trucks under $40k', query: 'truck under 40k' },
-  { label: 'Cheapest cars', query: 'cheapest car' },
-  { label: 'Electric cars under $40k', query: 'electric car under 40k' },
+  { label: msg('Third-row SUVs'), query: 'third row suv' },
+  { label: msg('3-row SUVs'), query: '3 row suv' },
+  { label: msg('7-seaters'), query: '7 seater' },
+  { label: msg('Longest-range EVs'), query: 'longest range ev' },
+  { label: msg('Most fuel-efficient cars'), query: 'most fuel efficient' },
+  { label: msg('Most fuel-efficient SUVs'), query: 'most fuel efficient suv' },
+  { label: msg('Manual transmission'), query: 'manual transmission' },
+  { label: msg('Cheapest SUVs'), query: 'cheapest suv' },
+  { label: msg('Cheapest sedans'), query: 'cheapest sedan' },
+  { label: msg('Cheapest EVs'), query: 'cheapest ev' },
+  { label: msg('Fastest cars'), query: 'fastest car' },
+  { label: msg('V8 trucks'), query: 'v8 truck' },
+  { label: msg('Compact SUVs'), query: 'compact suv' },
+  { label: msg('Midsize SUVs'), query: 'midsize suv' },
+  { label: msg('Full-size SUVs'), query: 'full size suv' },
+  { label: msg('Compact cars'), query: 'compact car' },
+  { label: msg('Midsize sedans'), query: 'midsize sedan' },
+  { label: msg('Full-size trucks'), query: 'full size truck' },
+  { label: msg('Midsize trucks'), query: 'midsize truck' },
+  { label: msg('Sports cars'), query: 'sports car' },
+  { label: msg('Muscle cars'), query: 'muscle car' },
+  { label: msg('Supercars'), query: 'supercar' },
+  { label: msg('Hot hatches'), query: 'hot hatch' },
+  { label: msg('Luxury SUVs'), query: 'luxury suv' },
+  { label: msg('Luxury sedans'), query: 'luxury sedan' },
+  { label: msg('Off-road SUVs'), query: 'off road suv' },
+  { label: msg('Family SUVs'), query: 'family suv' },
+  { label: msg('Family cars'), query: 'family car' },
+  { label: msg('Safest SUVs'), query: 'safest suv' },
+  { label: msg('Safest minivans'), query: 'safest minivan' },
+  { label: msg('SUVs with good gas mileage'), query: 'suv good gas mileage' },
+  { label: msg('SUVs under $30k'), query: 'suv under 30k' },
+  { label: msg('SUVs under $40k'), query: 'suv under 40k' },
+  { label: msg('Sedans under $25k'), query: 'sedan under 25k' },
+  { label: msg('Trucks under $40k'), query: 'truck under 40k' },
+  { label: msg('Cheapest cars'), query: 'cheapest car' },
+  { label: msg('Electric cars under $40k'), query: 'electric car under 40k' },
 ];
 
 type TrimSuggestion = { make: string; label: string; query: string };

@@ -52,7 +52,7 @@ export default function Matchups({
             className="flex items-center min-h-[56px] px-4 py-3 border border-zinc-900 bg-zinc-950"
           >
             <span className={TILE_TEXT}>
-              <span className="block text-[15px] text-white">{label}</span>
+              <span className="block text-[15px] text-white">{t(label)}</span>
               <span className="block mt-1.5 h-3 w-48 max-w-full bg-zinc-900 animate-pulse" />
             </span>
           </li>
@@ -74,7 +74,7 @@ export default function Matchups({
           >
             <span className={TILE_TEXT}>
               <span className="block text-[15px] text-white">
-                {matchup.label}
+                {t(matchup.label)}
                 <span className="text-zinc-500 tabular-nums"> · {matchup.year}</span>
               </span>
               <span className="block text-[13px] text-zinc-400 mt-0.5">
