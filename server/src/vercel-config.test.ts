@@ -1,4 +1,4 @@
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
 import { RETIRED_VEHICLE_KINDS, VEHICLE_KINDS } from './shared/vehicle-kinds.js';
@@ -20,6 +20,37 @@ describe('vercel.json', () => {
         }
       }
     }
+  });
+
+  // Left out, a file is there on a laptop and missing on the live site, where
+  // the server goes on as if it held nothing.
+  it('ships every data file the server reads', () => {
+    const config = JSON.parse(readFileSync(join(__dirname, '../../vercel.json'), 'utf8')) as {
+      functions: Record<string, { includeFiles: string }>;
+    };
+    const { includeFiles } = config.functions['api/index.ts'];
+    const shipped = /server\/data\/\{([^}]+)\}\.json/.exec(includeFiles)![1].split(',');
+    // Joined into cars-ready.json when the site is built, not read once it runs.
+    const joined = [
+      'cars',
+      'canadian-specs',
+      'car-photos',
+      'curated-maker-specs',
+      'epa-enrichment',
+      'horsepower-enrichment',
+    ];
+    const data = readdirSync(join(__dirname, '../data')).map((file) => file.replace(/\.json$/, ''));
+    const read = new Set(
+      (readdirSync(__dirname, { recursive: true }) as string[])
+        .filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts'))
+        .flatMap((file) => [
+          ...readFileSync(join(__dirname, file), 'utf8').matchAll(/'([a-z-]+)\.json'/g),
+        ])
+        .map(([, name]) => name)
+        .filter((name) => data.includes(name) && name !== 'site-stats' && !joined.includes(name)),
+    );
+    expect(read.size).toBeGreaterThan(5);
+    expect([...read].filter((name) => !shipped.includes(name))).toEqual([]);
   });
 
   it('sends every page the server renders for search engines to the server', () => {

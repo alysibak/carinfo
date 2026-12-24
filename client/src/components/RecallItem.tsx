@@ -6,17 +6,17 @@ import {
   recallHeadline,
   recallIssueRest,
   recallNotice,
+  type Noticed,
 } from '../utils/recalls';
 import { fmtNumber } from '../i18n/format';
 import { t } from '../i18n';
 
-export interface RecallLike {
+export interface RecallLike extends Noticed {
   number: string;
   date: string;
   system: string;
   kind: 'safety' | 'compliance';
   units?: number;
-  summary: string;
   /** The maker's own number for it. */
   maker?: string;
 }
@@ -40,8 +40,8 @@ export default function RecallItem({
   /** "Harley-Davidson", for the maker's own number. */
   makerName?: string;
 }) {
-  const notice = recallNotice(recall.summary);
-  const headline = recallHeadline(recall.summary);
+  const notice = recallNotice(recall);
+  const headline = recallHeadline(recall);
   // The line under the title is the notice's first sentence, whole: the
   // notice goes on from there rather than say it twice.
   const issue = headline && !headline.endsWith('…') ? recallIssueRest(notice.issue) : notice.issue;

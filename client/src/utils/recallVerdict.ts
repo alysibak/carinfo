@@ -1,6 +1,7 @@
 import type { CanadianRecall, FuelType } from '../types/car.types';
 import { recallWarning, type RecallWarning } from '@carinfo/shared/recall-warning';
 import { splitRecalls } from '@carinfo/shared/recall-scope';
+import { noticeText } from './recalls';
 
 /**
  * A recall that tells owners not to drive the car, or to park it outside,
@@ -35,7 +36,7 @@ export function recallVerdict(
   // Not those for another powertrain alone: the RAV4 Prime's, on a gasoline RAV4.
   const list = splitRecalls(recalls, car).applies.map((recall): VerdictRecall => ({
     recall,
-    warning: recallWarning(recall.summary),
+    warning: recallWarning(recall.summary, noticeText(recall)),
   }));
   if (!list.length) return { tone: 'clear', recalls: [] };
   const leads = (entry: VerdictRecall, kind: 'stop' | 'park') =>

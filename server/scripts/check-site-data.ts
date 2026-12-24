@@ -74,6 +74,7 @@ export const SITE_FILES: { path: string; shape: (text: string) => Shape }[] = [
     path: 'server/data/recalls-canada.json',
     shape: jsonShape('builtAt', ['recalls', 'byLine']),
   },
+  { path: 'server/data/recalls-canada-fr.json', shape: jsonShape('builtAt', ['notices']) },
   { path: 'server/data/complaints.json', shape: jsonShape('builtAt', ['byLine']) },
   {
     path: 'server/data/investigations.json',

@@ -679,6 +679,8 @@ export interface CanadianRecall {
   units?: number;
   /** "Issue: ... Safety risk: ... Corrective action: ..." */
   summary: string;
+  /** The same in Transport Canada's French, for a page in French (?lang=fr). */
+  french?: string;
 }
 
 /** Owner complaints to NHTSA (U.S.) about a model year. Not adjusted for how many were sold. */

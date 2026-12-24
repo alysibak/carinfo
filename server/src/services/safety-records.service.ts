@@ -40,7 +40,14 @@ interface BulletinFile {
   byLine: Record<string, { total: number; parts: Array<[string, number]>; ids: string[] }>;
 }
 
+/** scripts/build-french-notices.ts: every recall's notice in French, the cars' and the others'. */
+interface FrenchNoticeFile {
+  builtAt?: string;
+  notices: Record<string, string>;
+}
+
 let recallFile: RecallFile | null | undefined;
+let frenchNoticeFile: FrenchNoticeFile | null | undefined;
 let bulletinFile: BulletinFile | null | undefined;
 let investigationFile: InvestigationFile | null | undefined;
 let complaintFile: ComplaintFile | null | undefined;
@@ -82,6 +89,24 @@ export function canadianRecallsFor(line: string, year: number): CanadianRecall[]
     number,
     ...file.recalls[number],
   }));
+}
+
+/**
+ * The recalls as a page in that language wants them: in French, each with
+ * Transport Canada's own French beside its English. The English stays, for
+ * what the site reads in it: which versions a recall covers
+ * (shared/recall-scope.ts) and whether to park outside (shared/recall-warning.ts).
+ */
+export function noticesIn<R extends { number: string }>(lang: unknown, list: R[]): R[] {
+  if (lang !== 'fr') return list;
+  if (frenchNoticeFile === undefined) {
+    frenchNoticeFile = load<FrenchNoticeFile>('recalls-canada-fr.json');
+  }
+  const notices = frenchNoticeFile?.notices ?? {};
+  return list.map((recall) => {
+    const french = notices[recall.number];
+    return french ? { ...recall, french } : recall;
+  });
 }
 
 /** NHTSA owner complaints for a model line and year; undefined where unmatched. */

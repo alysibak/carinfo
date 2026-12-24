@@ -8,7 +8,7 @@ import type {
   CarSpecs,
   ModelLineSummary,
 } from '../types/car.types';
-import { isHttpError, type RequestOptions } from './http';
+import { isHttpError, withNotices, type RequestOptions } from './http';
 
 import type {
   VehicleIndex,
@@ -69,12 +69,12 @@ export async function getMakeOverview(make: string): Promise<MakeOverview> {
 
 /** Heavy-duty pickups and vans, car seats and tires: the kinds past the cars, with their counts. */
 export async function getVehicleIndex(): Promise<VehicleIndex> {
-  return api.get('/vehicles');
+  return api.get(withNotices('/vehicles'));
 }
 
 /** A kind's makes: "heavy-duty". */
 export async function getVehicleKind(kind: string): Promise<VehicleKindPage> {
-  return api.get(`/vehicles/${encodeURIComponent(kind)}`);
+  return api.get(withNotices(`/vehicles/${encodeURIComponent(kind)}`));
 }
 
 /** A make's models of a kind: "heavy-duty", "ford". */
@@ -89,7 +89,9 @@ export async function getVehicleModel(
   model: string,
 ): Promise<VehicleModelPage> {
   return api.get(
-    `/vehicles/${encodeURIComponent(kind)}/${encodeURIComponent(make)}/${encodeURIComponent(model)}`,
+    withNotices(
+      `/vehicles/${encodeURIComponent(kind)}/${encodeURIComponent(make)}/${encodeURIComponent(model)}`,
+    ),
   );
 }
 

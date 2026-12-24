@@ -4,6 +4,7 @@ import * as carService from '../services/car.service.js';
 import { vehicleSuggestions } from '../services/vehicles.service.js';
 import * as dashboardService from '../services/dashboard.service.js';
 import * as collectionsService from '../services/collections.service.js';
+import { noticesIn } from '../services/safety-records.service.js';
 import { parseRegionId } from '../config/regional-assumptions.js';
 import { plausibleAnnualKm } from '../config/regions.js';
 import {
@@ -263,7 +264,11 @@ export function getCarDashboard(req: Request<{ id: string }>, res: Response, nex
 
     if (!dashboard) throw new HttpError(404, 'Car not found');
 
-    res.json({ success: true, data: dashboard });
+    const { recalls } = dashboard;
+    res.json({
+      success: true,
+      data: recalls ? { ...dashboard, recalls: noticesIn(req.query.lang, recalls) } : dashboard,
+    });
   } catch (error) {
     next(error);
   }

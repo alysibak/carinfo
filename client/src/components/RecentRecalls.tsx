@@ -27,7 +27,7 @@ export default function RecentRecalls({
       <ul className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 border-t border-zinc-900">
         {recalls.map((recall) => {
           const [lead] = recall.models;
-          const headline = recallHeadline(recall.summary);
+          const headline = recallHeadline(recall);
           return (
             <li key={recall.number} className="border-b border-zinc-900">
               <Link to={recall.path} className="group block py-3 min-h-[44px]">

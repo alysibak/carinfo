@@ -7,8 +7,9 @@
  * where the notice says when ("If the steering wheel feels loose, you should
  * stop using the vehicle"): then it is something to watch for, not an order.
  *
- * Transport Canada's notices are in English, and makers word these advisories
- * the same few ways; a notice that says neither gets none.
+ * Read from the notice in English, where makers word these advisories the same
+ * few ways; a notice that says neither gets none. The sentence is the French
+ * notice's where that is given, for a page in French to quote.
  */
 export interface RecallWarning {
   kind: 'stop' | 'park';
@@ -44,21 +45,52 @@ const PARK = new RegExp(
   'i',
 );
 
-/** The notice's sentences, its "Issue:"-style headings left out. */
+const VEHICULE = String.raw`(?:le|les|leurs?|votre|vos|son|ce|ces) (?:véhicule|voiture|camion|motocyclette)s?`;
+
+/** The same orders as Transport Canada words them in French. */
+const IN_FRENCH: Record<RecallWarning['kind'], RegExp> = {
+  stop: new RegExp(
+    [
+      String.raw`\binterdiction de conduire\b`,
+      String.raw`\b(?:pas|plus|cesser(?: immédiatement)? de|arrêter de) conduire ${VEHICULE}`,
+      String.raw`\b(?:pas|plus|cesser(?: immédiatement)? d[’']|arrêter d[’']) ?utiliser ${VEHICULE}`,
+    ].join('|'),
+    'i',
+  ),
+  park: new RegExp(
+    [
+      String.raw`\b(?:stationn|gar)(?:er|ez|ent)(?: ${VEHICULE})? (?:à l[’']extérieur|dehors|loin d|à l[’']écart d)`,
+      String.raw`\bne pas (?:stationn|gar)er(?: ${VEHICULE})? (?:dans|à l[’']intérieur)`,
+    ].join('|'),
+    'i',
+  ),
+};
+
+/** A notice's sentences, its "Issue:"-style headings left out. */
 function sentences(summary: string): string[] {
   return summary
     .replace(/\s+/g, ' ')
-    .split(/(?<=[.!?])\s+(?=[A-Z0-9"“(])/)
+    .split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý0-9"“«(])/)
     .map((sentence) =>
       sentence
-        .replace(/^(?:issue|safety risk|corrective actions?|correction|note|remedy)\s*:\s*/i, '')
+        .replace(
+          /^(?:issue|safety risk|corrective actions?|correction|note|remedy|problème|risques? pour la sécurité|mesures? correctives?|remarque|nota)\s*:\s*/i,
+          '',
+        )
         .trim(),
     )
     .filter(Boolean);
 }
 
 /** The strongest thing a recall notice tells owners to do meanwhile, if it says one. */
-export function recallWarning(summary: string): RecallWarning | null {
+export function recallWarning(summary: string, french?: string): RecallWarning | null {
+  const warning = warningIn(summary);
+  if (!warning || !french) return warning;
+  const said = sentences(french).find((sentence) => IN_FRENCH[warning.kind].test(sentence));
+  return said ? { ...warning, sentence: said } : warning;
+}
+
+function warningIn(summary: string): RecallWarning | null {
   const all = sentences(summary);
   // An order beats a case to watch for; not driving beats parking outside.
   let found: RecallWarning | null = null;

@@ -22,6 +22,8 @@ on:
       - server/scripts/build-safety-records.ts
       - server/src/shared/bulletins.ts
       - server/scripts/build-vehicles.ts
+      - server/scripts/build-french-notices.ts
+      - server/scripts/lib/recall-rows.ts
       - server/scripts/lib/vehicle-names.ts
       - server/src/shared/vehicle-kinds.ts
   schedule:
@@ -187,7 +189,8 @@ jobs:
 
       # The site's own files from them: recalls, complaints, investigations and
       # service bulletins by model line and year (scripts/build-safety-records.ts),
-      # the same for motorcycles, RVs, trailers and the rest (scripts/build-vehicles.ts),
+      # the same for heavy-duty pickups, car seats and tires (scripts/build-vehicles.ts),
+      # both files' recall notices in French (scripts/build-french-notices.ts),
       # NHTSA's ratings (scripts/build-nhtsa-ratings.ts) and the pump prices
       # (scripts/build-pump-prices.ts), for review against main's.
       - name: Build the site's recall, complaint, rating and price records
@@ -196,6 +199,7 @@ jobs:
           npm run build-runtime-db
           npx tsx scripts/build-safety-records.ts data/public 2>&1 | tee -a ../public-data-report.txt
           npx tsx scripts/build-vehicles.ts data/public 2>&1 | tee -a ../public-data-report.txt
+          npx tsx scripts/build-french-notices.ts data/public 2>&1 | tee -a ../public-data-report.txt
           npx tsx scripts/build-nhtsa-ratings.ts data/public 2>&1 | tee -a ../public-data-report.txt
           npx tsx scripts/build-pump-prices.ts data/public 2>&1 | tee -a ../public-data-report.txt
           npx prettier --write src/config/pump-prices.ts
@@ -216,7 +220,8 @@ jobs:
           git read-tree --empty
           # A build that failed leaves its file out, not the push.
           for path in public-data-report.txt server/data/public server/data/recalls-canada.json \
-            server/data/complaints.json server/data/investigations.json server/data/bulletins.json \
+            server/data/recalls-canada-fr.json server/data/complaints.json \
+            server/data/investigations.json server/data/bulletins.json \
             server/data/nhtsa-ratings.json server/data/canadian-specs.json \
             server/data/vehicles.json server/src/config/pump-prices.ts; do
             if [ -e "$path" ]; then git add -f "$path"; fi
@@ -229,8 +234,9 @@ jobs:
         uses: ./.github/actions/land-on-main
         with:
           files: >-
-            server/data/recalls-canada.json server/data/complaints.json
-            server/data/investigations.json server/data/bulletins.json
+            server/data/recalls-canada.json server/data/recalls-canada-fr.json
+            server/data/complaints.json server/data/investigations.json
+            server/data/bulletins.json
             server/data/nhtsa-ratings.json server/data/canadian-specs.json
             server/data/vehicles.json server/src/config/pump-prices.ts
           message: Public data

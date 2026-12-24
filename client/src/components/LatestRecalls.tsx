@@ -47,7 +47,7 @@ export default function LatestRecalls() {
       <ol className="border-t border-zinc-800">
         {recalls
           ? recalls.map((recall) => {
-              const headline = recallHeadline(recall.summary, 110);
+              const headline = recallHeadline(recall, 110);
               return (
                 <li
                   key={recall.number}

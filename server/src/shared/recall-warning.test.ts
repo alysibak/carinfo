@@ -31,6 +31,28 @@ describe('what a recall tells owners to do until the repair', () => {
     ).toMatchObject({ kind: 'park' });
   });
 
+  it('quotes the French notice where it is given one', () => {
+    const summary = 'Issue: A fire. Kia advises that you should park your vehicle outdoors.';
+    const french =
+      "Problème : Un incendie. Risques pour la sécurité : Un incendie. Mesures correctives : Kia recommande de stationner le véhicule à l'extérieur et loin des autres véhicules. Le concessionnaire remplacera la pièce.";
+    expect(recallWarning(summary, french)).toEqual({
+      kind: 'park',
+      conditional: false,
+      sentence:
+        "Kia recommande de stationner le véhicule à l'extérieur et loin des autres véhicules.",
+    });
+    expect(
+      recallWarning(
+        'Ford advises you not to drive your vehicle.',
+        'Ford recommande aux propriétaires de ne pas utiliser leur véhicule. Appelez-nous.',
+      )?.sentence,
+    ).toBe('Ford recommande aux propriétaires de ne pas utiliser leur véhicule.');
+    // Its English, where the French says it some other way.
+    expect(recallWarning(summary, 'Voir un concessionnaire.')?.sentence).toBe(
+      'Kia advises that you should park your vehicle outdoors.',
+    );
+  });
+
   it('tells a case to watch for from an order', () => {
     expect(
       recallWarning(

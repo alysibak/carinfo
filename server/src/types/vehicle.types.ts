@@ -19,6 +19,8 @@ export interface VehicleRecallRecord {
   maker?: string;
   /** "Issue: … Safety risk: … Corrective actions: …", in Transport Canada's words. */
   summary: string;
+  /** The same in Transport Canada's French, for a page in French (?lang=fr). */
+  french?: string;
 }
 
 export interface VehicleComplaintYear {
@@ -230,6 +232,8 @@ export interface VehicleRecentRecall {
   date: string;
   system: string;
   summary: string;
+  /** The same in Transport Canada's French, for a page in French (?lang=fr). */
+  french?: string;
   units?: number;
   kind: VehicleKindSlug;
   /** The first few models it takes in, the one with the most years first. */

@@ -7,7 +7,13 @@ import type {
 } from '@carinfo/types/records.types';
 import type { ModelYearsToAvoid, YearsToAvoidIndex } from '@carinfo/types/years-to-avoid.types';
 import type { BestUsedIndex, BestUsedList } from '@carinfo/types/best-used.types';
-import { API_BASE_URL, API_TIMEOUT_MS, createApiClient, type RequestOptions } from './http';
+import {
+  API_BASE_URL,
+  API_TIMEOUT_MS,
+  createApiClient,
+  withNotices,
+  type RequestOptions,
+} from './http';
 
 /**
  * The records pages' calls: search by problem, the latest recalls in Canada,
@@ -39,7 +45,7 @@ export async function getProblemRanking(
 /** The latest recalls in Canada, or a month's ("2026-11"), each with the models it covers. */
 export async function getRecallFeed(month?: string, options?: RequestOptions): Promise<RecallFeed> {
   return api.get(
-    month ? `/records/recalls/${encodeURIComponent(month)}` : '/records/recalls',
+    withNotices(month ? `/records/recalls/${encodeURIComponent(month)}` : '/records/recalls'),
     options,
   );
 }
@@ -49,7 +55,10 @@ export async function getRecallReport(
   year?: string,
   options?: RequestOptions,
 ): Promise<RecallReport> {
-  return api.get(year ? `/records/report/${encodeURIComponent(year)}` : '/records/report', options);
+  return api.get(
+    withNotices(year ? `/records/report/${encodeURIComponent(year)}` : '/records/report'),
+    options,
+  );
 }
 
 /** NHTSA's open investigations, and those closed in the last year. */
@@ -62,7 +71,7 @@ export async function getLatestRecalls(
   limit: number,
   options?: RequestOptions,
 ): Promise<RecallFeedItem[]> {
-  return api.get(`/records/recalls/latest?limit=${limit}`, options);
+  return api.get(withNotices(`/records/recalls/latest?limit=${limit}`), options);
 }
 
 /** Every model's years to avoid and best years, and the worst years on record. */

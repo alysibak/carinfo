@@ -8,6 +8,7 @@ import { installSpotlight } from './utils/spotlight';
 import { installErrorReporting } from './utils/errorReporting';
 import { listenForInstallPrompt } from './utils/installPrompt';
 import LocaleRoot from './i18n/LocaleRoot';
+import { applyLocale } from './i18n';
 import { detectLocale, useLocaleStore } from './i18n/store';
 // Fonts are self-hosted: loading them from Google sent every visitor's IP to a
 // third party and put two extra origins in front of first paint. The weights
@@ -27,6 +28,9 @@ installStaleBuildRecovery();
 installSpotlight();
 // The browser offers to install the app once, early: kept for the Install page's button.
 listenForInstallPrompt();
+// The language first: a page in French asks for its recalls' notices in French.
+const initial = detectLocale();
+applyLocale(initial);
 // The page's data starts on its way alongside the page's code, and a link's
 // before it is followed.
 prefetchForPath(window.location.pathname);
@@ -54,12 +58,12 @@ const render = () =>
   );
 
 // French readers wait for the French dictionary rather than see English first.
-const initial = detectLocale();
+// Should it not load, the page is in English, whole.
 if (initial === 'fr') {
   useLocaleStore
     .getState()
     .setLocale('fr', { remember: false })
-    .catch(() => {})
+    .catch(() => applyLocale('en'))
     .finally(render);
 } else {
   render();

@@ -2,13 +2,16 @@ import { Router, type NextFunction, type Request, type Response } from 'express'
 import { HttpError } from '../middleware/error-handler.js';
 import { CACHE_IMMUTABLE_DATA, dataCache } from '../middleware/cache.js';
 import { searchLimiter } from '../middleware/security.js';
+import { noticesIn } from '../services/safety-records.service.js';
 import * as vehicles from '../services/vehicles.service.js';
+import type { VehicleRecentRecall } from '../types/vehicle.types.js';
 
 /**
  * Heavy-duty pickups and vans, child car seats and tires, past the cars EPA
  * rates: /api/vehicles, /api/vehicles/heavy-duty, /api/vehicles/heavy-duty/ford
- * and /api/vehicles/heavy-duty/ford/f-250. The records only
- * change on deploy, so they are cached like the cars'.
+ * and /api/vehicles/heavy-duty/ford/f-250; ?lang=fr adds each recall's notice
+ * in French. The records only change on deploy, so they are cached like the
+ * cars'.
  */
 const router = Router();
 const cacheData = dataCache(CACHE_IMMUTABLE_DATA);
@@ -29,10 +32,21 @@ function answer<T, P = Record<string, never>>(
   };
 }
 
+/** A page with its newest recalls' notices in the language asked for. */
+function newestIn<T extends { latest?: VehicleRecentRecall[] }>(
+  lang: unknown,
+  page: T | null,
+): T | null {
+  return page?.latest ? { ...page, latest: noticesIn(lang, page.latest) } : page;
+}
+
 router.get(
   '/',
   cacheData,
-  answer(() => vehicles.getVehicleIndex(), 'No other vehicles on file'),
+  answer(
+    (req) => newestIn(req.query.lang, vehicles.getVehicleIndex()),
+    'No other vehicles on file',
+  ),
 );
 
 router.get('/search', searchLimiter(), cacheData, (req, res, next) => {
@@ -50,7 +64,8 @@ router.get(
   '/:kind',
   cacheData,
   answer(
-    (req: Request<{ kind: string }>) => vehicles.getVehicleKind(req.params.kind),
+    (req: Request<{ kind: string }>) =>
+      newestIn(req.query.lang, vehicles.getVehicleKind(req.params.kind)),
     'That kind of vehicle is not on file',
   ),
 );
@@ -68,11 +83,11 @@ router.get(
 router.get(
   '/:kind/:make/:model',
   cacheData,
-  answer(
-    (req: Request<{ kind: string; make: string; model: string }>) =>
-      vehicles.getVehicleModel(req.params.kind, req.params.make, req.params.model),
-    'That model is not on file',
-  ),
+  answer((req: Request<{ kind: string; make: string; model: string }>) => {
+    const { kind, make, model } = req.params;
+    const page = vehicles.getVehicleModel(kind, make, model);
+    return page && { ...page, recalls: noticesIn(req.query.lang, page.recalls) };
+  }, 'That model is not on file'),
 );
 
 export default router;

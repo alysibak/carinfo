@@ -1,3 +1,5 @@
+import { locale } from '../i18n';
+
 /**
  * A small JSON client over fetch.
  *
@@ -137,6 +139,14 @@ export function createApiClient(config: ApiClientConfig): ApiClient {
     put: (path, body, options) => request('PUT', path, body, options),
     delete: (path, options) => request('DELETE', path, undefined, options),
   };
+}
+
+/**
+ * The address of an answer that lists recalls: a page in French asks for
+ * Transport Canada's own French beside each notice's English.
+ */
+export function withNotices(path: string): string {
+  return locale() === 'fr' ? `${path}${path.includes('?') ? '&' : '?'}lang=fr` : path;
 }
 
 /** The API origin: same-origin `/api` unless the build points elsewhere. */

@@ -64,8 +64,8 @@ function MonthsPending() {
 
 /** One recall: what, when, the models and their pages; the notice a tap away. */
 function RecallEntry({ recall }: { recall: RecallFeedItem }) {
-  const notice = recallNotice(recall.summary);
-  const headline = recallHeadline(recall.summary);
+  const notice = recallNotice(recall);
+  const headline = recallHeadline(recall);
   // The notice goes on from the line shown rather than say it twice.
   const rest = headline && !headline.endsWith('…') ? recallIssueRest(notice.issue) : notice.issue;
   return (

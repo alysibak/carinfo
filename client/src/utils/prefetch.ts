@@ -1,3 +1,4 @@
+import { locale } from '../i18n';
 import * as api from '../services/apiCore';
 import { useRegionStore } from '../stores/regionStore';
 import type { CarSpecs } from '../types/car.types';
@@ -39,8 +40,9 @@ export function takePrefetched<T>(key: string): Promise<T> | undefined {
   return entry.request as Promise<T>;
 }
 
+/** By language too: a page in French asks for its recalls' notices in French. */
 export const dashboardKey = (id: string, region: string, annualKm?: number | null) =>
-  `dashboard:${id}:${region}${annualKm ? `:${annualKm}` : ''}`;
+  `dashboard:${id}:${region}${annualKm ? `:${annualKm}` : ''}${locale() === 'fr' ? ':fr' : ''}`;
 export const modelKey = (make: string, model: string) => `model:${make}/${model}`;
 export const modelYearKey = (make: string, model: string, year: number) =>
   `model-year:${make}/${model}/${year}`;

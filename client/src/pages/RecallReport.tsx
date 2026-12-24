@@ -216,7 +216,7 @@ function Biggest({ report }: { report: Report }) {
       <p className="mt-1 text-sm text-zinc-400">{t('By vehicles covered in Canada.')}</p>
       <ol className="mt-3 border-b border-zinc-800">
         {report.biggest.map((recall) => {
-          const headline = recallHeadline(recall.summary);
+          const headline = recallHeadline(recall);
           return (
             <li
               key={recall.number}

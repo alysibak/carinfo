@@ -98,7 +98,7 @@ export function checklistSections(dashboard: CarDashboard): ChecklistSection[] {
             })
           : t('Transport Canada lists no recalls for the {name}.', { name }),
       items: applies.map((recall) => ({
-        text: `${complaintPart(recall.system)}: ${recallNotice(recall.summary).issue}`,
+        text: `${complaintPart(recall.system)}: ${recallNotice(recall).issue}`,
         detail: t('Recall {number} · {date}', {
           number: recall.number,
           date: recallDate(recall.date),

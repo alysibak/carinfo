@@ -1,13 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { applyLocale } from '../i18n';
 import fr from '../i18n/fr';
-import {
-  complaintPart,
-  recallDate,
-  recallHeadline,
-  recallIssueRest,
-  recallNotice,
-} from './recalls';
+import * as recalls from './recalls';
+import { complaintPart, recallDate, recallIssueRest } from './recalls';
+
+/** A notice as the API sends it to a page in English. */
+const recallNotice = (summary: string) => recalls.recallNotice({ summary });
+const recallHeadline = (summary: string, max?: number) => recalls.recallHeadline({ summary }, max);
 
 describe('recallNotice', () => {
   it('reads a notice in its three parts', () => {
@@ -34,6 +33,93 @@ describe('recallNotice', () => {
     expect(recallNotice('Certain labels are wrong.')).toEqual({
       issue: 'Certain labels are wrong.',
     });
+  });
+
+  it('finds the remedy where the sentence before it was left open', () => {
+    expect(
+      recallNotice('This could result in damage to property Correction: Dealers will replace it.'),
+    ).toEqual({
+      issue: 'This could result in damage to property',
+      remedy: 'Dealers will replace it.',
+    });
+    // The word in a sentence is no heading.
+    expect(recallNotice('Dealers will make the correction\nat no cost.')).toEqual({
+      issue: 'Dealers will make the correction at no cost.',
+    });
+  });
+});
+
+describe('a notice on a page in French', () => {
+  beforeEach(() => applyLocale('fr', fr));
+  afterEach(() => applyLocale('en'));
+  const summary = 'Issue: On certain vehicles, the pump may fail.';
+
+  it('is Transport Canada’s own French, in its three parts', () => {
+    expect(
+      recalls.recallNotice({
+        summary,
+        french:
+          'Problème :\nSur certains véhicules, la pompe pourrait tomber en panne.\n\nRisques pour la sécurité :\nUne panne pourrait augmenter les risques d’accident.\n\nMesures correctives :\nToyota doit aviser les propriétaires par la poste.',
+      }),
+    ).toEqual({
+      issue: 'Sur certains véhicules, la pompe pourrait tomber en panne.',
+      risk: 'Une panne pourrait augmenter les risques d’accident.',
+      remedy: 'Toyota doit aviser les propriétaires par la poste.',
+    });
+  });
+
+  it('is read as it is written: headings with no colon, or none before them', () => {
+    expect(
+      recalls.recallNotice({
+        summary,
+        french:
+          'Problème\nLa pompe pourrait tomber en panne.\n\nRisques pour la sécurité\nUn accident.\n\nMesures correctives\nRemplacer la pompe.',
+      }),
+    ).toEqual({
+      issue: 'La pompe pourrait tomber en panne.',
+      risk: 'Un accident.',
+      remedy: 'Remplacer la pompe.',
+    });
+    expect(
+      recalls.recallNotice({
+        summary,
+        french:
+          'La bande pourrait se détacher en marche.Correction : Les pneus devront être remplacés.',
+      }),
+    ).toEqual({
+      issue: 'La bande pourrait se détacher en marche.',
+      remedy: 'Les pneus devront être remplacés.',
+    });
+  });
+
+  it('is in English where there is no French', () => {
+    expect(recalls.recallNotice({ summary }).issue).toBe('On certain vehicles, the pump may fail.');
+  });
+
+  it('gives a line without its opening, with room for the longer French', () => {
+    const line = (french: string, max?: number) => recalls.recallHeadline({ summary, french }, max);
+    expect(line('Problème : Sur certains véhicules, le mauvais logiciel a été installé.')).toBe(
+      'Le mauvais logiciel a été installé.',
+    );
+    expect(line('Sur certains véhicules un court-circuit pourrait survenir. Correction : …')).toBe(
+      'Un court-circuit pourrait survenir.',
+    );
+    expect(line('Sur certains sièges d’auto pour bébés, la poignée pourrait se desserrer.')).toBe(
+      'La poignée pourrait se desserrer.',
+    );
+    // What narrows the recall stays.
+    expect(line('Sur certains véhicules munis d’un moteur V6, la pompe pourrait fuir.')).toBe(
+      'Sur certains véhicules munis d’un moteur V6, la pompe pourrait fuir.',
+    );
+    const long = `Sur certains véhicules, ${'la pièce '.repeat(30)}pourrait céder.`;
+    expect(line(long, 100)!.length).toBeGreaterThan(110);
+    expect(line(long, 100)!.length).toBeLessThanOrEqual(131);
+  });
+
+  it('keeps French’s spaces before a colon from ending a line', () => {
+    expect(recalls.noticeText({ summary, french: 'Remarque : rappel no 2019-325' })).toBe(
+      'Remarque\u00a0: rappel no 2019-325',
+    );
   });
 });
 

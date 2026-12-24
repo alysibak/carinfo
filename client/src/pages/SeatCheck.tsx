@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { getVehicleKind, getVehicleMake, getVehicleModel, searchVehicles } from '../services/api';
 import type { VehicleModelPage } from '@carinfo/types/vehicle.types';
 import { usePageMeta } from '../utils/pageMeta';
+import { noticeText } from '../utils/recalls';
 import { readPictureText, type ReaderStage } from '../utils/pictureText';
 import {
   expired,
@@ -310,7 +311,7 @@ export default function SeatCheck() {
                 <ul className="mt-3 max-w-2xl">
                   {answer.model.recalls.map((recall) => (
                     <li key={recall.number} className="py-3 border-t border-white/10">
-                      <p className="text-sm text-zinc-200 leading-relaxed">{recall.summary}</p>
+                      <p className="text-sm text-zinc-200 leading-relaxed">{noticeText(recall)}</p>
                       <p className="mt-1 text-xs tabular-nums text-zinc-500">
                         {t('Recall {number}', { number: recall.number })} · {fmtDate(recall.date)}
                         {recall.units != null &&

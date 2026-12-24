@@ -5,7 +5,13 @@ import type {
   SearchQuery,
   SearchResults,
 } from '../types/car.types';
-import { API_BASE_URL, API_TIMEOUT_MS, createApiClient, type RequestOptions } from './http';
+import {
+  API_BASE_URL,
+  API_TIMEOUT_MS,
+  createApiClient,
+  withNotices,
+  type RequestOptions,
+} from './http';
 
 /**
  * The calls the first page load makes: the search box's, a page's data
@@ -45,16 +51,16 @@ export async function getCarDashboard(
   /** The visitor's own yearly distance, km, when they set one. */
   annualKm?: number | null,
 ): Promise<CarDashboard> {
-  return client.get(`${carPath(id)}/dashboard${dashboardQuery(region, annualKm)}`);
+  return client.get(dashboardPath(id, region, annualKm));
 }
 
-/** The region, then the visitor's own distance: how a car's page data is asked for. */
-export function dashboardQuery(region?: string, annualKm?: number | null): string {
+/** A car's page data: with the region, the visitor's own distance, and the notices in French. */
+export function dashboardPath(id: string, region?: string, annualKm?: number | null): string {
   const params = new URLSearchParams();
   if (region) params.set('region', region);
   if (annualKm) params.set('km', String(annualKm));
   const query = params.toString();
-  return query ? `?${query}` : '';
+  return withNotices(`${carPath(id)}/dashboard${query ? `?${query}` : ''}`);
 }
 
 /**
@@ -63,7 +69,7 @@ export function dashboardQuery(region?: string, annualKm?: number | null): strin
  */
 export function savedCarUrls(id: string, region: string, annualKm: number | null): string[] {
   return [
-    `${API_BASE_URL}${carPath(id)}/dashboard${dashboardQuery(region, annualKm)}`,
+    `${API_BASE_URL}${dashboardPath(id, region, annualKm)}`,
     `${API_BASE_URL}${carPath(id)}/records`,
   ];
 }

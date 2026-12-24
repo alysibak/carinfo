@@ -1,5 +1,6 @@
 import { fireEvent } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { applyLocale } from '../i18n';
 import * as api from '../services/apiCore';
 import type { CarDashboard } from '../types/car.types';
 import {
@@ -61,6 +62,15 @@ describe('dashboardKey', () => {
     expect(dashboardKey('a', 'ontario')).toBe('dashboard:a:ontario');
     expect(dashboardKey('a', 'ontario', null)).toBe('dashboard:a:ontario');
     expect(dashboardKey('a', 'ontario', 25000)).toBe('dashboard:a:ontario:25000');
+  });
+
+  it('keeps a request made in English from a page in French, whose notices are in French', () => {
+    applyLocale('fr');
+    try {
+      expect(dashboardKey('a', 'ontario')).toBe('dashboard:a:ontario:fr');
+    } finally {
+      applyLocale('en');
+    }
   });
 });
 
