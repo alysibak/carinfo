@@ -50,6 +50,11 @@ export interface CarSpecs {
   variant?: string;
   countryOfOrigin?: string;
   epaId?: number;
+  /**
+   * Set on a listing EPA gives twice: the ID of the one that stands for both
+   * (utils/twin-listings.ts). Its page opens by its ID; no list holds it.
+   */
+  twinOf?: string;
   provenance: Provenance;
   vehicleCategory?: VehicleCategory;
   shoppingSegment?: ShoppingSegment;

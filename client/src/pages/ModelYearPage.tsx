@@ -3,7 +3,7 @@ import { makePath } from '@carinfo/shared/make-path';
 import { useEffect, useMemo, useState } from 'react';
 import * as api from '../services/api';
 import { isHttpError } from '../services/http';
-import type { ModelYearOverview } from '../types/car.types';
+import type { CarSpecs, ModelYearOverview } from '../types/car.types';
 import { ErrorState } from '../components/ui';
 import ModelPageSkeleton from '../components/ModelPageSkeleton';
 import PageShell, { PageBody } from '../components/PageShell';
@@ -19,6 +19,19 @@ import { newPartNote, yearChangeLines } from '../utils/yearChanges';
 import Breadcrumbs from '../components/Breadcrumbs';
 import VersionChooser from '../components/VersionChooser';
 import { CHOICE_IDS, matchVersions, type Picks } from '../utils/versionChoice';
+import { formatTransmissionLabel } from '../utils/trimLabel';
+
+/** Whether the year's automatics come with different numbers of gears. */
+function automaticsDiffer(cars: CarSpecs[]): boolean {
+  const gearboxes = new Set(
+    cars.flatMap((car) =>
+      car.transmission?.type && !['manual', 'cvt'].includes(car.transmission.type)
+        ? [formatTransmissionLabel(car.transmission)]
+        : [],
+    ),
+  );
+  return gearboxes.size > 1;
+}
 
 type Status = 'loading' | 'ready' | 'missing' | 'error';
 
@@ -133,6 +146,10 @@ export default function ModelYearPage() {
   }, [make, model, year, attempt]);
 
   const diff = useMemo(() => (overview ? differentiateCars(overview.cars) : null), [overview]);
+  const gearsDiffer = useMemo(
+    () => (overview ? automaticsDiffer(overview.cars) : false),
+    [overview],
+  );
 
   // The versions picked down to, kept in the address so Back and a shared link keep them.
   const [params, setParams] = useSearchParams();
@@ -251,6 +268,7 @@ export default function ModelYearPage() {
               <CarCard
                 car={car}
                 withEngine
+                withGearbox={gearsDiffer}
                 notes={
                   diff?.byCarId[car.id]?.edge ? (
                     <p className="text-sm text-zinc-200 leading-snug">

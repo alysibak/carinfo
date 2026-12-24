@@ -45,6 +45,7 @@ import {
 import { enrichCar } from './content-enrichment.js';
 import { loadCarPhotos, withCarPhotos } from '../utils/car-photos.js';
 import { ensureUniqueIds } from '../utils/unique-ids.js';
+import { markTwinListings } from '../utils/twin-listings.js';
 import { withRunningCosts } from '../utils/running-cost.js';
 import { type RuntimeDatabaseFile, unpackRuntimeDatabase } from './runtime-db.js';
 import { LATEST_FULL_MODEL_YEAR } from '../config/model-years.js';
@@ -103,6 +104,8 @@ interface CarDatabase {
 // Read-only, so nothing sorts it in place: a search with no filters used to
 // reorder it, and with it every later visitor's results of equal standing.
 let cachedCars: readonly Car[] = [];
+/** Listings EPA gives twice (utils/twin-listings.ts): found by ID, in no list. */
+let twinCars: readonly Car[] = [];
 let rawIdIndex: Map<string, Car> = new Map();
 let lastUpdated = '';
 let onFallbackData = false;
@@ -214,14 +217,15 @@ function initDatabase(): void {
 
     if (db.ready || readyPath) {
       // Pre-built at deploy time — skip enrich/normalize (the cold-start killer).
-      cachedCars = unpackRuntimeDatabase(db);
-      rawIdIndex = new Map(cachedCars.map((car) => [car.id, car]));
+      const all = unpackRuntimeDatabase(db);
+      setCorpus(all);
+      rawIdIndex = new Map(all.map((car) => [car.id, car]));
       console.log(
         `[car.service] Loaded ready DB: ${cachedCars.length.toLocaleString()} cars in ${((Date.now() - started) / 1000).toFixed(1)}s`,
       );
     } else {
       // Dev / missing ready file: enrich + normalize at load (slow on large DBs).
-      cachedCars = joinCars(db.cars).cars;
+      setCorpus(joinCars(db.cars).cars);
       rawIdIndex = new Map(db.cars.map((car) => [car.id, car]));
       console.log(
         `[car.service] Loaded + enriched DB: ${cachedCars.length.toLocaleString()} cars in ${((Date.now() - started) / 1000).toFixed(1)}s`,
@@ -238,6 +242,12 @@ function initDatabase(): void {
     );
     loadFallbackDataset();
   }
+}
+
+/** Every list's cars, and the twins EPA repeats them with, which open by ID alone. */
+function setCorpus(all: readonly Car[]): void {
+  cachedCars = all.filter((car) => !car.twinOf);
+  twinCars = all.filter((car) => car.twinOf);
 }
 
 /**
@@ -260,22 +270,25 @@ export function joinCars(records: Car[]) {
   const nhtsa = withNhtsaRatingsFor(powered);
   const sizes = withSizesFor(nhtsa.cars);
   // Slug collisions made some vehicles unreachable by ID (utils/unique-ids.ts).
-  const { cars, report: ids } = ensureUniqueIds(sizes.cars);
+  const { cars: unique, report: ids } = ensureUniqueIds(sizes.cars);
+  // The listings EPA gives twice, set aside from every list (utils/twin-listings.ts).
+  const { cars, twins } = markTwinListings(withRunningCosts(unique));
   return {
-    cars: withRunningCosts(cars),
+    cars,
     report: {
       horsepower,
       described: nhtsa.described,
       rated: nhtsa.rated,
       sized: sizes.sized,
       ids,
+      twins,
     },
   };
 }
 
 /** Built-in two-car dataset, normalized so it satisfies the same invariant. */
 function loadFallbackDataset(): void {
-  cachedCars = withRunningCosts(FALLBACK_CARS.map(normalizeCarRecord));
+  setCorpus(withRunningCosts(FALLBACK_CARS.map(normalizeCarRecord)));
   rawIdIndex = new Map(FALLBACK_CARS.map((car) => [car.id, car]));
   lastUpdated = new Date().toISOString();
   onFallbackData = true;
@@ -318,6 +331,8 @@ function buildIndexes(): void {
       addToMapIndex(countryIndex, car.countryOfOrigin, car);
     }
   }
+  // A saved garage or an old link still opens a twin; nothing lists it.
+  for (const car of twinCars) idIndex.set(car.id, car);
 
   // Pre-compute sorted makes list
   cachedMakes = Array.from(makeIndex.keys())

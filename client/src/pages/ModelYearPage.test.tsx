@@ -133,6 +133,28 @@ describe('ModelYearPage', () => {
     );
   });
 
+  // Six, eight or ten gears can be all that tells two versions apart; where
+  // the year's automatics share their gears, the cards leave them out.
+  it('says how many gears each automatic has where the year’s automatics differ in them', async () => {
+    const ten = {
+      ...gas,
+      id: 'civic-ten',
+      transmission: { type: 'automatic' as const, speeds: 10 },
+    };
+    vi.mocked(api.getModelYearOverview).mockResolvedValue({ ...overview, cars: [gas, ten] });
+    const { unmount } = renderAt('/models/honda/civic/2024');
+    expect(await screen.findByText(/8-Speed Automatic/)).toBeInTheDocument();
+    expect(screen.getByText(/10-Speed Automatic/)).toBeInTheDocument();
+    unmount();
+
+    vi.mocked(api.getModelYearOverview).mockResolvedValue(overview);
+    renderAt('/models/honda/civic/2024');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: '2024 Honda Civic' }),
+    ).toBeVisible();
+    expect(screen.queryByText(/Speed Automatic/)).toBeNull();
+  });
+
   it('says the model year is missing when the API returns 404', async () => {
     vi.mocked(api.getModelYearOverview).mockRejectedValue(
       new HttpError('Model year not found', 404),

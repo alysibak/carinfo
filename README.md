@@ -2,7 +2,7 @@
 
 A full-stack car discovery and comparison platform. **Specs-first** — EPA fuel economy, engine, emissions, and safety (when available) — with clearly labeled **estimated** market value, running cost, and TCO analytics.
 
-- **About 37,200 vehicles** (1995–2027) across **91 makes**: EPA's catalogue, and some 600 cars sold in Canada that EPA never rated, from Natural Resources Canada
+- **About 36,800 vehicles** (1995–2027) across **91 makes**: EPA's catalogue, and some 600 cars sold in Canada that EPA never rated, from Natural Resources Canada
 - Primary data: [EPA FuelEconomy.gov](https://fueleconomy.gov)
 - Secondary: NHTSA crash tests, complaints and investigations; Transport Canada recalls and measurements; EPA Test Car List horsepower; heuristic valuation
 - Costs in Canadian dollars for any province, **Ontario** by default
@@ -112,16 +112,16 @@ Counted in December 2026. The weekly refreshes move them; `GET /api/cars/stats/o
 
 | Metric                                  | Count                             |
 | --------------------------------------- | --------------------------------- |
-| Total vehicles                          | 37,243                            |
-| From EPA / from NRCan                   | 36,643 / 602 (two share an ID and merge) |
+| Vehicles listed                         | 36,779 (EPA repeats 464 more, which open by ID alone: `utils/twin-listings.ts`) |
+| From EPA / from NRCan                   | 36,177 / 602                      |
 | Year range                              | 1995–2027 (2027 partial: 843)     |
 | Makes                                   | 91                                |
-| With rated horsepower                   | 32,097 (86%)                      |
+| With rated horsepower                   | 31,682 (86%)                      |
 | NHTSA vehicles tested                   | 12,982 (2011–2027)                |
-| With NHTSA overall stars                | 10,409 (28%; 49% of 2011 and newer) |
-| With Transport Canada's measurements    | 29,753 (80%)                      |
-| With a photo                            | 23,648 (63%)                      |
-| Turbocharged / supercharged             | 11,786                            |
+| With NHTSA overall stars                | 10,185 (28%; 49% of 2011 and newer) |
+| With Transport Canada's measurements    | 29,385 (80%)                      |
+| With a photo                            | 23,312 (63%)                      |
+| Turbocharged / supercharged             | 11,756                            |
 
 ### Body style breakdown
 
@@ -129,15 +129,15 @@ As the site shows them, after the taxonomy below corrects EPA's classes:
 
 | Body style  | Count  |
 | ----------- | ------ |
-| suv         | 11,154 |
-| sedan       | 11,050 |
-| truck       | 4,259  |
-| coupe       | 3,851  |
-| convertible | 2,480  |
+| suv         | 10,991 |
+| sedan       | 10,955 |
+| truck       | 4,144  |
+| coupe       | 3,828  |
+| convertible | 2,469  |
 | hatchback   | 1,566  |
-| wagon       | 1,356  |
-| van         | 925    |
-| minivan     | 602    |
+| wagon       | 1,346  |
+| van         | 901    |
+| minivan     | 579    |
 
 ### Fuel types
 
@@ -380,6 +380,7 @@ After each production deploy, and every four hours, the live site is opened in S
 4. Horsepower checked across the whole catalogue (`cleanCorpusHorsepower`): impossible and shared ratings dropped, gaps filled from the same engine.
 5. NHTSA's crash tests and Transport Canada's measurements, matched by model line, year, body and drivetrain.
 6. An ID of its own for each car (`ensureUniqueIds`), and running costs, so a search can sort by them.
+7. Listings EPA gives twice, alike in every figure shown, marked with the one that stands for both (`markTwinListings`): a twin opens by its ID, and no list, search or count holds it.
 
 ---
 

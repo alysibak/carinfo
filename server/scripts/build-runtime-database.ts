@@ -55,6 +55,9 @@ console.log(
   `[build-runtime-db] NHTSA: ${report.described.toLocaleString()} cars described by a test, ${report.rated.toLocaleString()} with an overall rating.`,
 );
 console.log(`[build-runtime-db] Transport Canada: ${report.sized.toLocaleString()} cars sized.`);
+console.log(
+  `[build-runtime-db] EPA twins: ${report.twins.toLocaleString()} listing(s) repeat another, and open by ID alone.`,
+);
 const photographed = cars.filter((car) => car.photo).length;
 console.log(
   `[build-runtime-db] Photos (Wikimedia Commons) for ${photographed.toLocaleString()} of ${cars.length.toLocaleString()} cars.`,

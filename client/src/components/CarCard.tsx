@@ -60,6 +60,12 @@ interface CarCardProps {
    * versions share a name and the engine is most often what tells them apart.
    */
   withEngine?: boolean;
+  /**
+   * An automatic's gears in that line too: on a model year's page whose
+   * automatics differ in them, where the gear count can be all that tells two
+   * versions apart (the 2022 Silverado's 5.3L V8 with six, eight or ten).
+   */
+  withGearbox?: boolean;
 }
 
 /** A results grid whose cards share row heights; pair with <CarCard aligned />. */
@@ -219,6 +225,7 @@ export default function CarCard({
   aligned = false,
   notes,
   withEngine = false,
+  withGearbox = false,
 }: CarCardProps) {
   const [toast, setToast] = useState<string | null>(null);
 
@@ -252,6 +259,7 @@ export default function CarCard({
     car.bodyStyle ? bodyStyleLabel(car.bodyStyle) : null,
     engine,
     config ?? transmission,
+    withGearbox ? automatic : null,
     car.driveType,
     car.engine.fuelType && car.engine.fuelType !== 'gasoline' ? formatCarFuelLabel(car) : null,
   ]

@@ -1424,6 +1424,19 @@ describe('car.service model pages', () => {
     expect(bolt.first).toBe(2017);
   });
 
+  // EPA gives the 2022 Silverado's 2.7L turbo twice more, alike to the last
+  // figure: its page showed the same pickup twice, and so did a search.
+  it('lists a version EPA gives twice once, and opens the twin by its address', () => {
+    const ID = 'chevrolet-silverado-2wd-2022-silverado-automatic-8-spd';
+    expect(getCarById(`${ID}-epa44729`)?.twinOf).toBe(`${ID}-epa44728`);
+    expect(getCarById(`${ID}-epa44728`)?.twinOf).toBeUndefined();
+    const listed = new Set(getAllCars().map((car) => car.id));
+    expect(listed.has(`${ID}-epa44728`)).toBe(true);
+    expect(listed.has(`${ID}-epa44729`)).toBe(false);
+    const { results } = searchCars({ query: '2022 silverado 2wd', limit: 200 });
+    expect(results.some((car) => car.id === `${ID}-epa44729`)).toBe(false);
+  });
+
   // EPA's names around a model's: a slash in the newest Caravan, a word
   // before the e-tron GT, the make or a chassis code first.
   it('gives a model its page and all its years whatever EPA wrote around its name', () => {
