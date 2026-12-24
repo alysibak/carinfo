@@ -339,8 +339,9 @@ const PLUG_IN_SYSTEM: HybridSystem[] = [
   hy('Toyota', /^rav4 (?:prime|phev)/i, [2021, 2025], 302),
   hy('Hyundai', /^ioniq plug-in/i, [2018, 2022], 139),
   hy('Hyundai', /^sonata plug-in/i, [2016, 2019], 202),
+  // The 2025 Tucson's motor makes 7 hp more.
   hy('Hyundai', /^(?:tucson|santa fe) plug-in/i, [2022, 2026], (c) =>
-    /^santa fe/i.test(c.model) ? 260 : 261,
+    /^santa fe/i.test(c.model) ? 260 : c.year >= 2025 ? 268 : 261,
   ),
   hy('Kia', /^niro plug-in/i, [2018, 2022], 139),
   hy('Kia', /^niro plug-in/i, [2023, 2026], 180),

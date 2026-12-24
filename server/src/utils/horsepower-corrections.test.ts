@@ -120,6 +120,7 @@ describe('applyHorsepowerCorrections', () => {
 
   it('rates plug-in hybrids at their system output', () => {
     const phev = { fuelType: 'plug-in hybrid' as const };
+    const turboPhev = { ...phev, aspiration: 'turbocharged' as const };
     const { cars } = applyHorsepowerCorrections([
       // A RAV4 Prime read its engine's 203 hp, a Wrangler 4xe 270.
       car('Toyota', 'RAV4 Prime AWD', 2022, 2.5, 203, phev),
@@ -129,16 +130,15 @@ describe('applyHorsepowerCorrections', () => {
         ...phev,
         aspiration: 'turbocharged',
       }),
-      car('Kia', 'Sportage Plug-in Hybrid', 2025, 1.6, 177, {
-        ...phev,
-        aspiration: 'turbocharged',
-      }),
-      car('Kia', 'Sportage Plug-in Hybrid', 2026, 1.6, 177, {
-        ...phev,
-        aspiration: 'turbocharged',
-      }),
+      // A motor 7 hp stronger: the Tucson's from 2025, the Sportage's from 2026.
+      ...[2024, 2025].map((year) =>
+        car('Hyundai', 'Tucson Plug-in Hybrid', year, 1.6, 177, turboPhev),
+      ),
+      ...[2025, 2026].map((year) =>
+        car('Kia', 'Sportage Plug-in Hybrid', year, 1.6, 177, turboPhev),
+      ),
     ]);
-    expect(cars.map((c) => c.engine.horsepower)).toEqual([302, 375, 455, 670, 261, 268]);
+    expect(cars.map((c) => c.engine.horsepower)).toEqual([302, 375, 455, 670, 261, 268, 261, 268]);
   });
 
   it("puts the maker's rating on performance cars that read another engine's", () => {
