@@ -1136,6 +1136,7 @@ Highlights:
 | `e2e/accessibility.spec.ts`                                              | Zero WCAG 2.2 A/AA axe violations on every kind of page, desktop and phone, dark and light                              |
 | `e2e/trust-flow.spec.ts`                                                 | Search → dossier → compare, provenance labels throughout                                                                |
 | `e2e/accounts.spec.ts`                                                   | Visitors see the gate on each tool; sign-up returns to the tool; sign-in and sign-out; axe on the sign-in pages         |
+| `e2e/french.spec.ts`                                                     | A French browser gets French pages and Transport Canada's French recall notices; the switch brings the English          |
 
 ## Client bundle
 
