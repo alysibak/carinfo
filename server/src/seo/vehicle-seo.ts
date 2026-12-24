@@ -214,7 +214,8 @@ export function vehicleSeo(car: Car): PageSeo {
     : `${name}: ${facts}. Its crash ratings, recalls in Canada and owners’ complaints from ` +
       `the public records, and Canadian running costs, marked as estimates.`;
 
-  const path = `/car/${encodeURIComponent(car.id)}`;
+  // A listing EPA gives twice is indexed as the one that stands for both.
+  const path = `/car/${encodeURIComponent(car.twinOf ?? car.id)}`;
   const url = absoluteUrl(path);
   // The generation's photo from Commons (utils/car-photos.ts), for previews and search.
   const photo =

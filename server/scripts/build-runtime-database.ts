@@ -16,6 +16,7 @@ import {
 import { cleanCorpusHorsepower } from '../src/utils/horsepower-plausibility.js';
 import { resolveDataFile } from '../src/utils/data-paths.js';
 import { ensureUniqueIds } from '../src/utils/unique-ids.js';
+import { markTwinListings } from '../src/utils/twin-listings.js';
 import { withRunningCosts } from '../src/utils/running-cost.js';
 import { loadCarPhotos, withCarPhotos } from '../src/utils/car-photos.js';
 import { packRuntimeDatabase } from '../src/services/runtime-db.js';
@@ -76,8 +77,12 @@ const sizes = withSizesFor(nhtsa.cars);
 console.log(`[build-runtime-db] Transport Canada: ${sizes.sized.toLocaleString()} cars sized.`);
 // Slug collisions made some vehicles unreachable by ID — see utils/unique-ids.ts.
 const { cars: unique, report } = ensureUniqueIds(sizes.cars);
-// Yearly running costs, for "cheapest to own" searches (see utils/running-cost.ts).
-const cars = withRunningCosts(unique);
+// Yearly running costs, for "cheapest to own" searches (see utils/running-cost.ts),
+// then the listings EPA gives twice set aside from every list (utils/twin-listings.ts).
+const { cars, twins } = markTwinListings(withRunningCosts(unique));
+console.log(
+  `[build-runtime-db] EPA twins: ${twins.toLocaleString()} listing(s) repeat another, and open by ID alone.`,
+);
 const photographed = cars.filter((car) => car.photo).length;
 console.log(
   `[build-runtime-db] Photos (Wikimedia Commons) for ${photographed.toLocaleString()} of ${cars.length.toLocaleString()} cars.`,

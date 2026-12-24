@@ -48,4 +48,11 @@ describe('a car page’s first HTML', () => {
     expect(html).toContain('Owner complaints to NHTSA (U.S.): 4<ul>');
     expect(html).not.toMatch(/ km<\/li>|half had gone/);
   });
+
+  it('has a listing EPA gives twice indexed as the one that stands for both', () => {
+    const car = getAllCars()[0];
+    const twin = { ...car, id: `${car.id}-epa1`, twinOf: car.id };
+    expect(vehicleSeo(twin).canonicalPath).toBe(`/car/${encodeURIComponent(car.id)}`);
+    expect(vehicleSeo(car).canonicalPath).toBe(`/car/${encodeURIComponent(car.id)}`);
+  });
 });
