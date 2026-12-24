@@ -19,7 +19,9 @@ import { newPartNote, yearChangeLines } from '../utils/yearChanges';
 import Breadcrumbs from '../components/Breadcrumbs';
 import VersionChooser from '../components/VersionChooser';
 import { CHOICE_IDS, matchVersions, type Picks } from '../utils/versionChoice';
-import { formatTransmissionLabel } from '../utils/trimLabel';
+import { displayVehicleTitle, formatTransmissionLabel } from '../utils/trimLabel';
+import { cardSubtitle } from '../utils/cardSubtitle';
+import { efficiencyOf } from '../utils/efficiency';
 
 /** Whether the year's automatics come with different numbers of gears. */
 function automaticsDiffer(cars: CarSpecs[]): boolean {
@@ -31,6 +33,42 @@ function automaticsDiffer(cars: CarSpecs[]): boolean {
     ),
   );
   return gearboxes.size > 1;
+}
+
+/**
+ * City and highway use for the versions whose cards would otherwise read the
+ * same: EPA lists a 2024 Silverado's 5.3 three times under one name and one
+ * combined figure, at 20, 21 and 22 mpg on the highway.
+ */
+function cityHighwayWhereAlike(cars: CarSpecs[], withGearbox: boolean): Map<string, string> {
+  const byCard = new Map<string, CarSpecs[]>();
+  for (const car of cars) {
+    const card = [
+      displayVehicleTitle(car),
+      cardSubtitle(car, { withEngine: true, withGearbox }),
+      efficiencyOf(car)?.text,
+      car.epa?.rangeMiles,
+      car.engine.horsepower,
+      car.safetyRating?.overall,
+    ].join('|');
+    byCard.set(card, [...(byCard.get(card) ?? []), car]);
+  }
+  const line = (car: CarSpecs) => {
+    const city = efficiencyOf(car, 'city');
+    const highway = efficiencyOf(car, 'highway');
+    return city && highway
+      ? `${t('City')} ${city.value.toFixed(1)} · ${t('Highway')} ${highway.text}`
+      : null;
+  };
+  const lines = new Map<string, string>();
+  for (const alike of byCard.values()) {
+    if (alike.length < 2 || new Set(alike.map(line)).size < 2) continue;
+    for (const car of alike) {
+      const text = line(car);
+      if (text) lines.set(car.id, text);
+    }
+  }
+  return lines;
 }
 
 type Status = 'loading' | 'ready' | 'missing' | 'error';
@@ -149,6 +187,10 @@ export default function ModelYearPage() {
   const gearsDiffer = useMemo(
     () => (overview ? automaticsDiffer(overview.cars) : false),
     [overview],
+  );
+  const cityHighway = useMemo(
+    () => (overview ? cityHighwayWhereAlike(overview.cars, gearsDiffer) : null),
+    [overview, gearsDiffer],
   );
 
   // The versions picked down to, kept in the address so Back and a shared link keep them.
@@ -270,10 +312,19 @@ export default function ModelYearPage() {
                 withEngine
                 withGearbox={gearsDiffer}
                 notes={
-                  diff?.byCarId[car.id]?.edge ? (
-                    <p className="text-sm text-zinc-200 leading-snug">
-                      {diff.byCarId[car.id].edge}
-                    </p>
+                  diff?.byCarId[car.id]?.edge || cityHighway?.has(car.id) ? (
+                    <>
+                      {diff?.byCarId[car.id]?.edge && (
+                        <p className="text-sm text-zinc-200 leading-snug">
+                          {diff.byCarId[car.id].edge}
+                        </p>
+                      )}
+                      {cityHighway?.has(car.id) && (
+                        <p className="text-sm text-zinc-300 leading-snug tabular-nums">
+                          {cityHighway.get(car.id)}
+                        </p>
+                      )}
+                    </>
                   ) : undefined
                 }
               />

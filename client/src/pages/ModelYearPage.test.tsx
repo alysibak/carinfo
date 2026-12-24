@@ -155,6 +155,24 @@ describe('ModelYearPage', () => {
     expect(screen.queryByText(/Speed Automatic/)).toBeNull();
   });
 
+  it('tells apart versions whose cards would read the same by their city and highway use', async () => {
+    // EPA lists one name and one combined figure twice, 38 and 40 mpg on the highway.
+    const longer = {
+      ...gas,
+      id: 'civic-gas-40',
+      fuelEconomy: { city: 30, highway: 40, combined: 33 },
+    };
+    vi.mocked(api.getModelYearOverview).mockResolvedValue({
+      ...overview,
+      cars: [gas, longer, hybrid],
+    });
+    renderAt('/models/honda/civic/2024');
+    expect(await screen.findByText('City 7.8 · Highway 6.2 L/100 km')).toBeVisible();
+    expect(screen.getByText('City 7.8 · Highway 5.9 L/100 km')).toBeVisible();
+    // The hybrid's card reads on its own.
+    expect(screen.getAllByText(/^City /)).toHaveLength(2);
+  });
+
   it('says the model year is missing when the API returns 404', async () => {
     vi.mocked(api.getModelYearOverview).mockRejectedValue(
       new HttpError('Model year not found', 404),

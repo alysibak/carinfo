@@ -2,19 +2,13 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { CarSpecs } from '../types/car.types';
 import { useCarStore } from '../stores/carStore';
-import {
-  displayConfigSubtitle,
-  displayModelLabel,
-  displayVehicleTitle,
-  formatTransmissionLabel,
-} from '../utils/trimLabel';
-import { formatEngineDetailForCard, formatPriceShort } from '../utils/dataValue';
+import { displayModelLabel, displayVehicleTitle } from '../utils/trimLabel';
+import { formatPriceShort } from '../utils/dataValue';
 import { efficiencyOf, rangeKm } from '../utils/efficiency';
-import { formatCarFuelLabel } from '../utils/fuelDisplay';
+import { cardSubtitle } from '../utils/cardSubtitle';
 import VehiclePlaceholder from './VehiclePlaceholder';
 import { StatusToast } from './ui';
 import RatingStars from './RatingStars';
-import { bodyStyleLabel } from '../utils/bodyStyleLabel';
 import { estimateAnnualEnergyCost } from '@carinfo/shared/energy-cost';
 import type { RegionId } from '@carinfo/config/regional-assumptions';
 import { costAssumptions } from '../utils/costAssumptions';
@@ -228,35 +222,7 @@ export default function CarCard({
   }, [toast]);
 
   const title = displayVehicleTitle(car);
-  // A manual or a CVT is worth a word; "8-Speed Automatic" on every card was
-  // not. The configuration line falls back to the gearbox where EPA names no trim.
-  const shiftsItself =
-    !!car.transmission?.type && !['manual', 'cvt'].includes(car.transmission.type);
-  const automatic = shiftsItself ? formatTransmissionLabel(car.transmission) : null;
-  const config =
-    displayConfigSubtitle(car)
-      ?.split(' · ')
-      .filter((part) => part !== automatic)
-      .join(' · ') || null;
-  const transmission = shiftsItself
-    ? null
-    : car.transmission?.type
-      ? formatTransmissionLabel(car.transmission)
-      : null;
-  const engine =
-    withEngine && car.engine.displacement && !['electric', 'hydrogen'].includes(car.engine.fuelType)
-      ? formatEngineDetailForCard(car.engine)
-      : null;
-  const subtitle = [
-    car.bodyStyle ? bodyStyleLabel(car.bodyStyle) : null,
-    engine,
-    config ?? transmission,
-    withGearbox ? automatic : null,
-    car.driveType,
-    car.engine.fuelType && car.engine.fuelType !== 'gasoline' ? formatCarFuelLabel(car) : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  const subtitle = cardSubtitle(car, { withEngine, withGearbox });
   const figures = figuresFor(car);
   const region = useRegionStore((state) => state.region);
   const ownKm = useRegionStore((state) => state.annualKm);
