@@ -1,13 +1,7 @@
 import type { ReactNode } from 'react';
+import RecallNotice from './RecallNotice';
 import RecordRow from './RecordRow';
-import {
-  complaintPart,
-  recallDate,
-  recallHeadline,
-  recallIssueRest,
-  recallNotice,
-  type Noticed,
-} from '../utils/recalls';
+import { complaintPart, recallDate, recallHeadline, type Noticed } from '../utils/recalls';
 import { fmtNumber } from '../i18n/format';
 import { t } from '../i18n';
 
@@ -40,11 +34,7 @@ export default function RecallItem({
   /** "Harley-Davidson", for the maker's own number. */
   makerName?: string;
 }) {
-  const notice = recallNotice(recall);
   const headline = recallHeadline(recall);
-  // The line under the title is the notice's first sentence, whole: the
-  // notice goes on from there rather than say it twice.
-  const issue = headline && !headline.endsWith('…') ? recallIssueRest(notice.issue) : notice.issue;
   return (
     <RecordRow
       title={complaintPart(recall.system)}
@@ -58,19 +48,7 @@ export default function RecallItem({
         </>
       }
     >
-      {issue && <p>{issue}</p>}
-      {notice.risk && (
-        <p>
-          <span className="text-zinc-500">{t('Risk: ')}</span>
-          {notice.risk}
-        </p>
-      )}
-      {notice.remedy && (
-        <p>
-          <span className="text-zinc-500">{t('Remedy: ')}</span>
-          {notice.remedy}
-        </p>
-      )}
+      <RecallNotice recall={recall} headline={headline} />
       <p className="text-xs text-zinc-500">
         {t('Transport Canada recall {number}', { number: recall.number })}
         {recall.kind === 'compliance' ? t(' · compliance') : ''}

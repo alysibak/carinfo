@@ -7,9 +7,10 @@ import { PageHeader } from '../components/PageHeader';
 import CoveredModels from '../components/CoveredModels';
 import { Chevron, foldSummaryClass, LoadFailed } from '../components/ui';
 import { usePageMeta } from '../utils/pageMeta';
+import RecallNotice from '../components/RecallNotice';
 import RecallViews from '../components/RecallViews';
 import { SWIPE_ROW, useChosenInView } from '../utils/swipeRow';
-import { complaintPart, recallHeadline, recallIssueRest, recallNotice } from '../utils/recalls';
+import { complaintPart, recallHeadline } from '../utils/recalls';
 import { t, tp } from '../i18n';
 import { fmtDate, fmtNumber } from '../i18n/format';
 
@@ -64,10 +65,7 @@ function MonthsPending() {
 
 /** One recall: what, when, the models and their pages; the notice a tap away. */
 function RecallEntry({ recall }: { recall: RecallFeedItem }) {
-  const notice = recallNotice(recall);
   const headline = recallHeadline(recall);
-  // The notice goes on from the line shown rather than say it twice.
-  const rest = headline && !headline.endsWith('…') ? recallIssueRest(notice.issue) : notice.issue;
   return (
     <li
       id={`recall-${recall.number}`}
@@ -98,19 +96,7 @@ function RecallEntry({ recall }: { recall: RecallFeedItem }) {
             <Chevron className="w-3 h-3 text-zinc-500 group-open/notice:rotate-180" />
           </summary>
           <div className="mt-1 space-y-2 text-sm text-zinc-300 leading-relaxed max-w-3xl">
-            {rest && <p>{rest}</p>}
-            {notice.risk && (
-              <p>
-                <span className="text-zinc-500">{t('Risk: ')}</span>
-                {notice.risk}
-              </p>
-            )}
-            {notice.remedy && (
-              <p>
-                <span className="text-zinc-500">{t('Remedy: ')}</span>
-                {notice.remedy}
-              </p>
-            )}
+            <RecallNotice recall={recall} headline={headline} />
           </div>
         </details>
       </div>
