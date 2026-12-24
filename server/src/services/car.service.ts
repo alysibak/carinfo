@@ -41,6 +41,7 @@ import {
 import { enrichCar } from './content-enrichment.js';
 import { loadCarPhotos, withCarPhotos } from '../utils/car-photos.js';
 import { ensureUniqueIds } from '../utils/unique-ids.js';
+import { resolveFourWheelDrive } from '../utils/four-wheel-drive.js';
 import { markTwinListings } from '../utils/twin-listings.js';
 import { withRunningCosts } from '../utils/running-cost.js';
 import { type RuntimeDatabaseFile, unpackRuntimeDatabase } from './runtime-db.js';
@@ -227,7 +228,12 @@ function initDatabase(): void {
               withSizesFor(
                 withNhtsaRatingsFor(
                   cleanCorpusHorsepower(
-                    withCarPhotos(db.cars, loadCarPhotos()).map(enrichCar).map(normalizeCarRecord),
+                    resolveFourWheelDrive(
+                      withCarPhotos(db.cars, loadCarPhotos())
+                        .map(enrichCar)
+                        .map(normalizeCarRecord),
+                      modelLineKey,
+                    ).cars,
                   ).cars,
                 ).cars,
               ).cars,

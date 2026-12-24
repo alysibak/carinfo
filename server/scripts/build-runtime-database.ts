@@ -14,13 +14,14 @@ import {
   unifyModelSpelling,
 } from '../src/utils/car-normalize.js';
 import { cleanCorpusHorsepower } from '../src/utils/horsepower-plausibility.js';
+import { resolveFourWheelDrive } from '../src/utils/four-wheel-drive.js';
 import { resolveDataFile } from '../src/utils/data-paths.js';
 import { ensureUniqueIds } from '../src/utils/unique-ids.js';
 import { markTwinListings } from '../src/utils/twin-listings.js';
 import { withRunningCosts } from '../src/utils/running-cost.js';
 import { loadCarPhotos, withCarPhotos } from '../src/utils/car-photos.js';
 import { packRuntimeDatabase } from '../src/services/runtime-db.js';
-import { withNhtsaRatingsFor, withSizesFor } from '../src/services/car.service.js';
+import { modelLineKey, withNhtsaRatingsFor, withSizesFor } from '../src/services/car.service.js';
 import type { Car } from '../src/types/car.types.js';
 
 interface CarDatabase {
@@ -42,12 +43,18 @@ console.log(
   `[build-runtime-db] Enriching + normalizing ${db.cars.length.toLocaleString()} cars...`,
 );
 
-const { cars: normalized, report: hp } = cleanCorpusHorsepower(
-  // Photos by EPA's own model names, before the display names replace them.
-  withCarPhotos(unifyModelSpelling(unifyMakeSpelling(db.cars)), loadCarPhotos()).map((car) =>
-    normalizeCarRecord(enrichCar(car)),
-  ),
+// Photos by EPA's own model names, before the display names replace them.
+const records = withCarPhotos(unifyModelSpelling(unifyMakeSpelling(db.cars)), loadCarPhotos()).map(
+  (car) => normalizeCarRecord(enrichCar(car)),
 );
+// EPA's one drive for 4WD and AWD before 2010, told apart (utils/four-wheel-drive.ts).
+const drives = resolveFourWheelDrive(records, modelLineKey);
+if (drives.changed) {
+  console.log(
+    `[build-runtime-db] Told ${drives.changed.toLocaleString()} four-wheel drive(s) apart from EPA's 4WD-or-AWD.`,
+  );
+}
+const { cars: normalized, report: hp } = cleanCorpusHorsepower(drives.cars);
 for (const [count, what] of [
   [hp.induction, 'borrowed from a non-turbo sibling'],
   [hp.shared, 'shared by two engines of one model'],

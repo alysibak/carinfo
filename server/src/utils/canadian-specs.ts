@@ -67,9 +67,13 @@ const BODY: Array<[RegExp, NonNullable<TestedConfiguration['body']>]> = [
 const DESCRIPTORS =
   /\b(?:[2-5]DR|SEDAN|COUPE|CONVERTIBLE|CABRIOLET|HATCHBACK|HATCH|WAGON|SUV|VAN|MINIVAN|P\/U|PICKUP|(?:REG|EXT|CREW|SUPER|QUAD|DOUBLE|ACCESS|KING|MEGA) ?CAB|SUPERCREW|[SML]\/BOX|\d+(?:\.\d+)?-FT BOX|BOX|STYLESIDE|FLARESIDE|FLEETSIDE|STEPSIDE|[FS]\/SIDE|AWD|4X4|4WD|2WD|4X2|FWD|RWD|DRW|SRW)(?=\s|$)/g;
 
+/** Names Transport Canada misspells: its 2005 Armada, "ARMANDA", went unmeasured. */
+const MISSPELLED: Array<[RegExp, string]> = [[/\bARMANDA\b/g, 'ARMADA']];
+
 /** "F-150 P/U SUPERCREW 5.5-FT BOX 4X4" → "F-150": the name to match to the site's model. */
 export function specModelName(model: string): string {
-  return model.replace(DESCRIPTORS, ' ').replace(/\s+/g, ' ').trim() || model;
+  const spelled = MISSPELLED.reduce((name, [wrong, right]) => name.replace(wrong, right), model);
+  return spelled.replace(DESCRIPTORS, ' ').replace(/\s+/g, ' ').trim() || spelled;
 }
 
 export function specConfiguration(model: string, make = ''): TestedConfiguration {

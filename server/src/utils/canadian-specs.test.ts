@@ -28,6 +28,8 @@ describe('Transport Canada’s names', () => {
     expect(specModelName('F-150 P/U SUPERCREW 5.5-FT BOX 4X4')).toBe('F-150');
     expect(specModelName('INTEGRA 2DR COUPE RS/LS/GS-R')).toBe('INTEGRA RS/LS/GS-R');
     expect(specModelName('S-10 F/SIDE REG CAB 2WD')).toBe('S-10');
+    // Its misspelling of the Armada.
+    expect(specModelName('PATHFINDER ARMANDA 4DR SUV AWD SE/LE')).toBe('PATHFINDER ARMADA SE/LE');
     expect(specModelName('CR-V 4DR SUV AWD')).toBe('CR-V');
   });
 
