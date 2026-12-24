@@ -1,7 +1,12 @@
 import type { CarDashboard } from '../types/car.types';
 import { stillOpen } from '@carinfo/shared/investigation-status';
 import { complaintPart, recallDate } from './recalls';
-import { powertrainNames, splitInvestigations, splitRecalls } from '@carinfo/shared/recall-scope';
+import {
+  powertrainNames,
+  recallCar,
+  splitInvestigations,
+  splitRecalls,
+} from '@carinfo/shared/recall-scope';
 import { investigationPart, investigationText } from './investigations';
 import { ordinal, theftPlace } from '@carinfo/shared/theft';
 import { t, tp } from '../i18n';
@@ -66,10 +71,7 @@ export function beforeYouBuy(dashboard: CarDashboard): BeforeYouBuyItem[] {
   const items: BeforeYouBuyItem[] = [];
 
   if (recalls) {
-    const { applies, other } = splitRecalls(recalls, {
-      fuelType: car.engine.fuelType,
-      mildHybrid: car.engine.mildHybrid,
-    });
+    const { applies, other } = splitRecalls(recalls, recallCar(car));
     const powertrains = [...new Set(other.map((o) => powertrainNames(o.powertrains)))].join(' or ');
     const others = other.length
       ? tp(
@@ -150,10 +152,9 @@ export function beforeYouBuy(dashboard: CarDashboard): BeforeYouBuyItem[] {
     });
   }
 
-  const open = splitInvestigations(investigations ?? [], {
-    fuelType: car.engine.fuelType,
-    mildHybrid: car.engine.mildHybrid,
-  }).applies.find((inv) => stillOpen(inv));
+  const open = splitInvestigations(investigations ?? [], recallCar(car)).applies.find((inv) =>
+    stillOpen(inv),
+  );
   if (open) {
     const part = namedPart(open.component);
     const subject = investigationText(open.subject).replace(/\.$/, '');

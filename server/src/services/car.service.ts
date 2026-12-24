@@ -74,7 +74,7 @@ import {
 import { yearRuns } from '../shared/year-runs.js';
 import { areaOfPart, problemArea } from '../shared/problem-areas.js';
 import { yearStanding } from '../shared/year-verdict.js';
-import { splitRecalls } from '../shared/recall-scope.js';
+import { recallCar, splitRecalls } from '../shared/recall-scope.js';
 import { govModelIndex } from '../utils/gov-models.js';
 import { MOST_STOLEN, theftRankOf } from '../config/most-stolen.js';
 import { loadNhtsaTests, withNhtsaRatings } from '../utils/nhtsa-ratings.js';
@@ -3631,16 +3631,11 @@ const recallFreeMemo = new Map<string, boolean>();
  */
 function recallFree(car: Car): boolean {
   const line = modelLineKey(car);
-  const key = `${line}|${car.year}|${car.engine.fuelType}|${car.engine.mildHybrid ? 1 : 0}`;
+  const key = `${line}|${car.year}|${car.engine.fuelType}|${car.engine.mildHybrid ? 1 : 0}|${car.model}`;
   let free = recallFreeMemo.get(key);
   if (free === undefined) {
     const recalls = canadianRecallsFor(line, car.year);
-    free =
-      recalls !== undefined &&
-      splitRecalls(recalls, {
-        fuelType: car.engine.fuelType,
-        mildHybrid: car.engine.mildHybrid,
-      }).applies.length === 0;
+    free = recalls !== undefined && splitRecalls(recalls, recallCar(car)).applies.length === 0;
     recallFreeMemo.set(key, free);
   }
   return free;

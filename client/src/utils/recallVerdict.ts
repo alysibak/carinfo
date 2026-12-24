@@ -1,6 +1,6 @@
-import type { CanadianRecall, FuelType } from '../types/car.types';
+import type { CanadianRecall } from '../types/car.types';
 import { recallWarning, type RecallWarning } from '@carinfo/shared/recall-warning';
-import { splitRecalls } from '@carinfo/shared/recall-scope';
+import { splitRecalls, type RecallCar } from '@carinfo/shared/recall-scope';
 
 /**
  * A recall that tells owners not to drive the car, or to park it outside,
@@ -28,10 +28,7 @@ export type RecallVerdict =
   | { tone: 'recalls'; recalls: VerdictRecall[] }
   | { tone: 'clear'; recalls: VerdictRecall[] };
 
-export function recallVerdict(
-  recalls: CanadianRecall[],
-  car: { fuelType: FuelType; mildHybrid?: boolean },
-): RecallVerdict {
+export function recallVerdict(recalls: CanadianRecall[], car: RecallCar): RecallVerdict {
   // Not those for another powertrain alone: the RAV4 Prime's, on a gasoline RAV4.
   const list = splitRecalls(recalls, car).applies.map((recall): VerdictRecall => ({
     recall,

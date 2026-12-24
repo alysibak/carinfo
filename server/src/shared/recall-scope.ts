@@ -19,7 +19,7 @@ const PLUG_IN =
   /\bplug-in(?: hybrid)?(?: electric)?\b|\bPHEVs?\b|\b(?:RAV4|Prius) Prime\b|\b4xe\b/gi;
 const HYBRID = /\bhybrid\b|\bHEVs?\b/i;
 const ELECTRIC =
-  /\b(?:battery[- ])?electric (?:vehicles?|models?|versions?|trucks?|SUVs?|cars?)\b|\b[A-Z][\w-]* Electric\b|\bEVs?\b|\bBEVs?\b/;
+  /\b(?:battery[- ])?electric (?:vehicles?|models?|versions?|trucks?|SUVs?|cars?)\b|\belectric (?=(?:and|or) )|\(electric\)|\b[A-Z][\w-]* Electric\b|\bEVs?\b|\bBEVs?\b/;
 const DIESEL = /\bdiesel\b/i;
 const NATURAL_GAS = /\bnatural gas\b|\bCNG\b|\bpropane\b|\bbi-fuel\b/i;
 const GASOLINE = /\bgas(?:oline)?\b|\bV-?(?:6|8|10|12)\b|\bpetrol\b/i;
@@ -30,10 +30,98 @@ function opening(summary: string): string {
   return text.split(/[.,;]/)[0] ?? '';
 }
 
-/** The powertrains a recall names in its opening; none means it is for every one. */
-export function recallPowertrains(summary: string): RecallPowertrain[] {
+/**
+ * A note that narrows the recall, wherever it stands: "Note: This recall only
+ * affects plug-in hybrid (PHEV) models." The 2026 RAV4's notice opens "Under
+ * certain conditions", so every 2026 RAV4 listed a recall for the plug-in
+ * alone. A note can narrow one model of several, or some years: "For the
+ * Santa Fe model, this recall only affects the hybrid model. For the Palisade
+ * model, both gas and hybrid models are affected."
+ */
+const NARROWING =
+  /\b(?:only\s+(?:affects?|applies\s+to|involves?|concerns?)|applies\s+only\s+to|affects\s+only)\s+(.+)/i;
+
+interface Narrowing {
+  powertrains: RecallPowertrain[];
+  /** The models and years its sentence opens with ("For the 2026 model year Santa Fe, …"); none for all. */
+  models: string[];
+  years: number[];
+}
+
+/** The notes narrowing a recall to some powertrains, each with the models and years it is for. */
+function narrowings(summary: string): Narrowing[] {
+  const found: Narrowing[] = [];
+  for (const sentence of summary.split(/(?<=[.!?])\s+|\n/)) {
+    const hit = NARROWING.exec(sentence);
+    // "only affects vehicles not equipped with the hybrid" names the hybrid to leave it out.
+    const powertrains =
+      hit && !/\b(?:without|except|excluding|not|non(?=-)|other than)\b/i.test(hit[1])
+        ? powertrainsIn(hit[1])
+        : [];
+    if (!hit || !powertrains.length) continue;
+    const forWhom = /\bfor\s+(?:the\s+)?([^,]+),/i.exec(sentence.slice(0, hit.index))?.[1] ?? '';
+    const years: number[] = [];
+    for (const [, from, to = from] of forWhom.matchAll(/\b(\d{4})(?:\s*-\s*(\d{4}))?\b/g)) {
+      for (let year = Number(from); year <= Number(to); year++) years.push(year);
+    }
+    const models = forWhom
+      .replace(
+        /\b\d{4}(?:\s*-\s*\d{4})?\b|\b(?:model\s+years?|models?|versions?|vehicles?|listed|the)\b/gi,
+        ' ',
+      )
+      .split(/,|\band\b/i)
+      .map((name) => name.trim())
+      .filter(Boolean);
+    found.push({ powertrains, models, years });
+  }
+  return found;
+}
+
+/** A name to match on: "F-150" is EPA's "F150", and "Caravan/Grand Caravan" holds "Grand Caravan". */
+function plainName(text: string): string {
+  return ` ${text
+    .toLowerCase()
+    .replace(/-/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()} `;
+}
+
+/** A word that, after a model's name, names another model: the Ioniq 5, the Range Rover Sport. */
+const ANOTHER_MODEL = /^(?:\d+|sport|velar|evoque|cross|mach)$/;
+
+/**
+ * Whether a note is for this car: its year among the note's, its name holding
+ * one of the note's models. Where unsure, it is not, and the recall stays.
+ */
+function covers(note: Narrowing, car: Partial<RecallCar>): boolean {
+  if (note.years.length && !(car.year != null && note.years.includes(car.year))) return false;
+  if (!note.models.length) return true;
+  if (!car.model) return false;
+  const name = plainName(`${car.make ?? ''} ${car.model}`);
+  return note.models.some((model) => {
+    const words = plainName(model);
+    const at = name.indexOf(words);
+    return at >= 0 && !ANOTHER_MODEL.test(name.slice(at + words.length).split(' ')[0]);
+  });
+}
+
+/**
+ * The powertrains a recall is for: those a note narrowing it names, where the
+ * note is for this car, else those its opening names. None means it is for
+ * every one.
+ */
+export function recallPowertrains(
+  summary: string,
+  car: Partial<RecallCar> = {},
+): RecallPowertrain[] {
+  const note = narrowings(summary).find((narrowing) => covers(narrowing, car));
+  if (note) return note.powertrains;
   const scope = opening(summary);
-  if (!/\b(?:certain|some|all)\b/i.test(scope)) return [];
+  return /\b(?:certain|some|all)\b/i.test(scope) ? powertrainsIn(scope) : [];
+}
+
+/** The powertrains a scope names: "certain hybrid and plug-in hybrid vehicles". */
+function powertrainsIn(scope: string): RecallPowertrain[] {
   const found: RecallPowertrain[] = [];
   if (PLUG_IN.test(scope)) found.push('plug-in hybrid');
   PLUG_IN.lastIndex = 0;
@@ -47,6 +135,30 @@ export function recallPowertrains(summary: string): RecallPowertrain[] {
   if (NATURAL_GAS.test(scope)) found.push('natural gas');
   if (GASOLINE.test(scope.replace(NATURAL_GAS, ' '))) found.push('gasoline');
   return found;
+}
+
+/** A car as a recall's scope is read against it: its powertrain, and its name and year for a note naming them. */
+export interface RecallCar {
+  fuelType: FuelType;
+  mildHybrid?: boolean;
+  make?: string;
+  model?: string;
+  year?: number;
+}
+
+export function recallCar(car: {
+  make: string;
+  model: string;
+  year: number;
+  engine: { fuelType: FuelType; mildHybrid?: boolean };
+}): RecallCar {
+  return {
+    fuelType: car.engine.fuelType,
+    mildHybrid: car.engine.mildHybrid,
+    make: car.make,
+    model: car.model,
+    year: car.year,
+  };
 }
 
 /**
@@ -101,12 +213,12 @@ export function powertrainNames(powertrains: RecallPowertrain[]): string {
  */
 export function splitRecalls<T extends { summary: string }>(
   recalls: T[],
-  car: { fuelType: FuelType; mildHybrid?: boolean },
+  car: RecallCar,
 ): { applies: T[]; other: Array<{ recall: T; powertrains: RecallPowertrain[] }> } {
   const applies: T[] = [];
   const other: Array<{ recall: T; powertrains: RecallPowertrain[] }> = [];
   for (const recall of recalls) {
-    const powertrains = recallPowertrains(recall.summary);
+    const powertrains = recallPowertrains(recall.summary, car);
     if (recallCanApply(powertrains, car)) applies.push(recall);
     else other.push({ recall, powertrains });
   }

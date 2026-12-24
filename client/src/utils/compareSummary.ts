@@ -4,7 +4,7 @@ import { t } from '../i18n';
 import { efficiencyOf, rangeKm } from './efficiency';
 import { displayModelLabel } from './trimLabel';
 import { rolloverRiskText } from './safetyTech';
-import { splitInvestigations, splitRecalls } from '@carinfo/shared/recall-scope';
+import { recallCar, splitInvestigations, splitRecalls } from '@carinfo/shared/recall-scope';
 import { ordinal } from '@carinfo/shared/theft';
 
 export interface ComparePair {
@@ -243,10 +243,7 @@ export function summarizeComparison(pairs: ComparePair[]): CompareLine[] {
     const recalls = leader(
       pairs.map(({ car, dashboard }) => ({
         id: car.id,
-        value: splitRecalls(dashboard!.recalls!, {
-          fuelType: car.engine.fuelType,
-          mildHybrid: car.engine.mildHybrid,
-        }).applies.length,
+        value: splitRecalls(dashboard!.recalls!, recallCar(car)).applies.length,
       })),
       true,
       (best, next) => next - best >= 2,
@@ -291,10 +288,9 @@ export function summarizeComparison(pairs: ComparePair[]): CompareLine[] {
           })
         : null,
       dashboard?.investigations &&
-      splitInvestigations(dashboard.investigations, {
-        fuelType: car.engine.fuelType,
-        mildHybrid: car.engine.mildHybrid,
-      }).applies.some((inv) => stillOpen(inv))
+      splitInvestigations(dashboard.investigations, recallCar(car)).applies.some((inv) =>
+        stillOpen(inv),
+      )
         ? t('an NHTSA investigation still open')
         : null,
     ].filter((w): w is string => !!w);

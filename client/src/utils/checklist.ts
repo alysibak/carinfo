@@ -10,7 +10,12 @@ import {
 } from './investigations';
 import { complaintPart, recallDate, recallNotice } from './recalls';
 import { bulletinGroups, bulletinReading } from './bulletins';
-import { powertrainNames, splitInvestigations, splitRecalls } from '@carinfo/shared/recall-scope';
+import {
+  powertrainNames,
+  recallCar,
+  splitInvestigations,
+  splitRecalls,
+} from '@carinfo/shared/recall-scope';
 import { formatFeet, formatKg, formatMetres } from './size';
 import { formatTransmissionLabel } from './trimLabel';
 import { t, tp } from '../i18n';
@@ -58,10 +63,7 @@ export function checklistSections(dashboard: CarDashboard): ChecklistSection[] {
   });
 
   if (recalls) {
-    const { applies, other } = splitRecalls(recalls, {
-      fuelType: car.engine.fuelType,
-      mildHybrid: car.engine.mildHybrid,
-    });
+    const { applies, other } = splitRecalls(recalls, recallCar(car));
     const powertrains = [...new Set(other.map((o) => powertrainNames(o.powertrains)))].join(' or ');
     const others = other.length
       ? tp(
@@ -132,12 +134,9 @@ export function checklistSections(dashboard: CarDashboard): ChecklistSection[] {
     });
   }
 
-  const open = openFirst(
-    splitInvestigations(investigations ?? [], {
-      fuelType: car.engine.fuelType,
-      mildHybrid: car.engine.mildHybrid,
-    }).applies,
-  ).filter((inv) => stillOpen(inv));
+  const open = openFirst(splitInvestigations(investigations ?? [], recallCar(car)).applies).filter(
+    (inv) => stillOpen(inv),
+  );
   if (open.length) {
     sections.push({
       id: 'investigations',

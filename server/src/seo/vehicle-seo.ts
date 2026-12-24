@@ -10,7 +10,7 @@ import { COMMONS_FILE } from '../utils/car-photos.js';
 import { getModelOverview, modelLineKey, modelPageOf } from '../services/car.service.js';
 import { yearStanding } from '../shared/year-verdict.js';
 import { canadianRecallsFor, complaintsFor } from '../services/safety-records.service.js';
-import { splitRecalls } from '../shared/recall-scope.js';
+import { recallCar, splitRecalls } from '../shared/recall-scope.js';
 import { areaOfPart } from '../shared/problem-areas.js';
 import { medianKm } from '../shared/km-bands.js';
 import type { CanadianRecall, ComplaintSummary } from '../types/car.types.js';
@@ -146,10 +146,7 @@ function carRecords(car: Car): { recalls?: CanadianRecall[]; complaints?: Compla
   const all = canadianRecallsFor(line, car.year);
   return {
     // Those that can cover this version: the RAV4 Prime's are not a gasoline RAV4's.
-    recalls: all
-      ? splitRecalls(all, { fuelType: car.engine.fuelType, mildHybrid: car.engine.mildHybrid })
-          .applies
-      : undefined,
+    recalls: all ? splitRecalls(all, recallCar(car)).applies : undefined,
     complaints: complaintsFor(line, car.year),
   };
 }

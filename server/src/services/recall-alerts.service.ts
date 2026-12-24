@@ -1,7 +1,7 @@
 import type { CanadianRecall, Car } from '../types/car.types.js';
 import * as carService from './car.service.js';
 import { canadianRecallsFor } from './safety-records.service.js';
-import { splitRecalls } from '../shared/recall-scope.js';
+import { recallCar, splitRecalls } from '../shared/recall-scope.js';
 import { displayVehicleTitle } from '../shared/vehicle-labels.js';
 import { isEmailConfigured, sendEmail, type EmailMessage } from '../auth/email.js';
 import { isDatabaseConfigured } from '../db/pool.js';
@@ -39,10 +39,7 @@ export function recallsForCar(carId: string): { car: Car; recalls: CanadianRecal
   const car = carService.getCarById(carId);
   if (!car) return null;
   const listed = canadianRecallsFor(carService.modelLineKey(car), car.year) ?? [];
-  const { applies } = splitRecalls(listed, {
-    fuelType: car.engine.fuelType,
-    mildHybrid: car.engine.mildHybrid,
-  });
+  const { applies } = splitRecalls(listed, recallCar(car));
   return { car, recalls: applies };
 }
 

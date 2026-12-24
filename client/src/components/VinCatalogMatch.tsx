@@ -10,6 +10,7 @@ import { useRegionStore } from '../stores/regionStore';
 import ListingCheck from './ListingCheck';
 import DoNotDrive from './DoNotDrive';
 import { recallVerdict } from '../utils/recallVerdict';
+import { recallCar } from '@carinfo/shared/recall-scope';
 import { formatCurrency } from '../utils/dataValue';
 import { locale, t } from '../i18n';
 import { rich } from '../i18n/rich';
@@ -52,13 +53,7 @@ export default function VinCatalogMatch({ decoded }: { decoded: VinDecodeResult 
 
   // A recall on the model year that says not to drive it, for its powertrain.
   const verdict = useMemo(
-    () =>
-      dashboard && lead
-        ? recallVerdict(dashboard.recalls ?? [], {
-            fuelType: lead.engine.fuelType,
-            mildHybrid: lead.engine.mildHybrid,
-          })
-        : null,
+    () => (dashboard && lead ? recallVerdict(dashboard.recalls ?? [], recallCar(lead)) : null),
     [dashboard, lead],
   );
 
