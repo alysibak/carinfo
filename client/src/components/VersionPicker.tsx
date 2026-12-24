@@ -141,7 +141,7 @@ export default function VersionPicker({
       id="versions"
       open={open}
       onToggle={(e) => setOpen(e.currentTarget.open)}
-      className="mt-4 scroll-mt-24 group/versions"
+      className="mt-4 scroll-mt-24 group/versions print:hidden"
     >
       <summary className="inline-flex items-center gap-2 min-h-[44px] px-3 border border-zinc-700 hover:border-zinc-400 text-sm text-zinc-200 hover:text-white cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
         <span>

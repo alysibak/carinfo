@@ -5,6 +5,7 @@ import App from './App';
 import { installIntentPrefetch, prefetchForPath } from './utils/prefetch';
 import { installStaleBuildRecovery } from './utils/staleBuildRecovery';
 import { installSpotlight } from './utils/spotlight';
+import { installPrintDisclosures } from './utils/printDisclosures';
 import { installErrorReporting } from './utils/errorReporting';
 import { listenForInstallPrompt } from './utils/installPrompt';
 import LocaleRoot from './i18n/LocaleRoot';
@@ -25,6 +26,7 @@ import './index.css';
 installErrorReporting();
 installStaleBuildRecovery();
 installSpotlight();
+installPrintDisclosures();
 // The browser offers to install the app once, early: kept for the Install page's button.
 listenForInstallPrompt();
 // The page's data starts on its way alongside the page's code, and a link's
