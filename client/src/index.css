@@ -794,6 +794,11 @@ a[aria-disabled='true']:is(.btn-primary, .bg-accent) {
     position: static !important;
   }
 
+  /* A section's open-and-close arrow: on paper every section is open. */
+  summary svg {
+    display: none !important;
+  }
+
   /*
    * A screen's height, and the room kept below for the tab bar, mean nothing
    * on paper: together they pushed a one-page card onto a second sheet.
