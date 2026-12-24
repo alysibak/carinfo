@@ -33,6 +33,13 @@ const CONFIG_NOTES: Array<{ pattern: RegExp; note: (hit: RegExpExecArray) => str
       /\s*\b(?:with\s?|w\/\s?)?(\d{2})\s*(?:-?\s?inch\b|in\b\.?)\s*(?:alloy\s+|aero-design\s+)?(all-season\s+)?(?:wheels?|tires?)\b/i,
     note: (hit) => `${hit[1]}-inch wheels${hit[2] ? ', all-season tires' : ''}`,
   },
+  // "Taycan 4S Perf Battery Plus 19in All-Season (M+S)"
+  {
+    pattern: /\s+(\d{2})in all-season(?:\s*\(M\+S\))?/i,
+    note: (hit) => `${hit[1]}-inch wheels, all-season tires`,
+  },
+  // The BMW i3's battery: "i3 REX (94 Amp-hour battery)".
+  { pattern: /\s*\((\d{2,3}) amp-hour battery\)/i, note: (hit) => `${hit[1]} Ah battery` },
   // Staggered wheels: "Gravity GT w/20F21R wheels (2R)"
   {
     pattern: /\s*\bw\/\s?(\d{2})F(\d{2})R wheels\b/i,
@@ -112,8 +119,35 @@ export function displayConfigNotes(car: Pick<CarSpecs, 'model'>): string[] {
   return takeConfigNotes(car.model).notes;
 }
 
+/**
+ * A body EPA writes in brackets, read as its bare ones are and as the maker
+ * names it: "E320 (Wagon)" is the E320 Wagon, "EQS 450 4matic (SUV)" the EQS
+ * SUV, "Metris (Passenger Van)" the Metris Passenger Van.
+ */
+const BRACKETED_BODY =
+  /\s*\((wagon|station wagon|sw|suv|coupe|cabriolet|convertible|passenger van|cargo van(?:, lwb)?|[35]-doors?)\)/gi;
+const BODY_NAMES: Record<string, string> = {
+  wagon: 'Wagon',
+  'station wagon': 'Wagon',
+  sw: 'Wagon',
+  suv: 'SUV',
+  coupe: 'Coupe',
+  cabriolet: 'Cabriolet',
+  convertible: 'Convertible',
+  'passenger van': 'Passenger Van',
+  'cargo van': 'Cargo Van',
+  'cargo van, lwb': 'Cargo Van LWB',
+};
+
 function stripEpaModelNoise(model: string): string {
-  let cleaned = takeConfigNotes(model.trim()).rest;
+  const { rest } = takeConfigNotes(model.trim());
+  // A bracketed body reads as a bare one; "(3-doors)" is a door count like any other.
+  const bodyName = (_: string, body: string) =>
+    ` ${BODY_NAMES[body.toLowerCase()] ?? body.toLowerCase().replace(/s$/, '')}`;
+  let cleaned = rest
+    // EPA can leave out the space before a bracket: "Nativa 2WD(Puerto Rico Only)".
+    .replace(/(?<=\w)\(/g, ' (')
+    .replace(BRACKETED_BODY, bodyName);
   let prev = '';
   while (prev !== cleaned) {
     prev = cleaned;

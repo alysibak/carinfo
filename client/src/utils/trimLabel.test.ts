@@ -95,6 +95,11 @@ describe('displayVehicleTitle / model family', () => {
       '22-inch front, 23-inch rear wheels',
       'Three rows of seats',
     ]);
+    const taycan = car('Taycan 4S Perf Battery Plus 19in All-Season (M+S)');
+    expect(displayModelLabel(taycan)).toBe('Taycan 4S Perf Battery Plus');
+    expect(displayConfigNotes(taycan)).toEqual(['19-inch wheels, all-season tires']);
+    expect(displayModelLabel(car('i3 REX (94 Amp-hour battery)'))).toBe('i3 REX');
+    expect(displayConfigNotes(car('i3 REX (94 Amp-hour battery)'))).toEqual(['94 Ah battery']);
     // EPA test modes and stop-start say nothing about the car.
     expect(displayModelLabel(car('Sentra (3-mode)'))).toBe('Sentra');
     expect(displayModelLabel(car('Elantra w/Stop-Start'))).toBe('Elantra');
@@ -116,6 +121,36 @@ describe('displayVehicleTitle / model family', () => {
     ]);
     // Not a wheel size.
     expect(displayModelLabel(car('Optima (2006 New Model)'))).toBe('Optima (2006 New Model)');
+  });
+
+  it('reads a body EPA writes in brackets as it reads a bare one', () => {
+    const car = (make: string, model: string, year: number) => ({
+      year,
+      make,
+      model,
+      trim: 'base',
+      engine: { fuelType: 'gasoline' as const },
+    });
+    expect(displayVehicleTitle(car('Mercedes-Benz', 'E320 (Wagon)', 2000))).toBe(
+      '2000 Mercedes-Benz E320 Wagon',
+    );
+    expect(displayVehicleTitle(car('Mercedes-Benz', 'EQS 450 4matic (SUV)', 2024))).toBe(
+      '2024 Mercedes-Benz EQS 450 4matic SUV',
+    );
+    expect(displayVehicleTitle(car('Mercedes-Benz', 'Metris (Cargo Van, LWB)', 2018))).toBe(
+      '2018 Mercedes-Benz Metris Cargo Van LWB',
+    );
+    expect(displayVehicleTitle(car('Mercedes-Benz', 'AMG E63 S 4matic Plus (SW)', 2021))).toBe(
+      '2021 Mercedes-Benz AMG E63 S 4matic Plus Wagon',
+    );
+    // A door count goes under the name, as a bare one does.
+    const mini = { ...car('MINI', 'Cooper (3-doors)', 2015), bodyStyle: 'hatchback' as const };
+    expect(displayVehicleTitle(mini)).toBe('2015 MINI Cooper');
+    expect(displayNameTrim(mini)).toBe('3-door');
+    // EPA left out the space before the bracket, and the drive stayed in the title.
+    expect(displayVehicleTitle(car('Mitsubishi', 'Nativa 2WD(Puerto Rico Only)', 2003))).toBe(
+      '2003 Mitsubishi Nativa',
+    );
   });
 
   it('tells a Golf TDI and a 2.5 Golf from a GTI, which EPA files alike', () => {
