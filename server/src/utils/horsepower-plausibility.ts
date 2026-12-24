@@ -234,7 +234,7 @@ export function dropYearOverYearOutliers(cars: Car[]): { cars: Car[]; dropped: n
  * clean-up passes, so a dropped rating is not copied.
  */
 export function fillHorsepowerFromSiblings(cars: Car[]): { cars: Car[]; filled: number } {
-  const key = (c: Car) =>
+  const engine = (c: Car) =>
     [
       c.make,
       modelFamily(c.model),
@@ -243,26 +243,46 @@ export function fillHorsepowerFromSiblings(cars: Car[]): { cars: Car[]; filled: 
       c.engine.aspiration ?? '',
       c.engine.fuelType,
     ].join('|');
+  // A hybrid's all-wheel drive adds a motor, and its system makes more: a
+  // Prius AWD 196 hp to the front-drive car's 194. An engine makes the same
+  // whichever wheels it drives. EPA writes AWD one year and 4WD the next.
+  const drive = (c: Car) =>
+    c.engine.fuelType !== 'hybrid' && c.engine.fuelType !== 'plug-in hybrid'
+      ? ''
+      : c.driveType === '4WD'
+        ? 'AWD'
+        : (c.driveType ?? '');
   const rated = new Map<string, Map<number, number[]>>();
+  const rate = (key: string, year: number, hp: number) => {
+    const years = rated.get(key) ?? new Map<number, number[]>();
+    years.set(year, [...(years.get(year) ?? []), hp]);
+    rated.set(key, years);
+  };
   for (const car of cars) {
     const hp = car.engine.horsepower;
     if (hp == null || !car.engine.displacement) continue;
     if (car.provenance?.['engine.horsepower'] !== 'curated') continue;
-    const years = rated.get(key(car)) ?? new Map<number, number[]>();
-    years.set(car.year, [...(years.get(car.year) ?? []), hp]);
-    rated.set(key(car), years);
+    rate(engine(car), car.year, hp);
+    rate(`${engine(car)}|${drive(car)}`, car.year, hp);
   }
 
   let filled = 0;
   const out = cars.map((car) => {
     if (car.engine.horsepower != null || !car.engine.displacement) return car;
-    const years = rated.get(key(car));
-    if (!years) return car;
-    const around = (offset: number) => [
-      ...(years.get(car.year - offset) ?? []),
-      ...(offset ? (years.get(car.year + offset) ?? []) : []),
-    ];
-    const candidates = [0, 1, 2].map(around).find((list) => list.length > 0);
+    const around = (key: string, offset: number) => {
+      const years = rated.get(key);
+      return [
+        ...(years?.get(car.year - offset) ?? []),
+        ...(offset ? (years?.get(car.year + offset) ?? []) : []),
+      ];
+    };
+    // The nearest year first and, within it, the same drive.
+    const candidates = [0, 1, 2]
+      .flatMap((offset) => [
+        around(`${engine(car)}|${drive(car)}`, offset),
+        around(engine(car), offset),
+      ])
+      .find((list) => list.length > 0);
     if (!candidates) return car;
     const sorted = [...candidates].sort((a, b) => a - b);
     if (sorted[sorted.length - 1] / sorted[0] > 1.1) return car;

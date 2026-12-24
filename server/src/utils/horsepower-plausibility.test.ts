@@ -230,6 +230,26 @@ describe('fillHorsepowerFromSiblings', () => {
     ]);
   });
 
+  it("takes a hybrid's figure from the same drive: its AWD adds a motor", () => {
+    const prius = (model: string, year: number, driveType: Car['driveType'], hp?: number) => {
+      const base = car(model, year, hp, 2);
+      return {
+        ...base,
+        driveType,
+        engine: { ...base.engine, fuelType: 'hybrid' as const, cylinders: 4 },
+      };
+    };
+    expect(
+      hpOf([
+        prius('Prius', 2026, 'FWD', 194),
+        prius('Prius AWD', 2026, 'AWD', 196),
+        // EPA's 2027 calls it 4WD.
+        prius('Prius AWD', 2027, '4WD'),
+        prius('Prius', 2027, 'FWD'),
+      ]).map(([hp]) => hp),
+    ).toEqual([194, 196, 196, 194]);
+  });
+
   it('leaves a gap when the neighbours disagree or the engine differs', () => {
     expect(
       hpOf([
