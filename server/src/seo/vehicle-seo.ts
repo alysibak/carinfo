@@ -1,6 +1,6 @@
 import type { Car } from '../types/car.types.js';
 import {
-  displayListingSubtitle,
+  displayConfigSubtitle,
   displayVehicleTitle,
   formatTransmissionLabel,
 } from '../shared/vehicle-labels.js';
@@ -392,13 +392,13 @@ function vehicleSummaryHtml(
   if (tech?.ldw) rows.push(['Lane departure warning (NHTSA)', TECH_WORDS[tech.ldw]]);
 
   const list = rows.map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join('');
-  const configuration = displayListingSubtitle(car);
+  const configuration = displayConfigSubtitle(car);
 
   return (
     `<main class="seo-prerender">` +
     `<h1>${escapeHtml(vehicleName(car))}</h1>` +
-    // The human label the client also shows ("6-Speed Manual"), never the raw
-    // EPA trim slug.
+    // The line the page shows under the name ("XLE · CVT", "6-Speed Manual"),
+    // never the raw EPA trim slug.
     `<p>${escapeHtml(configuration ? `${configuration}. ` : '')}Specifications from the U.S. EPA fuel-economy dataset.</p>` +
     `<dl>${list}</dl>` +
     recordsHtml(car, records) +

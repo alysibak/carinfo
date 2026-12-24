@@ -123,6 +123,9 @@ describe('renderShell', () => {
     const html = renderShell(TEMPLATE, vehicleSeo(car()));
     expect(html).toMatch(/<div id="root"><main class="seo-prerender"><h1>2024 Toyota Camry<\/h1>/);
     expect(html).toContain('<dd>4.7 L/100 km combined</dd>');
+    // The line under the name, as the page shows it: the trim EPA's name gives, then the gearbox.
+    const xle = renderShell(TEMPLATE, vehicleSeo(car({ model: 'RAV4 AWD XLE', bodyStyle: 'suv' })));
+    expect(xle).toContain('<p>XLE · CVT. Specifications from the U.S. EPA');
   });
 
   it('neutralizes hostile vehicle data everywhere it lands', () => {

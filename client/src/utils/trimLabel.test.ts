@@ -5,6 +5,7 @@ import {
   displayModelConfigRemainder,
   displayModelFamilyLabel,
   displayModelLabel,
+  displayNameTrim,
   displayTrimLabel,
   displayVehicleTitle,
   formatTransmissionLabel,
@@ -214,6 +215,71 @@ describe('displayVehicleTitle / model family', () => {
     const cayenne = car(2026, 'Porsche', 'Cayenne Turbo Electric w/21in All-Season Tires');
     expect(displayVehicleTitle(cayenne)).toBe('2026 Porsche Cayenne Turbo Electric');
     expect(displayConfigNotes(cayenne)).toEqual(['21-inch wheels, all-season tires']);
+  });
+});
+
+describe('displayNameTrim', () => {
+  const car = (
+    make: string,
+    model: string,
+    extra: {
+      fuelType?: 'gasoline' | 'hybrid' | 'plug-in hybrid';
+      bodyStyle?: 'sedan' | 'hatchback' | 'suv' | 'truck' | 'van';
+    } = {},
+  ) => ({
+    make,
+    model,
+    trim: 'base',
+    engine: { fuelType: extra.fuelType ?? ('gasoline' as const) },
+    bodyStyle: extra.bodyStyle ?? ('suv' as const),
+    transmission: { type: 'cvt' as const },
+  });
+
+  it('names the trim EPA writes into the name, which can be all that tells versions apart', () => {
+    // Five 2026 RAV4 hybrids read alike: EPA names them by trim.
+    const rav4 = car('Toyota', 'RAV4 AWD Limited & XSE', { fuelType: 'hybrid' });
+    expect(displayNameTrim(rav4)).toBe('Limited & XSE');
+    expect(displayConfigSubtitle(rav4)).toBe('Limited & XSE · CVT');
+    expect(
+      displayNameTrim(car('Toyota', 'RAV4 Hybrid AWD Woodland Edition', { fuelType: 'hybrid' })),
+    ).toBe('Woodland Edition');
+    expect(
+      displayNameTrim(
+        car('Toyota', 'RAV4 Plug-in Hybrid GR SPORT AWD', { fuelType: 'plug-in hybrid' }),
+      ),
+    ).toBe('GR SPORT');
+    expect(
+      displayNameTrim(car('Chevrolet', 'Silverado K10 4WD TrailBoss', { bodyStyle: 'truck' })),
+    ).toBe('TrailBoss');
+    expect(
+      displayNameTrim(car('Toyota', 'Camry Hybrid LE', { fuelType: 'hybrid', bodyStyle: 'sedan' })),
+    ).toBe('LE');
+    // A van's kind, in EPA's lower case or not.
+    expect(
+      displayNameTrim(car('Chevrolet', 'Express 1500 2WD Passenger', { bodyStyle: 'van' })),
+    ).toBe('Passenger');
+    expect(displayNameTrim(car('Chevrolet', 'Astro AWD (cargo)', { bodyStyle: 'van' }))).toBe(
+      'Cargo',
+    );
+  });
+
+  it('leaves out what the rest of the card says', () => {
+    // The drive, the fuel, a body the label names, the gearbox, the engine size.
+    expect(
+      displayNameTrim(car('Honda', 'Civic Hybrid', { fuelType: 'hybrid', bodyStyle: 'sedan' })),
+    ).toBeNull();
+    expect(displayNameTrim(car('Ford', 'S10 Pickup 2WD', { bodyStyle: 'truck' }))).toBeNull();
+    expect(displayNameTrim(car('Toyota', 'Tacoma 4WD MT', { bodyStyle: 'truck' }))).toBeNull();
+    expect(displayNameTrim(car('Toyota', 'RAV4 Limited AWD/SE AWD'))).toBe('SE');
+    // A sedan's or hatchback's doors go without saying; a Wrangler's do not.
+    expect(displayNameTrim(car('Mazda', '3 5-Door', { bodyStyle: 'hatchback' }))).toBeNull();
+    expect(displayNameTrim(car('Jeep', 'Wrangler 2dr 4WD'))).toBe('2-door');
+    // A mild hybrid is filed as gasoline.
+    expect(displayNameTrim(car('Land Rover', 'Evoque MHEV'))).toBe('Mild hybrid');
+    // The title says the Si.
+    expect(
+      displayNameTrim({ ...car('Honda', 'Civic Si', { bodyStyle: 'sedan' }), variant: 'Si' }),
+    ).toBeNull();
   });
 });
 
