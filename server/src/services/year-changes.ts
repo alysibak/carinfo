@@ -170,12 +170,14 @@ function stands<V>(
 
 /**
  * Every year's changes from the year before, by year. `listingFrom` is the
- * first model year EPA is still listing (LATEST_FULL_MODEL_YEAR + 1).
+ * first model year EPA is still listing (LATEST_FULL_MODEL_YEAR + 1), and
+ * `generationStarts` the first year of each generation on file.
  */
 export function modelYearChanges(
   byYear: ReadonlyMap<number, Car[]>,
   summaries: ReadonlyMap<number, ModelYearSummary>,
   listingFrom: number,
+  generationStarts: ReadonlySet<number>,
 ): Map<number, YearChange[]> {
   const out = new Map<number, YearChange[]>();
   const years = [...summaries.keys()].sort((a, b) => a - b);
@@ -185,10 +187,7 @@ export function modelYearChanges(
   years.forEach((year, i) => {
     const changes: YearChange[] = [];
     const now = summaries.get(year)!;
-    const onFileBefore = i > 0 ? summaries.get(years[i - 1]) : undefined;
-    if (now.generation && onFileBefore && now.generation !== onFileBefore.generation) {
-      changes.push({ kind: 'generation' });
-    }
+    if (i > 0 && generationStarts.has(year)) changes.push({ kind: 'generation' });
     const was = summaries.get(year - 1);
     if (was) {
       const listing = year >= listingFrom;

@@ -65,7 +65,7 @@ import { extractQueryModifiers, withoutFigures } from '../utils/search-modifiers
 import { ENGINE_FAMILIES, isEngineFamilyId } from '../utils/engine-families.js';
 import { isThreeRow } from '../utils/three-row.js';
 import { enginePosition } from '../utils/engine-position.js';
-import { generationOf, readGeneration } from '../utils/generations.js';
+import { generationOfYear, generationRuns, readGeneration } from '../utils/generations.js';
 import { competitiveSets } from '../utils/competitive-sets.js';
 import { isLuxuryBrand } from '../utils/vehicle-taxonomy.js';
 import { findSimilarCars, sameModelLine } from '../utils/similar-vehicles.js';
@@ -1166,7 +1166,7 @@ export function modelYearChoices(path: string): ModelYearChoice[] | null {
   if (!byYear) return null;
   return [...byYear].map(([year, cars]) => {
     const base = baseOf(cars);
-    const generation = generationOf(base);
+    const generation = generationOfYear(base, cars);
     return {
       year,
       carId: base.id,
@@ -1766,7 +1766,7 @@ function summarizeYear(year: number, cars: Car[]): ModelYearSummary {
   const complaintPart = complaintRecord?.parts[0]?.[0];
   const burnsFuel = cars.filter((car) => car.engine.fuelType !== 'electric');
   const electric = cars.filter((car) => car.engine.fuelType === 'electric');
-  const generation = generationOf(base);
+  const generation = generationOfYear(base, cars);
   // Standard on every configuration NHTSA tested that year, not just one trim.
   const tested = cars.filter((car) => car.safetyRating?.nhtsaIds?.length);
   const standardTech = (['fcw', 'ldw'] as const).filter((feature) =>
@@ -2106,10 +2106,12 @@ function buildModelYears(path: string): ModelYears | null {
   const years = [...byYear]
     .sort(([a], [b]) => b - a)
     .map(([year, list]) => summarizeYear(year, list));
+  const generations = generationRuns(years);
   const changes = modelYearChanges(
     byYear,
     new Map(years.map((row) => [row.year, row])),
     LATEST_FULL_MODEL_YEAR + 1,
+    new Set(generations.map((run) => run.from)),
   );
   for (const row of years) {
     const list = changes.get(row.year);
@@ -2117,14 +2119,6 @@ function buildModelYears(path: string): ModelYears | null {
     row.changes = list;
     const parts = mostlyNew(byYear.get(row.year) ?? [], list);
     if (parts.length) row.newParts = parts;
-  }
-
-  const generations: ModelOverview['generations'] = [];
-  for (const row of years) {
-    if (!row.generation) continue;
-    const run = generations.at(-1);
-    if (run?.label === row.generation && run.from === row.year + 1) run.from = row.year;
-    else generations.push({ label: row.generation, from: row.year, to: row.year });
   }
 
   // The newest year's base car, or one of that year with a photo when it has

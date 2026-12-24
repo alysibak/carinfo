@@ -791,7 +791,10 @@ export interface ModelOverview {
   lead: Car;
   /** Newest first. */
   years: ModelYearSummary[];
-  /** Runs of years in one generation, newest first, where generations are known. */
+  /**
+   * Runs of years in one generation, newest first, where generations are
+   * known. `from` is the generation's first year for this model.
+   */
   generations: Array<{ label: string; from: number; to: number }>;
   /** Models shoppers compare it with, each with its own page. */
   rivals: Array<{ make: string; name: string; path: string }>;

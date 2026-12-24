@@ -17,6 +17,7 @@ import {
   latestFullModelYearOf,
   latestModelYearOf,
 } from '../src/config/model-years.js';
+import { GENERATIONS_THROUGH } from '../src/utils/generations.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const CARS_PATH = resolve(here, '../data/cars.json');
@@ -55,9 +56,20 @@ export function withModelYears(
     .replace(/(export const LATEST_FULL_MODEL_YEAR = )\d{4};/, `$1${years.latestFull};`);
 }
 
+/** For the refresh's report: a model year the generation list was not checked against. */
+export function generationsNote(latest: number): string | undefined {
+  if (latest <= GENERATIONS_THROUGH) return undefined;
+  return (
+    `[generations] ${latest} cars are on file; server/src/utils/generations.ts goes to ${GENERATIONS_THROUGH}. ` +
+    'Their pages name no generation until it says which are new and GENERATIONS_THROUGH moves.'
+  );
+}
+
 function main(): void {
   const { cars } = JSON.parse(readFileSync(CARS_PATH, 'utf8')) as { cars: { year: number }[] };
   const years = modelYearsFor(cars);
+  const note = generationsNote(years.latest);
+  if (note) console.log(note);
   const current = {
     first: FIRST_MODEL_YEAR,
     latest: LATEST_MODEL_YEAR,

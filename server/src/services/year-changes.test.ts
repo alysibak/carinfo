@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { modelYearChanges, mostlyNew, newThisYear } from './year-changes.js';
+import { generationRuns } from '../utils/generations.js';
 import type { Car, DriveType, FuelType, ModelYearSummary } from '../types/car.types.js';
 
 interface Spec {
@@ -58,7 +59,9 @@ function line(
       ...extra[year],
     });
   }
-  return { byYear, changes: modelYearChanges(byYear, summaries, listingFrom) };
+  const newestFirst = [...summaries.values()].sort((a, b) => b.year - a.year);
+  const starts = new Set(generationRuns(newestFirst).map((run) => run.from));
+  return { byYear, changes: modelYearChanges(byYear, summaries, listingFrom, starts) };
 }
 
 describe('what changed in a model year', () => {
@@ -180,6 +183,19 @@ describe('what changed in a model year', () => {
       { 2011: { generation: 'PX' }, 2019: { generation: 'P703' } },
     );
     expect(changes.get(2019)).toEqual([{ kind: 'generation' }]);
+  });
+
+  it('says a new generation in its first year, though that year has both', () => {
+    // The 2004 F-150 was the new truck and the old one: "New generation" stood under 2005.
+    const { changes } = line(
+      { 2003: [{}], 2004: [{}], 2005: [{}] },
+      {
+        2003: { generation: '10th generation (1997–2004)' },
+        2005: { generation: '11th generation (2004–2008)' },
+      },
+    );
+    expect(changes.get(2004)).toEqual([{ kind: 'generation' }]);
+    expect(changes.get(2005)).toBeUndefined();
   });
 
   it('says only what was added in a year EPA is still listing', () => {
