@@ -38,6 +38,8 @@ const CONFIG_NOTES: Array<{ pattern: RegExp; note: (hit: RegExpExecArray) => str
     pattern: /\s*\bw\/\s?(\d{2})F(\d{2})R wheels\b/i,
     note: (hit) => `${hit[1]}-inch front, ${hit[2]}-inch rear wheels`,
   },
+  // Its seats, in the same name: "(2R)" is two rows, "(3R)" three.
+  { pattern: /\s*\(([23])R\)/, note: (hit) => `${hit[1] === '2' ? 'Two' : 'Three'} rows of seats` },
   { pattern: /\s*\bmud terrain tires\b/i, note: () => 'Mud-terrain tires' },
   // Electric pickups name their battery and charger: "Silverado EV 24-mod
   // battery, 19kW 6-mode charger", "OPTIQ ... 11 kW Charger 15 modes".

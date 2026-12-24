@@ -86,9 +86,14 @@ describe('displayVehicleTitle / model family', () => {
     // It left a dangling "w/".
     expect(displayModelLabel(car('Air Dream R AWD w/19 inch wheels'))).toBe('Air Dream R');
     expect(displayConfigNotes(car('Air Dream R AWD w/19 inch wheels'))).toEqual(['19-inch wheels']);
-    expect(displayModelLabel(car('Gravity GT w/20F21R wheels (2R)'))).toBe('Gravity GT (2R)');
+    expect(displayModelLabel(car('Gravity GT w/20F21R wheels (2R)'))).toBe('Gravity GT');
     expect(displayConfigNotes(car('Gravity GT w/20F21R wheels (2R)'))).toEqual([
       '20-inch front, 21-inch rear wheels',
+      'Two rows of seats',
+    ]);
+    expect(displayConfigNotes(car('Gravity Dream w/22F23R wheels (3R)'))).toEqual([
+      '22-inch front, 23-inch rear wheels',
+      'Three rows of seats',
     ]);
     // EPA test modes and stop-start say nothing about the car.
     expect(displayModelLabel(car('Sentra (3-mode)'))).toBe('Sentra');
