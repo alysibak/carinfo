@@ -269,7 +269,7 @@ describe('Compare head to head', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Toyota RAV4 vs Honda CR-V' }),
     ).toBeVisible();
-    // The tab is named in an effect, just after the heading shows.
+    // The title and description are set in an effect, which can land after the heading under load.
     await waitFor(() => expect(document.title).toBe('Toyota RAV4 vs Honda CR-V (2026) | CarInfo'));
     expect(document.querySelector('meta[name="description"]')?.getAttribute('content')).toMatch(
       /^The Toyota RAV4 uses less fuel: from 5\.5 L\/100 km, against 7\.8/,

@@ -319,6 +319,7 @@ const HYBRID_SYSTEM: HybridSystem[] = [
   hy('Ram', /^1500\b/i, [2027, 2027], (c) => ((c.engine.displacement ?? 0) > 5 ? 395 : 305)),
   hy('Mercedes-Benz', /^c300\b/i, [2027, 2027], 255),
   hy('Ferrari', /^f80$/i, [2026, 2026], 1184),
+  hy('McLaren Automotive', /^speedtail/i, [2020, 2020], 1036),
   hy('Infiniti', /^(?:q50s? hybrid|q70 hybrid|m35h)/i, [2012, 2018], 360),
   hy('Nissan', /^murano hybrid/i, [2016, 2016], 250),
   hy('Porsche', /^(?:panamera|cayenne) s hybrid/i, [2011, 2014], 380),
@@ -368,6 +369,8 @@ const PLUG_IN_SYSTEM: HybridSystem[] = [
   hy('Mitsubishi', /^outlander phev/i, [2018, 2020], 197),
   hy('Mitsubishi', /^outlander phev/i, [2021, 2022], 221),
   hy('Mitsubishi', /^outlander phev/i, [2023, 2025], 248),
+  // The 2026's larger battery lifts the system to 297 hp.
+  hy('Mitsubishi', /^outlander phev/i, [2026, 2026], 297),
   hy('Subaru', /^crosstrek hybrid/i, [2019, 2023], 148),
   hy('Mazda', /^cx-[79]0/i, [2024, 2026], 323),
   hy('Lexus', /^[nr]x 450h(?: plus|\+)/i, [2022, 2026], 304),
@@ -444,15 +447,23 @@ const PLUG_IN_SYSTEM: HybridSystem[] = [
   hy('Audi', /^a8\b/i, [2020, 2021], 443),
 ];
 
+/**
+ * A hybrid's system output from its table, else the other's: EPA files the
+ * Revuelto and the 2026 Temerario as hybrids, though they plug in, and they
+ * read their engines (814 hp for the Revuelto's 1,001).
+ */
 function hybridSystemFor(car: Car): number | undefined {
-  const table = car.engine.fuelType === 'plug-in hybrid' ? PLUG_IN_SYSTEM : HYBRID_SYSTEM;
-  const rule = table.find(
-    (h) =>
-      h.make === car.make &&
-      car.year >= h.years[0] &&
-      car.year <= h.years[1] &&
-      h.model.test(car.model),
-  );
+  const plugIn = car.engine.fuelType === 'plug-in hybrid';
+  const find = (table: HybridSystem[]) =>
+    table.find(
+      (h) =>
+        h.make === car.make &&
+        car.year >= h.years[0] &&
+        car.year <= h.years[1] &&
+        h.model.test(car.model),
+    );
+  const rule =
+    find(plugIn ? PLUG_IN_SYSTEM : HYBRID_SYSTEM) ?? find(plugIn ? HYBRID_SYSTEM : PLUG_IN_SYSTEM);
   if (!rule) return undefined;
   return typeof rule.hp === 'function' ? rule.hp(car) : rule.hp;
 }
