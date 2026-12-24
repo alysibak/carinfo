@@ -108,8 +108,14 @@ describe('applyHorsepowerCorrections', () => {
       // The Crown's turbocharged Hybrid MAX is rated apart.
       car('Toyota', 'Crown AWD', 2024, 2.4, 264, { ...hybrid, aspiration: 'turbocharged' }),
       car('Toyota', 'Crown AWD', 2024, 2.5, 184, hybrid),
+      // The 2026 RAV4, a hybrid only, is filed by trim.
+      car('Toyota', 'RAV4 AWD XLE', 2026, 2.5, 184, hybrid),
+      { ...car('Toyota', 'RAV4', 2026, 2.5, 184, hybrid), driveType: 'FWD' as const },
+      car('Kia', 'Sportage Hybrid AWD', 2026, 1.6, 178, { ...hybrid, aspiration: 'turbocharged' }),
     ]);
-    expect(cars.map((c) => c.engine.horsepower)).toEqual([134, 219, 204, 226, 188, 340, 236]);
+    expect(cars.map((c) => c.engine.horsepower)).toEqual([
+      134, 219, 204, 226, 188, 340, 236, 236, 226, 232,
+    ]);
   });
 
   it('rates plug-in hybrids at their system output', () => {
@@ -123,8 +129,16 @@ describe('applyHorsepowerCorrections', () => {
         ...phev,
         aspiration: 'turbocharged',
       }),
+      car('Kia', 'Sportage Plug-in Hybrid', 2025, 1.6, 177, {
+        ...phev,
+        aspiration: 'turbocharged',
+      }),
+      car('Kia', 'Sportage Plug-in Hybrid', 2026, 1.6, 177, {
+        ...phev,
+        aspiration: 'turbocharged',
+      }),
     ]);
-    expect(cars.map((c) => c.engine.horsepower)).toEqual([302, 375, 455, 670]);
+    expect(cars.map((c) => c.engine.horsepower)).toEqual([302, 375, 455, 670, 261, 268]);
   });
 
   it("puts the maker's rating on performance cars that read another engine's", () => {

@@ -221,6 +221,8 @@ const HYBRID_SYSTEM: HybridSystem[] = [
   hy('Toyota', /^avalon/i, [2019, 2022], 215),
   hy('Toyota', /^rav4 hybrid/i, [2016, 2018], 194),
   hy('Toyota', /^rav4 hybrid/i, [2019, 2025], 219),
+  // From 2026 a hybrid only, filed by trim ("RAV4 AWD XLE"); the engine reads 184.
+  hy('Toyota', /^rav4\b/i, [2026, 2026], (c) => (awd(c) ? 236 : 226)),
   hy('Toyota', /^highlander hybrid/i, [2006, 2007], 268),
   hy('Toyota', /^highlander hybrid/i, [2008, 2010], 270),
   hy('Toyota', /^highlander hybrid/i, [2011, 2016], 280),
@@ -278,6 +280,7 @@ const HYBRID_SYSTEM: HybridSystem[] = [
   hy('Kia', /^sorento hybrid/i, [2021, 2024], 227),
   hy('Kia', /^sorento hybrid/i, [2025, 2026], 231),
   hy('Kia', /^sportage hybrid/i, [2023, 2025], 227),
+  hy('Kia', /^sportage hybrid/i, [2026, 2026], 232),
   hy('Kia', /^carnival hybrid/i, [2025, 2027], 242),
   hy('Kia', /^telluride (?:fe )?hybrid/i, [2027, 2027], 329),
   hy('Hyundai', /^palisade hybrid/i, [2026, 2026], 329),
@@ -342,7 +345,10 @@ const PLUG_IN_SYSTEM: HybridSystem[] = [
   hy('Kia', /^niro plug-in/i, [2018, 2022], 139),
   hy('Kia', /^niro plug-in/i, [2023, 2026], 180),
   hy('Kia', /^optima plug-in/i, [2017, 2020], 202),
-  hy('Kia', /^(?:sorento|sportage) plug-in/i, [2022, 2026], 261),
+  // The 2026 Sportage's motor makes 7 hp more.
+  hy('Kia', /^(?:sorento|sportage) plug-in/i, [2022, 2026], (c) =>
+    /^sportage/i.test(c.model) && c.year >= 2026 ? 268 : 261,
+  ),
   hy('Ford', /^escape\b/i, [2020, 2022], 221),
   hy('Ford', /^escape\b/i, [2023, 2026], 210),
   hy('Ford', /^(?:fusion|c-max) (?:energi|special service)/i, [2013, 2020], 188),
