@@ -1,6 +1,9 @@
 import type { Car } from '../types/car.types.js';
-import { displayListingSubtitle, formatTransmissionLabel } from '../utils/trim-label.js';
-import { displayVehicleTitle } from '../shared/vehicle-labels.js';
+import {
+  displayListingSubtitle,
+  displayVehicleTitle,
+  formatTransmissionLabel,
+} from '../shared/vehicle-labels.js';
 import { escapeHtml } from './html.js';
 import { absoluteUrl } from './site.js';
 import { COMMONS_FILE } from '../utils/car-photos.js';

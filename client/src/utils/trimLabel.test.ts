@@ -244,22 +244,27 @@ describe('displayTrimLabel', () => {
     expect(label('C1500 Pickup 2WD', 'c1500-pickup-creeper-manual-5-spd')).toBeNull();
   });
 
-  it('keeps genuine trim names', () => {
-    expect(label('Golf', 'golf-gti-manual-6-spd')).toBe('GTI');
-    expect(label('Impreza', 'impreza-outback-sport-manual-5-spd')).toBe('Outback Sport');
-    expect(label('JCW Countryman All4', 'john-cooper-works-manual-6-spd')).toBe(
-      'John Cooper Works',
-    );
+  // EPA's base model names the line, or a sibling: every 2010 Golf read
+  // "GTI", every 1995 Impreza "Outback Sport", a Firebird Formula "Trans Am".
+  it('leaves out the base model EPA files a car under', () => {
+    expect(label('Golf', 'golf-gti-manual-6-spd')).toBeNull();
+    expect(label('Impreza', 'impreza-outback-sport-manual-5-spd')).toBeNull();
+    expect(label('Legacy', 'legacy-outback-clkup-automatic-4-spd')).toBeNull();
+    expect(label('Firebird/Formula', 'firebird-trans-am-formula-manual-6-spd')).toBeNull();
+    expect(label('GLE350 4matic', 'gle-class-automatic-7-spd')).toBeNull();
+    expect(label('JCW Countryman All4', 'john-cooper-works-manual-6-spd')).toBeNull();
+    expect(label('RAV4 EV', 'rav4')).toBeNull();
+  });
+
+  it('says a van is the passenger van where its name does not', () => {
     expect(label('Express 1500/2500 2WD', 'express-passenger-clkup-automatic-4-spd')).toBe(
       'Passenger',
     );
+    expect(label('Express 1500 2WD Passenger', 'express-passenger-automatic-4-spd')).toBeNull();
   });
 
-  it('keeps "Am" in real names but drops the EPA automated-manual code', () => {
-    // "Formula" is already in the model name, so only "Trans Am" is new information.
-    expect(label('Firebird/Formula', 'firebird-trans-am-formula-manual-6-spd')).toBe('Trans Am');
-    expect(label('Grand Am', 'grand-am-clkup-automatic-4-spd')).toBeNull();
-    expect(label('CLA Class', 'cla-class-automatic-am-s7')).toBeNull();
+  it('shows a maker’s trim name as it is', () => {
+    expect(label('Civic', 'Touring')).toBe('Touring');
   });
 
   it('returns null rather than an empty label', () => {

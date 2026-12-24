@@ -264,162 +264,27 @@ export function displayModelConfigRemainder(car: ModelCar): string | null {
   return rest || null;
 }
 
-/** EPA / slug tokens that are not consumer-facing trim names. */
-const TRIM_NOISE = new Set([
-  'automatic',
-  'manual',
-  'auto',
-  'cvt',
-  'spd',
-  'mode',
-  'clkup',
-  'av',
-  'at',
-  'mt',
-  's6',
-  's7',
-  's8',
-  's10',
-  'pm',
-  'sil',
-  'ems',
-  'dct',
-  'pdk',
-  'tiptronic',
-  '4wd',
-  '2wd',
-  'awd',
-  'fwd',
-  'rwd',
-  '4x4',
-  '2x4',
-  'cmode',
-  'vmode',
-  'lkup',
-  'variable',
-  'gear',
-  'ratios',
-  'lockup',
-  'creeper',
-]);
+/** A van's base model can say what its name does not: which van it is. */
+const VAN_KINDS = new Set(['passenger', 'cargo']);
 
 /**
- * EPA transmission codes that survive tokenization: lock-up/shift-mode markers
- * ("2mode", "3mode", "2lkup") and automated-manual gear counts ("am6", "am7").
+ * The trim beside a car's name, where there is one to show. A maker's trim
+ * name shows as it is. EPA names no trims: a listing's trim is a slug of the
+ * base model EPA files it under and its gearbox codes, and those words name
+ * the line or a sibling, not this car: every 2010 Golf read "GTI", every
+ * 1995 Legacy "Outback", a GLE350 "GLE". Only a van's says what its name may
+ * not: that it is the passenger van.
  */
-const TRIM_NOISE_PATTERNS = [/^[a-z]{0,2}\d*(?:mode|lkup)$/, /^am\d+$/, /^s\d+$/, /^\d+spd$/];
-
-/**
- * Model-family and body words. As a trim they either repeat the model name
- * ("Golf" on a Golf GTI, "3 Series" on a 318i) or duplicate the body style
- * already shown beside the label, so they carry nothing on their own.
- */
-const GENERIC_MODEL_WORDS = new Set([
-  'series',
-  'class',
-  'pickup',
-  'golf',
-  'wagon',
-  'sedan',
-  'coupe',
-  'van',
-  'truck',
-  'convertible',
-  'hatchback',
-  'roadster',
-]);
-
-/** Short tokens that are ordinary words, not model codes — "John", not "JOHN". */
-const TITLE_CASE_WORDS = new Set(['john', 'am', 'can']);
-
-const MEANINGFUL_SHORT = new Set([
-  'gti',
-  'gt',
-  'rs',
-  'se',
-  'le',
-  'ex',
-  'lx',
-  'si',
-  'xse',
-  'xle',
-  'sr',
-  'trd',
-  'gr',
-  'st',
-  'rt',
-  'ss',
-  'svt',
-  'sho',
-  'sti',
-  'type',
-  'r',
-  's',
-  'm',
-]);
-
-function titleToken(token: string): string {
-  const lower = token.toLowerCase();
-  if (TITLE_CASE_WORDS.has(lower)) {
-    return lower.charAt(0).toUpperCase() + lower.slice(1);
-  }
-  if (MEANINGFUL_SHORT.has(lower)) {
-    if (lower.length === 1) return lower.toUpperCase();
-    return lower.toUpperCase();
-  }
-  if (/^\d/.test(token)) return token.toUpperCase();
-  if (token.length <= 4) return token.toUpperCase();
-  return token.charAt(0).toUpperCase() + token.slice(1).toLowerCase();
-}
-
-function isInternalSlug(trim: string): boolean {
-  return /^[a-z0-9]+(-[a-z0-9]+)+$/.test(trim);
-}
-
-/** Canonical human-readable trim — hides EPA slugs and transmission codes. */
 export function displayTrimLabel(car: Pick<CarSpecs, 'trim' | 'model'>): string | null {
   const { trim, model } = car;
   if (!trim || trim === 'base') return null;
-
-  if (!isInternalSlug(trim)) {
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(trim)) {
     const cleaned = trim.trim();
-    if (/^[a-z0-9]+(-[a-z0-9]+)+$/i.test(cleaned)) return null;
-    return cleaned;
+    return /^[a-z0-9]+(-[a-z0-9]+)+$/i.test(cleaned) ? null : cleaned;
   }
-
-  const modelSlug = model
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
-  let rest = trim;
-  if (rest.startsWith(`${modelSlug}-`)) rest = rest.slice(modelSlug.length + 1);
-  else if (rest === modelSlug) return null;
-
-  const modelTokens = new Set(
-    model
-      .toLowerCase()
-      .split(/[^a-z0-9]+/)
-      .filter(Boolean),
-  );
-  const tokens = rest.split('-').filter(Boolean);
-  const meaningful = tokens.filter((t, i) => {
-    const lower = t.toLowerCase();
-    // EPA automated-manual code reads "automatic-am-s7"; a bare "am" anywhere
-    // else is part of a real name (Trans Am, Grand Am, Can-Am).
-    if (lower === 'am') return tokens[i - 1]?.toLowerCase() !== 'automatic';
-    if (TRIM_NOISE.has(lower)) return false;
-    if (TRIM_NOISE_PATTERNS.some((re) => re.test(lower))) return false;
-    if (GENERIC_MODEL_WORDS.has(lower)) return false;
-    if (modelTokens.has(lower)) return false;
-    // "M" against model "M3", "SL" against "SL320" — the model already says it.
-    if (lower.length <= 2 && [...modelTokens].some((mt) => mt.startsWith(lower))) return false;
-    if (lower.length <= 2 && !MEANINGFUL_SHORT.has(lower)) return false;
-    return true;
-  });
-
-  if (meaningful.length === 0) return null;
-
-  return meaningful.map(titleToken).join(' ');
+  const named = new Set(model.toLowerCase().split(/[^a-z0-9]+/));
+  const kind = trim.split('-').find((word) => VAN_KINDS.has(word) && !named.has(word));
+  return kind ? kind.charAt(0).toUpperCase() + kind.slice(1) : null;
 }
 
 const TRANSMISSION_TYPE_LABELS: Record<TransmissionInfo['type'], string> = {
