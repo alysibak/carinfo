@@ -657,6 +657,20 @@ function ownershipProfileFor(
   return undefined;
 }
 
+/**
+ * The segment of a car whose body style is settled: classified with the body
+ * it has rather than one inferred again, which for a car already normalized
+ * can differ (a 2013 Impreza five-door, a hatchback made from EPA's "wagon",
+ * read as a wagon again).
+ */
+export function resolveShoppingSegment(
+  car: CarSpecs,
+): Pick<VehicleTaxonomy, 'shoppingSegment' | 'ownershipProfile'> {
+  const displayModel = canonicalizeDisplayModel(car);
+  const shoppingSegment = classifyShoppingSegment(car, displayModel, car.bodyStyle);
+  return { shoppingSegment, ownershipProfile: ownershipProfileFor(shoppingSegment, displayModel) };
+}
+
 export function resolveVehicleTaxonomy(car: CarSpecs): VehicleTaxonomy {
   const displayModel = canonicalizeDisplayModel(car);
   const bodyStyle = inferBodyStyle(car, displayModel);
