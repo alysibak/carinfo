@@ -93,23 +93,26 @@ describe('deriveVariant', () => {
   });
 
   it('tells the WRX STI from the WRX by gearbox, and the 2015–21 STI by engine', () => {
-    const impreza = (speeds: number) =>
+    const impreza = (speeds: number, type = 'manual', year = 2012) =>
       deriveVariant(
         car({
           make: 'Subaru',
           model: 'Impreza AWD',
-          year: 2012,
+          year,
           engine: {
             fuelType: 'gasoline',
             cylinders: 4,
             displacement: 2.5,
             aspiration: 'turbocharged',
           },
-          transmission: { type: 'manual', speeds },
+          transmission: { type, speeds },
         }),
       );
     expect(impreza(6)).toBe('WRX STI');
     expect(impreza(5)).toBe('WRX');
+    // The turbo automatic was a WRX to 2008, then the 2.5GT.
+    expect(impreza(4, 'automatic', 2008)).toBe('WRX');
+    expect(impreza(4, 'automatic', 2010)).toBe('2.5GT');
     const wrx = (year: number, displacement: number) =>
       deriveVariant(
         car({

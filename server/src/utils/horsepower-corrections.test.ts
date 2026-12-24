@@ -175,6 +175,22 @@ describe('applyHorsepowerCorrections', () => {
     expect(cars.map((c) => c.engine.horsepower)).toEqual([405, 200, 510, 305, 224]);
   });
 
+  it("gives each turbo Impreza its own rating, not its sibling's", () => {
+    const turbo = { aspiration: 'turbocharged' as const };
+    const manual = (speeds: number) => ({ ...turbo, transmission: 'manual' as const, speeds });
+    const { cars } = applyHorsepowerCorrections([
+      // The STI hatch read the WRX's 265 hp, the WRX sedan the STI's 305.
+      car('Subaru', 'Impreza Wagon/Outback Sport', 2010, 2.5, 265, manual(6)),
+      car('Subaru', 'Impreza Wagon AWD', 2014, 2.5, 265, manual(6)),
+      car('Subaru', 'Impreza AWD', 2013, 2.5, 305, manual(5)),
+      // The 2.5GT, the automatic, read the WRX's 265.
+      car('Subaru', 'Impreza Wagon/Outback SPT AWD', 2009, 2.5, 265, turbo),
+      // The 2.0 WRX wagon had no figure.
+      car('Subaru', 'Impreza Wagon/Outback SPT AWD', 2003, 2, undefined, manual(5)),
+    ]);
+    expect(cars.map((c) => c.engine.horsepower)).toEqual([305, 305, 265, 224, 227]);
+  });
+
   it('leaves other engines, hybrids and years alone', () => {
     const cars = [
       car('Honda', 'CR-V Hybrid AWD', 2021, 2, 212, { fuelType: 'hybrid' }),

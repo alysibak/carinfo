@@ -90,7 +90,10 @@ const RULES: TrimRule[] = [
     named: /\b(wrx|sti)\b/i,
     name: (c) => {
       if (!turbo(c) || c.year > 2014) return undefined;
-      return manual(c) && c.transmission.speeds === 6 ? 'WRX STI' : 'WRX';
+      if (manual(c) && c.transmission.speeds === 6) return 'WRX STI';
+      // From 2009 the WRX came with a manual only; the turbo automatic was
+      // the 2.5GT, a 224 hp car to the WRX's 265.
+      return manual(c) || c.year < 2009 ? 'WRX' : '2.5GT';
     },
   },
   {

@@ -55,6 +55,8 @@ const gmMidsize = [
 /** A manual of a given number of speeds (Subaru's STI had six, the WRX five). */
 const manualSpeeds = (n: number) => (c: Car) =>
   c.transmission?.type === 'manual' && c.transmission.speeds === n;
+/** The Impreza's bodies as EPA names them: sedan, wagon, "Outback SPT" or "Sport" hatch. */
+const TURBO_IMPREZA = /^Impreza(?: Wagon(?:\/Outback (?:SPT|Sport))?)?(?: AWD)?$/;
 
 /**
  * Found by an October 2026 audit of the whole catalogue: a supercharged or
@@ -107,13 +109,17 @@ const AUDIT_2026: Correction[] = [
   rate('Subaru', /^(?:Legacy|Outback)(?: Wagon)? AWD$/, [2008, 2009], 2.5, false, 170),
   rate('Subaru', /^Legacy AWD$/, [2008, 2009], 3, false, 245),
   rate('Subaru', /^Legacy\/Outback(?: Wagon)? AWD$/, [2004, 2004], 3, false, 212),
-  { ...rate('Subaru', /^Impreza AWD$/, [2004, 2007], 2.5, true, 300), when: manualSpeeds(6) },
-  {
-    ...rate('Subaru', /^Impreza(?: Wagon\/Outback SPT)? AWD$/, [2008, 2009], 2.5, true, 305),
-    when: manualSpeeds(6),
-  },
-  rate('Subaru', /^Impreza AWD$/, [2008, 2008], 2.5, true, 224),
-  rate('Subaru', /^Impreza AWD$/, [2009, 2009], 2.5, true, 265),
+  // The turbo Imprezas. EPA files them under the body's name whatever the
+  // trim, and the sibling fill gave a 2010-14 STI hatch the WRX's 265 hp and a
+  // 2011-14 WRX sedan the STI's 305. The STI's manual has six speeds, the
+  // WRX's five; in 2009-10 the automatic was the 2.5GT's.
+  { ...rate('Subaru', TURBO_IMPREZA, [2004, 2007], 2.5, true, 300), when: manualSpeeds(6) },
+  { ...rate('Subaru', TURBO_IMPREZA, [2008, 2014], 2.5, true, 305), when: manualSpeeds(6) },
+  { ...rate('Subaru', TURBO_IMPREZA, [2009, 2010], 2.5, true, 224), when: automatic },
+  rate('Subaru', TURBO_IMPREZA, [2009, 2014], 2.5, true, 265),
+  rate('Subaru', TURBO_IMPREZA, [2008, 2008], 2.5, true, 224),
+  rate('Subaru', TURBO_IMPREZA, [2006, 2007], 2.5, true, 230),
+  rate('Subaru', TURBO_IMPREZA, [2002, 2005], 2, true, 227),
   // Lincoln's 3.7 and EcoBoost 3.5 read each other's figures, by year.
   rate('Lincoln', /^MKS (?:AWD|FWD)$/, [2009, 2012], 3.7, false, 273),
   rate('Lincoln', /^MKT (?:AWD|FWD|Hearse AWD)$/, [2010, 2012], 3.7, false, 268),
@@ -924,7 +930,6 @@ export const MAKER_RATINGS: Correction[] = [
   rate('Subaru', /^Impreza/, [2017, 2023], 2, false, 152),
   rate('Subaru', /^Impreza/, [2024, 2026], 2.5, false, 182),
   rate('Subaru', /^Impreza(?! WRX)/, [2008, 2011], 2.5, false, 170),
-  rate('Subaru', /^Impreza Wagon\/Outback Sport/, [2011, 2012], 2.5, true, 265),
   rate('Subaru', /^Crosstrek(?! Hybrid)/, [2021, 2026], 2.5, false, 182),
   rate('Subaru', /^Ascent/, [2019, 2026], 2.4, true, 260),
   rate('Subaru', /^(?:Legacy|Outback)/, [2020, 2026], 2.4, true, 260),
@@ -1128,9 +1133,6 @@ export const MAKER_RATINGS: Correction[] = [
   rate('Subaru', /^Legacy(?: Wagon)?$/, [1997, 1999], 2.2, false, 137),
   rate('Subaru', /^Outback Wagon/, [2005, 2007], 2.5, true, 250),
   rate('Subaru', /^Outback Wagon/, [2008, 2009], 2.5, true, 243),
-  rate('Subaru', /^Impreza Wagon\/Outback SPT/, [2006, 2007], 2.5, true, 230),
-  rate('Subaru', /^Impreza Wagon\/Outback SPT/, [2008, 2008], 2.5, true, 224),
-  rate('Subaru', /^Impreza Wagon\/Outback SPT/, [2009, 2009], 2.5, true, 265),
   rate('Hyundai', /^Accent/, [1995, 1999], 1.5, false, 92),
   rate('Suzuki', /^Vitara/, [1999, 2004], 2, false, 127),
   rate('Suzuki', /^(?:Reno|Forenza)/, [2004, 2008], 2, false, 127),
