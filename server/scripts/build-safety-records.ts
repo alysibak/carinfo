@@ -14,11 +14,12 @@
  *
  * Usage: tsx scripts/build-safety-records.ts <folder with the public data>
  */
-import { createReadStream, existsSync, readFileSync, writeFileSync } from 'fs';
-import { createGunzip, gunzipSync } from 'zlib';
+import { existsSync, readFileSync, writeFileSync } from 'fs';
+import { gunzipSync } from 'zlib';
 import { join, resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { parse } from 'csv-parse';
+import { recallRows } from './lib/recall-rows.js';
+import { plainNotice } from './lib/vehicle-names.js';
 import { getAllCars, modelLineKey } from '../src/services/car.service.js';
 import { govModelIndex } from '../src/utils/gov-models.js';
 import {
@@ -69,16 +70,12 @@ function top(counts: Map<string, number>, n = 25): string {
 }
 
 async function canadianRecalls(index: ReturnType<typeof govModelIndex>) {
-  const path = join(folder, 'canada-recalls', 'vrdb_full_monthly.csv.gz');
   const recalls: Record<string, CanadianRecall> = {};
   const byLine: Record<string, string[]> = {};
   let rows = 0;
   let matched = 0;
   const unmatched = new Map<string, number>();
-  const parser = createReadStream(path)
-    .pipe(createGunzip())
-    .pipe(parse({ columns: true, bom: true, relax_column_count: true, relax_quotes: true }));
-  for await (const row of parser as AsyncIterable<Record<string, string>>) {
+  for await (const row of recallRows(folder)) {
     const year = Math.round(Number(row.YEAR));
     if (!PASSENGER.has(row.CATEGORY_ETXT) || !RECALL_TYPES.test(row.NOTIFICATION_TYPE_ETXT)) {
       continue;
@@ -103,7 +100,7 @@ async function canadianRecalls(index: ReturnType<typeof govModelIndex>) {
         system: row.SYSTEM_TYPE_ETXT === 'Not Entered' ? 'Other' : row.SYSTEM_TYPE_ETXT,
         kind: row.NOTIFICATION_TYPE_ETXT.startsWith('Safety') ? 'safety' : 'compliance',
         ...(units > 0 ? { units } : {}),
-        summary: row.COMMENT_ETXT.replace(/\r/g, '').trim(),
+        summary: plainNotice(row.COMMENT_ETXT),
       };
     }
     const key = `${line}|${year}`;

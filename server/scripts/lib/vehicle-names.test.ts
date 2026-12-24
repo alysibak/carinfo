@@ -139,4 +139,32 @@ describe('plainNotice', () => {
       'Issue:\nA bolt may break.\n\nSafety Risk: A crash.',
     );
   });
+
+  it('keeps the address of a link however it is quoted, and says it once', () => {
+    expect(
+      plainNotice('<a href=https://www.r0183info.ca/>Click here for more information. </a>'),
+    ).toBe('https://www.r0183info.ca/');
+    expect(
+      plainNotice(
+        'Visit <a href= https://www.bmw.ca/en/recall.html> https://www.bmw.ca/en/recall.html</a>.',
+      ),
+    ).toBe('Visit https://www.bmw.ca/en/recall.html.');
+    expect(
+      plainNotice('<a href="http://www.hyundaiengineinfo.ca">www.hyundaiengineinfo.ca</a>'),
+    ).toBe('http://www.hyundaiengineinfo.ca');
+    expect(plainNotice('<a href=""mailto:service@gracobaby.ca"">service@gracobaby.ca</a>')).toBe(
+      'service@gracobaby.ca',
+    );
+  });
+
+  it('reads the notices in French alike', () => {
+    expect(
+      plainNotice(
+        '<a href=https://www.r0183info.ca/fr/>Cliquer ici pour plus de renseignements. </a>',
+      ),
+    ).toBe('https://www.r0183info.ca/fr/');
+    expect(plainNotice('Le message <<Trailer brake module fault >> pourrait s’afficher.')).toBe(
+      'Le message « Trailer brake module fault » pourrait s’afficher.',
+    );
+  });
 });

@@ -216,20 +216,25 @@ const ENTITIES: Record<string, string> = {
   egrave: 'è',
 };
 
+/** "www.hyundaiengineinfo.ca" and "http://www.hyundaiengineinfo.ca/": one address. */
+const bareAddress = (address: string) => address.replace(/^https?:\/\//i, '').replace(/\/$/, '');
+
 /**
- * A notice as plain text: a link becomes its address ("visit
- * https://…"), any other tag goes, and entities are read.
+ * A notice as plain text, in English or French: a link becomes its address
+ * ("visit https://…"), any other tag goes, and entities are read. Transport
+ * Canada writes its links with quotes round the address, without, and with
+ * two; and in French "<<" and ">>" for « and ».
  */
 export function plainNotice(text: string): string {
   return text
     .replace(/\r/g, '')
+    .replace(/<<\s*([^<>]+?)\s*>>/g, '« $1 »')
     .replace(
-      /<a\b[^>]*\bhref\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi,
+      /<a\b[^>]*?\bhref\s*=[\s"']*(?:mailto:\s*)?([^\s"'>]+)[^>]*>([\s\S]*?)<\/a>/gi,
       (_match, href: string, label: string) => {
         const words = label.replace(/<[^>]*>/g, '').trim();
-        if (!words || /click here|more information|here/i.test(words) || words === href)
-          return href;
-        return `${words} (${href})`;
+        if (!words || /click here|more information|here|cliqu/i.test(words)) return href;
+        return bareAddress(words) === bareAddress(href) ? href : `${words} (${href})`;
       },
     )
     .replace(/<br\s*\/?>/gi, '\n')

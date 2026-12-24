@@ -12,11 +12,9 @@
  *
  * Usage: tsx scripts/build-vehicles.ts <folder with the public data>
  */
-import { createReadStream, existsSync, readFileSync, writeFileSync } from 'fs';
-import { createGunzip } from 'zlib';
+import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { dirname, join, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import { parse } from 'csv-parse';
 import { getAllCars, modelLineKey } from '../src/services/car.service.js';
 import { govModelIndex } from '../src/utils/gov-models.js';
 import { VEHICLE_KINDS, vehicleSlug, type VehicleKindSlug } from '../src/shared/vehicle-kinds.js';
@@ -27,6 +25,7 @@ import type {
   VehicleRecallRecord,
   VehiclesFile,
 } from '../src/types/vehicle.types.js';
+import { recallRows, recallsPath } from './lib/recall-rows.js';
 import {
   compactKey,
   heavyDutyFamily,
@@ -111,7 +110,7 @@ function top(counts: Map<string, number>, n = 25): string {
 }
 
 async function main(): Promise<void> {
-  const csvPath = join(folder, 'canada-recalls', 'vrdb_full_monthly.csv.gz');
+  const csvPath = recallsPath(folder);
   if (!existsSync(csvPath)) throw new Error(`No Transport Canada recalls at ${csvPath}`);
   const cars = govModelIndex(getAllCars(), modelLineKey);
 
@@ -121,10 +120,7 @@ async function main(): Promise<void> {
   let carRows = 0;
   const leftAsCars = new Map<string, number>();
 
-  const parser = createReadStream(csvPath)
-    .pipe(createGunzip())
-    .pipe(parse({ columns: true, bom: true, relax_column_count: true, relax_quotes: true }));
-  for await (const row of parser as AsyncIterable<Record<string, string>>) {
+  for await (const row of recallRows(folder)) {
     let kind = CATEGORY_KIND.get(row.CATEGORY_ETXT);
     const passenger = PASSENGER.has(row.CATEGORY_ETXT);
     const heavyTruck = HEAVY_TRUCKS.has(row.CATEGORY_ETXT);
