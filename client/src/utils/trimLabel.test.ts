@@ -276,8 +276,12 @@ describe('displayNameTrim', () => {
     expect(displayNameTrim(car('Ford', 'S10 Pickup 2WD', { bodyStyle: 'truck' }))).toBeNull();
     expect(displayNameTrim(car('Toyota', 'Tacoma 4WD MT', { bodyStyle: 'truck' }))).toBeNull();
     expect(displayNameTrim(car('Toyota', 'RAV4 Limited AWD/SE AWD'))).toBe('SE');
-    // A sedan's or hatchback's doors go without saying; a Wrangler's do not.
-    expect(displayNameTrim(car('Mazda', '3 5-Door', { bodyStyle: 'hatchback' }))).toBeNull();
+    // A sedan's doors go without saying; a Wrangler's do not.
+    expect(displayNameTrim(car('Mazda', '3 4-Door', { bodyStyle: 'sedan' }))).toBeNull();
+    // A hatchback comes with either count, which can be all that tells two apart.
+    expect(displayNameTrim(car('Saturn', 'Astra 2DR Hatchback', { bodyStyle: 'hatchback' }))).toBe(
+      '2-door',
+    );
     expect(displayNameTrim(car('Jeep', 'Wrangler 2dr 4WD'))).toBe('2-door');
     // A mild hybrid is filed as gasoline.
     expect(displayNameTrim(car('Land Rover', 'Evoque MHEV'))).toBe('Mild hybrid');

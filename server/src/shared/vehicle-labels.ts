@@ -289,8 +289,12 @@ const BODY_WORDS: Partial<Record<CarSpecs['bodyStyle'], RegExp>> = {
   hatchback: /^hatchback$/i,
   van: /^van$/i,
 };
-/** Bodies whose label says how many doors: a sedan's "4-Door", a hatchback's "5-Door". */
-const DOORS_SAID = new Set(['sedan', 'hatchback', 'coupe', 'convertible', 'wagon']);
+/**
+ * Bodies whose label says how many doors: a sedan has four, a coupe two. A
+ * hatchback comes with three or five, and its count can be all that tells two
+ * apart (the 2008 Astra's 2DR and 4DR).
+ */
+const DOORS_SAID = new Set(['sedan', 'coupe', 'convertible', 'wagon']);
 
 /**
  * The trim or edition EPA wrote into the name after the model, which can be
