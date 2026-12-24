@@ -93,7 +93,7 @@ describe('deriveVariant', () => {
   });
 
   it('tells the WRX STI from the WRX by gearbox, and the 2015–21 STI by engine', () => {
-    const impreza = (speeds: number, type = 'manual', year = 2012) =>
+    const impreza = (speeds: number, type: Car['transmission']['type'] = 'manual', year = 2012) =>
       deriveVariant(
         car({
           make: 'Subaru',
