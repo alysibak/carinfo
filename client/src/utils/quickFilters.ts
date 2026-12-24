@@ -3,6 +3,8 @@ import { msg } from '../i18n';
 
 type ListKey = 'bodyStyle' | 'fuelType' | 'driveType' | 'transmission';
 
+const FOUR_WHEEL = ['AWD', '4WD'];
+
 export interface QuickFilter {
   id: string;
   label: string;
@@ -70,7 +72,20 @@ export const QUICK_FILTERS: QuickFilter[] = [
       return out;
     },
   },
-  listToggle('awd', msg('AWD'), 'driveType', 'AWD'),
+  // All four wheels driven, as a search for "awd" reads it: a 4WD pickup too.
+  {
+    id: 'awd',
+    label: msg('AWD'),
+    isOn: (filters) => FOUR_WHEEL.every((drive) => filters.driveType?.includes(drive)),
+    toggle: (filters) => {
+      const on = FOUR_WHEEL.every((drive) => filters.driveType?.includes(drive));
+      const others = (filters.driveType ?? []).filter((drive) => !FOUR_WHEEL.includes(drive));
+      const next = on ? others : [...others, ...FOUR_WHEEL];
+      const out: CarFilter = { ...filters, driveType: next };
+      if (next.length === 0) delete out.driveType;
+      return out;
+    },
+  },
   rangeToggle('recent', msg('2020+'), 'year', { min: 2020 }),
   {
     id: 'three-row',

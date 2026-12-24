@@ -30,4 +30,15 @@ describe('QUICK_FILTERS', () => {
     expect(rows.toggle({ threeRow: true })).toEqual({});
     expect(rows.isOn({ threeRow: false })).toBe(false);
   });
+
+  it('asks for all four wheels driven, 4WD with AWD, as a search for "awd" does', () => {
+    const awd = byId('awd');
+    const on = awd.toggle({ driveType: ['FWD'] });
+    expect(on).toEqual({ driveType: ['FWD', 'AWD', '4WD'] });
+    expect(awd.isOn(on)).toBe(true);
+    expect(awd.toggle(on)).toEqual({ driveType: ['FWD'] });
+    // AWD alone, picked in the filters, is not the chip's.
+    expect(awd.isOn({ driveType: ['AWD'] })).toBe(false);
+    expect(awd.toggle({ driveType: ['AWD', '4WD'] })).toEqual({});
+  });
 });
