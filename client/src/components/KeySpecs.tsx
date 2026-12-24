@@ -3,7 +3,7 @@ import { formatEngineForDetail, formatCurrency, hasNumericValue } from '../utils
 import { displayProvenanceSource } from '../utils/dataTrust';
 import { engineLayoutLabel, engineLitres, formatCarFuelLabel } from '../utils/fuelDisplay';
 import { bodyStyleLabel } from '../utils/bodyStyleLabel';
-import { classLabel } from '../utils/classNames';
+import { classLabel, epaClassLabel } from '../utils/classNames';
 import { generationLabel } from '../utils/generationLabel';
 import { displayTrimLabel, formatTransmissionLabel } from '../utils/trimLabel';
 import { formatCo2 } from '../utils/efficiency';
@@ -169,7 +169,7 @@ function buildSpecGroups(dashboard: CarDashboard): SpecGroup[] {
       // By room inside, not outside size: a 2022 Civic is "Midsize Cars"
       // beside "Competes as: Compact car".
       label: t('EPA size, by room inside'),
-      value: car.epa.vClass,
+      value: epaClassLabel(car.epa.vClass),
       glossary: 'epaClass',
     });
   }

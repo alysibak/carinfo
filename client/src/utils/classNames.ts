@@ -1,3 +1,4 @@
+import { epaClassParts } from '@carinfo/shared/class-names';
 import { t } from '../i18n';
 
 /** "Compact SUV" within a sentence: "compact SUV". French leads with an acronym, kept: "VUS compact". */
@@ -11,6 +12,12 @@ export function classLabel(names: string): string {
     .split(' · ')
     .map((name) => t(name))
     .join(' · ');
+}
+
+/** EPA's size class: "Small Sport Utility Vehicle 4WD", in French "Petit VUS 4WD". */
+export function epaClassLabel(vClass: string): string {
+  const { name, drive } = epaClassParts(vClass);
+  return drive ? `${t(name)} ${drive}` : t(name);
 }
 
 /** "compact SUV", in "Against 24 other compact SUV models". */

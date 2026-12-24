@@ -1,8 +1,8 @@
-import { CLASS_NAMES, SEARCHED_CLASSES } from '@carinfo/shared/class-names';
+import { CLASS_NAMES, EPA_CLASSES, SEARCHED_CLASSES } from '@carinfo/shared/class-names';
 import { afterEach, describe, expect, it } from 'vitest';
 import { applyLocale } from '../i18n';
 import fr from '../i18n/fr';
-import { classInSentence, classLabel, searchedClass, typicalOf } from './classNames';
+import { classInSentence, classLabel, epaClassLabel, searchedClass, typicalOf } from './classNames';
 
 const NAMES = Object.values(CLASS_NAMES);
 
@@ -17,6 +17,20 @@ describe('class names', () => {
     expect(typicalOf('Compact SUV')).toBe('a typical compact SUV');
     expect(typicalOf('Electric sedan')).toBe('a typical electric sedan');
     expect(searchedClass('luxury compact SUVs')).toBe('luxury compact SUVs');
+  });
+
+  it('give EPA’s size classes in its words, and in French, each with its drive', () => {
+    expect(epaClassLabel('Midsize Cars')).toBe('Midsize Cars');
+    expect(epaClassLabel('Small Sport Utility Vehicle 4WD')).toBe(
+      'Small Sport Utility Vehicle 4WD',
+    );
+    // Its older rows punctuate the drive in ways of their own.
+    expect(epaClassLabel('Sport Utility Vehicle - 2WD')).toBe('Sport Utility Vehicle 2WD');
+    expect(epaClassLabel('Standard Pickup Trucks/2wd')).toBe('Standard Pickup Trucks 2WD');
+    applyLocale('fr', fr);
+    expect(epaClassLabel('Midsize Cars')).toBe('Voitures intermédiaires');
+    expect(epaClassLabel('Small Sport Utility Vehicle 4WD')).toBe('Petit VUS 4WD');
+    for (const name of EPA_CLASSES) expect(epaClassLabel(name), name).not.toBe(name);
   });
 
   it('agree in French, and always start with a vowel: "qu’un VUS compact typique"', () => {

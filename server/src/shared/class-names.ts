@@ -110,3 +110,37 @@ export const SEARCHED_CLASSES: readonly string[] = [
   msg('off-roaders'),
   msg('economy cars'),
 ];
+
+/**
+ * EPA's size classes, by the room inside, as it files them; it ends some with
+ * the drive ("Small Sport Utility Vehicle 4WD"), left out here.
+ */
+export const EPA_CLASSES = [
+  msg('Two Seaters'),
+  msg('Minicompact Cars'),
+  msg('Subcompact Cars'),
+  msg('Compact Cars'),
+  msg('Midsize Cars'),
+  msg('Large Cars'),
+  msg('Small Station Wagons'),
+  msg('Midsize Station Wagons'),
+  msg('Midsize-Large Station Wagons'),
+  msg('Small Pickup Trucks'),
+  msg('Standard Pickup Trucks'),
+  msg('Vans'),
+  msg('Vans, Cargo Type'),
+  msg('Vans, Passenger Type'),
+  msg('Vans Passenger'),
+  msg('Minivan'),
+  msg('Sport Utility Vehicle'),
+  msg('Small Sport Utility Vehicle'),
+  msg('Standard Sport Utility Vehicle'),
+  msg('Special Purpose Vehicle'),
+  msg('Special Purpose Vehicles'),
+];
+
+/** EPA's class and the drive it ends some with: "Minivan - 2WD", "Standard Pickup Trucks/2wd". */
+export function epaClassParts(vClass: string): { name: string; drive: string } {
+  const [, name, drive = ''] = /^(.*?)(?:[\s/-]+([24]wd))?$/i.exec(vClass.trim())!;
+  return { name, drive: drive.toUpperCase() };
+}
