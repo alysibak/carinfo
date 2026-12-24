@@ -9,7 +9,7 @@ import { CountHeading } from './RecordRow';
 import RecallItem from './RecallItem';
 import { Chevron, foldSummaryClass } from './ui';
 import { complaintPart, recallDate } from '../utils/recalls';
-import { powertrainNames, splitRecalls } from '@carinfo/shared/recall-scope';
+import { powertrainNames, recallCar, splitRecalls } from '@carinfo/shared/recall-scope';
 import type { CanadianRecall } from '../types/car.types';
 import { t, tp } from '../i18n';
 import { fmtNumber } from '../i18n/format';
@@ -115,10 +115,7 @@ export default function SafetyRecords({
   }
   if (part === 'recalls' ? !recalls : !complaints && !investigations) return null;
   // The RAV4 Prime's recalls are filed under every 2021 RAV4: listed apart.
-  const { applies, other: others } = splitRecalls(recalls ?? [], {
-    fuelType: car.engine.fuelType,
-    mildHybrid: car.engine.mildHybrid,
-  });
+  const { applies, other: others } = splitRecalls(recalls ?? [], recallCar(car));
   const shown = showAll ? applies : applies.slice(0, SHOWN);
   const mostParts = complaints?.parts[0]?.[1] ?? 0;
 
@@ -294,7 +291,7 @@ export default function SafetyRecords({
             investigations={investigations}
             name={name}
             asOf={dashboard.recordDates?.investigations}
-            car={{ fuelType: car.engine.fuelType, mildHybrid: car.engine.mildHybrid }}
+            car={recallCar(car)}
           />
         )}
       </div>

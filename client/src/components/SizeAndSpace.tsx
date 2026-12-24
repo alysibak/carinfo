@@ -100,7 +100,7 @@ function WillItFit({ size }: { size: NonNullable<CarDashboard['car']['size']> })
   ] as const;
 
   return (
-    <details className="mt-4 border-t border-zinc-900 group/fit">
+    <details className="mt-4 border-t border-zinc-900 group/fit print:hidden">
       <summary className={`${foldSummaryClass} py-3 text-sm text-zinc-200 hover:text-white`}>
         {t('Will it fit your garage or spot?')}
         <Chevron className="w-3.5 h-3.5 text-zinc-500 group-open/fit:rotate-180" />

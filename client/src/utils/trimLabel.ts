@@ -7,7 +7,6 @@ import { wording } from '../i18n/wording';
 export {
   displayModelFamilyLabel,
   displayModelLabel,
-  displayTrimLabel,
   displayVehicleTitle,
 } from '@carinfo/shared/vehicle-labels';
 
@@ -21,10 +20,18 @@ export const formatTransmissionLabel = (gearbox: First<typeof shared.formatTrans
 export const displayConfigNotes = (car: First<typeof shared.displayConfigNotes>) =>
   shared.displayConfigNotes(car, wording);
 
+/** The trim EPA wrote into a name: "Limited & XSE", "4-door". */
+export const displayNameTrim = (car: First<typeof shared.displayNameTrim>) =>
+  shared.displayNameTrim(car, wording);
+
+/** A maker's trim, or which van it is: "Passenger". */
+export const displayTrimLabel = (car: First<typeof shared.displayTrimLabel>) =>
+  shared.displayTrimLabel(car, wording);
+
 /** A version's line under its model: its trim, or its gearbox. */
 export const displayListingSubtitle = (car: First<typeof shared.displayListingSubtitle>) =>
   shared.displayListingSubtitle(car, wording);
 
-/** The line under a card or page title: wheels and tires, then the trim or gearbox. */
+/** The line under a card or page title: wheels and tires, then the trims, else the gearbox. */
 export const displayConfigSubtitle = (car: First<typeof shared.displayConfigSubtitle>) =>
   shared.displayConfigSubtitle(car, wording);

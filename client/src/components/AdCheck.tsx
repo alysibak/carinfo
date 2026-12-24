@@ -7,7 +7,7 @@ import { useRegionStore } from '../stores/regionStore';
 import { recentEntry } from '../stores/recentStore';
 import { modelFrom, readAd, type AdReading, type ModelLine } from '../utils/adText';
 import { readPictureText, type ReaderStage } from '../utils/pictureText';
-import { splitRecalls } from '@carinfo/shared/recall-scope';
+import { recallCar, splitRecalls } from '@carinfo/shared/recall-scope';
 import { t, tp } from '../i18n';
 
 /** Where the service worker keeps a screenshot shared to the site from another app. */
@@ -93,12 +93,7 @@ function Verdict({ line, year, ad }: { line: ModelLine; year: number; ad: AdRead
           ? t('Too new to judge by owners’ complaints.')
           : t('An ordinary year for the {model} by owners’ complaints.', { model: line.name });
   const recalls =
-    dashboard && car
-      ? splitRecalls(dashboard.recalls ?? [], {
-          fuelType: car.engine.fuelType,
-          mildHybrid: car.engine.mildHybrid,
-        }).applies.length
-      : null;
+    dashboard && car ? splitRecalls(dashboard.recalls ?? [], recallCar(car)).applies.length : null;
 
   return (
     <section aria-labelledby="ad-verdict" className="border-t border-zinc-800 pt-6">

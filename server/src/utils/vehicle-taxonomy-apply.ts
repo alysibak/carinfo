@@ -1,5 +1,5 @@
 import type { Car } from '../types/car.types.js';
-import { resolveVehicleTaxonomy } from './vehicle-taxonomy.js';
+import { resolveShoppingSegment, resolveVehicleTaxonomy } from './vehicle-taxonomy.js';
 import {
   estimatePerformanceHorsepower,
   shouldOverrideHorsepower,
@@ -42,14 +42,13 @@ export function applyVehicleTaxonomy(car: Car): Car {
 
 /**
  * Re-derive the shopping segment after a corpus pass changed a car's
- * horsepower (the segment reads it: 400 hp makes a coupe a muscle car).
+ * horsepower (the segment reads it: 400 hp makes a coupe a muscle car). Only
+ * the horsepower changed, so the body style stands: inferred again, every
+ * 2008-14 WRX and STI hatchback whose rating was corrected read as a wagon,
+ * and so as a sport sedan.
  */
 export function refreshShoppingSegment(car: Car): Car {
-  const taxonomy = resolveVehicleTaxonomy(car);
-  if (taxonomy.shoppingSegment === car.shoppingSegment) return car;
-  return {
-    ...car,
-    shoppingSegment: taxonomy.shoppingSegment,
-    ownershipProfile: taxonomy.ownershipProfile,
-  };
+  const { shoppingSegment, ownershipProfile } = resolveShoppingSegment(car);
+  if (shoppingSegment === car.shoppingSegment) return car;
+  return { ...car, shoppingSegment, ownershipProfile };
 }

@@ -1,9 +1,10 @@
 import type { CarSpecs, GearboxSpec } from '../types/car.types.js';
-import { ENGLISH, type Wording } from './wording.js';
+import { ENGLISH, msg, type Wording } from './wording.js';
 
 type TransmissionInfo = CarSpecs['transmission'];
 type ListingCar = Pick<CarSpecs, 'trim' | 'model' | 'transmission'>;
 type ModelCar = Pick<CarSpecs, 'make' | 'model' | 'trim' | 'engine'> & { variant?: string };
+type NameTrimCar = ModelCar & Partial<Pick<CarSpecs, 'bodyStyle'>>;
 
 /** EPA parenthetical annotations that are not consumer-facing model names. */
 const EPA_MODEL_PAREN =
@@ -44,11 +45,26 @@ const CONFIG_NOTES: Array<{
         ? t('{size}-inch wheels, all-season tires', { size })
         : t('{size}-inch wheels', { size }),
   },
+  // "Taycan 4S Perf Battery Plus 19in All-Season (M+S)"
+  {
+    pattern: /\s+(\d{2})in all-season(?:\s*\(M\+S\))?/i,
+    note: ([, size], { t }) => t('{size}-inch wheels, all-season tires', { size }),
+  },
+  // The BMW i3's battery: "i3 REX (94 Amp-hour battery)".
+  {
+    pattern: /\s*\((\d{2,3}) amp-hour battery\)/i,
+    note: ([, charge], { t }) => t('{charge} Ah battery', { charge }),
+  },
   // Staggered wheels: "Gravity GT w/20F21R wheels (2R)"
   {
     pattern: /\s*\bw\/\s?(\d{2})F(\d{2})R wheels\b/i,
     note: ([, front, rear], { t }) =>
       t('{front}-inch front, {rear}-inch rear wheels', { front, rear }),
+  },
+  // Its seats, in the same name: "(2R)" is two rows, "(3R)" three.
+  {
+    pattern: /\s*\(([23])R\)/,
+    note: ([, rows], { t }) => (rows === '2' ? t('Two rows of seats') : t('Three rows of seats')),
   },
   { pattern: /\s*\bmud terrain tires\b/i, note: (_hit, { t }) => t('Mud-terrain tires') },
   // Electric pickups name their battery and charger: "Silverado EV 24-mod
@@ -80,9 +96,12 @@ const CONFIG_NOTES: Array<{
         brand: maker.charAt(0).toUpperCase() + maker.slice(1).toLowerCase(),
       }),
   },
-  { pattern: /\s+(\d{2})in$/i, note: ([, size], { t }) => t('{size}-inch wheels', { size }) },
+  {
+    pattern: /\s+(\d{2})\s?in(?:ch)?$/i,
+    note: ([, size], { t }) => t('{size}-inch wheels', { size }),
+  },
   { pattern: /\s+A\/S$/i, note: (_hit, { t }) => t('All-season tires') },
-  { pattern: /\s*\(?\bwith sport mode\b\)?/i, note: (_hit, { t }) => t('Sport mode') },
+  { pattern: /\s*\(?\b(?:with )?sport mode\b\)?/i, note: (_hit, { t }) => t('Sport mode') },
   // A bare charger rating: "TZ 450e 11kW (20 inch Wheels)". Not kWh, a battery.
   {
     pattern: /\s+(\d{1,2}(?:\.\d)?)\s?kW\b(?!h)/i,
@@ -90,9 +109,11 @@ const CONFIG_NOTES: Array<{
   },
   // EPA test annotations, and stop-start or driver monitoring every car has.
   { pattern: /\s*\(\d-mode(?: tm| transmission)?\)/i, note: () => null },
+  // "Tacoma 2WD 3-mode(Sport/Normal/Eco)", "Tundra 2WD (3 drive mode)", "GV70 AWD (5 Mode)"
+  { pattern: /\s*\(?\b\d[\s-]?(?:drive\s)?modes?\b\)?(?:\s?\([a-z/]+\))?/i, note: () => null },
   // "Corolla Hybrid (Sport/Normal/Eco Modes)", "Sentra with Normal/Eco Modes"
   { pattern: /\s*(?:\(|\bwith\s+)(?:sport\/)?normal\/eco modes\)?/i, note: () => null },
-  { pattern: /\s+w\/\s*(?:stop-start|start-stop|dms)\b/i, note: () => null },
+  { pattern: /\s+(?:w\/|with)\s*(?:stop-start|start-stop|dms|ss)\b/i, note: () => null },
   { pattern: /\s+(?:non-)?ISG\b/i, note: () => null },
   // The F-150's test set-ups: "F150 2WD FFV BASE PAYLOAD LT TIRE", "F150 5.0L
   // 2WD FFV GVWR>7599 LBS PAYLOAD PACKAGE". The weight class and tires tell
@@ -133,9 +154,36 @@ export function displayConfigNotes(car: Pick<CarSpecs, 'model'>, wording: Wordin
   return takeConfigNotes(car.model, wording).notes;
 }
 
+/**
+ * A body EPA writes in brackets, read as its bare ones are and as the maker
+ * names it: "E320 (Wagon)" is the E320 Wagon, "EQS 450 4matic (SUV)" the EQS
+ * SUV, "Metris (Passenger Van)" the Metris Passenger Van.
+ */
+const BRACKETED_BODY =
+  /\s*\((wagon|station wagon|sw|suv|coupe|cabriolet|convertible|passenger van|cargo van(?:, lwb)?|[35]-doors?)\)/gi;
+const BODY_NAMES: Record<string, string> = {
+  wagon: 'Wagon',
+  'station wagon': 'Wagon',
+  sw: 'Wagon',
+  suv: 'SUV',
+  coupe: 'Coupe',
+  cabriolet: 'Cabriolet',
+  convertible: 'Convertible',
+  'passenger van': 'Passenger Van',
+  'cargo van': 'Cargo Van',
+  'cargo van, lwb': 'Cargo Van LWB',
+};
+
 function stripEpaModelNoise(model: string): string {
   // The notes themselves are not used here, so their language does not matter.
-  let cleaned = takeConfigNotes(model.trim(), ENGLISH).rest;
+  const { rest } = takeConfigNotes(model.trim(), ENGLISH);
+  // A bracketed body reads as a bare one; "(3-doors)" is a door count like any other.
+  const bodyName = (_: string, body: string) =>
+    ` ${BODY_NAMES[body.toLowerCase()] ?? body.toLowerCase().replace(/s$/, '')}`;
+  let cleaned = rest
+    // EPA can leave out the space before a bracket: "Nativa 2WD(Puerto Rico Only)".
+    .replace(/(?<=\w)\(/g, ' (')
+    .replace(BRACKETED_BODY, bodyName);
   let prev = '';
   while (prev !== cleaned) {
     prev = cleaned;
@@ -291,8 +339,85 @@ export function displayModelConfigRemainder(car: ModelCar): string | null {
   return rest || null;
 }
 
-/** A van's base model can say what its name does not: which van it is. */
-const VAN_KINDS = new Set(['passenger', 'cargo']);
+/** Which van it is: EPA's name says so ("(cargo)"), or its base model does. */
+const VAN_KINDS = new Map([
+  ['passenger', msg('Passenger')],
+  ['cargo', msg('Cargo')],
+]);
+
+/** Words in EPA's name a card or page says apart: the drive, the gearbox, the engine size. */
+const SAID_APART =
+  /^(?:2wd|4wd|awd|fwd|rwd|4x4|4x2|4matic\+?|4motion|quattro|all4|xdrive|manual|automatic|auto|cvt|mt|at|\d{1,2}(?:at|mt|dct)|\d\.\d[lt]?)$/i;
+/** The fuel, said apart where it is not gasoline. */
+const FUEL_WORDS: Partial<Record<CarSpecs['engine']['fuelType'], RegExp>> = {
+  hybrid: /^(?:hybrid|hev|mhev)$/i,
+  'plug-in hybrid': /^(?:hybrid|hev|phev|plug-in)$/i,
+  electric: /^(?:ev|bev|electric)$/i,
+  'natural gas': /^cng$/i,
+};
+/** A body EPA names that the body label already says. */
+const BODY_WORDS: Partial<Record<CarSpecs['bodyStyle'], RegExp>> = {
+  truck: /^pickup$/i,
+  coupe: /^coupe$/i,
+  convertible: /^(?:convertible|cabriolet|cabrio|roadster)$/i,
+  wagon: /^(?:wagon|avant|estate)$/i,
+  sedan: /^sedan$/i,
+  hatchback: /^hatchback$/i,
+  van: /^van$/i,
+};
+/**
+ * Bodies whose label says how many doors: a sedan has four, a coupe two. A
+ * hatchback comes with three or five, and its count can be all that tells two
+ * apart (the 2008 Astra's 2DR and 4DR).
+ */
+const DOORS_SAID = new Set(['sedan', 'coupe', 'convertible', 'wagon']);
+
+/**
+ * The trim or edition EPA wrote into the name after the model, which can be
+ * all that tells a year's versions apart: "Limited & XSE" in "RAV4 AWD
+ * Limited & XSE", "TrailBoss" in "Silverado K10 4WD TrailBoss", "Passenger"
+ * in "Express 1500 2WD Passenger". What the rest of a card says is left out:
+ * the drive, the gearbox, the fuel, a body the label names, a trim the title
+ * carries (a Civic Si).
+ */
+export function displayNameTrim(car: NameTrimCar, { t }: Wording): string | null {
+  const rest = displayModelConfigRemainder(car);
+  if (!rest) return null;
+  const titled = (car.variant ?? rest.match(/^(?:type r|si)\b/i)?.[0] ?? '').toLowerCase();
+  const fuel = FUEL_WORDS[car.engine?.fuelType];
+  const body = car.bodyStyle ? BODY_WORDS[car.bodyStyle] : undefined;
+  const keep = (word: string) => !SAID_APART.test(word) && !fuel?.test(word) && !body?.test(word);
+  // The title's trim as a whole word: "GT" leaves "GT-Line" be.
+  const untitled =
+    titled && rest.toLowerCase().startsWith(titled) && /^(?:\s|$)/.test(rest.slice(titled.length))
+      ? rest.slice(titled.length)
+      : rest;
+  const words = untitled
+    .replace(/[()]/g, ' ')
+    .replace(/\b(\d)\s+door\b/gi, '$1-door')
+    .replace(/\bstation\s+wagon\b/gi, 'wagon')
+    .split(/\s+/)
+    // "AWD/SE": each side of a slash on its own.
+    .map((word) => word.split('/').filter(keep).join('/'))
+    .filter(Boolean)
+    .flatMap((word) => {
+      const doors = /^(\d)-?(?:door|dr)$/i.exec(word);
+      if (doors) {
+        const said = car.bodyStyle && DOORS_SAID.has(car.bodyStyle);
+        return said ? [] : [t('{count}-door', { count: doors[1] })];
+      }
+      if (/^mhev$/i.test(word)) return [t('Mild hybrid')];
+      // Mazda's direct-injection engine, the 2012-13 Mazda 3's SKYACTIV.
+      if (word === 'DI') return [t('Direct injection')];
+      const van = VAN_KINDS.get(word.toLowerCase());
+      if (van) return [t(van)];
+      // EPA's lower case: "(turbo)".
+      return [/^[a-z]+$/.test(word) ? word.charAt(0).toUpperCase() + word.slice(1) : word];
+    });
+  while (words.length && /^(?:&|\/|-|w\/|with)$/i.test(words[0])) words.shift();
+  while (words.length && /^(?:&|\/|-|w\/|with)$/i.test(words[words.length - 1])) words.pop();
+  return words.length ? words.join(' ') : null;
+}
 
 /**
  * The trim beside a car's name, where there is one to show. A maker's trim
@@ -302,7 +427,10 @@ const VAN_KINDS = new Set(['passenger', 'cargo']);
  * 1995 Legacy "Outback", a GLE350 "GLE". Only a van's says what its name may
  * not: that it is the passenger van.
  */
-export function displayTrimLabel(car: Pick<CarSpecs, 'trim' | 'model'>): string | null {
+export function displayTrimLabel(
+  car: Pick<CarSpecs, 'trim' | 'model'>,
+  { t }: Wording,
+): string | null {
   const { trim, model } = car;
   if (!trim || trim === 'base') return null;
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(trim)) {
@@ -310,8 +438,8 @@ export function displayTrimLabel(car: Pick<CarSpecs, 'trim' | 'model'>): string 
     return /^[a-z0-9]+(-[a-z0-9]+)+$/i.test(cleaned) ? null : cleaned;
   }
   const named = new Set(model.toLowerCase().split(/[^a-z0-9]+/));
-  const kind = trim.split('-').find((word) => VAN_KINDS.has(word) && !named.has(word));
-  return kind ? kind.charAt(0).toUpperCase() + kind.slice(1) : null;
+  const kind = VAN_KINDS.get(trim.split('-').find((w) => VAN_KINDS.has(w) && !named.has(w)) ?? '');
+  return kind ? t(kind) : null;
 }
 
 /** Valid passenger-car gear counts only — never parse model names like S90. */
@@ -405,7 +533,7 @@ export function gearboxOf(
  * surfaces transmission so same-year/model variants are distinguishable.
  */
 export function displayListingSubtitle(car: ListingCar, wording: Wording): string | null {
-  const trim = displayTrimLabel(car);
+  const trim = displayTrimLabel(car, wording);
   if (trim) return trim;
 
   if (car.transmission?.type) {
@@ -417,12 +545,17 @@ export function displayListingSubtitle(car: ListingCar, wording: Wording): strin
 
 /**
  * The line under a card or page title: the configuration notes taken out of
- * the name ("19-inch wheels"), then the trim, gearbox or the rest of the name.
+ * the name ("19-inch wheels"), the trim the name gives ("Limited & XSE"), then
+ * the trim, else the gearbox.
  */
-export function displayConfigSubtitle(car: ListingCar & ModelCar, wording: Wording): string | null {
+export function displayConfigSubtitle(
+  car: ListingCar & NameTrimCar,
+  wording: Wording,
+): string | null {
   const parts = [
     ...displayConfigNotes(car, wording),
-    displayListingSubtitle(car, wording) ?? displayModelConfigRemainder(car),
+    displayNameTrim(car, wording),
+    displayListingSubtitle(car, wording),
   ].filter((part): part is string => !!part);
   return parts.length ? parts.join(' · ') : null;
 }

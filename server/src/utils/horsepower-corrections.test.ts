@@ -108,12 +108,19 @@ describe('applyHorsepowerCorrections', () => {
       // The Crown's turbocharged Hybrid MAX is rated apart.
       car('Toyota', 'Crown AWD', 2024, 2.4, 264, { ...hybrid, aspiration: 'turbocharged' }),
       car('Toyota', 'Crown AWD', 2024, 2.5, 184, hybrid),
+      // The 2026 RAV4, a hybrid only, is filed by trim.
+      car('Toyota', 'RAV4 AWD XLE', 2026, 2.5, 184, hybrid),
+      { ...car('Toyota', 'RAV4', 2026, 2.5, 184, hybrid), driveType: 'FWD' as const },
+      car('Kia', 'Sportage Hybrid AWD', 2026, 1.6, 178, { ...hybrid, aspiration: 'turbocharged' }),
     ]);
-    expect(cars.map((c) => c.engine.horsepower)).toEqual([134, 219, 204, 226, 188, 340, 236]);
+    expect(cars.map((c) => c.engine.horsepower)).toEqual([
+      134, 219, 204, 226, 188, 340, 236, 236, 226, 232,
+    ]);
   });
 
   it('rates plug-in hybrids at their system output', () => {
     const phev = { fuelType: 'plug-in hybrid' as const };
+    const turboPhev = { ...phev, aspiration: 'turbocharged' as const };
     const { cars } = applyHorsepowerCorrections([
       // A RAV4 Prime read its engine's 203 hp, a Wrangler 4xe 270.
       car('Toyota', 'RAV4 Prime AWD', 2022, 2.5, 203, phev),
@@ -123,8 +130,15 @@ describe('applyHorsepowerCorrections', () => {
         ...phev,
         aspiration: 'turbocharged',
       }),
+      // A motor 7 hp stronger: the Tucson's from 2025, the Sportage's from 2026.
+      ...[2024, 2025].map((year) =>
+        car('Hyundai', 'Tucson Plug-in Hybrid', year, 1.6, 177, turboPhev),
+      ),
+      ...[2025, 2026].map((year) =>
+        car('Kia', 'Sportage Plug-in Hybrid', year, 1.6, 177, turboPhev),
+      ),
     ]);
-    expect(cars.map((c) => c.engine.horsepower)).toEqual([302, 375, 455, 670]);
+    expect(cars.map((c) => c.engine.horsepower)).toEqual([302, 375, 455, 670, 261, 268, 261, 268]);
   });
 
   it("puts the maker's rating on performance cars that read another engine's", () => {
@@ -173,6 +187,22 @@ describe('applyHorsepowerCorrections', () => {
       }),
     ]);
     expect(cars.map((c) => c.engine.horsepower)).toEqual([405, 200, 510, 305, 224]);
+  });
+
+  it("gives each turbo Impreza its own rating, not its sibling's", () => {
+    const turbo = { aspiration: 'turbocharged' as const };
+    const manual = (speeds: number) => ({ ...turbo, transmission: 'manual' as const, speeds });
+    const { cars } = applyHorsepowerCorrections([
+      // The STI hatch read the WRX's 265 hp, the WRX sedan the STI's 305.
+      car('Subaru', 'Impreza Wagon/Outback Sport', 2010, 2.5, 265, manual(6)),
+      car('Subaru', 'Impreza Wagon AWD', 2014, 2.5, 265, manual(6)),
+      car('Subaru', 'Impreza AWD', 2013, 2.5, 305, manual(5)),
+      // The 2.5GT, the automatic, read the WRX's 265.
+      car('Subaru', 'Impreza Wagon/Outback SPT AWD', 2009, 2.5, 265, turbo),
+      // The 2.0 WRX wagon had no figure.
+      car('Subaru', 'Impreza Wagon/Outback SPT AWD', 2003, 2, undefined, manual(5)),
+    ]);
+    expect(cars.map((c) => c.engine.horsepower)).toEqual([305, 305, 265, 224, 227]);
   });
 
   it('leaves other engines, hybrids and years alone', () => {

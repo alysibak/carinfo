@@ -1,10 +1,13 @@
 import { displayModelConfigRemainder } from '@carinfo/shared/vehicle-labels';
 import { describe, expect, it } from 'vitest';
+import { applyLocale } from '../i18n';
+import fr from '../i18n/fr';
 import {
   displayConfigNotes,
   displayConfigSubtitle,
   displayModelFamilyLabel,
   displayModelLabel,
+  displayNameTrim,
   displayTrimLabel,
   displayVehicleTitle,
   formatTransmissionLabel,
@@ -85,10 +88,20 @@ describe('displayVehicleTitle / model family', () => {
     // It left a dangling "w/".
     expect(displayModelLabel(car('Air Dream R AWD w/19 inch wheels'))).toBe('Air Dream R');
     expect(displayConfigNotes(car('Air Dream R AWD w/19 inch wheels'))).toEqual(['19-inch wheels']);
-    expect(displayModelLabel(car('Gravity GT w/20F21R wheels (2R)'))).toBe('Gravity GT (2R)');
+    expect(displayModelLabel(car('Gravity GT w/20F21R wheels (2R)'))).toBe('Gravity GT');
     expect(displayConfigNotes(car('Gravity GT w/20F21R wheels (2R)'))).toEqual([
       '20-inch front, 21-inch rear wheels',
+      'Two rows of seats',
     ]);
+    expect(displayConfigNotes(car('Gravity Dream w/22F23R wheels (3R)'))).toEqual([
+      '22-inch front, 23-inch rear wheels',
+      'Three rows of seats',
+    ]);
+    const taycan = car('Taycan 4S Perf Battery Plus 19in All-Season (M+S)');
+    expect(displayModelLabel(taycan)).toBe('Taycan 4S Perf Battery Plus');
+    expect(displayConfigNotes(taycan)).toEqual(['19-inch wheels, all-season tires']);
+    expect(displayModelLabel(car('i3 REX (94 Amp-hour battery)'))).toBe('i3 REX');
+    expect(displayConfigNotes(car('i3 REX (94 Amp-hour battery)'))).toEqual(['94 Ah battery']);
     // EPA test modes and stop-start say nothing about the car.
     expect(displayModelLabel(car('Sentra (3-mode)'))).toBe('Sentra');
     expect(displayModelLabel(car('Elantra w/Stop-Start'))).toBe('Elantra');
@@ -110,6 +123,36 @@ describe('displayVehicleTitle / model family', () => {
     ]);
     // Not a wheel size.
     expect(displayModelLabel(car('Optima (2006 New Model)'))).toBe('Optima (2006 New Model)');
+  });
+
+  it('reads a body EPA writes in brackets as it reads a bare one', () => {
+    const car = (make: string, model: string, year: number) => ({
+      year,
+      make,
+      model,
+      trim: 'base',
+      engine: { fuelType: 'gasoline' as const },
+    });
+    expect(displayVehicleTitle(car('Mercedes-Benz', 'E320 (Wagon)', 2000))).toBe(
+      '2000 Mercedes-Benz E320 Wagon',
+    );
+    expect(displayVehicleTitle(car('Mercedes-Benz', 'EQS 450 4matic (SUV)', 2024))).toBe(
+      '2024 Mercedes-Benz EQS 450 4matic SUV',
+    );
+    expect(displayVehicleTitle(car('Mercedes-Benz', 'Metris (Cargo Van, LWB)', 2018))).toBe(
+      '2018 Mercedes-Benz Metris Cargo Van LWB',
+    );
+    expect(displayVehicleTitle(car('Mercedes-Benz', 'AMG E63 S 4matic Plus (SW)', 2021))).toBe(
+      '2021 Mercedes-Benz AMG E63 S 4matic Plus Wagon',
+    );
+    // A door count goes under the name, as a bare one does.
+    const mini = { ...car('MINI', 'Cooper (3-doors)', 2015), bodyStyle: 'hatchback' as const };
+    expect(displayVehicleTitle(mini)).toBe('2015 MINI Cooper');
+    expect(displayNameTrim(mini)).toBe('3-door');
+    // EPA left out the space before the bracket, and the drive stayed in the title.
+    expect(displayVehicleTitle(car('Mitsubishi', 'Nativa 2WD(Puerto Rico Only)', 2003))).toBe(
+      '2003 Mitsubishi Nativa',
+    );
   });
 
   it('tells a Golf TDI and a 2.5 Golf from a GTI, which EPA files alike', () => {
@@ -217,6 +260,75 @@ describe('displayVehicleTitle / model family', () => {
   });
 });
 
+describe('displayNameTrim', () => {
+  const car = (
+    make: string,
+    model: string,
+    extra: {
+      fuelType?: 'gasoline' | 'hybrid' | 'plug-in hybrid';
+      bodyStyle?: 'sedan' | 'hatchback' | 'suv' | 'truck' | 'van';
+    } = {},
+  ) => ({
+    make,
+    model,
+    trim: 'base',
+    engine: { fuelType: extra.fuelType ?? ('gasoline' as const) },
+    bodyStyle: extra.bodyStyle ?? ('suv' as const),
+    transmission: { type: 'cvt' as const },
+  });
+
+  it('names the trim EPA writes into the name, which can be all that tells versions apart', () => {
+    // Five 2026 RAV4 hybrids read alike: EPA names them by trim.
+    const rav4 = car('Toyota', 'RAV4 AWD Limited & XSE', { fuelType: 'hybrid' });
+    expect(displayNameTrim(rav4)).toBe('Limited & XSE');
+    expect(displayConfigSubtitle(rav4)).toBe('Limited & XSE · CVT');
+    expect(
+      displayNameTrim(car('Toyota', 'RAV4 Hybrid AWD Woodland Edition', { fuelType: 'hybrid' })),
+    ).toBe('Woodland Edition');
+    expect(
+      displayNameTrim(
+        car('Toyota', 'RAV4 Plug-in Hybrid GR SPORT AWD', { fuelType: 'plug-in hybrid' }),
+      ),
+    ).toBe('GR SPORT');
+    expect(
+      displayNameTrim(car('Chevrolet', 'Silverado K10 4WD TrailBoss', { bodyStyle: 'truck' })),
+    ).toBe('TrailBoss');
+    expect(
+      displayNameTrim(car('Toyota', 'Camry Hybrid LE', { fuelType: 'hybrid', bodyStyle: 'sedan' })),
+    ).toBe('LE');
+    // A van's kind, in EPA's lower case or not.
+    expect(
+      displayNameTrim(car('Chevrolet', 'Express 1500 2WD Passenger', { bodyStyle: 'van' })),
+    ).toBe('Passenger');
+    expect(displayNameTrim(car('Chevrolet', 'Astro AWD (cargo)', { bodyStyle: 'van' }))).toBe(
+      'Cargo',
+    );
+  });
+
+  it('leaves out what the rest of the card says', () => {
+    // The drive, the fuel, a body the label names, the gearbox, the engine size.
+    expect(
+      displayNameTrim(car('Honda', 'Civic Hybrid', { fuelType: 'hybrid', bodyStyle: 'sedan' })),
+    ).toBeNull();
+    expect(displayNameTrim(car('Ford', 'S10 Pickup 2WD', { bodyStyle: 'truck' }))).toBeNull();
+    expect(displayNameTrim(car('Toyota', 'Tacoma 4WD MT', { bodyStyle: 'truck' }))).toBeNull();
+    expect(displayNameTrim(car('Toyota', 'RAV4 Limited AWD/SE AWD'))).toBe('SE');
+    // A sedan's doors go without saying; a Wrangler's do not.
+    expect(displayNameTrim(car('Mazda', '3 4-Door', { bodyStyle: 'sedan' }))).toBeNull();
+    // A hatchback comes with either count, which can be all that tells two apart.
+    expect(displayNameTrim(car('Saturn', 'Astra 2DR Hatchback', { bodyStyle: 'hatchback' }))).toBe(
+      '2-door',
+    );
+    expect(displayNameTrim(car('Jeep', 'Wrangler 2dr 4WD'))).toBe('2-door');
+    // A mild hybrid is filed as gasoline.
+    expect(displayNameTrim(car('Land Rover', 'Evoque MHEV'))).toBe('Mild hybrid');
+    // The title says the Si.
+    expect(
+      displayNameTrim({ ...car('Honda', 'Civic Si', { bodyStyle: 'sedan' }), variant: 'Si' }),
+    ).toBeNull();
+  });
+});
+
 describe('displayTrimLabel', () => {
   it('drops EPA transmission mode and lock-up codes', () => {
     expect(label('NSX', 'nsx-2mode-clkup-automatic-4-spd')).toBeNull();
@@ -265,6 +377,29 @@ describe('displayTrimLabel', () => {
 
   it('shows a maker’s trim name as it is', () => {
     expect(label('Civic', 'Touring')).toBe('Touring');
+  });
+
+  it('says in French what is a word, and leaves a maker’s name be', () => {
+    applyLocale('fr', fr);
+    try {
+      expect(label('Civic', 'Touring')).toBe('Touring');
+      expect(label('Express 1500/2500 2WD', 'express-passenger-clkup-automatic-4-spd')).toBe(
+        'Passagers',
+      );
+      const named = (model: string, bodyStyle: 'van' | 'hatchback' | 'suv') =>
+        displayNameTrim({
+          make: 'Make',
+          model,
+          trim: 'base',
+          engine: { fuelType: 'gasoline' },
+          bodyStyle,
+        });
+      expect(named('Astro AWD (cargo)', 'van')).toBe('Marchandises');
+      expect(named('Astra 2DR Hatchback', 'hatchback')).toBe('2 portes');
+      expect(named('RAV4 AWD Limited & XSE', 'suv')).toBe('Limited & XSE');
+    } finally {
+      applyLocale('en');
+    }
   });
 
   it('returns null rather than an empty label', () => {

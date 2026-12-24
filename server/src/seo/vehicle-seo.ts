@@ -1,6 +1,6 @@
 import type { Car } from '../types/car.types.js';
 import {
-  displayListingSubtitle,
+  displayConfigSubtitle,
   displayVehicleTitle,
   formatTransmissionLabel,
 } from '../shared/vehicle-labels.js';
@@ -11,7 +11,7 @@ import { COMMONS_FILE } from '../utils/car-photos.js';
 import { getModelYears, modelLineKey, modelPageOf } from '../services/car.service.js';
 import { yearStanding } from '../shared/year-verdict.js';
 import { canadianRecallsFor, complaintsFor } from '../services/safety-records.service.js';
-import { splitRecalls } from '../shared/recall-scope.js';
+import { recallCar, splitRecalls } from '../shared/recall-scope.js';
 import { areaOfPart } from '../shared/problem-areas.js';
 import { medianKm } from '../shared/km-bands.js';
 import type { CanadianRecall, ComplaintSummary } from '../types/car.types.js';
@@ -143,10 +143,7 @@ function carRecords(car: Car): { recalls?: CanadianRecall[]; complaints?: Compla
   const all = canadianRecallsFor(line, car.year);
   return {
     // Those that can cover this version: the RAV4 Prime's are not a gasoline RAV4's.
-    recalls: all
-      ? splitRecalls(all, { fuelType: car.engine.fuelType, mildHybrid: car.engine.mildHybrid })
-          .applies
-      : undefined,
+    recalls: all ? splitRecalls(all, recallCar(car)).applies : undefined,
     complaints: complaintsFor(line, car.year),
   };
 }
@@ -393,13 +390,13 @@ function vehicleSummaryHtml(
   if (tech?.ldw) rows.push(['Lane departure warning (NHTSA)', TECH_WORDS[tech.ldw]]);
 
   const list = rows.map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join('');
-  const configuration = displayListingSubtitle(car, ENGLISH);
+  const configuration = displayConfigSubtitle(car, ENGLISH);
 
   return (
     `<main class="seo-prerender">` +
     `<h1>${escapeHtml(vehicleName(car))}</h1>` +
-    // The human label the client also shows ("6-Speed Manual"), never the raw
-    // EPA trim slug.
+    // The line the page shows under the name ("XLE · CVT", "6-Speed Manual"),
+    // never the raw EPA trim slug.
     `<p>${escapeHtml(configuration ? `${configuration}. ` : '')}Specifications from the U.S. EPA fuel-economy dataset.</p>` +
     `<dl>${list}</dl>` +
     recordsHtml(car, records) +

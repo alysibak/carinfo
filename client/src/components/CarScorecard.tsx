@@ -6,7 +6,7 @@ import { complaintPart } from '../utils/recalls';
 import { classInSentence } from '../utils/classNames';
 import { litres, luggageLabel } from '../utils/space';
 import { volumeVsClass } from '../utils/size';
-import { splitRecalls } from '@carinfo/shared/recall-scope';
+import { recallCar, splitRecalls } from '@carinfo/shared/recall-scope';
 import { areaOfPart } from '@carinfo/shared/problem-areas';
 import RatingStars from './RatingStars';
 import Gauge, { SegmentMeter, type GaugeTone } from './Gauge';
@@ -232,10 +232,7 @@ function spaceCell(dashboard: CarDashboard): Cell | null {
 function recallsCell(dashboard: CarDashboard): Cell | null {
   const { car, recalls } = dashboard;
   if (!recalls) return null;
-  const { applies } = splitRecalls(recalls, {
-    fuelType: car.engine.fuelType,
-    mildHybrid: car.engine.mildHybrid,
-  });
+  const { applies } = splitRecalls(recalls, recallCar(car));
   return {
     key: 'recalls',
     label: t('Recalls in Canada'),

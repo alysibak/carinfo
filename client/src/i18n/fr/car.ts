@@ -1142,6 +1142,13 @@ const fr: Record<string, string> = {
   'LT tires': 'Pneus LT',
   '{count}-module battery': 'Batterie à {count} modules',
   '{power} kW onboard charger': 'Chargeur embarqué de {power} kW',
+  '{charge} Ah battery': 'Batterie de {charge} Ah',
+  'Three rows of seats': 'Trois rangées de sièges',
+  // Trims EPA writes into a name in words, not a maker's name.
+  Passenger: 'Passagers',
+  Cargo: 'Marchandises',
+  'Mild hybrid': 'Hybride léger',
+  'Direct injection': 'Injection directe',
   'Sport mode': 'Mode sport',
   'GVWR over {weight} lb': 'PNBV de plus de {weight} lb',
   'GVWR up to {weight} lb': 'PNBV jusqu’à {weight} lb',

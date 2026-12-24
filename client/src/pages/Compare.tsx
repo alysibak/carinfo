@@ -36,7 +36,7 @@ import { formatFeet, formatKg, formatLb, formatMetres } from '../utils/size';
 import { availabilityLabel, rolloverRiskText } from '../utils/safetyTech';
 import { complaintPart } from '../utils/recalls';
 import { ordinal } from '@carinfo/shared/theft';
-import { splitRecalls } from '@carinfo/shared/recall-scope';
+import { recallCar, splitRecalls } from '@carinfo/shared/recall-scope';
 import { vsTitle } from '@carinfo/shared/vs-path';
 import { vsDescription } from '@carinfo/shared/vs-differences';
 import { locale, msg, t, tp } from '../i18n';
@@ -415,19 +415,11 @@ const ALL_SPECS: SpecRow[] = [
     hint: msg('Transport Canada, model year'),
     getValue: (car, dash) =>
       dash.recalls
-        ? String(
-            splitRecalls(dash.recalls, {
-              fuelType: car.engine.fuelType,
-              mildHybrid: car.engine.mildHybrid,
-            }).applies.length,
-          )
+        ? String(splitRecalls(dash.recalls, recallCar(car)).applies.length)
         : UNAVAILABLE_LABEL,
     getSub: (car, dash) => {
       if (!dash.recalls) return null;
-      const { other } = splitRecalls(dash.recalls, {
-        fuelType: car.engine.fuelType,
-        mildHybrid: car.engine.mildHybrid,
-      });
+      const { other } = splitRecalls(dash.recalls, recallCar(car));
       return other.length ? t('+{n} for other versions', { n: other.length }) : null;
     },
   },

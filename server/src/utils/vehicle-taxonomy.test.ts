@@ -6,6 +6,7 @@ import {
   inferBodyStyle,
   resolveVehicleTaxonomy,
 } from '../utils/vehicle-taxonomy.js';
+import { refreshShoppingSegment } from '../utils/vehicle-taxonomy-apply.js';
 import { findCar, findEnrichedCar } from '../__tests__/helpers/loadCars.js';
 
 function minimalCar(overrides: Partial<Car> & Pick<CarSpecs, 'make' | 'model'>): Car {
@@ -290,6 +291,37 @@ describe('vehicle-taxonomy', () => {
 });
 
 describe('shopping segments', () => {
+  it('re-derives a segment with the body style the car already has', () => {
+    // A 2013 STI five-door: EPA's "wagon", a hatchback once normalized. Its
+    // rating corrected, it read as a wagon again and so as a sport sedan.
+    const sti = minimalCar({
+      make: 'Subaru',
+      model: 'Impreza Wagon AWD',
+      year: 2013,
+      variant: 'WRX STI',
+      bodyStyle: 'hatchback',
+      shoppingSegment: 'hot-hatch',
+      driveType: 'AWD',
+      engine: {
+        fuelType: 'gasoline',
+        displacement: 2.5,
+        aspiration: 'turbocharged',
+        horsepower: 305,
+      },
+      transmission: { type: 'manual', speeds: 6 },
+    });
+    expect(refreshShoppingSegment(sti).shoppingSegment).toBe('hot-hatch');
+    // The horsepower still counts: 400 hp makes a coupe a muscle car.
+    const mustang = minimalCar({
+      make: 'Ford',
+      model: 'Mustang',
+      bodyStyle: 'coupe',
+      shoppingSegment: 'sports-car',
+      engine: { fuelType: 'gasoline', displacement: 5, cylinders: 8, horsepower: 460 },
+    });
+    expect(refreshShoppingSegment(mustang).shoppingSegment).toBe('muscle');
+  });
+
   it('reads a derived trim: a Charger R/T is a sport sedan, a Challenger R/T stays muscle', () => {
     const v8 = { fuelType: 'gasoline' as const, cylinders: 8, displacement: 5.7 };
     const charger = minimalCar({ make: 'Dodge', model: 'Charger', engine: v8, variant: 'R/T' });
