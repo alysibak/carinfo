@@ -112,9 +112,15 @@ describe('applyHorsepowerCorrections', () => {
       car('Toyota', 'RAV4 AWD XLE', 2026, 2.5, 184, hybrid),
       { ...car('Toyota', 'RAV4', 2026, 2.5, 184, hybrid), driveType: 'FWD' as const },
       car('Kia', 'Sportage Hybrid AWD', 2026, 1.6, 178, { ...hybrid, aspiration: 'turbocharged' }),
+      // EPA files the Revuelto as a hybrid, though it plugs in: it read its V12's 814.
+      car('Lamborghini', 'Revuelto', 2024, 6.5, 814, hybrid),
+      car('McLaren Automotive', 'Speedtail', 2020, 4, 747, {
+        ...hybrid,
+        aspiration: 'turbocharged',
+      }),
     ]);
     expect(cars.map((c) => c.engine.horsepower)).toEqual([
-      134, 219, 204, 226, 188, 340, 236, 236, 226, 232,
+      134, 219, 204, 226, 188, 340, 236, 236, 226, 232, 1001, 1036,
     ]);
   });
 
@@ -137,8 +143,12 @@ describe('applyHorsepowerCorrections', () => {
       ...[2025, 2026].map((year) =>
         car('Kia', 'Sportage Plug-in Hybrid', year, 1.6, 177, turboPhev),
       ),
+      // The 2026 Outlander's larger battery lifts the system from 248 hp.
+      ...[2025, 2026].map((year) => car('Mitsubishi', 'Outlander PHEV', year, 2.4, 168, phev)),
     ]);
-    expect(cars.map((c) => c.engine.horsepower)).toEqual([302, 375, 455, 670, 261, 268, 261, 268]);
+    expect(cars.map((c) => c.engine.horsepower)).toEqual([
+      302, 375, 455, 670, 261, 268, 261, 268, 248, 297,
+    ]);
   });
 
   it("puts the maker's rating on performance cars that read another engine's", () => {
