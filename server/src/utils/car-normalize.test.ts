@@ -74,6 +74,22 @@ describe('car-normalize', () => {
     const stepped = findCar((c) => c.transmission?.description === 'Automatic (S8)');
     expect(normalizeCarRecord(stepped!).transmission.type).toBe('automatic');
   });
+
+  it('reads the gear count from the codes the importer skipped', () => {
+    // The 2023 F-150 Tremor's two listings: one without its ten speeds.
+    const tremor = findCar((c) => c.id === 'ford-f150-pickup-tremor-4wd-2023-f150-automatic-s10');
+    expect(tremor?.transmission.speeds).toBeUndefined();
+    expect(normalizeCarRecord(tremor!).transmission.speeds).toBe(10);
+    const automatedManual = (description: string) =>
+      normalizeCarRecord({
+        ...tremor!,
+        transmission: { type: 'automatic', description },
+      }).transmission.speeds;
+    expect(automatedManual('Automatic (AM7)')).toBe(7);
+    // A code with no gear count gets none.
+    expect(automatedManual('Automatic (variable gear ratios)')).toBeUndefined();
+    expect(automatedManual('Automatic (A1)')).toBeUndefined();
+  });
 });
 
 describe('dropImpossibleCo2', () => {

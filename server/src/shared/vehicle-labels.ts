@@ -411,7 +411,7 @@ function isPlausibleSpeedCount(n: number): boolean {
  * Speed count from transmission.speeds or EPA description codes (AV-S6, S8, 6-spd).
  * Never from trim slugs — avoids "S90" → 90-Speed Automatic.
  */
-function parseEpaTransmissionSpeeds(
+export function parseEpaTransmissionSpeeds(
   speeds?: number | null,
   description?: string,
 ): number | undefined {

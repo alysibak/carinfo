@@ -6,6 +6,7 @@ import { engineLayout } from './engine-layout.js';
 import { estimateMarketValue } from './ownership-economics.js';
 import { applyVehicleTaxonomy } from './vehicle-taxonomy-apply.js';
 import { deriveVariant } from './performance-trims.js';
+import { parseEpaTransmissionSpeeds } from '../shared/vehicle-labels.js';
 
 export { isFuelCellVehicle } from './fuel-cell-detection.js';
 
@@ -102,6 +103,18 @@ function correctDriveType(car: Car): Car {
     driveType: car.make === 'Land Rover' ? '4WD' : 'AWD',
     provenance: { ...car.provenance, driveType: 'estimated' },
   };
+}
+
+/**
+ * The gear count from EPA's code where the importer left it out: it read
+ * "6-spd" but not "(S8)" or "(AM7)", so a 2023 F-150 Tremor listed once
+ * without its ten speeds and once with them stood apart from its twin.
+ */
+function fillGearCount(car: Car): Car {
+  const gearbox = car.transmission;
+  if (!gearbox || gearbox.speeds != null) return car;
+  const speeds = parseEpaTransmissionSpeeds(undefined, gearbox.description);
+  return speeds ? { ...car, transmission: { ...gearbox, speeds } } : car;
 }
 
 /**
@@ -254,7 +267,7 @@ export function dropImpossibleCo2(car: Car): Car {
 }
 
 export function normalizeCarRecord(car: Car): Car {
-  let normalized = correctDriveType(correctCylinderCount(car));
+  let normalized = fillGearCount(correctDriveType(correctCylinderCount(car)));
 
   if (isFuelCellVehicle(normalized)) {
     normalized = {
