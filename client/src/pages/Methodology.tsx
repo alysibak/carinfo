@@ -4,6 +4,7 @@ import ProvenanceChip from '../components/ProvenanceChip';
 import { FIRST_MODEL_YEAR, LATEST_MODEL_YEAR } from '@carinfo/config/model-years';
 import { msg, t } from '../i18n';
 import { rich } from '../i18n/rich';
+import { inPageLanguage } from '../config/officialLinks';
 
 /** Where the facts come from, what each gives, and on what terms. */
 const SOURCES = [
@@ -123,7 +124,7 @@ export default function Methodology() {
             {SOURCES.map((source) => (
               <li key={source.name}>
                 <a
-                  href={source.url}
+                  href={inPageLanguage(source.url)}
                   target="_blank"
                   rel="noreferrer"
                   className="text-zinc-200 font-medium underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-400"

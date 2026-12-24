@@ -7,10 +7,11 @@ import VehicleSearch from '../components/VehicleSearch';
 import VehicleSources from '../components/VehicleSources';
 import RecentRecalls from '../components/RecentRecalls';
 import WatchedVehicles from '../components/WatchedVehicles';
-import { CANADA_RECALLS, KIND_COPY } from '../utils/vehicleKinds';
+import { KIND_COPY } from '../utils/vehicleKinds';
+import { CANADA_RECALLS, inPageLanguage } from '../config/officialLinks';
 import { usePageMeta } from '../utils/pageMeta';
 import { fmtNumber } from '../i18n/format';
-import { locale, t, tp } from '../i18n';
+import { t, tp } from '../i18n';
 
 function KindTile({ summary }: { summary: VehicleKindSummary }) {
   const copy = KIND_COPY[summary.kind];
@@ -123,7 +124,7 @@ export default function Vehicles() {
         <p className="mt-2 text-sm text-zinc-400 max-w-2xl">
           {t('A motorcycle, RV, trailer or other vehicle?')}{' '}
           <a
-            href={locale() === 'fr' ? CANADA_RECALLS.fr : CANADA_RECALLS.en}
+            href={inPageLanguage(CANADA_RECALLS)}
             target="_blank"
             rel="noreferrer"
             className="text-zinc-200 underline underline-offset-4 decoration-zinc-700 hover:text-white"

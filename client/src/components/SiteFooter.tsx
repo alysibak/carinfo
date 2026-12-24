@@ -3,7 +3,8 @@ import BrandMark from './BrandMark';
 import LanguageSwitch from './LanguageSwitch';
 import DisplaySettings from './DisplaySettings';
 import { regionName, useRegionStore } from '../stores/regionStore';
-import { locale, msg, t } from '../i18n';
+import { CANADA_RECALLS, inPageLanguage } from '../config/officialLinks';
+import { msg, t } from '../i18n';
 import { rich } from '../i18n/rich';
 
 const linkClass = 'inline-flex items-center min-h-[36px] text-zinc-400 hover:text-white';
@@ -31,8 +32,7 @@ const SOURCES = [
     gives: msg('Crash ratings and complaints from <0>NHTSA</0>'),
   },
   {
-    href: 'https://recalls-rappels.canada.ca/en',
-    hrefFr: 'https://recalls-rappels.canada.ca/fr',
+    href: CANADA_RECALLS,
     label: 'Transport Canada',
     gives: msg('Recalls from <0>Transport Canada</0>'),
   },
@@ -105,7 +105,7 @@ export default function SiteFooter() {
                 {rich(t(source.gives), [
                   (children) => (
                     <a
-                      href={'hrefFr' in source && locale() === 'fr' ? source.hrefFr : source.href}
+                      href={inPageLanguage(source.href)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-zinc-400 hover:text-white underline underline-offset-2 decoration-zinc-700"

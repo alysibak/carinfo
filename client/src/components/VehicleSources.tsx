@@ -1,7 +1,7 @@
 import { recallDate } from '../utils/recalls';
+import { CANADA_RECALLS, inPageLanguage } from '../config/officialLinks';
 import { t } from '../i18n';
 
-const CANADA_RECALLS = 'https://recalls-rappels.canada.ca/en';
 const NHTSA = 'https://www.nhtsa.gov/recalls';
 
 const linkClass =
@@ -22,7 +22,12 @@ export default function VehicleSources({
   return (
     <p className={`text-xs text-zinc-500 leading-relaxed max-w-3xl ${className}`}>
       {t('Recalls:')}{' '}
-      <a href={CANADA_RECALLS} target="_blank" rel="noreferrer" className={linkClass}>
+      <a
+        href={inPageLanguage(CANADA_RECALLS)}
+        target="_blank"
+        rel="noreferrer"
+        className={linkClass}
+      >
         {t('Transport Canada')}
       </a>
       {newest ? t(', the newest on file {date}', { date: recallDate(newest) }) : ''}

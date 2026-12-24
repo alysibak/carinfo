@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useNoIndex, usePageMeta } from '../utils/pageMeta';
-import { CANADA_RECALLS } from '../utils/vehicleKinds';
-import { locale, t } from '../i18n';
+import { CANADA_RECALLS, inPageLanguage } from '../config/officialLinks';
+import { t } from '../i18n';
 
 /**
  * A kind the site covered once (motorcycles, RVs, trailers and the rest): the
@@ -23,7 +23,7 @@ export default function NoLongerCovered() {
         <ul className="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-x-6 text-sm">
           <li>
             <a
-              href={locale() === 'fr' ? CANADA_RECALLS.fr : CANADA_RECALLS.en}
+              href={inPageLanguage(CANADA_RECALLS)}
               target="_blank"
               rel="noreferrer"
               className={link}

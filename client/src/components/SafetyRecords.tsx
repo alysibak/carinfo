@@ -14,8 +14,8 @@ import type { CanadianRecall } from '../types/car.types';
 import { t, tp } from '../i18n';
 import { fmtNumber } from '../i18n/format';
 import { wording } from '../i18n/wording';
+import { CANADA_RECALLS, inPageLanguage } from '../config/officialLinks';
 
-const CANADA_RECALLS = 'https://recalls-rappels.canada.ca/en';
 const NHTSA_LOOKUP = 'https://www.nhtsa.gov/recalls';
 const SHOWN = 3;
 /** Model years this recent have not had time to go far: about 20,000 km a year in Canada. */
@@ -176,7 +176,12 @@ export default function SafetyRecords({
               </details>
             )}
             <p className="text-xs text-zinc-500 mt-3 leading-relaxed">
-              <a href={CANADA_RECALLS} target="_blank" rel="noreferrer" className={linkClass}>
+              <a
+                href={inPageLanguage(CANADA_RECALLS)}
+                target="_blank"
+                rel="noreferrer"
+                className={linkClass}
+              >
                 {t('Transport Canada')}
               </a>
               {dashboard.recordDates?.recalls &&

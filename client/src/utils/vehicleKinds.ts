@@ -46,12 +46,6 @@ export const KIND_COPY: Record<VehicleKindSlug, KindCopy> = {
   },
 };
 
-/** The Government of Canada's recall search: every kind of vehicle, those no longer covered here too. */
-export const CANADA_RECALLS = {
-  en: 'https://recalls-rappels.canada.ca/en',
-  fr: 'https://recalls-rappels.canada.ca/fr',
-} as const;
-
 /**
  * A model Transport Canada files under its make's name alone, as the records
  * name it (scripts/build-vehicles.ts): shown as `t(model.name)`.

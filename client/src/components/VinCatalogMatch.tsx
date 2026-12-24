@@ -11,12 +11,10 @@ import ListingCheck from './ListingCheck';
 import DoNotDrive from './DoNotDrive';
 import { recallVerdict } from '../utils/recallVerdict';
 import { formatCurrency } from '../utils/dataValue';
-import { locale, t } from '../i18n';
+import { t } from '../i18n';
 import { rich } from '../i18n/rich';
 import { KIND_COPY, modelName } from '../utils/vehicleKinds';
-
-const CANADA_RECALLS = 'https://recalls-rappels.canada.ca/en';
-const CANADA_RECALLS_FR = 'https://recalls-rappels.canada.ca/fr';
+import { CANADA_RECALLS, inPageLanguage } from '../config/officialLinks';
 
 const linkClass =
   'text-zinc-300 hover:text-white underline underline-offset-4 decoration-zinc-700 hover:decoration-zinc-500';
@@ -255,7 +253,7 @@ export default function VinCatalogMatch({ decoded }: { decoded: VinDecodeResult 
                 [
                   (children) => (
                     <a
-                      href={locale() === 'fr' ? CANADA_RECALLS_FR : CANADA_RECALLS}
+                      href={inPageLanguage(CANADA_RECALLS)}
                       target="_blank"
                       rel="noreferrer"
                       className={linkClass}

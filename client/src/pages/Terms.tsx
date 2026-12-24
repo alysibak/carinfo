@@ -3,11 +3,9 @@ import LegalPage, { LegalSection } from '../components/LegalPage';
 import { legalDate, legalLinkClass } from '../utils/legal';
 import { CONTACT_EMAIL } from '../config/contact';
 import { usePageMeta } from '../utils/pageMeta';
-import { locale, t } from '../i18n';
+import { t } from '../i18n';
 import { rich } from '../i18n/rich';
-
-const RECALLS_EN = 'https://recalls-rappels.canada.ca/en' as const;
-const RECALLS_FR = 'https://recalls-rappels.canada.ca/fr' as const;
+import { CANADA_RECALLS, inPageLanguage } from '../config/officialLinks';
 
 export default function Terms() {
   usePageMeta(
@@ -60,7 +58,7 @@ export default function Terms() {
             [
               (children) => (
                 <a
-                  href={locale() === 'fr' ? RECALLS_FR : RECALLS_EN}
+                  href={inPageLanguage(CANADA_RECALLS)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={legalLinkClass}

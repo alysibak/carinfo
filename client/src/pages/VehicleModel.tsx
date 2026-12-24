@@ -19,8 +19,8 @@ import { recallNumbers, useWatchedVehiclesStore, watchKey } from '../stores/watc
 import { fmtNumber } from '../i18n/format';
 import { t, tp } from '../i18n';
 import { lastItem } from '@carinfo/shared/last';
+import { CANADA_RECALLS, inPageLanguage } from '../config/officialLinks';
 
-const CANADA_RECALLS = 'https://recalls-rappels.canada.ca/en';
 const NHTSA_LOOKUP = 'https://www.nhtsa.gov/recalls';
 /** Recalls listed before "Show all". */
 const SHOWN = 8;
@@ -257,7 +257,12 @@ function BeforeYouBuy({ kind, make }: { kind: VehicleKindSlug; make: string }) {
         ))}
       </ol>
       <p className="mt-4 text-sm">
-        <a href={CANADA_RECALLS} target="_blank" rel="noreferrer" className={linkClass}>
+        <a
+          href={inPageLanguage(CANADA_RECALLS)}
+          target="_blank"
+          rel="noreferrer"
+          className={linkClass}
+        >
           {t('Search Transport Canada’s recalls')}
         </a>
         {kind !== 'car-seats' && kind !== 'tires' && (
