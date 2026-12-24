@@ -14,6 +14,7 @@ const { computeOwnershipEconomics, calculateResaleImpact } =
   await import('../dist/utils/ownership-economics.js');
 const { normalizeCarRecord: norm } = await import('../dist/utils/car-normalize.js');
 const { displayTrimLabel } = await import('../dist/shared/vehicle-labels.js');
+const { ENGLISH } = await import('../dist/shared/wording.js');
 const { inferEffectiveFuelType } = await import('../dist/utils/fuel-type-inference.js');
 
 const data = JSON.parse(fs.readFileSync(path.join(root, 'data/cars.json'), 'utf8'));
@@ -69,7 +70,7 @@ const misCount = cars.filter(
 console.log(`\nMisclassified electric→PHEV correctable: ${misCount}`);
 
 const macan = cars.find((c) => c.make === 'Porsche' && c.model === 'Macan' && c.year === 2023);
-console.log(`Macan trim raw: ${macan?.trim} → label: ${displayTrimLabel(macan)}`);
+console.log(`Macan trim raw: ${macan?.trim} → label: ${displayTrimLabel(macan, ENGLISH)}`);
 
 let degenerate = 0;
 for (const c of cars) {
