@@ -17,6 +17,12 @@ import type { ClientErrorLog } from '../utils/client-error.js';
  * four weeks is deleted: the privacy policy's "a few weeks at most".
  */
 export const KEEP_DAYS = 28;
+/**
+ * Kinds on file at once. Anyone can send a report, and each new message is a
+ * new kind: made-up ones by the thousand would fill the database. Past this,
+ * the kinds on file go on being counted and a new one is only logged.
+ */
+export const MAX_KINDS = 1000;
 /** Kinds listed in one email, the most frequent first; the rest are counted. */
 export const DIGEST_LIMIT = 20;
 
@@ -33,13 +39,18 @@ export function crashFingerprint(report: Pick<ClientErrorLog, 'source' | 'messag
   return createHash('sha256').update(`${report.source}\n${message}`).digest('hex').slice(0, 24);
 }
 
-/** Counts a report against its kind; nothing where no database is set up. */
+/**
+ * Counts a report against its kind, a new one while there is room for it;
+ * nothing where no database is set up.
+ */
 export async function recordClientError(report: ClientErrorLog): Promise<void> {
   if (!isDatabaseConfigured()) return;
   await ensureSchema();
   await getPool().query(
     `INSERT INTO client_errors (fingerprint, source, message, path, stack, user_agent)
-     VALUES ($1, $2, $3, $4, $5, $6)
+     SELECT $1, $2, $3, $4, $5, $6
+      WHERE EXISTS (SELECT 1 FROM client_errors WHERE fingerprint = $1)
+         OR (SELECT COUNT(*) FROM client_errors) < $7
      ON CONFLICT (fingerprint) DO UPDATE SET
        count = client_errors.count + 1,
        last_seen = NOW(),
@@ -53,6 +64,7 @@ export async function recordClientError(report: ClientErrorLog): Promise<void> {
       report.path,
       report.stack ?? null,
       report.userAgent ?? null,
+      MAX_KINDS,
     ],
   );
 }
