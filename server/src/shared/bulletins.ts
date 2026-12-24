@@ -42,15 +42,41 @@ const DOCUMENT_LABEL =
 const OPENER =
   /^(?:(?:got|do you have|have you (?:seen|got))\s+an?\s+(?:vehicle|customer)[^?]{0,80}\?\s*-?\s*|here'?s the (?:lowdown|deal):?\s*|this preliminary information communicates the following to the (?:dealer|technician)\.?\s*|this (?:bulletin|tsb) supersedes [^.]*\.\s*)/i;
 
+/** Characters some summaries hold as web page codes: "&rdquo;". */
+const CODES: Record<string, string> = {
+  quot: '"',
+  ldquo: '"',
+  rdquo: '"',
+  lsquo: "'",
+  rsquo: "'",
+  amp: '&',
+  lt: '<',
+  gt: '>',
+  deg: '°',
+  ndash: '–',
+  mdash: '—',
+};
+
+/** "&#39;REFILL COOLANT&#39;&#13;" as it reads; a line break or a symbol font's bullet is a space. */
+function decoded(text: string): string {
+  return text
+    .replace(/&#(\d{2,5});?/g, (_, digits) => {
+      const code = Number(digits);
+      return code < 32 || code >= 0xd800 ? ' ' : String.fromCharCode(code);
+    })
+    .replace(/&([a-z]{2,5});/g, (whole, name) => CODES[name] ?? whole);
+}
+
 /**
  * A summary as NHTSA's file has it, cleaned for reading: its typists'
  * initials and update notes ("*PE  UPDATED 02/27/15*LJ"), the maker's name
  * before the text ("TOYOTA:  "), pointers to buttons on NHTSA's site, a label
- * that only names the kind of document, stray quotes, and the dashes NHTSA's
- * export turned into "?" ("2018 ? 2020").
+ * that only names the kind of document, stray quotes, and what NHTSA's
+ * export turned into "?": dashes ("2018 ? 2020"), apostrophes ("won?t"),
+ * degree signs ("-10?C"), hyphens ("Lithium?ion").
  */
 export function bulletinClean(text: string): string {
-  let clean = text
+  let clean = decoded(text)
     .replace(/\s+\*[A-Z]{1,3}\b.*$/s, '')
     .replace(/\bSEE DOCUMENT SEARCH BUTTON FOR (?:THE\s+)?(?:OWNER\s+)?LETTER\.?/gi, '')
     // Nissan's "This bulletin has been amended." after the title.
@@ -60,6 +86,11 @@ export function bulletinClean(text: string): string {
     // "Update 4/9/2019: Note added on p. 5." before the bulletin's own words.
     .replace(/^\s*update \d{1,2}\/\d{1,2}\/\d{2,4}:[^.]*\.(?:\s*\d+\.)?\s*/i, '')
     .replace(/(\d{4})\s?\?\s?(\d{4})/g, '$1–$2')
+    .replace(/(\d)\?(?=\d)/g, '$1–')
+    .replace(/(\d)\?(?=[CF]\b)/g, '$1°')
+    .replace(/([a-z])\?(?=(?:s|t|re|ve|ll|d)\b)/gi, "$1'")
+    // Not a web address's question: "watch?v=".
+    .replace(/(\w)\?(?=\w)(?!\w+=)/g, '$1-')
     // Bullets the export turned into "?" (" ? The screen won't dim").
     .replace(/ \?(?= )/g, '')
     .replace(/^["\s]+|["\s]+$/g, '')

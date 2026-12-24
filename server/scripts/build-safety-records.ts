@@ -244,6 +244,13 @@ export interface NhtsaInvestigationRecord {
   recall?: string;
 }
 
+/** NHTSA's words on one line, a printer's joined letters apart: "oﬃce" is "office". */
+const oneLine = (text: string) =>
+  text
+    .replace(/[\ufb00-\ufb06]/g, (joined) => joined.normalize('NFKC'))
+    .replace(/\s+/g, ' ')
+    .trim();
+
 function investigations(index: ReturnType<typeof govModelIndex>) {
   const path = join(folder, 'nhtsa-investigations.json');
   const file = JSON.parse(readFileSync(path, 'utf8')) as {
@@ -272,13 +279,13 @@ function investigations(index: ReturnType<typeof govModelIndex>) {
       if (!action || !kind || !opened || !action.subject) continue;
       const closed = isoDay(action.closed);
       const recall = action.campaign?.trim();
-      const summary = action.summary?.replace(/\s+/g, ' ').trim();
+      const summary = oneLine(action.summary ?? '');
       kept[id] ??= {
         kind,
         opened,
         ...(closed ? { closed } : {}),
         component: (action.component ?? '').split(':')[0].trim() || 'UNKNOWN',
-        subject: action.subject.replace(/\s+/g, ' ').trim(),
+        subject: oneLine(action.subject),
         ...(summary ? { summary } : {}),
         ...(recall ? { recall } : {}),
       };

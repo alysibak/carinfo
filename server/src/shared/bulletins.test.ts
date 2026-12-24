@@ -99,6 +99,28 @@ describe('reading NHTSA’s manufacturer-communication summaries', () => {
     expect(bulletinClean('TT RS engine noise at idle.')).toBe('TT RS engine noise at idle.');
   });
 
+  it('puts back the apostrophes, dashes and signs NHTSA’s export lost', () => {
+    expect(
+      bulletinClean('The engine cranks, but it won?t start. The driver?s door won?t lock.'),
+    ).toBe("The engine cranks, but it won't start. The driver's door won't lock.");
+    expect(bulletinClean('Warranty Extension: 2007?13 MDX and 2010?12 ZDX')).toBe(
+      'Warranty Extension: 2007–13 MDX and 2010–12 ZDX',
+    );
+    expect(bulletinClean('Charge between -10?C (14?F) and 50?C at 1,100?1,500 rpm')).toBe(
+      'Charge between -10°C (14°F) and 50°C at 1,100–1,500 rpm',
+    );
+    expect(
+      bulletinClean('CLUSTER MESSAGE &#39;REFILL COOLANT&#39;&#13; THE &ldquo;ICCU&rdquo; UNIT'),
+    ).toBe('CLUSTER MESSAGE \'REFILL COOLANT\' THE "ICCU" UNIT');
+    expect(bulletinClean('2011?2019 LEAF Lithium?ion Battery Bonding Plate')).toBe(
+      '2011–2019 LEAF Lithium-ion Battery Bonding Plate',
+    );
+    // A question stays one, and a name's own "&" stays.
+    expect(bulletinClean('Is the lamp on? See the R&R steps at youtube.com/watch?v=znqYo86')).toBe(
+      'Is the lamp on? See the R&R steps at youtube.com/watch?v=znqYo86',
+    );
+  });
+
   it('takes the title where the summary gives one, else the first sentence', () => {
     expect(
       bulletinSplit(

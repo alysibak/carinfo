@@ -1,3 +1,4 @@
+import { readFileSync } from 'fs';
 import { describe, expect, it } from 'vitest';
 import {
   bulletinsFor,
@@ -6,7 +7,8 @@ import {
   complaintsFor,
 } from './safety-records.service.js';
 import { getCarDashboard, getCarRecords } from './dashboard.service.js';
-import { getModelYearOverview, searchCars } from './car.service.js';
+import { getAllCars, getModelYearOverview, modelLineKey, searchCars } from './car.service.js';
+import { resolveDataFile } from '../utils/data-paths.js';
 
 describe('safety records', () => {
   it('gives Transport Canada’s recalls for a model year, newest first, with their numbers', () => {
@@ -32,6 +34,23 @@ describe('safety records', () => {
     expect(complaintRankFor('honda|cr-v', 2018, [2017, 2018])).toBeUndefined();
     expect(complaintRankFor('nobody|nothing', 2018, years)).toBeUndefined();
   });
+
+  // The files are keyed by the site's own model names. A model renamed in
+  // car.service.ts left its records under the old one: the 2005 Town and
+  // Country went from two recalls and 857 complaints to none, and its page
+  // said so. The README's "Public records" says how to rebuild them.
+  it.each(['recalls-canada', 'complaints', 'investigations', 'bulletins'])(
+    'files each record in %s under a model year the site lists',
+    (name) => {
+      const listed = new Set(getAllCars().map((car) => `${modelLineKey(car)}|${car.year}`));
+      const { byLine } = JSON.parse(readFileSync(resolveDataFile(`${name}.json`)!, 'utf8')) as {
+        byLine: Record<string, unknown>;
+      };
+      const lost = Object.keys(byLine).filter((key) => !listed.has(key));
+      // Room for a car that EPA or NRCan drops between two weekly rebuilds.
+      expect(lost.length, `Under no car: ${lost.join(', ')}`).toBeLessThanOrEqual(2);
+    },
+  );
 
   it('gives a car’s records in brief, for the garage', () => {
     const [crv] = searchCars({ query: '2017 honda cr-v', limit: 1 }).results;

@@ -226,7 +226,9 @@ async function* tabRows(
   fields: string[],
   sample: string,
 ): AsyncGenerator<Record<string, string>> {
-  const lines = createInterface({ input: createReadStream(path, { encoding: 'latin1' }) });
+  // UTF-8, all of NHTSA's files: read as Latin-1, "Tesla’s" reached the site as
+  // "Teslaâs", with two characters no one could see.
+  const lines = createInterface({ input: createReadStream(path, { encoding: 'utf8' }) });
   const head: string[] = [];
   for await (const line of lines) {
     if (head.length < 8) {

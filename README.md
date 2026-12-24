@@ -355,6 +355,14 @@ npm run import-nrcan --workspace=server -- [path/to/folder] [--dry-run]   # down
 
 Every Tuesday, `fetch-public-data.ts` downloads NHTSA's crash tests, complaints, investigations and makers' bulletins, Transport Canada's recalls and measurements, Statistics Canada's pump prices and NRCan's ratings; what it fetched goes to the `public-data-files` branch. Five scripts then build the site's files from it: `build-nhtsa-ratings`, `build-canadian-specs`, `build-safety-records` (recalls, complaints, investigations, bulletins), `build-vehicles` and `build-pump-prices`. Each part runs on its own, so one source being down leaves the others, and a file older or more than 2% smaller than `main`'s is held back (`check-site-data`).
 
+Recalls, complaints, investigations and bulletins are filed under the site's own model names (`modelLineKey` in `car.service.ts`). After renaming a model, rebuild them from the last download, or its cars show no recalls until Tuesday (a test in `safety-records.service.test.ts` fails until then):
+
+```bash
+git fetch origin public-data-files
+git archive FETCH_HEAD server/data/public | tar x
+cd server && npx tsx scripts/build-safety-records.ts
+```
+
 ### The live site (`.github/workflows/live-watch.yml`)
 
 After each production deploy, and every four hours, the live site is opened in Safari's engine on an iPhone and in Chrome on a phone and a computer (`e2e/live`). A failure opens an issue, or adds to the one open; the next good run closes it.
