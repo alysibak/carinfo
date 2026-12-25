@@ -1,5 +1,6 @@
 import type { CarSpecs } from '../types/car.types.js';
 import { CLASS_NAMES, type CompetitiveSet } from '../shared/class-names.js';
+import { isThreeRow } from './three-row.js';
 
 type Member = RegExp | ((name: string, car: CarSpecs) => boolean);
 
@@ -9,7 +10,9 @@ type Member = RegExp | ((name: string, car: CarSpecs) => boolean);
  * measure interior volume (a 2022 Civic is "Midsize", like a Camry), and
  * price alone put a Maxima and a Forte beside a Camry, a Santa Fe Hybrid
  * beside a Wrangler. Nameplates are matched on "make model trim", lower case,
- * and one can sit in two sets (a Supra rivals both a BRZ and a Cayman).
+ * and one can sit in two sets (a Supra rivals both a BRZ and a Cayman). Cars
+ * sold only in Canada are here under their names there: the Magentis is the
+ * Optima, the Qashqai the Rogue Sport, the Pursuit the Cobalt.
  */
 const SETS: Record<CompetitiveSet, Member[]> = {
   'subcompact-car': [
@@ -22,7 +25,7 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^chevrolet (sonic|aveo|spark)\b/,
     /^ford fiesta(?! st)\b/,
     /^scion (xa|xd|ia)\b/,
-    /^fiat 500(?![xl])/,
+    /^fiat 500(?! ?x\b)/,
     /^mazda 2\b/,
     /^suzuki swift\b/,
     /^smart fortwo\b/,
@@ -36,7 +39,7 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^hyundai (elantra(?! n\b)|ioniq(?! \d))\b/,
     /^kia (forte|k4|spectra|soul)\b(?!.*\bgt\b)/,
     /^nissan (sentra|cube)\b/,
-    /^volkswagen (jetta(?! gli)|golf(?! (gti|r)\b)|rabbit|beetle|new beetle)\b/,
+    /^volkswagen ((city )?(jetta(?! gli)|golf(?! (gti|r)\b))|rabbit|beetle|new beetle)\b/,
     /^mazda (3|protege)\b/,
     /^subaru impreza\b(?!.*\b(wrx|sti)\b)/,
     /^chevrolet (cruze|cobalt|cavalier|volt)\b/,
@@ -44,7 +47,7 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^dodge (dart|neon|caliber)\b/,
     /^mitsubishi lancer(?! evolution)\b/,
     /^scion (tc|im|xb)\b/,
-    /^pontiac (g5|vibe|sunfire)\b/,
+    /^pontiac (g5|pursuit|vibe|sunfire)\b/,
     /^saturn (ion|astra)\b/,
     /^suzuki (sx4|aerio|forenza|reno)\b/,
     /^chevrolet (optra|hhr)\b/,
@@ -54,7 +57,7 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^chrysler pt cruiser\b/,
   ],
   'sport-compact': [
-    /^volkswagen (golf gti|gti|golf r|jetta gli|gli)\b/,
+    /^volkswagen (golf gti|gti|golf r|r32|jetta gli|gli)\b/,
     /^honda civic\b.*\b(si|type r)\b/,
     /^subaru (wrx|impreza wrx|impreza sti)\b/,
     /^subaru impreza\b.*\b(wrx|sti)\b/,
@@ -74,7 +77,7 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^honda accord(?! (crosstour|coupe))\b/,
     /^nissan altima(?! coupe)\b/,
     /^hyundai sonata\b/,
-    /^kia (optima|k5)\b/,
+    /^kia (optima|magentis|k5)\b/,
     /^mazda (6|626|mazdaspeed ?6)\b/,
     /^chevrolet malibu\b/,
     /^subaru legacy\b/,
@@ -110,10 +113,10 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^bmw (1\d\d|2\d\d|m2\d\d|3\d\d|m3|m3\d\d|4\d\d|m4\d\d)/,
     /^mercedes-benz (c ?\d{3}|cla|c-class|amg c ?\d{2}|amg cla|c\d\d amg|clk)/,
     /^audi (a3|s3|rs ?3|a4|s4|rs ?4|a5|s5|rs ?5)\b/,
-    /^mercedes-benz (a ?\d{3}|amg a ?\d{2})/,
+    /^mercedes-benz ([ab] ?\d{3}(?!e)|amg a ?\d{2})/,
     /^lexus (is|hs|ct|rc)\b/,
-    /^infiniti (g ?\d{2}x?|q40|q50\w*|q60|g20|i30|i35)\b/,
-    /^acura (tl|tlx|tsx|ilx|integra|rsx)\b/,
+    /^infiniti (g ?\d{2}x?|q40|q50\w*|q60s?|g20|i30|i35)\b/,
+    /^acura (tl|tlx|tsx|ilx|csx|\d\.\del|integra|rsx)\b/,
     /^cadillac (ats|ct4|catera)\b/,
     /^genesis g70\b/,
     /^alfa romeo giulia\b/,
@@ -135,7 +138,7 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^genesis g80\b/,
     /^hyundai genesis(?! coupe)\b/,
     /^jaguar (xf|s-type)\b/,
-    /^volvo (s80|s90|v70|v90\w*)\b/,
+    /^volvo (s80|s90|v70(?! xc)|v90\w*)\b/,
     /^lincoln (mks|ls)\b/,
     /^maserati ghibli\b/,
     /^saab 9-5\b/,
@@ -153,6 +156,7 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^lincoln (continental|town car)\b/,
     /^maserati quattroporte\b/,
     /^porsche panamera\b/,
+    (name, car) => /^mercedes-benz amg gt\b/.test(name) && car.bodyStyle === 'sedan',
     /^jaguar (xj\w*|vanden plas|vdp|super v8)\b/,
     /^infiniti q45\b/,
     /^volkswagen phaeton\b/,
@@ -165,7 +169,7 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^mazda (cx-3|cx-30)\b/,
     /^hyundai (kona(?! electric)|venue)\b/,
     /^kia (seltos|niro(?! ev))\b/,
-    /^nissan (kicks|juke|rogue sport)\b/,
+    /^nissan (kicks|juke|rogue sport|qashqai)\b/,
     /^chevrolet (trax|tracker)\b/,
     (name, car) => /^chevrolet trailblazer\b/.test(name) && car.year >= 2021,
     /^buick (encore(?! gx)|envista)\b/,
@@ -175,7 +179,7 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^ford ecosport\b/,
     /^volkswagen taos\b/,
     /^mitsubishi (outlander sport|rvr)\b/,
-    /^fiat 500x\b/,
+    /^fiat 500 ?x\b/,
     /^mini ((cooper )?(s )?|jcw |john cooper works )(countryman|paceman)\b/,
   ],
   'compact-suv': [
@@ -186,7 +190,7 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^hyundai (tucson|santa fe sport)\b/,
     /^kia sportage\b/,
     /^ford (escape|bronco sport)\b/,
-    /^chevrolet (equinox|captiva)\b/,
+    /^chevrolet (equinox|captiva|orlando)\b/,
     /^gmc terrain\b/,
     /^subaru forester\b/,
     /^volkswagen tiguan\b/,
@@ -205,7 +209,8 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^pontiac aztek\b/,
     /^ford edge\b/,
     /^nissan murano\b/,
-    (name, car) => /^chevrolet blazer(?! ev)\b/.test(name) && car.year >= 2019,
+    /^chevrolet blazer(?! ev)\b/,
+    /^(gmc jimmy|oldsmobile bravada|isuzu (rodeo|axiom|trooper))\b/,
     /^hyundai santa fe(?! (sport|xl))\b/,
     /^kia sorento\b/,
     /^volkswagen (atlas cross sport|touareg)\b/,
@@ -218,11 +223,12 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^chevrolet trailblazer ext\b/,
     /^(isuzu ascender|buick (rainier|rendezvous)|saab 9-7x)\b/,
   ],
+  // Those of a year with two rows are midsize SUVs (competitiveSets).
   'three-row-suv': [
     /^toyota (highlander|grand highlander)\b/,
     /^honda pilot\b/,
     /^kia (telluride|sorento|borrego)\b/,
-    /^hyundai (palisade|santa fe xl|veracruz)\b/,
+    /^hyundai (palisade|santa fe(?! sport)|veracruz)\b/,
     /^volkswagen atlas(?! cross)\b/,
     /^ford (explorer(?! sport trac)|flex)\b/,
     /^chevrolet traverse\b/,
@@ -239,11 +245,13 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^mercury mountaineer\b/,
     /^ford (freestyle|taurus x)\b/,
     /^suzuki xl-?7\b/,
-    /^mercedes-benz r ?\d{3}\b/,
+    /^mercedes-benz r ?\d{2,3}\b/,
+    // The first Pacifica, before the minivan of 2017.
+    (name, car) => /^chrysler pacifica\b/.test(name) && car.bodyStyle === 'suv',
   ],
   'full-size-suv': [
     /^chevrolet (tahoe|suburban)\b/,
-    /^gmc yukon\b/,
+    /^gmc (yukon|suburban)\b/,
     /^ford (expedition|excursion)\b/,
     /^toyota sequoia\b/,
     /^nissan armada\b/,
@@ -280,7 +288,7 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^acura (adx|cdx)\b/,
   ],
   'compact-luxury-suv': [
-    /^bmw (x3|x4|ix3)\b/,
+    /^bmw i?x[34]\b/,
     /^mercedes-benz (amg )?(glc|glk)/,
     /^audi (q5|sq5)\b/,
     /^lexus nx\b/,
@@ -298,13 +306,13 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^saab 9-4x\b/,
   ],
   'midsize-luxury-suv': [
-    /^bmw (x5|x6|xm|ix|activehybrid x6)\b/,
+    /^bmw (i?x5|x6|xm|ix|activehybrid x6)\b/,
     /^mercedes-benz (amg )?(gle|ml ?\d|m-class)/,
     /^audi (q7|q8|sq7|sq8|rs ?q8|e-tron(?! gt))\b/,
     /^lexus (rx|gx|tx)\b/,
     /^acura mdx\b/,
-    /^volvo (xc90|xc70)\b/,
-    /^infiniti (qx60|qx70|jx35|fx\d{2})\b/,
+    /^volvo (xc90|xc70|v70 xc)\b/,
+    /^infiniti (qx60|qx65|qx70|jx35|qx4|fx\d{2})\b/,
     /^cadillac (xt6|lyriq)\b/,
     /^lincoln (aviator|mkt)\b/,
     /^genesis gv80\b/,
@@ -315,8 +323,9 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^aston martin dbx\b/,
   ],
   'full-size-luxury-suv': [
-    /^cadillac escalade\b/,
+    /^cadillac escalade(?! ext)\b/,
     /^lincoln navigator\b/,
+    /^audi s?q9\b/,
     /^mercedes-benz (amg )?(gls|gl ?\d|maybach gls|g ?\d{3}|g-class|amg g ?\d{2})/,
     /^bmw (x7|alpina xb7)\b/,
     /^lexus lx\b/,
@@ -327,6 +336,7 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^rolls-royce cullinan\b/,
     /^bentley bentayga\b/,
     /^lamborghini urus\b/,
+    /^ferrari (purosangue|f175)\b/,
   ],
   'compact-pickup': [/^ford maverick\b/, /^hyundai santa cruz\b/, /^subaru baja\b/],
   'midsize-pickup': [
@@ -355,6 +365,8 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^nissan titan(?! xd)\b/,
     /\bf-?150\b(?!.*lightning)/,
     /^lincoln mark lt\b/,
+    /^cadillac escalade ext\b/,
+    /^saleen performance s331\b/,
   ],
   'heavy-duty-pickup': [
     /^ford f-?(250|350|450)\b/,
@@ -369,7 +381,8 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^dodge challenger\b/,
     /^pontiac (firebird|gto)\b/,
     /^roush performance\b(?!.*f-?150)/,
-    /^saleen\b/,
+    /^saleen\b(?!.*\b(f150|s331)\b)/,
+    /^shelby\b/,
   ],
   'affordable-sports-car': [
     /^mazda (mx-5|miata|rx-8|rx-7)\b/,
@@ -380,7 +393,7 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^hyundai genesis coupe\b/,
     /^honda (s2000|prelude|cr-z)\b/,
     /^fiat 124 spider\b/,
-    /^mitsubishi eclipse(?! cross)\b/,
+    /^mitsubishi eclipse(?! (cross|sportback))\b/,
     /^pontiac solstice\b/,
     /^saturn sky\b/,
     /^chrysler crossfire\b/,
@@ -388,13 +401,14 @@ const SETS: Record<CompetitiveSet, Member[]> = {
   'premium-sports-car': [
     /^porsche (911|718|boxster|cayman|carrera|turbo|targa|9[1-9]\d)\b/,
     /^chevrolet corvette\b/,
-    /^mercedes-benz (amg gt(?!.*4-door)|(amg )?(sl|slk|slc) ?\d*|sls|slr)\b/,
+    /^mercedes-benz ((amg )?(sl|slk|slc) ?\d*|sls|slr)\b/,
+    (name, car) => /^mercedes-benz amg gt\b/.test(name) && car.bodyStyle !== 'sedan',
     /^bmw (z3|z4|z8|m2|m4|m6|m8|i8)\b(?!.*gran coupe)/,
     /^audi (tt(s| ?rs)?|r8)\b/,
     /^jaguar (f-type|xk\w*)\b/,
     /^nissan gt-r\b/,
     /^lexus (lc|rc ?f)\b/,
-    /^lotus\b/,
+    /^lotus\b(?! eletre)/,
     /^aston martin (v8 vantage|v12 vantage|vantage)\b/,
     /^acura nsx\b/,
     /^toyota (gr )?supra\b/,
@@ -406,12 +420,12 @@ const SETS: Record<CompetitiveSet, Member[]> = {
   ],
   'grand-tourer': [
     /^bmw (6\d\d|8\d\d|m850)(?!.*gran coupe)/,
-    /^mercedes-benz (cl ?\d|amg cl ?\d|cle|(s|e) ?\d{3}.*(coupe|convertible|cabriolet)|amg (s|e|cle) ?\d{2}.*(coupe|convertible|cabriolet))/,
+    /^mercedes-benz (cl ?\d|amg cl ?\d|cle|(amg |maybach )?(s|e|cle) ?\d{2,3}.*(coupe|convertible|cabriolet))/,
     /^lexus (lc|sc)\b/,
     /^bentley (continental(?! flying)|azure|brooklands)\b/,
     /^maserati (coupe|spyder|gransport)\b/,
     /^rolls-royce (wraith|dawn|spectre)\b/,
-    /^aston martin (db\d*|dbs|vanquish|virage|rapide)\b/,
+    /^aston martin (db\d*|dbs|(v12 )?vanquish|virage|rapide)\b/,
     /^maserati (granturismo|grancabrio)\b/,
     /^jaguar xk\w*\b/,
     /^ferrari (california|portofino|roma|gtc4|ff|612|456)\b/,
@@ -422,14 +436,16 @@ const SETS: Record<CompetitiveSet, Member[]> = {
   'small-ev': [
     /^nissan leaf\b/,
     /^chevrolet (bolt(?! euv)|spark ev)\b/,
-    /^bmw i3s?\b/,
+    // The 2027 i3 is a sedan, a 3 Series without an engine.
+    /^bmw i3s?\b(?!.*\bsedan\b)/,
     /^volkswagen e-golf\b/,
     /^hyundai (ioniq electric|kona electric)\b/,
     /^kia (niro ev|soul ev|niro electric)\b/,
     /^mini (cooper se|se hardtop|cooper e)\b/,
     /^fiat 500e\b/,
     /^ford focus electric\b/,
-    /^mitsubishi i-miev\b/,
+    // The 2027 Eclipse Sportback is a Leaf under another badge.
+    /^mitsubishi (i-miev|eclipse sportback)\b/,
     /^mazda mx-30\b/,
     /^mercedes-benz (b-class electric|b250e)\b/,
   ],
@@ -437,7 +453,9 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^tesla model (3|s)\b/,
     /^polestar 2\b/,
     /^hyundai ioniq 6\b/,
-    /^bmw (i4|i5|i7)\b/,
+    /^bmw (i3\b.*\bsedan|i4|i5|i7)\b/,
+    /^kia ev4\b/,
+    /^cadillac celestiq\b/,
     /^mercedes-benz (amg )?(eqe|eqs)(?!.*suv)/,
     /^audi ((s |rs )?e-tron gt|a6 e-tron|s6 e-tron)\b/,
     /^genesis electrified g80\b/,
@@ -454,15 +472,15 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^nissan ariya\b/,
     /^toyota (bz4x|bz)\b/,
     /^subaru solterra\b/,
-    /^audi (q4|q6|q8)\b.*\be-tron\b/,
+    /^audi s?q[468]\b.*\be-tron\b/,
     /^audi (e-tron(?! gt)|q8 e-tron|sq8 e-tron)\b/,
-    /^volvo (xc40 (recharge|electric|bev)|c40|ex30|ex40|ec40|ex90)\b/,
+    /^volvo (xc40 (recharge|electric|bev)|c40|ex30|ex40|ec40|ex60|ex90)\b/,
     /^chevrolet (bolt euv|blazer ev|equinox ev)\b/,
     /^cadillac (lyriq|optiq|vistiq)\b/,
     /^honda prologue\b/,
     /^acura zdx\b/,
-    /^lexus (rz|ux 300e)\b/,
-    /^bmw (ix|ix3)\b/,
+    /^lexus (rz|tz|ux 300e)\b/,
+    /^bmw ix\d?\b/,
     /^genesis (gv60|electrified gv70)\b/,
     /^mercedes-benz (amg )?(eqb|eqe.*suv|eqs.*suv)/,
     /^jaguar i-pace\b/,
@@ -473,17 +491,19 @@ const SETS: Record<CompetitiveSet, Member[]> = {
     /^lucid gravity\b/,
     /^rivian r[23]\b/,
     /^vinfast\b/,
-    /^jeep wagoneer s\b/,
+    /^jeep (wagoneer s|recon)\b/,
+    /^gmc hummer ev suv\b/,
+    /^lotus eletre\b/,
     /^subaru (uncharted|trailseeker)\b/,
   ],
   'ev-pickup': [
     /^ford f-?150 lightning\b/,
     /^rivian r1t\b/,
     /^chevrolet silverado ev\b/,
-    /^gmc (hummer ev|sierra ev)\b/,
+    /^gmc (hummer ev(?! suv)|sierra ev)\b/,
     /^tesla cybertruck\b/,
   ],
-  minivan: [(_name, car) => car.bodyStyle === 'minivan', /^mazda 5\b/, /^ford freestar\b/],
+  minivan: [(_name, car) => car.bodyStyle === 'minivan', /^mazda 5\b/],
   'compact-van': [
     /^ford transit connect\b/,
     /^nissan nv200\b/,
@@ -561,6 +581,11 @@ export function competitiveSets(car: CarSpecs & { id?: string }): CompetitiveSet
   for (const { set, member } of membersFor(make)) {
     if (found.has(set)) continue;
     if (typeof member === 'function' ? member(name, car) : member.test(name)) found.add(set);
+  }
+  // The Explorer, Pathfinder, Highlander and Sorento each began with two rows.
+  if (found.has('three-row-suv') && !isThreeRow(car)) {
+    found.delete('three-row-suv');
+    found.add('midsize-suv');
   }
   let sets = (Object.keys(SETS) as CompetitiveSet[]).filter((set) => found.has(set));
   // An S-Class or E-Class with two doors is a grand tourer, not a sedan's rival.

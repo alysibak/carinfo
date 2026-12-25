@@ -1244,7 +1244,7 @@ const SUBMODEL_KEYS: Record<string, Array<[RegExp, string]>> = {
   jeep: [[/^(grand \w+|wagoneer s)\b/, '$1']],
   pontiac: [[/^(grand \w+)/, '$1']],
   hyundai: [[/^(santa \w+|ioniq \d|genesis coupe)\b/, '$1']],
-  mitsubishi: [[/^(eclipse cross|outlander sport|montero sport)\b/, '$1']],
+  mitsubishi: [[/^(eclipse (?:cross|sportback)|outlander sport|montero sport)\b/, '$1']],
   nissan: [[/^rogue sport\b/, 'rogue sport']],
   toyota: [[/^(camry solara|corolla cross|corolla im|prius [cv]|gr [\w-]+|fj cruiser)\b/, '$1']],
   vinfast: [[/^vf ?(\d)\b/, 'vf $1']],

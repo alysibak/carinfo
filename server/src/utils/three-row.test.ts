@@ -13,6 +13,9 @@ describe('isThreeRow', () => {
       ['Volkswagen', 'Atlas 4motion'],
       ['Mercedes-Benz', 'GLS450 4matic'],
       ['Tesla', 'Model X Long Range'],
+      // Sold in Canada only: seven seats in every Orlando, an option in a Rondo.
+      ['Chevrolet', 'Orlando'],
+      ['Kia', 'Rondo'],
     ]) {
       expect(isThreeRow(car(make, model)), model).toBe(true);
     }

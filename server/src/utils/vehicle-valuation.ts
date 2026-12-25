@@ -704,7 +704,10 @@ const PERFORMANCE_VARIANT_RULES: ModelMsrpRule[] = [
   { test: (c) => c.make === 'Kia' && /forte koup/i.test(c.model), msrp: 21000 },
   { test: (c) => c.make === 'Toyota' && /^celica/i.test(c.model), msrp: 22000 },
   { test: (c) => c.make === 'Honda' && /^prelude/i.test(c.model), msrp: 26000 },
-  { test: (c) => c.make === 'Mitsubishi' && /^eclipse(?! cross)/i.test(c.model), msrp: 24000 },
+  {
+    test: (c) => c.make === 'Mitsubishi' && /^eclipse(?! (?:cross|sportback))/i.test(c.model),
+    msrp: 24000,
+  },
   { test: (c) => c.make === 'Scion' && /^tc\b/i.test(c.model), msrp: 20000 },
   // Luxury flagships the cylinder table would undersell.
   { test: (c) => c.make === 'Acura' && /^nsx/i.test(c.model) && c.year >= 2016, msrp: 157000 },

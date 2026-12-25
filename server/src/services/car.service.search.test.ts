@@ -1010,6 +1010,10 @@ describe('car.service natural language search', () => {
     expect(jeep.some((m) => /^Grand Cherokee/.test(m))).toBe(true);
     expect(jeep.some((m) => /^Grand Wagoneer/.test(m))).toBe(true);
     expect(rows('ford mustang').some((m) => /Mach-E/.test(m))).toBe(true);
+    // The 2027 electric SUV shared the sports car's page.
+    const eclipse = rows('mitsubishi eclipse');
+    expect(eclipse).toContain('Eclipse Sportback');
+    expect(eclipse).toContain('Eclipse');
     // An engine code is not a model: one row for every 3 Series, one per class.
     expect(rows('bmw').filter((m) => /^M?3\d\d/.test(m))).toHaveLength(1);
     expect(rows('mercedes').filter((m) => /^E\d{3}\b/.test(m))).toHaveLength(1);

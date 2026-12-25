@@ -258,6 +258,17 @@ describe('vehicle-valuation (Ontario/CAD)', () => {
     expect(crz).toBeLessThan(13_500 * 1.2 * 1.25);
   });
 
+  it('prices the electric Eclipse Sportback beside the Leaf it is built on', () => {
+    const mid = (make: string, model: RegExp, year: number) =>
+      estimateMarketValue(
+        getAllCars().find((c) => c.make === make && model.test(c.model) && c.year === year)!,
+      ).mid;
+    // At the old Eclipse coupe's price new it read $28,000 against the Leaf's $41,000.
+    expect(mid('Mitsubishi', /^Eclipse Sportback$/, 2027)).toBeGreaterThan(
+      mid('Nissan', /^LEAF 75kWh/, 2026) * 0.75,
+    );
+  });
+
   it('has zero degenerate resale ranges across the full dataset', () => {
     const cars = loadRawCars();
     let degenerate = 0;
