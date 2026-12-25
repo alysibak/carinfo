@@ -166,6 +166,10 @@ describe('displayVehicleTitle / model family', () => {
     expect(displayVehicleTitle(vw('Golf', 'diesel', 2))).toBe('2013 Volkswagen Golf TDI');
     expect(displayVehicleTitle(vw('Golf', 'gasoline', 2.5))).toBe('2013 Volkswagen Golf');
     expect(displayVehicleTitle(vw('Golf GTI', 'gasoline', 2))).toBe('2013 Volkswagen Golf GTI');
+    // The raised wagon read as a plain Golf on every card.
+    expect(displayVehicleTitle(vw('Golf Alltrack', 'gasoline', 1.8))).toBe(
+      '2013 Volkswagen Golf Alltrack',
+    );
   });
 
   it('names the F-150 as its badge does, its test set-ups under the name', () => {

@@ -211,6 +211,7 @@ function clientCanonicalizeModel(car: ModelCar): string {
 
   if (car.make === 'Volkswagen') {
     if (/sportwagen|sport wagen/.test(h)) return 'Golf SportWagen';
+    if (/\balltrack\b/.test(h)) return 'Golf Alltrack';
     if (/e-golf|e golf/.test(h)) return 'e-Golf';
     if (/golf r|\bgolf-r\b/.test(h)) return 'Golf R';
     // As the server's canonicalizeDisplayModel: EPA files the Golf and the GTI

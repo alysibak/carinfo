@@ -235,6 +235,156 @@ describe('vehicle-taxonomy', () => {
     expect(body('Ford', 'Mustang Mach 1', 'sedan', 'Subcompact Cars')).toBe('coupe');
   });
 
+  // EPA files a car by its size, so a body its name does not say arrived wrong:
+  // 1,100 listings had another car's body on their page and in the filters.
+  // The bodies are Transport Canada's.
+  type Row = [make: string, model: string, year: number, epa: Car['bodyStyle'], trim?: string];
+  const bodyOf = ([make, model, year, bodyStyle, trim]: Row) => {
+    const car = minimalCar({ make, model, year, bodyStyle, trim });
+    return resolveVehicleTaxonomy(car).bodyStyle;
+  };
+  it.each<[Car['bodyStyle'], Row[]]>([
+    [
+      'coupe',
+      [
+        ['BMW', '330ci', 2003, 'sedan'],
+        ['BMW', '328is', 1999, 'sedan'],
+        ['BMW', '335cxi', 2008, 'sedan'],
+        ['BMW', '850csi', 1995, 'sedan'],
+        ['BMW', '135i', 2010, 'sedan'],
+        ['BMW', 'M235i xDrive', 2016, 'sedan'],
+        ['BMW', 'M3', 2003, 'sedan'],
+        ['Toyota', 'Camry Solara', 2004, 'sedan'],
+        ['Acura', '3.2CL', 2002, 'sedan'],
+        ['Cadillac', 'Eldorado', 1998, 'sedan'],
+        ['Chrysler', 'Sebring', 2002, 'sedan'],
+        ['Dodge', 'Stratus', 2003, 'sedan'],
+        ['Dodge', 'Avenger', 1998, 'sedan'],
+        ['Dodge', 'Charger Daytona R/T AWD 275/40R20', 2025, 'sedan'],
+        ['Mitsubishi', 'Mirage', 2002, 'sedan'],
+        ['Pontiac', 'GTO', 2005, 'sedan'],
+        ['Volvo', 'C70', 1999, 'sedan'],
+        ['Bentley', 'Brooklands', 2009, 'sedan'],
+      ],
+    ],
+    [
+      'hatchback',
+      [
+        ['Nissan', 'Micra', 2017, 'sedan'],
+        ['Lexus', 'CT 200h', 2014, 'sedan'],
+        ['Chevrolet', 'Volt', 2017, 'sedan'],
+        ['Chevrolet', 'Optra 5', 2005, 'sedan'],
+        ['Volkswagen', 'Rabbit', 2008, 'sedan'],
+        ['Volkswagen', 'City Golf', 2009, 'sedan'],
+        ['Toyota', 'Corolla iM', 2017, 'sedan'],
+        ['Mazda', '2', 2012, 'sedan'],
+        ['Mazda', 'Speed 3', 2010, 'sedan'],
+        ['Suzuki', 'Swift+', 2008, 'sedan'],
+        ['Saab', '900SE', 1998, 'sedan'],
+        ['Saab', '9-3', 2001, 'sedan'],
+        ['BMW', '318ti', 1996, 'sedan'],
+        ['Audi', 'A3 quattro', 2010, 'wagon'],
+        ['Audi', 'A3 e-tron', 2016, 'sedan'],
+        ['Pontiac', 'Vibe', 2005, 'wagon'],
+        ['Pontiac', 'G3 (3-Door)', 2010, 'sedan'],
+        ['Fiat', '500 L', 2015, 'wagon'],
+        ['Mitsubishi', 'Mirage', 2015, 'sedan'],
+        ['Nissan', 'Leaf', 2015, 'sedan'],
+        ['Toyota', 'Yaris', 2019, 'sedan', 'yaris-automatic-4-spd'],
+      ],
+    ],
+    [
+      'convertible',
+      [
+        ['Volkswagen', 'Cabrio', 2000, 'sedan'],
+        ['Fiat', '500 Cabrio', 2012, 'sedan'],
+        ['Lexus', 'IS 250 C', 2014, 'sedan'],
+        ['Lexus', 'SC 300/SC 430', 2002, 'sedan'],
+        ['Toyota', 'MR2', 2003, 'coupe'],
+        ['Rolls-Royce', 'Phantom Drophead Coupe', 2012, 'sedan'],
+        ['Porsche', 'Turbo 4 911 Cab', 2004, 'sedan'],
+        ['Porsche', '911 Speedster', 2019, 'coupe'],
+        ['Ferrari', '296 GTS', 2024, 'coupe'],
+        ['Bentley', 'Continental', 1995, 'sedan'],
+      ],
+    ],
+    [
+      'wagon',
+      [
+        ['Volkswagen', 'Golf Alltrack', 2018, 'wagon'],
+        ['Jaguar', 'X-Type Sport Brake', 2006, 'sedan'],
+        ['Porsche', 'Panamera 4 ST', 2019, 'sedan'],
+        ['Porsche', 'Taycan 4S Cross Turismo', 2022, 'sedan'],
+        ['Audi', 'Allroad quattro', 2004, 'suv'],
+        ['Chrysler', 'PT Cruiser', 2005, 'suv'],
+        ['Chevrolet', 'HHR FWD', 2008, 'suv'],
+      ],
+    ],
+    [
+      'suv',
+      [
+        ['Lexus', 'RX 300 4WD', 2001, 'wagon'],
+        ['Acura', 'ADX AWD', 2025, 'wagon'],
+        ['Nissan', 'X-Trail', 2006, 'wagon'],
+        ['Mazda', 'MX-30', 2022, 'sedan'],
+        ['Hyundai', 'Ioniq 5 AWD (Long Range)', 2022, 'sedan'],
+        ['Nissan', 'LEAF 75kWh (18 inch alloy Wheels)', 2026, 'wagon'],
+        ['Mitsubishi', 'Eclipse Sportback', 2027, 'wagon'],
+        ['Suzuki', 'X-90 4WD', 1997, 'coupe'],
+        ['Geo', 'Tracker Van 4x4', 1996, 'van'],
+        // The first Pacifica; the minivan came in 2017.
+        ['Chrysler', 'Pacifica AWD', 2005, 'suv'],
+      ],
+    ],
+    [
+      'minivan',
+      [
+        ['Chrysler', 'Pacifica Hybrid', 2020, 'minivan'],
+        ['Toyota', 'Previa', 1996, 'van'],
+        ['Isuzu', 'Oasis', 1997, 'wagon'],
+      ],
+    ],
+    ['truck', [['Hyundai', 'Santa Cruz AWD', 2023, 'suv']]],
+    [
+      'sedan',
+      [
+        ['Lexus', 'ES 500e AWD (19 inch Wheels)', 2026, 'sedan'],
+        ['BMW', 'i3 50 xDrive Sedan (20 inch Summer Tires)', 2027, 'sedan'],
+        ['Mercedes-Benz', 'AMG GT 63 4dr Coupe', 2027, 'sedan'],
+        ['Cadillac', 'CELESTIQ', 2025, 'wagon'],
+        // Mazda's Yaris iA under Toyota's name; the hatchback has other gears.
+        ['Toyota', 'Yaris', 2019, 'sedan', 'yaris-automatic-s6'],
+        // The same names in other years, or beside a coupe of their own.
+        ['Audi', 'A3 quattro', 2016, 'sedan'],
+        ['BMW', '330i', 2003, 'sedan'],
+        ['BMW', 'M3', 2016, 'sedan'],
+        ['BMW', '228i xDrive Gran Coupe', 2020, 'sedan'],
+        ['Bentley', 'Brooklands', 1996, 'sedan'],
+        ['Chrysler', 'Sebring 4 Door', 2002, 'sedan'],
+        ['Chrysler', 'Sebring', 2008, 'sedan'],
+        ['Dodge', 'Avenger', 2010, 'sedan'],
+        ['Honda', 'Insight', 2020, 'sedan'],
+        // One listing for two bodies is left as EPA has it.
+        ['BMW', '328i/328is', 1997, 'sedan'],
+        ['BMW', 'M3', 1997, 'sedan'],
+        ['Kia', 'Rio', 2010, 'sedan'],
+        ['Mitsubishi', 'Mirage', 1999, 'sedan'],
+        ['Lexus', 'IS 250/IS 250C', 2011, 'sedan'],
+        ['Porsche', 'Panamera 4 E-Hybrid/Exec/ST', 2022, 'sedan'],
+        // Liftbacks sold as sedans.
+        ['Audi', 'A7 quattro', 2015, 'sedan'],
+        ['Tesla', 'Model S', 2015, 'sedan'],
+      ],
+    ],
+  ])('gives a %s its own body, whatever size class EPA filed it in', (body, rows) => {
+    for (const row of rows) expect(bodyOf(row), `${row[2]} ${row[0]} ${row[1]}`).toBe(body);
+  });
+
+  it('names the Golf Alltrack, a raised wagon, not a plain Golf', () => {
+    const alltrack = minimalCar({ make: 'Volkswagen', model: 'Golf Alltrack', year: 2018 });
+    expect(canonicalizeDisplayModel(alltrack)).toBe('Golf Alltrack');
+  });
+
   it('reads "Si" as a word, not the "SIL" trim code', () => {
     // The lean-burn Civic VX and the 2003-05 Civic Hybrid read as a 201 hp Civic Si.
     const model = (m: string, trim: string, year: number) =>
@@ -334,6 +484,16 @@ describe('shopping segments', () => {
       bodyStyle: 'coupe',
     });
     expect(classifyShoppingSegment(challenger, 'Challenger', 'coupe')).toBe('muscle');
+    // By power alone a hot hatch is a small, everyday make's car.
+    const hatch = (make: string, model: string, vClass: string) => {
+      const engine = { fuelType: 'gasoline' as const, displacement: 2, horsepower: 208 };
+      const car = minimalCar({ make, model, engine, epa: { vClass } as Car['epa'] });
+      return classifyShoppingSegment(car, model, 'hatchback');
+    };
+    expect(hatch('Kia', 'Forte 5', 'Midsize Cars')).toBe('hot-hatch');
+    expect(hatch('Mercedes-Benz', 'B 250 4matic', 'Midsize Cars')).toBe('luxury');
+    expect(hatch('Audi', 'A3', 'Small Station Wagons')).toBe('luxury');
+    expect(hatch('Chevrolet', 'Malibu Maxx', 'Large Cars')).toBe('mainstream');
     // "GT" in a name alone does not make a sport sedan.
     const elantraGt = minimalCar({ make: 'Hyundai', model: 'Elantra GT', bodyStyle: 'hatchback' });
     expect(classifyShoppingSegment(elantraGt, 'Elantra GT', 'hatchback')).not.toBe('sport-sedan');

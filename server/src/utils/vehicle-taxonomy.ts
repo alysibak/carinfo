@@ -33,7 +33,13 @@ function haystack(car: CarSpecs & { id?: string }): string {
   return `${car.make} ${car.model} ${car.trim ?? ''} ${car.id ?? ''}`.toLowerCase();
 }
 
-/** EPA often labels hatchbacks as "Compact Cars" → sedan. Correct from model/trim. */
+/**
+ * EPA files hatchbacks by size, as "Compact Cars", so they arrive as sedans: a
+ * Micra, a Volt and a CT 200h among them. The names here are hatchbacks in
+ * Transport Canada's lists and by EPA's own measurements. A model EPA lists
+ * once for several bodies (Rio, Accent, Focus) is left as EPA has it, and a
+ * liftback sold as a sedan (A7, Model S, Stinger) stays one.
+ */
 const HATCHBACK_PATTERNS: RegExp[] = [
   /\bgti\b/,
   /\bgolf r\b/,
@@ -55,9 +61,11 @@ const HATCHBACK_PATTERNS: RegExp[] = [
   // Small cars EPA files as sedans or station wagons by interior volume.
   /\bspark\b/,
   /\bsonic 5\b/,
-  /\baveo ?5\b/,
+  /\b(?:aveo|optra|wave) ?5\b/,
   /\belantra gt\b/,
-  /\bscion xd\b/,
+  /\baccent \(sporty\)/,
+  /\bscion (?:xa|xd|im)\b/,
+  /\bcorolla im\b/,
   /\bc-max\b/,
   // The car's id is in the haystack too, hyphenated ("ioniq-6"): the
   // exclusions allow for it, or the Ioniq 6, Yaris iA and Mirage G4 sedans
@@ -76,24 +84,38 @@ const HATCHBACK_PATTERNS: RegExp[] = [
   /\bbolt ev\b/,
   /\bbolt\b/,
   /\bi3s?\b/,
-  /\b500e\b/,
+  // Not the Lexus ES 500e, a sedan. The 500L stands taller than the 500.
+  /\bfiat 500(?:e| l)\b/,
   /\bspark ev\b/,
-  /\bkona electric\b/,
-  /\bniro ev\b/,
-  /\bioniq 5\b/,
   /\byaris\b(?![ -]ia)/,
   /\bfit\b/,
-  /\bmirage\b(?![ -]g4)/,
   /\bsoul\b/,
   // The SX4 hatchback, which EPA filed as a wagon and then a sedan.
   /\bsx4\b(?! (?:sedan|sport))/,
   /\bcube\b/,
   // The Prius Prime is a liftback too.
   /\bprius\b/,
+  // The Vibe is the Matrix under another badge.
+  /\bpontiac vibe\b/,
+  /\bnissan micra\b/,
+  /\blexus ct\b/,
+  /\bchevrolet volt\b/,
+  /\bmalibu maxx\b/,
+  /\bvolkswagen (?:rabbit|city golf|r32)\b/,
+  /\baudi a3 e-tron\b/,
+  /\bmazda (?:2|323|speed ?3)\b/,
+  // Suzuki's "SW" is the 1999 Swift; its Reno the Optra 5.
+  /\bsuzuki (?:swift|sw|reno)\b/,
+  /\bbmw 318ti\b/,
+  /\bsaab 900/,
+  /\bford aspire\b/,
+  /\bcivic hb\b/,
+  /\bhonda ev plus\b/,
+  /\bkandi k27\b/,
 ];
 
 const HOT_HATCH_PATTERN =
-  /\b(gti|golf r|civic si|(?<!-)type r|focus st|fiesta st|mazdaspeed|veloster n|cooper s|mini.*\bs\b|gr corolla|i20 n|208 gti|clio rs|megane rs|abarth)\b/i;
+  /\b(gti|golf r|civic si|(?<!-)type r|focus st|fiesta st|mazdaspeed|speed ?3|r32|veloster n|cooper s|mini.*\bs\b|gr corolla|i20 n|208 gti|clio rs|megane rs|abarth)\b/i;
 
 const SPORT_SEDAN_PATTERN =
   /\b(wrx|sti|si\b|civic si|gli|elantra n|accord sport|camry trd|altima sr|model 3 performance|340i|m340|amg|c63|s4|s5|rs3|giulia)\b/i;
@@ -131,7 +153,7 @@ const SPORTS_CAR_NAMES = new RegExp(
       'mazda (?:mx-5|miata|rx-7|rx-8)',
       'toyota (?:mr2|(?:gr )?supra|celica|(?:gr ?)?86)',
       'scion fr-s',
-      'subaru brz',
+      'subaru (?:brz|svx)',
       'honda (?:s2000|prelude|cr-z|crx|(?:civic )?del sol)',
       'acura (?:integra|rsx)',
       'nissan (?:\\d{3}z|z|gt-r|240sx|300zx)',
@@ -154,7 +176,7 @@ const SPORTS_CAR_NAMES = new RegExp(
       'audi tt(?:s| ?rs)?',
       'jaguar (?:f-type|xk[8r]?)',
       'lexus (?:lc|rc ?f|lfa)',
-      'infiniti q60 red sport',
+      'infiniti q60s? red sport',
       'cadillac (?:xlr|cts-v|ats-v)',
     ].join('|') +
     ')\\b',
@@ -283,6 +305,8 @@ export function canonicalizeDisplayModel(car: CarSpecs): string {
 
   if (make === 'Volkswagen') {
     if (/sportwagen|sport wagen/.test(h)) return 'Golf SportWagen';
+    // The SportWagen raised, with all-wheel drive.
+    if (/\balltrack\b/.test(h)) return 'Golf Alltrack';
     if (/e-golf|e golf/.test(h)) return 'e-Golf';
     if (/golf r|\bgolf-r\b/.test(h)) return 'Golf R';
     // EPA files the Golf and the GTI under one base model ("Golf/GTI"), so
@@ -335,22 +359,24 @@ function stripEpaModelNoise(model: string): string {
 export function inferBodyStyle(car: CarSpecs, displayModel?: string): BodyStyle {
   const h = haystack(car);
   const model = (displayModel ?? car.model).toLowerCase();
+  // EPA's name without the trim and id, slugs that repeat the base name without
+  // its suffix ("yaris-manual-6-spd" for a Yaris iA): by them a sedan read as
+  // the hatchback.
+  const name = `${car.make} ${car.model}`.toLowerCase();
+  const isMini = car.make.toLowerCase() === 'mini';
 
-  if (/sportwagen|sport wagen/.test(h)) return 'wagon';
+  if (/sportwagen|sport wagen|\balltrack\b/.test(h)) return 'wagon';
   // EPA's "Countryman Coupe" is the Paceman, a two-door crossover.
-  if (car.make.toLowerCase() === 'mini' && /countryman|paceman/.test(model)) return 'suv';
-  // EPA files the Magnum as an SUV; it is Dodge's station wagon.
-  if (/^dodge magnum\b/.test(`${car.make} ${car.model}`.toLowerCase())) return 'wagon';
-  const makeModelName = `${car.make} ${car.model}`.toLowerCase();
+  if (isMini && /countryman|paceman/.test(model)) return 'suv';
   // BMW's Gran Coupes and Mercedes' "4-Door Coupe" have four doors, as does
-  // the AMG GT 43, 53 and 63 without "(coupe)", which EPA filed as a wagon.
-  if (/\bgran coupe\b|\b(?:4|four)-door coupe\b/.test(h)) return 'sedan';
-  if (/^mercedes-benz amg gt \d\d\b(?!.*(?:coupe|roadster|convertible))/.test(makeModelName)) {
+  // the AMG GT 43, 53 and 63 without "(coupe)", which EPA filed as a wagon. The
+  // Celestiq is a sedan too.
+  if (/\bgran coupe\b|\b(?:4|four)-?(?:door|dr) coupe\b/.test(h)) return 'sedan';
+  if (/^mercedes-benz amg gt \d\d\b(?!.*(?:coupe|roadster|convertible))/.test(name)) {
     return 'sedan';
   }
-  // Raised wagons and a compact minivan EPA filed as SUVs or station wagons.
-  if (/^volvo v[69]0 (?:cc|cross country)\b/.test(makeModelName)) return 'wagon';
-  if (/^mazda 5$/.test(makeModelName)) return 'minivan';
+  if (/\bsedan\b/.test(name) || /^cadillac celestiq\b/.test(name)) return 'sedan';
+  if (MINIVAN_NAMES.test(name)) return 'minivan';
   // Every Impreza five-door since 2008 is a hatchback, whatever EPA calls it:
   // "Impreza Wagon", "Impreza Sport", and from 2024, when the sedan went, plain
   // "Impreza", which "awd wagon" listed first.
@@ -368,16 +394,19 @@ export function inferBodyStyle(car: CarSpecs, displayModel?: string): BodyStyle 
   // A GLE Coupe, a Cayenne Coupe, an Evoque Convertible or a soft-top Tracker
   // is an SUV with a car's name. The PT Cruiser is a car EPA files as a truck.
   const suvNamedLikeACar = car.bodyStyle === 'suv' && !/\bpt cruiser\b/.test(h);
-  if (
-    !suvNamedLikeACar &&
-    /\bconvertible\b|\bcabriolet\b|\broadster\b|\bspider\b|\bspyder\b/.test(h)
-  )
-    return 'convertible';
-  if (!suvNamedLikeACar && /\bcoupe\b/.test(h) && !/sport utility|suv/.test(h)) return 'coupe';
+  if (!suvNamedLikeACar) {
+    if (OPEN_TOP_WORDS.test(h) || /^porsche .*\bcab\b/.test(name)) return 'convertible';
+    if (/\bcoupe\b/.test(h) && !/sport utility|suv/.test(h)) return 'coupe';
+  }
+  const inYears = BODY_IN_YEARS.find(
+    ([names, from, to]) => car.year >= from && car.year <= to && names.test(name),
+  );
+  if (inYears) return inYears[3];
+  if (WAGON_NAMES.test(name)) return 'wagon';
   if (PICKUP_NAMES.test(h)) return 'truck';
   if (/sport utility|\bsuv\b|\brav4\b|\bcrv\b|\bxt\d\b|\bexplorer\b|\btahoe\b/.test(h))
     return 'suv';
-  if (/minivan|\bsienna\b|\bodyssey\b|\bpacifica\b|\bcarnival\b/.test(h)) return 'minivan';
+  if (/minivan|\bsienna\b|\bodyssey\b|\bcarnival\b/.test(h)) return 'minivan';
   if (/\bvan\b|\btransit\b|\bsprinter\b|\bpromaster\b/.test(h)) return 'van';
   // "Wagon" in a name makes a car a wagon, not a van, minivan or SUV EPA filed
   // as one (Club Wagon, Windstar Wagon, Land Cruiser Wagon, and the older
@@ -390,43 +419,28 @@ export function inferBodyStyle(car: CarSpecs, displayModel?: string): BodyStyle 
   // MINI builds no sedans: the Clubman is an estate, the Countryman and
   // Paceman crossovers, the rest hatchbacks ("Hardtop 2 door", "3-doors").
   // EPA's size classes split one Countryman between "sedan" and "hatchback".
-  if (car.make.toLowerCase() === 'mini' && !epaUtility) {
-    if (/clubman|clubvan/.test(model)) return 'wagon';
-    if (/countryman|paceman/.test(model)) return 'suv';
-    return 'hatchback';
-  }
+  if (isMini && !epaUtility) return /clubman|clubvan/.test(model) ? 'wagon' : 'hatchback';
 
+  // EPA's 2019 "Yaris" is two cars: Toyota's hatchback, with four automatic
+  // gears or five manual, and the sedan Mazda built (the Yaris iA), with six.
+  if (name === 'toyota yaris' && car.year === 2019 && /-(?:6-spd|s6)$/.test(car.trim ?? '')) {
+    return 'sedan';
+  }
   // Never over an SUV, pickup or van class: a Model Y or Kona Electric is not a hatchback.
-  // Names only: the trim and id are slugs that repeat the base name without its
-  // suffix ("yaris-manual-6-spd" for a Yaris iA), so a sedan read as the hatch.
-  const name = `${car.make} ${car.model}`.toLowerCase();
   if (!epaUtility && HATCHBACK_PATTERNS.some((re) => re.test(name) || re.test(model)))
     return 'hatchback';
-
-  // The first two Insights were hatchbacks; the 2019-22 car is a sedan.
-  if (car.make === 'Honda' && /^insight/.test(model) && car.year < 2015) return 'hatchback';
   // "5-Door" names a hatchback whichever size class EPA used (Impreza 5-Door).
-  if (car.bodyStyle === 'wagon' && FIVE_DOOR_CAR.test(model)) return 'hatchback';
+  if (car.bodyStyle === 'wagon' && HATCH_DOORS.test(model)) return 'hatchback';
 
   // Golf without qualifier is a hatchback (not sedan).
   if (car.make === 'Volkswagen' && /^golf$/i.test(model)) return 'hatchback';
 
-  // EPA files cars by interior volume, so these arrive as "sedan".
-  const makeModel = `${car.make} ${car.model}`.toLowerCase();
   // Roadsters in EPA's two-seater class arrive as coupes: every Boxster,
   // MX-5, S2000, Z4 and SL.
-  if (car.bodyStyle === 'coupe' && CONVERTIBLE_NAMES.test(makeModel)) return 'convertible';
-  // The 2002-05 Thunderbird is a two-seat convertible (its hardtop comes off);
-  // the 1990s cars of that name are coupes.
-  if (car.bodyStyle === 'coupe' && makeModel === 'ford thunderbird' && car.year >= 2002) {
-    return 'convertible';
-  }
+  if (car.bodyStyle === 'coupe' && CONVERTIBLE_NAMES.test(name)) return 'convertible';
+  // EPA files cars by interior volume, so these arrive as "sedan".
   if (car.bodyStyle === 'sedan') {
-    const name = makeModel;
-    // From 2025 the A5 and S5 are the A4's successor, a four-door liftback;
-    // the coupe ended with 2024, and "S5 Sport Sedan" read as one.
-    if (/^audi (?:a5|s5|rs ?5)\b/.test(name) && car.year >= 2025) return 'sedan';
-    if (FIVE_DOOR_CAR.test(name)) return 'hatchback';
+    if (HATCH_DOORS.test(name)) return 'hatchback';
     if (CONVERTIBLE_NAMES.test(name)) return 'convertible';
     if (COUPE_NAMES.test(name) || TWO_DOOR_CAR.test(name)) return 'coupe';
     // EPA's minicompact and two-seater classes are two-door cars bar a few
@@ -495,6 +509,26 @@ const COUPE_NAMES = new RegExp(
     'rolls-royce (?:wraith|spectre)',
     'ferrari (?:456|612|ff|gtc4lusso|roma)',
     'aston martin (?:db-?7|db9|db11|db12|dbs|v12 vanquish|vanquish|virage)',
+    // BMW's two-doors before "Coupe" was in EPA's name: the 330Ci, 328is, 850CSi.
+    'bmw \\d{3}(?:ci|cxi|csi|is)',
+    'bmw (?:128i|135i|active e|m[46])',
+    'camry solara',
+    'cadillac eldorado',
+    'buick riviera',
+    'lincoln mark viii',
+    'hyundai scoupe',
+    'subaru svx',
+    'mazda mx-[36]',
+    'acura \\d\\.\\dcl',
+    'chevrolet beretta',
+    'escort zx2',
+    'civic hx',
+    'pontiac gto',
+    'volvo c70',
+    'infiniti q60s',
+    'rolls-royce continental [rt]',
+    'ferrari amalfi',
+    'saleen performance s281',
   ]
     .map((name) => `\\b${name}\\b`)
     .join('|'),
@@ -502,26 +536,84 @@ const COUPE_NAMES = new RegExp(
 /**
  * Crossovers EPA files as station wagons or cars by size class: every CR-V
  * FWD, HR-V, Juke, Murano, Niro, Mach-E, GLA, Cullinan and X1 read as a
- * wagon or sedan.
+ * wagon or sedan. Its "Tracker Van" and "Pathfinder Van" are the same SUVs
+ * with a hard top or no back seat, and the Purosangue was once "F175".
  */
 const CROSSOVER_NAMES =
-  /^(honda (cr-v|hr-v)|nissan (juke|rogue|murano|kicks|ariya)|kia (niro|seltos|ev6)|ford (mustang mach-e|ecosport)|mercedes-benz (?:amg |maybach )?gl[abceks]? ?\d|rolls-royce cullinan|chevrolet (trax|trailblazer)|buick (encore|envista)|infiniti (?:qx\d0|ex\d\d)|mazda cx-\d+|bmw x[1-7]\b|toyota (c-hr|venza)|subaru crosstrek|jeep (compass|renegade)|hyundai (kona|venue)|lincoln (mkc|corsair)|lexus (ux|nx) |audi (?:rs ?|s)?q\d|genesis (?:electrified )?gv\d\d|porsche (?:cayenne|macan)|volvo xc(?:40|60|90)|land rover |lamborghini urus|bentley bentayga|aston martin dbx|maserati (?:levante|grecale)|alfa romeo (?:stelvio|tonale)|jaguar [efi]-pace|lotus eletre|ferrari purosangue)/;
+  /^(honda (cr-v|hr-v)|nissan (juke|rogue|murano|kicks|ariya|x-trail|pathfinder)|kia (niro|seltos|ev6)|ford (mustang mach-e|ecosport)|mercedes-benz (?:amg |maybach )?gl[abceks]? ?\d|rolls-royce cullinan|chevrolet (trax|trailblazer|tracker)|geo tracker|pontiac sunrunner|buick (encore|envista)|acura adx|infiniti (?:qx\d0|ex\d\d)|mazda (?:cx-\d+|mx-30)|mitsubishi eclipse sportback|bmw x[1-7]\b|toyota (c-hr|venza)|subaru crosstrek|suzuki x-90|jeep (compass|renegade)|hyundai (kona|venue|ioniq [59]\b)|lincoln (mkc|corsair)|lexus (ux|nx|rx) |audi (?:rs ?|s)?q\d|genesis (?:electrified )?gv\d\d|porsche (?:cayenne|macan)|volvo xc(?:40|60|90)|land rover |lamborghini urus|bentley bentayga|aston martin dbx|maserati (?:levante|grecale)|alfa romeo (?:stelvio|tonale)|jaguar [efi]-pace|lotus eletre|ferrari (?:purosangue|f175))/;
 
 /**
  * Pickups by name, with those EPA filed as SUVs: the Avalanche, Escalade EXT,
- * Explorer Sport Trac and Baja carry a bed.
+ * Explorer Sport Trac, Baja and Santa Cruz carry a bed.
  */
 const PICKUP_NAMES =
-  /pickup|\bf-150\b|\bsilverado\b|\bram 1500\b|\btundra\b|\btitan\b|\bavalanche\b|\bescalade ext\b|\bsport trac\b|\bsubaru baja\b/;
+  /pickup|\bf-150\b|\bsilverado\b|\bram 1500\b|\btundra\b|\btitan\b|\bavalanche\b|\bescalade ext\b|\bsport trac\b|\bsubaru baja\b|\bsanta cruz\b/;
+
+/**
+ * Wagons EPA files as SUVs or sedans: Dodge's Magnum, the PT Cruiser and HHR
+ * (built on cars, weighed as trucks), the raised Volvos and the first allroad,
+ * the X-Type estate and Porsche's Sport and Cross Turismo ("ST").
+ */
+const WAGON_NAMES =
+  /^(?:dodge magnum|chrysler pt cruiser|chevrolet hhr|volvo v[69]0 (?:cc|cross country)|audi allroad)\b|^jaguar x-type sport ?brake\b|^porsche (?:panamera|taycan)\b.*(?:turismo|(?<!\/)\bst)\b/;
+
+/** Minivans EPA files as vans or station wagons. The Oasis is a Honda Odyssey. */
+const MINIVAN_NAMES = /^(?:mazda 5$|isuzu oasis\b|toyota previa\b|ford aerostar wagon\b)/;
+
+/** A name's own words for a car with no fixed roof. */
+const OPEN_TOP_WORDS =
+  /\b(?:convertible|cabrio(?:let)?|roadster|spider|spyder|speedster|volante|drophead|landaulet|aperta)\b/;
+
+/**
+ * Names that mean one body in some model years only: a nameplate that changed
+ * its body, or one that EPA's size class says nothing about. The body words in
+ * a name come first (a "Sebring Convertible" is one).
+ */
+const BODY_IN_YEARS: ReadonlyArray<
+  readonly [name: RegExp, from: number, to: number, body: BodyStyle]
+> = [
+  // The first A3 sold here came as a five-door only.
+  [/^audi a3\b/, 2006, 2013, 'hatchback'],
+  // From 2025 the A5 and S5 are the A4's successor, a four-door liftback; the
+  // coupe ended with 2024.
+  [/^audi (?:a5|s5|rs ?5)\b/, 2025, Infinity, 'sedan'],
+  // The open car, renamed Azure when the Continental R coupe took over the name.
+  [/^(?:bentley|rolls-royce) continental(?: \(?turbo\)?)?$/, 1995, 1995, 'convertible'],
+  [/^bentley brooklands$/, 2008, 2011, 'coupe'],
+  [/^bmw (?:228i|m235i)\b/, 2014, 2016, 'coupe'],
+  // Not 1997 and 1998, when EPA's "M3" was the four-door too.
+  [/^bmw m3$/, 1995, 1996, 'coupe'],
+  [/^bmw m3$/, 1999, 2006, 'coupe'],
+  // The four-doors of these years are "Sebring 4 Door" and "Stratus 4 Door".
+  [/^chrysler sebring$/, 1995, 2005, 'coupe'],
+  [/^dodge stratus$/, 2001, 2005, 'coupe'],
+  [/^dodge avenger$/, 1995, 2000, 'coupe'],
+  // The four-door came for 2026.
+  [/^dodge charger daytona\b/, 2024, 2025, 'coupe'],
+  // A two-seat convertible whose hardtop comes off; the 1990s cars are coupes.
+  [/^ford thunderbird$/, 2002, 2005, 'convertible'],
+  // The first two Insights were hatchbacks; the 2019-22 car is a sedan.
+  [/^honda insight\b/, 2000, 2014, 'hatchback'],
+  // Only the Sports Coupe had this engine before the 2004 sedan.
+  [/^mercedes-benz c230 kompressor$/, 2002, 2003, 'coupe'],
+  // For 2002 the Lancer replaced the Mirage sedan and the coupe stayed.
+  [/^mitsubishi mirage$/, 2002, 2002, 'coupe'],
+  [/^mitsubishi mirage$/, 2014, Infinity, 'hatchback'],
+  // The third Leaf is a small SUV.
+  [/^nissan leaf\b/, 2026, Infinity, 'suv'],
+  [/^saab 9-3\b/, 1999, 2002, 'hatchback'],
+  // The third MR2 was a roadster.
+  [/^toyota mr2$/, 2000, 2005, 'convertible'],
+];
 
 /** Convertibles EPA files as sedans, with no "convertible" in the name. */
 const CONVERTIBLE_NAMES =
-  /\b(volante|drophead|bentley azure|bentley continental gtc|rolls-royce (?:dawn|corniche)|maserati grancabrio|ferrari (?:california|portofino)|porsche (?:718 )?boxster|(?:amg )?sl ?\d+|slk ?\d*|slc ?\d*|\d{3}ic|mazda mx-5|miata|honda s2000|bmw z[348]|pontiac solstice|saturn sky|volkswagen eos|cadillac xlr|plymouth prowler|lexus sc ?430|volvo c70 fwd|buick cascada)\b/;
+  /\b((?:bentley|rolls-royce) azure|bentley continental gtc|rolls-royce (?:dawn|corniche)|maserati grancabrio|ferrari (?:california|portofino|(?:812|296) gts|812 competizione a|296 speciale a|f60 america|monza sp\d)|porsche (?:718 )?boxster|(?:amg )?sl ?\d+|slk ?\d*|slc ?\d*|\d{3}ic|mazda mx-5|miata|honda s2000|bmw z[348]|pontiac solstice|saturn sky|volkswagen eos|cadillac xlr|(?:plymouth|chrysler) prowler|lexus (?:sc (?:300\/sc )?430|is \d{3} c)|volvo c70 fwd|buick cascada|aston martin db ar1|bugatti mistral|mclaren automotive elva|morgan plus eight|qvale detomaso mangusta)\b/;
 /** City cars in EPA's minicompact class: three-door hatchbacks, not coupes. */
 const CITY_HATCH = /\b(fiat 500|mini|scion iq|smart|fortwo)/;
 const TWO_DOOR_CAR = /\b2[ -]?dr\b|\b2[ -]door\b/;
-/** "Civic 5Dr", "Mazda 3 5-Door": a five-door car is a hatchback. */
-const FIVE_DOOR_CAR = /\b5[ -]?dr\b|\b5[ -]door\b/;
+/** "Civic 5Dr", "Mazda 3 5-Door", "G3 (3-Door)": the odd door is a hatch. */
+const HATCH_DOORS = /\b[35][ -]?dr\b|\b[35][ -]door\b/;
 
 export function classifyShoppingSegment(
   car: CarSpecs,
@@ -546,6 +638,11 @@ export function classifyShoppingSegment(
   }
 
   const twoDoor = bodyStyle === 'coupe' || bodyStyle === 'convertible';
+  const luxuryMake = LUXURY_BRAND_MAKES.has(car.make);
+  // By power alone a sporty hatchback is a small, everyday make's car: an A3, a
+  // B 250, a Saab 9000 and a Malibu Maxx make 200 hp too.
+  const smallHatch =
+    bodyStyle === 'hatchback' && !luxuryMake && !/^large/i.test(car.epa?.vClass ?? '');
   // A four-door hybrid's rating is its system output, not a sporting engine:
   // 188 hp made a C-Max a sport compact, 194 a Prius one, 200 a Civic Hybrid
   // hatch a hot hatch and 377 an RLX Sport Hybrid a sport sedan. Badges, a
@@ -556,7 +653,7 @@ export function classifyShoppingSegment(
   // and on a coupe a sport compact.
   if (
     (!twoDoor && bodyStyle !== 'sedan' && HOT_HATCH_PATTERN.test(h)) ||
-    (bodyStyle === 'hatchback' && powerHp >= 200 && disp >= 1.8)
+    (smallHatch && powerHp >= 200 && disp >= 1.8)
   )
     return 'hot-hatch';
   // Performance badges first (an S63 AMG or an Audi S8 is a sport sedan), then
@@ -580,7 +677,6 @@ export function classifyShoppingSegment(
   const forced =
     car.engine.aspiration === 'turbocharged' || car.engine.aspiration === 'supercharged';
   const sporty = forced || powerHp >= 330 || (disp > 0 && powerHp / disp >= 95);
-  const luxuryMake = LUXURY_BRAND_MAKES.has(car.make);
   // An IS 350, a G37 or a CTS is a sport sedan with a big V6; an ES is not.
   const luxurySport = luxuryMake && !COMFORT_LUXURY.test(`${car.make} ${displayModel}`);
   if (bodyStyle === 'sedan' && hp >= 250 && disp >= 2 && (sporty || luxurySport))
@@ -614,7 +710,7 @@ export function classifyShoppingSegment(
   // Mazda3 191), and the 150 hp line this replaced made a Soul, a Golf and an
   // Impreza sport compacts. The Veloster Turbo, Elantra GT Sport and Forte5 SX
   // make 201.
-  if (bodyStyle === 'hatchback' && powerHp >= 195) return 'sport-compact';
+  if (smallHatch && powerHp >= 195) return 'sport-compact';
 
   return 'mainstream';
 }
