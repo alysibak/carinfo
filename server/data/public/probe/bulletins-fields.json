@@ -1,0 +1,12 @@
+{
+  "id": "\"NHTSA ID Number\"",
+  "number": "\"Replacement Service Bulletin Number\"",
+  "date": "\"Mfr Communication Date\"",
+  "added": "\"Date Added to File\"",
+  "component": "\"NHTSA Components\"",
+  "make": "\"Make\"",
+  "model": "\"Model\"",
+  "year": "\"Model Year\"",
+  "summary": "\"Summary\"",
+  "type": "\"Communication Type\""
+}
